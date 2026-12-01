@@ -1,0 +1,7 @@
+{
+  "hw": ["H1"],
+  "configs": ["FULL"],
+  "reps": 1,
+  "sessions": "core",
+  "budget_hours": 0.5
+}
