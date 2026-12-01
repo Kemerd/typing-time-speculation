@@ -1,0 +1,575 @@
+{
+ "engine": "L:\\models\\basalt-speculative",
+ "commit": "597b2628",
+ "gpus": [
+  "0, NVIDIA GeForce RTX 5060 Ti, 180.00 W, 3090 MHz",
+  "1, NVIDIA GeForce RTX 5090, 575.00 W, 3090 MHz"
+ ],
+ "config": {
+  "version": 2,
+  "models": [
+   {
+    "model": "L:/models/Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt",
+    "alias": "flash-next",
+    "gpu": "1",
+    "max-context": 65536,
+    "kv": "int8"
+   }
+  ],
+  "engine": {
+   "resident-experts": true,
+   "vram-reserve-mib": 768,
+   "ram-reserve-mib": 4096
+  },
+  "server": {
+   "host": "127.0.0.1",
+   "port": 8091,
+   "totals-file": "none"
+  }
+ },
+ "started": "2026-12-01 06:56:11",
+ "cases": {
+  "d": [
+   {
+    "case": "d",
+    "rep": 0,
+    "calls": [
+     {
+      "words": 4,
+      "draft_tail": "Could you look at t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5534,
+       "reused_tokens": 0,
+       "read_tokens": 5533,
+       "ms": 1762.1
+      },
+      "client_s": 1.7746,
+      "t_send": 12561.4405208
+     },
+     {
+      "words": 8,
+      "draft_tail": "he pasted notes and expl",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5539,
+       "reused_tokens": 5533,
+       "read_tokens": 5,
+       "ms": 21.8
+      },
+      "client_s": 0.042,
+      "t_send": 12563.2152964,
+      "extends_previous": true
+     },
+     {
+      "words": 12,
+      "draft_tail": "xplain, in plain words a",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5544,
+       "reused_tokens": 5538,
+       "read_tokens": 5,
+       "ms": 20.3
+      },
+      "client_s": 0.0404,
+      "t_send": 12563.2574226,
+      "extends_previous": true
+     },
+     {
+      "words": 16,
+      "draft_tail": "nd without jargon, why t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5550,
+       "reused_tokens": 5543,
+       "read_tokens": 6,
+       "ms": 23.4
+      },
+      "client_s": 0.0458,
+      "t_send": 12563.2979414,
+      "extends_previous": true
+     },
+     {
+      "words": 20,
+      "draft_tail": " the server might read t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5554,
+       "reused_tokens": 5549,
+       "read_tokens": 4,
+       "ms": 17.7
+      },
+      "client_s": 0.0263,
+      "t_send": 12563.3438632,
+      "extends_previous": true
+     },
+     {
+      "words": 24,
+      "draft_tail": "the chat ahead while som",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5558,
+       "reused_tokens": 5553,
+       "read_tokens": 4,
+       "ms": 18.6
+      },
+      "client_s": 0.042,
+      "t_send": 12563.370313,
+      "extends_previous": true
+     },
+     {
+      "words": 28,
+      "draft_tail": "eone is still typing, wh",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5563,
+       "reused_tokens": 5557,
+       "read_tokens": 5,
+       "ms": 19.9
+      },
+      "client_s": 0.0434,
+      "t_send": 12563.412447,
+      "extends_previous": true
+     },
+     {
+      "words": 32,
+      "draft_tail": "g, what it saves, what i",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5568,
+       "reused_tokens": 5562,
+       "read_tokens": 5,
+       "ms": 19.6
+      },
+      "client_s": 0.0413,
+      "t_send": 12563.4560311,
+      "extends_previous": true
+     },
+     {
+      "words": 36,
+      "draft_tail": "hat it costs, and when t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5573,
+       "reused_tokens": 5567,
+       "read_tokens": 5,
+       "ms": 19.9
+      },
+      "client_s": 0.0421,
+      "t_send": 12563.4974514,
+      "extends_previous": true
+     }
+    ],
+    "real": {
+     "http": 200,
+     "t_send": 12563.539804,
+     "client_ttft_s": 0.0888,
+     "client_total_s": 0.1618,
+     "text": "Based on the notes provided, here is an explanation of how the server handles reading",
+     "usage": {
+      "prompt_tokens": 5587,
+      "completion_tokens": 16,
+      "total_tokens": 5603,
+      "prompt_tokens_details": {
+       "cached_tokens": 5572
+      }
+     },
+     "metrics": {
+      "time": 1796137011.952005,
+      "prompt_tokens": 5587,
+      "reused": 5572,
+      "prompt_ms": 36.6,
+      "ttft_s": 0.08,
+      "decode_tok_s": 148.8,
+      "hit_rate": 0.79,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "all_extend": true
+   },
+   {
+    "case": "d",
+    "rep": 1,
+    "calls": [
+     {
+      "words": 4,
+      "draft_tail": "Could you look at t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5534,
+       "reused_tokens": 0,
+       "read_tokens": 5533,
+       "ms": 1401.1
+      },
+      "client_s": 1.431,
+      "t_send": 12563.7137506
+     },
+     {
+      "words": 8,
+      "draft_tail": "he pasted notes and expl",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5539,
+       "reused_tokens": 5533,
+       "read_tokens": 5,
+       "ms": 15.2
+      },
+      "client_s": 0.0248,
+      "t_send": 12565.1448447,
+      "extends_previous": true
+     },
+     {
+      "words": 12,
+      "draft_tail": "xplain, in plain words a",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5544,
+       "reused_tokens": 5538,
+       "read_tokens": 5,
+       "ms": 13.2
+      },
+      "client_s": 0.0399,
+      "t_send": 12565.1698001,
+      "extends_previous": true
+     },
+     {
+      "words": 16,
+      "draft_tail": "nd without jargon, why t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5550,
+       "reused_tokens": 5543,
+       "read_tokens": 6,
+       "ms": 16.3
+      },
+      "client_s": 0.0347,
+      "t_send": 12565.2098827,
+      "extends_previous": true
+     },
+     {
+      "words": 20,
+      "draft_tail": " the server might read t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5554,
+       "reused_tokens": 5549,
+       "read_tokens": 4,
+       "ms": 10.9
+      },
+      "client_s": 0.0365,
+      "t_send": 12565.2447029,
+      "extends_previous": true
+     },
+     {
+      "words": 24,
+      "draft_tail": "the chat ahead while som",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5558,
+       "reused_tokens": 5553,
+       "read_tokens": 4,
+       "ms": 12.6
+      },
+      "client_s": 0.0333,
+      "t_send": 12565.2813026,
+      "extends_previous": true
+     },
+     {
+      "words": 28,
+      "draft_tail": "eone is still typing, wh",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5563,
+       "reused_tokens": 5557,
+       "read_tokens": 5,
+       "ms": 13.8
+      },
+      "client_s": 0.0227,
+      "t_send": 12565.3147372,
+      "extends_previous": true
+     },
+     {
+      "words": 32,
+      "draft_tail": "g, what it saves, what i",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5568,
+       "reused_tokens": 5562,
+       "read_tokens": 5,
+       "ms": 12.2
+      },
+      "client_s": 0.0301,
+      "t_send": 12565.3375593,
+      "extends_previous": true
+     },
+     {
+      "words": 36,
+      "draft_tail": "hat it costs, and when t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5573,
+       "reused_tokens": 5567,
+       "read_tokens": 5,
+       "ms": 12.5
+      },
+      "client_s": 0.0215,
+      "t_send": 12565.3677736,
+      "extends_previous": true
+     }
+    ],
+    "real": {
+     "http": 200,
+     "t_send": 12565.3894772,
+     "client_ttft_s": 0.0617,
+     "client_total_s": 0.1287,
+     "text": "Based on the notes provided, here is an explanation of how the server handles reading",
+     "usage": {
+      "prompt_tokens": 5587,
+      "completion_tokens": 16,
+      "total_tokens": 5603,
+      "prompt_tokens_details": {
+       "cached_tokens": 5572
+      }
+     },
+     "metrics": {
+      "time": 1796137013.8019643,
+      "prompt_tokens": 5587,
+      "reused": 5572,
+      "prompt_ms": 24.2,
+      "ttft_s": 0.05,
+      "decode_tok_s": 178.6,
+      "hit_rate": 0.895,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "all_extend": true
+   },
+   {
+    "case": "d",
+    "rep": 2,
+    "calls": [
+     {
+      "words": 4,
+      "draft_tail": "Could you look at t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5534,
+       "reused_tokens": 0,
+       "read_tokens": 5533,
+       "ms": 1411.2
+      },
+      "client_s": 1.4417,
+      "t_send": 12565.5304705
+     },
+     {
+      "words": 8,
+      "draft_tail": "he pasted notes and expl",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5539,
+       "reused_tokens": 5533,
+       "read_tokens": 5,
+       "ms": 11.4
+      },
+      "client_s": 0.0291,
+      "t_send": 12566.9722956,
+      "extends_previous": true
+     },
+     {
+      "words": 12,
+      "draft_tail": "xplain, in plain words a",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5544,
+       "reused_tokens": 5538,
+       "read_tokens": 5,
+       "ms": 9.8
+      },
+      "client_s": 0.0297,
+      "t_send": 12567.0015229,
+      "extends_previous": true
+     },
+     {
+      "words": 16,
+      "draft_tail": "nd without jargon, why t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5550,
+       "reused_tokens": 5543,
+       "read_tokens": 6,
+       "ms": 13.1
+      },
+      "client_s": 0.0348,
+      "t_send": 12567.0313921,
+      "extends_previous": true
+     },
+     {
+      "words": 20,
+      "draft_tail": " the server might read t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5554,
+       "reused_tokens": 5549,
+       "read_tokens": 4,
+       "ms": 9.1
+      },
+      "client_s": 0.0483,
+      "t_send": 12567.0662882,
+      "extends_previous": true
+     },
+     {
+      "words": 24,
+      "draft_tail": "the chat ahead while som",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5558,
+       "reused_tokens": 5553,
+       "read_tokens": 4,
+       "ms": 10.0
+      },
+      "client_s": 0.0219,
+      "t_send": 12567.1147552,
+      "extends_previous": true
+     },
+     {
+      "words": 28,
+      "draft_tail": "eone is still typing, wh",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5563,
+       "reused_tokens": 5557,
+       "read_tokens": 5,
+       "ms": 11.2
+      },
+      "client_s": 0.0327,
+      "t_send": 12567.1367756,
+      "extends_previous": true
+     },
+     {
+      "words": 32,
+      "draft_tail": "g, what it saves, what i",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5568,
+       "reused_tokens": 5562,
+       "read_tokens": 5,
+       "ms": 9.5
+      },
+      "client_s": 0.0297,
+      "t_send": 12567.1696067,
+      "extends_previous": true
+     },
+     {
+      "words": 36,
+      "draft_tail": "hat it costs, and when t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5573,
+       "reused_tokens": 5567,
+       "read_tokens": 5,
+       "ms": 10.0
+      },
+      "client_s": 0.0318,
+      "t_send": 12567.1994677,
+      "extends_previous": true
+     }
+    ],
+    "real": {
+     "http": 200,
+     "t_send": 12567.2314846,
+     "client_ttft_s": 0.0523,
+     "client_total_s": 0.1458,
+     "text": "Based on the notes provided, here is an explanation of how the server handles reading",
+     "usage": {
+      "prompt_tokens": 5587,
+      "completion_tokens": 16,
+      "total_tokens": 5603,
+      "prompt_tokens_details": {
+       "cached_tokens": 5572
+      }
+     },
+     "metrics": {
+      "time": 1796137015.6434011,
+      "prompt_tokens": 5587,
+      "reused": 5572,
+      "prompt_ms": 17.0,
+      "ttft_s": 0.04,
+      "decode_tok_s": 143.8,
+      "hit_rate": 0.938,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "all_extend": true
+   }
+  ]
+ },
+ "texts": {
+  "counts": {
+   "system_body": 5488,
+   "paste": 5999,
+   "code_paste": 5992
+  },
+  "code_literals": [
+   "</think>",
+   "<|vision_start|>"
+  ]
+ },
+ "finished": "2026-12-01 06:57:04"
+}

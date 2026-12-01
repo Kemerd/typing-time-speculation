@@ -1,0 +1,8 @@
+start: L:\models\basalt-speculative\bin\basalt.exe serve --config L:\models\basalt-spec-decode\results\s1-validation-2026-12-01\server-config.json --python C:\Users\Donny\AppData\Local\Programs\Python\Python310\python.exe
+loaded after 37.2 s
+texts: {'system_body': 5488, 'paste': 5999, 'code_paste': 5992} literals: ['</think>', '<|vision_start|>']
+[d] rep 0: 0+5533/1762.1ms 5533+5/21.8ms 5538+5/20.3ms 5543+6/23.4ms 5549+4/17.7ms 5553+4/18.6ms 5557+5/19.9ms 5562+5/19.6ms 5567+5/19.9ms | real reused=5572 prompt_ms=36.6 all_extend=True
+[d] rep 1: 0+5533/1401.1ms 5533+5/15.2ms 5538+5/13.2ms 5543+6/16.3ms 5549+4/10.9ms 5553+4/12.6ms 5557+5/13.8ms 5562+5/12.2ms 5567+5/12.5ms | real reused=5572 prompt_ms=24.2 all_extend=True
+[d] rep 2: 0+5533/1411.2ms 5533+5/11.4ms 5538+5/9.8ms 5543+6/13.1ms 5549+4/9.1ms 5553+4/10.0ms 5557+5/11.2ms 5562+5/9.5ms 5567+5/10.0ms | real reused=5572 prompt_ms=17.0 all_extend=True
+port 8091 closed
+wrote L:\models\basalt-spec-decode\results\s1-validation-2026-12-01\raw-before-d.json

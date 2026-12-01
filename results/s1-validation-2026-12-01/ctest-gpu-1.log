@@ -1,0 +1,27 @@
+Internal ctest changing into directory: L:/models/basalt-speculative/build
+Test project L:/models/basalt-speculative/build
+    Start 46: prompt_read_test
+1/2 Test #46: prompt_read_test .................   Passed  175.30 sec
+    Start 47: draft_checkpoint_test
+2/2 Test #47: draft_checkpoint_test ............***Failed   70.48 sec
+Traceback (most recent call last):
+  File "L:\models\basalt-speculative\tests\program\draft_checkpoint_test.py", line 101, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "L:\models\basalt-speculative\tests\program\draft_checkpoint_test.py", line 73, in main
+    expect(n2["reused"] == e1, f"the next draft reused {n2['reused']}; expected the last draft's end {e1}")
+  File "L:\models\basalt-speculative\tests\program\prompt_read_test.py", line 47, in expect
+    raise RuntimeError(what)
+RuntimeError: the next draft reused 1658; expected the last draft's end 1649
+
+
+50% tests passed, 1 tests failed out of 2
+
+Label Time Summary:
+gpu    = 245.78 sec*proc (2 tests)
+
+Total Test time (real) = 245.80 sec
+
+The following tests FAILED:
+	 47 - draft_checkpoint_test (Failed)                    gpu
+Errors while running CTest

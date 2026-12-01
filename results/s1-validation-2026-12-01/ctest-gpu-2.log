@@ -1,0 +1,11 @@
+Internal ctest changing into directory: L:/models/basalt-speculative/build
+Test project L:/models/basalt-speculative/build
+    Start 47: draft_checkpoint_test
+1/1 Test #47: draft_checkpoint_test ............   Passed  106.71 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Label Time Summary:
+gpu    = 106.71 sec*proc (1 test)
+
+Total Test time (real) = 106.72 sec

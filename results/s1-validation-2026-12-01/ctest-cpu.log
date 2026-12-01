@@ -1,0 +1,2800 @@
+Internal ctest changing into directory: L:/models/basalt-speculative/build
+Test project L:/models/basalt-speculative/build
+        Start 253: pool_native_test
+        Start 251: pool_stress
+        Start 241: native_expert_parity_q8k_quant
+        Start 194: bf16_bits_test
+        Start 223: iq1s_parity_cpu
+        Start   9: qsa_two_pass_test
+        Start 250: mxfp8_cpu_rows_test
+        Start  62: community_row_fix_test
+  1/103 Test  #62: community_row_fix_test ...............   Passed    2.73 sec
+        Start  25: conversation_store_test
+  2/103 Test #250: mxfp8_cpu_rows_test ..................   Passed    2.87 sec
+        Start 137: platform_memory_test
+  3/103 Test   #9: qsa_two_pass_test ....................   Passed    3.63 sec
+        Start 177: loader_test
+  4/103 Test #137: platform_memory_test .................   Passed    1.13 sec
+        Start 247: ple_bf16_parity
+  5/103 Test #177: loader_test ..........................   Passed    0.84 sec
+        Start 254: iq_avx2_test
+  6/103 Test  #25: conversation_store_test ..............   Passed    1.83 sec
+        Start 242: native_expert_parity_mxfp4
+  7/103 Test #247: ple_bf16_parity ......................   Passed    0.81 sec
+        Start 257: direct_file_async_test
+  8/103 Test #257: direct_file_async_test ...............   Passed    0.39 sec
+        Start 146: platform_exec_interrupt_test
+  9/103 Test #242: native_expert_parity_mxfp4 ...........   Passed    0.66 sec
+        Start 143: platform_process_pipe_test
+ 10/103 Test #254: iq_avx2_test .........................   Passed    0.79 sec
+        Start 252: pool_shared_test
+ 11/103 Test #252: pool_shared_test .....................   Passed    0.24 sec
+        Start 249: nvfp4_cpu_rows_test
+ 12/103 Test #143: platform_process_pipe_test ...........   Passed    0.31 sec
+        Start  64: iq_parity_fixtures
+ 13/103 Test #146: platform_exec_interrupt_test .........   Passed    0.39 sec
+        Start  19: conversation_cache_test
+ 14/103 Test  #64: iq_parity_fixtures ...................   Passed    0.12 sec
+        Start  24: conversation_validation_test
+ 15/103 Test  #19: conversation_cache_test ..............   Passed    0.07 sec
+        Start 161: chunk_plan_test
+ 16/103 Test #249: nvfp4_cpu_rows_test ..................   Passed    0.20 sec
+        Start 155: gpu_select_test
+ 17/103 Test  #24: conversation_validation_test .........   Passed    0.08 sec
+        Start  13: file_expert_source_test
+ 18/103 Test #155: gpu_select_test ......................   Passed    0.06 sec
+        Start  63: protocol_test
+ 19/103 Test #161: chunk_plan_test ......................   Passed    0.08 sec
+        Start 151: file_reads_test
+ 20/103 Test  #13: file_expert_source_test ..............   Passed    0.05 sec
+        Start  28: model_file_test
+ 21/103 Test #151: file_reads_test ......................   Passed    0.05 sec
+        Start 236: native_expert_parity_cpu_q6_K_q8_0
+ 22/103 Test  #63: protocol_test ........................   Passed    0.06 sec
+        Start 195: route_lossy_test
+ 23/103 Test  #28: model_file_test ......................   Passed    0.04 sec
+        Start 172: grammar_schema_test
+ 24/103 Test #195: route_lossy_test .....................   Passed    0.03 sec
+ 25/103 Test #236: native_expert_parity_cpu_q6_K_q8_0 ...   Passed    0.04 sec
+        Start 165: reply_rows_test
+        Start 238: native_expert_parity_cpu_q3_K_q8_0
+ 26/103 Test #172: grammar_schema_test ..................   Passed    0.04 sec
+        Start 237: native_expert_parity_cpu_q2_K_q8_0
+ 27/103 Test #165: reply_rows_test ......................   Passed    0.03 sec
+        Start 184: ple_reader_ram_test
+ 28/103 Test #238: native_expert_parity_cpu_q3_K_q8_0 ...   Passed    0.03 sec
+        Start 248: ple_q5_1_parity
+ 29/103 Test #237: native_expert_parity_cpu_q2_K_q8_0 ...   Passed    0.03 sec
+        Start  41: video_test
+ 30/103 Test #184: ple_reader_ram_test ..................   Passed    0.03 sec
+        Start  40: ffmpeg_load_test
+ 31/103 Test #248: ple_q5_1_parity ......................   Passed    0.03 sec
+        Start   3: gguf_split_test
+ 32/103 Test #223: iq1s_parity_cpu ......................   Passed    5.92 sec
+        Start 148: engine_session_test
+ 33/103 Test  #41: video_test ...........................   Passed    0.03 sec
+        Start 175: grammar_llama_accept_test
+ 34/103 Test  #40: ffmpeg_load_test .....................   Passed    0.03 sec
+        Start 138: path_utf8_test
+ 35/103 Test   #3: gguf_split_test ......................   Passed    0.03 sec
+        Start 216: nvfp4_format_test
+ 36/103 Test #148: engine_session_test ..................   Passed    0.02 sec
+        Start 255: iq1_avx2_test
+ 37/103 Test #138: path_utf8_test .......................   Passed    0.02 sec
+        Start 163: image_loan_test
+ 38/103 Test #175: grammar_llama_accept_test ............   Passed    0.02 sec
+        Start 188: controller_test
+ 39/103 Test #255: iq1_avx2_test ........................   Passed    0.01 sec
+        Start 189: draft_policy_test
+ 40/103 Test #216: nvfp4_format_test ....................   Passed    0.02 sec
+ 41/103 Test #163: image_loan_test ......................   Passed    0.01 sec
+        Start   4: adapter_registry_test
+        Start  10: logit_bias_test
+ 42/103 Test #188: controller_test ......................   Passed    0.01 sec
+        Start 164: loan_moves_test
+ 43/103 Test #189: draft_policy_test ....................   Passed    0.01 sec
+        Start 183: shipped_profiles_test
+ 44/103 Test   #4: adapter_registry_test ................   Passed    0.01 sec
+        Start 145: platform_file_write_test
+ 45/103 Test  #10: logit_bias_test ......................   Passed    0.01 sec
+        Start  17: layout_check_test
+ 46/103 Test #164: loan_moves_test ......................   Passed    0.01 sec
+        Start 140: platform_cpu_test
+ 47/103 Test #183: shipped_profiles_test ................   Passed    0.01 sec
+        Start 176: grammar_llama_schema_test
+ 48/103 Test #145: platform_file_write_test .............   Passed    0.01 sec
+ 49/103 Test  #17: layout_check_test ....................   Passed    0.01 sec
+        Start 141: platform_compiler_test
+        Start 169: auto_plan_test
+ 50/103 Test #140: platform_cpu_test ....................   Passed    0.01 sec
+        Start 168: protocol_lines_test
+ 51/103 Test #141: platform_compiler_test ...............   Passed    0.01 sec
+        Start  16: expert_profile_save_test
+ 52/103 Test #176: grammar_llama_schema_test ............   Passed    0.02 sec
+ 53/103 Test #169: auto_plan_test .......................   Passed    0.01 sec
+        Start 157: quality_suite_test
+        Start 179: load_progress_two_starts_test
+ 54/103 Test #168: protocol_lines_test ..................   Passed    0.01 sec
+        Start 170: grammar_test
+ 55/103 Test  #16: expert_profile_save_test .............   Passed    0.01 sec
+ 56/103 Test #157: quality_suite_test ...................   Passed    0.01 sec
+        Start 166: console_stats_test
+        Start  60: community_row_test
+ 57/103 Test #179: load_progress_two_starts_test ........   Passed    0.02 sec
+        Start  18: expert_layout_test
+ 58/103 Test #166: console_stats_test ...................   Passed    0.01 sec
+ 59/103 Test #170: grammar_test .........................   Passed    0.02 sec
+        Start 171: grammar_guard_test
+        Start 142: platform_region_test
+ 60/103 Test  #60: community_row_test ...................   Passed    0.01 sec
+        Start 160: gpu_check_test
+ 61/103 Test  #18: expert_layout_test ...................   Passed    0.01 sec
+        Start 156: ppl_gate_test
+ 62/103 Test #171: grammar_guard_test ...................   Passed    0.01 sec
+        Start 144: platform_system_test
+ 63/103 Test #142: platform_region_test .................   Passed    0.01 sec
+        Start  21: conversation_memory_test
+ 64/103 Test #160: gpu_check_test .......................   Passed    0.01 sec
+ 65/103 Test #156: ppl_gate_test ........................   Passed    0.01 sec
+        Start 167: logprobs_test
+        Start  42: mrope_positions_test
+ 66/103 Test #144: platform_system_test .................   Passed    0.01 sec
+        Start 182: kv_pool_test
+ 67/103 Test  #21: conversation_memory_test .............   Passed    0.01 sec
+        Start   1: qwen4exp_kv_batch_test
+ 68/103 Test  #42: mrope_positions_test .................   Passed    0.01 sec
+ 69/103 Test #167: logprobs_test ........................   Passed    0.01 sec
+        Start 149: log_test
+        Start 158: multi_gpu_test
+ 70/103 Test #182: kv_pool_test .........................   Passed    0.01 sec
+        Start 174: grammar_llama_state_test
+ 71/103 Test   #1: qwen4exp_kv_batch_test ...............   Passed    0.01 sec
+        Start 154: probe_report_test
+ 72/103 Test #149: log_test .............................   Passed    0.01 sec
+ 73/103 Test #158: multi_gpu_test .......................   Passed    0.01 sec
+        Start 139: mapped_file_test
+        Start   5: batch_window_test
+ 74/103 Test #174: grammar_llama_state_test .............   Passed    0.01 sec
+        Start 206: prefill_pinned_copy_test
+ 75/103 Test #154: probe_report_test ....................   Passed    0.01 sec
+        Start   2: gguf_reader_test
+ 76/103 Test   #5: batch_window_test ....................   Passed    0.01 sec
+        Start 193: batch_plan_test
+ 77/103 Test #206: prefill_pinned_copy_test .............   Passed    0.01 sec
+ 78/103 Test #139: mapped_file_test .....................   Passed    0.02 sec
+        Start 147: load_summary_test
+        Start 159: stage_tuner_test
+ 79/103 Test   #2: gguf_reader_test .....................   Passed    0.01 sec
+ 80/103 Test #193: batch_plan_test ......................   Passed    0.01 sec
+        Start  37: vision_resize_test
+        Start 256: iq_avx512_test
+ 81/103 Test #147: load_summary_test ....................   Passed    0.01 sec
+        Start 191: prefix_anchor_test
+ 82/103 Test #159: stage_tuner_test .....................   Passed    0.01 sec
+        Start  35: tokenizer_test
+ 83/103 Test  #37: vision_resize_test ...................   Passed    0.01 sec
+ 84/103 Test #256: iq_avx512_test .......................   Passed    0.01 sec
+        Start 153: exact_slots_test
+        Start  36: vision_preprocess_test
+ 85/103 Test #191: prefix_anchor_test ...................   Passed    0.01 sec
+        Start 178: load_progress_test
+ 86/103 Test  #35: tokenizer_test .......................   Passed    0.01 sec
+ 87/103 Test #153: exact_slots_test .....................   Passed    0.01 sec
+        Start  20: resident_pack_room_test
+        Start   8: peer_take_test
+ 88/103 Test  #36: vision_preprocess_test ...............   Passed    0.01 sec
+        Start 150: tier_policy_test
+ 89/103 Test #178: load_progress_test ...................   Passed    0.01 sec
+        Start 162: probe_derive_test
+ 90/103 Test  #20: resident_pack_room_test ..............   Passed    0.01 sec
+ 91/103 Test   #8: peer_take_test .......................   Passed    0.01 sec
+        Start 173: grammar_llama_parser_test
+        Start 187: suffix_drafter_test
+ 92/103 Test #150: tier_policy_test .....................   Passed    0.01 sec
+        Start 192: prompt_parts_test
+ 93/103 Test #162: probe_derive_test ....................   Passed    0.01 sec
+ 94/103 Test #173: grammar_llama_parser_test ............   Passed    0.01 sec
+        Start 190: conv_cache_test
+        Start  66: convert_tests
+ 95/103 Test #187: suffix_drafter_test ..................   Passed    0.01 sec
+        Start  67: migration_tests
+ 96/103 Test #192: prompt_parts_test ....................   Passed    0.01 sec
+ 97/103 Test #190: conv_cache_test ......................   Passed    0.01 sec
+ 98/103 Test  #67: migration_tests ......................***Failed    0.26 sec
+  tokenizer/vocab.json                             0.000 GiB
+  dense                                            0.000 GiB
+  dense.index                                      0.000 GiB
+  mtp/dense                                        0.000 GiB
+  mtp/dense.index                                  0.000 GiB
+  vision/mmproj                                    0.000 GiB
+  hc8                                              0.000 GiB
+.done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpf7hddqkx\new.basalt
+  mtp/dense                                        0.000 GiB
+  mtp/dense.index                                  0.000 GiB
+  hc8                                              0.000 GiB
+.done: 4 sections, 0.008 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpik9l_stn\mtp_only_v2.basalt
+  dense                                            0.000 GiB
+  dense.index                                      0.000 GiB
+.done: 3 sections, 0.006 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpyu6r04gy\no_hc_v2.basalt
+  tokenizer/vocab.json                             0.000 GiB
+  gguf                                             0.000 GiB
+.done: 3 sections, 0.006 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpv16l9g1b\no_dense_v2.basalt
+  tokenizer/vocab.json                             0.000 GiB
+  dense                                            0.000 GiB
+  dense.index                                      0.000 GiB
+  mtp/dense                                        0.000 GiB
+  mtp/dense.index                                  0.000 GiB
+  vision/mmproj                                    0.000 GiB
+  hc8                                              0.000 GiB
+.E
+======================================================================
+ERROR: test_config_v1_to_v2 (unittest.loader._FailedTest.test_config_v1_to_v2)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_config_v1_to_v2
+Traceback (most recent call last):
+  File "C:\Users\Donny\AppData\Local\Programs\Python\Python311\Lib\unittest\loader.py", line 419, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Donny\AppData\Local\Programs\Python\Python311\Lib\unittest\loader.py", line 362, in _get_module_from_name
+    __import__(name)
+  File "L:\models\basalt-speculative\tools\migrations\test_config_v1_to_v2.py", line 14, in <module>
+    from serve.config import ENTRY_OPTIONS, MODEL_OPTIONS, build_parser, load_config_file  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "L:\models\basalt-speculative\serve\config.py", line 14, in <module>
+    from serve.engine.vision import VIDEO_MAX_TOKENS, VISION_MODES, VISION_USAGE, vision_mode
+  File "L:\models\basalt-speculative\serve\engine\vision.py", line 19, in <module>
+    from serve.engine.process import frame_pipes
+  File "L:\models\basalt-speculative\serve\engine\process.py", line 54, in <module>
+    from serve.api.grammar import GPROMPT_KEY, REQUEST_KEY as GRAMMAR_KEY, engine_key as grammar_key, gprompt_key
+  File "L:\models\basalt-speculative\serve\api\grammar.py", line 12, in <module>
+    from serve.frontend import tool_choice_of
+  File "L:\models\basalt-speculative\serve\frontend.py", line 19, in <module>
+    import jinja2
+ModuleNotFoundError: No module named 'jinja2'
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.103s
+
+FAILED (errors=1)
+done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmp3r9mo4bi\new.basalt
+
+ 99/103 Test #194: bf16_bits_test .......................   Passed    8.87 sec
+100/103 Test #241: native_expert_parity_q8k_quant .......   Passed   11.04 sec
+101/103 Test #251: pool_stress ..........................   Passed   20.13 sec
+102/103 Test  #66: convert_tests ........................***Failed   25.85 sec
+...............L:\models\basalt-speculative\tools\convert\checkpoint.py:562: RuntimeWarning: overflow encountered in exp2
+  return E4M3[codes] * np.repeat(np.exp2(scales.astype(np.float32) - np.float32(127.0)), 32, axis=1)
+..................reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         3 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB        52 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB       115 MB/s
+  engram                                           0.000 GiB       inf MB/s
+  meta                                             0.000 GiB         4 MB/s
+done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpdr_zn4v9\base.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         3 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB        51 MB/s
+  experts.layout                                   0.000 GiB       inf MB/s
+  gguf                                             0.000 GiB        58 MB/s
+  engram                                           0.000 GiB       inf MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpdr_zn4v9\swapped.basalt
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+.reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         3 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB       105 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB       112 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB       inf MB/s
+done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpejkziss4\base.basalt
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  layer 0 experts written
+  layer 1 experts written
+  experts                                          0.000 GiB         0 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  Engram rows vs BASE's: 0.0801 relative RMS
+  layer 1 Engram table written (6 rows)
+  engram                                           0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB       117 MB/s
+  meta                                             0.000 GiB         6 MB/s
+done: 6 sections, 0.012 GiB, 0.3 s -> C:\Users\Donny\AppData\Local\Temp\tmpejkziss4\ref_same_shard.basalt
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  layer 0 experts written
+  layer 1 experts written
+  experts                                          0.000 GiB         0 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  Engram rows vs BASE's: 0.0801 relative RMS
+  layer 1 Engram table written (6 rows)
+  engram                                           0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        56 MB/s
+  meta                                             0.000 GiB         6 MB/s
+done: 6 sections, 0.012 GiB, 0.4 s -> C:\Users\Donny\AppData\Local\Temp\tmpejkziss4\cross_shard.basalt
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  layer 0 experts written
+  layer 1 experts written
+  experts                                          0.000 GiB         0 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  Engram rows vs BASE's: 0.0801 relative RMS
+  layer 1 Engram table written (6 rows)
+  engram                                           0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        38 MB/s
+  meta                                             0.000 GiB         6 MB/s
+.done: 6 sections, 0.012 GiB, 0.4 s -> C:\Users\Donny\AppData\Local\Temp\tmpejkziss4\cross_shard_stream.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB        50 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        58 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpi45iqfh8\base.basalt
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  layer 0 experts written
+  layer 1 experts written
+  experts                                          0.000 GiB         0 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  Engram rows vs BASE's: 0.0801 relative RMS
+  layer 1 Engram table written (6 rows)
+  engram                                           0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB       116 MB/s
+  meta                                             0.000 GiB         6 MB/s
+.done: 6 sections, 0.012 GiB, 0.4 s -> C:\Users\Donny\AppData\Local\Temp\tmpi45iqfh8\nv.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB        52 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        56 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpcalg202t\base.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         3 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB        49 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        56 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpcalg202t\base_mxfp4.basalt
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  layer 0 experts written
+  layer 1 experts written
+  experts                                          0.000 GiB         0 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  Engram rows vs BASE's: 0.0000 relative RMS
+  layer 1 Engram table written (6 rows)
+  engram                                           0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        57 MB/s
+  meta                                             0.000 GiB         6 MB/s
+.done: 6 sections, 0.012 GiB, 0.4 s -> C:\Users\Donny\AppData\Local\Temp\tmpcalg202t\nv_from_mxfp4.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         1 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB        51 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        58 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         4 MB/s
+.done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpe8lu6riq\base.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         3 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB        50 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        57 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmp66uinyj7\base.basalt
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  layer 0 experts written
+  layer 1 experts written
+  experts                                          0.000 GiB         0 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+.reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB        51 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        28 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         4 MB/s
+done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpd9tpzed9\base.basalt
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  layer 0 experts written
+  layer 1 experts written
+  experts                                          0.000 GiB         0 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  Engram rows vs BASE's: 0.0801 relative RMS
+  layer 1 Engram table written (6 rows)
+  engram                                           0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        57 MB/s
+  meta                                             0.000 GiB         6 MB/s
+.F.......done: 6 sections, 0.012 GiB, 0.4 s -> C:\Users\Donny\AppData\Local\Temp\tmpd9tpzed9\nv2.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.003 GiB       327 MB/s
+  dense.index                                      0.000 GiB       inf MB/s
+  experts                                          0.004 GiB       348 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.003 GiB       330 MB/s
+  mtp/dense                                        0.002 GiB       599 MB/s
+  mtp/dense.index                                  0.000 GiB       inf MB/s
+  mtp/experts                                      0.002 GiB       428 MB/s
+  mtp/experts.layout                               0.000 GiB       inf MB/s
+  meta                                             0.000 GiB        13 MB/s
+.......EEEE......F...E.done: 11 sections, 0.027 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\basalt-glm5next-nvfp4-1r9jm3_b\base.basalt
+reading the source GGUFs ...
+note: pack_vision.py (vision_sections) not found; only vision/mmproj is written
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         1 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         0 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        19 MB/s
+  hc8                                              0.000 GiB         2 MB/s
+  vision/mmproj                                    0.000 GiB         4 MB/s
+  meta                                             0.000 GiB         6 MB/s
+..done: 13 sections, 0.025 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmp51gj_76n\out.basalt
+reading the source GGUFs ...
+note: pack_vision.py (vision_sections) not found; only vision/mmproj is written
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         1 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        19 MB/s
+  hc8                                              0.000 GiB         3 MB/s
+  vision/mmproj                                    0.000 GiB         2 MB/s
+  meta                                             0.000 GiB         6 MB/s
+...done: 13 sections, 0.025 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmpss6dd2me\out.basalt
+reading the source GGUFs ...
+note: pack_vision.py (vision_sections) not found; only vision/mmproj is written
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         1 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        19 MB/s
+  hc8                                              0.000 GiB         4 MB/s
+  vision/mmproj                                    0.000 GiB         4 MB/s
+  meta                                             0.000 GiB         6 MB/s
+.done: 13 sections, 0.025 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmpyubadfsq\out.basalt
+reading the source GGUFs ...
+note: pack_vision.py (vision_sections) not found; only vision/mmproj is written
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         6 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB         8 MB/s
+  hc8                                              0.000 GiB         0 MB/s
+  vision/mmproj                                    0.000 GiB         4 MB/s
+  meta                                             0.000 GiB       inf MB/s
+.done: 13 sections, 0.025 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmptdu8md1z\out.basalt
+reading the source GGUFs ...
+note: pack_vision.py (vision_sections) not found; only vision/mmproj is written
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         1 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        12 MB/s
+  hc8                                              0.000 GiB         4 MB/s
+  vision/mmproj                                    0.000 GiB         4 MB/s
+  meta                                             0.000 GiB         6 MB/s
+.done: 13 sections, 0.025 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmpjdpmyysm\out.basalt
+reading the source GGUFs ...
+note: pack_vision.py (vision_sections) not found; only vision/mmproj is written
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         0 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        13 MB/s
+  hc8                                              0.000 GiB         4 MB/s
+  vision/mmproj                                    0.000 GiB         4 MB/s
+  meta                                             0.000 GiB         6 MB/s
+..done: 13 sections, 0.025 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmp43j_8p_c\out.basalt
+reading the source GGUFs ...
+note: pack_vision.py (vision_sections) not found; only vision/mmproj is written
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         9 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB         8 MB/s
+  hc8                                              0.000 GiB         0 MB/s
+  vision/mmproj                                    0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         5 MB/s
+.done: 13 sections, 0.025 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmp03nw6y6g\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         1 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        16 MB/s
+  hc8                                              0.000 GiB         2 MB/s
+  meta                                             0.000 GiB         6 MB/s
+done: 12 sections, 0.023 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmp39oifx0o\out.basalt
+reading the source GGUFs ...
+note: pack_vision.py (vision_sections) not found; only vision/mmproj is written
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         1 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        16 MB/s
+  hc8                                              0.000 GiB         3 MB/s
+  vision/mmproj                                    0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         6 MB/s
+.done: 13 sections, 0.025 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmp39oifx0o\out.basalt
+reading the source GGUFs ...
+note: pack_vision.py (vision_sections) not found; only vision/mmproj is written
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+.reading the source GGUFs ...
+note: pack_vision.py (vision_sections) not found; only vision/mmproj is written
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         0 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        19 MB/s
+  hc8                                              0.000 GiB         4 MB/s
+  vision/mmproj                                    0.000 GiB         4 MB/s
+  meta                                             0.000 GiB         6 MB/s
+.done: 13 sections, 0.025 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmpatp1csx4\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         1 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        18 MB/s
+  hc8                                              0.000 GiB         2 MB/s
+  vision/mmproj                                    0.000 GiB         4 MB/s
+note: vision section vision/mmproj already written, skipped
+  vision/text_vocab                                0.000 GiB         0 MB/s
+  meta                                             0.000 GiB         6 MB/s
+done: 14 sections, 0.027 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmpcdkehdss\base.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         6 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB         6 MB/s
+  vision/mmproj                                    0.000 GiB         4 MB/s
+  vision/text_vocab                                0.000 GiB         0 MB/s
+  hc8                                              0.000 GiB         0 MB/s
+  meta                                             0.000 GiB        10 MB/s
+.done: 14 sections, 0.027 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmpcdkehdss\new.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         1 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         1 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        12 MB/s
+  hc8                                              0.000 GiB         4 MB/s
+  vision/mmproj                                    0.000 GiB         4 MB/s
+note: vision section vision/mmproj already written, skipped
+  vision/text_vocab                                0.000 GiB         0 MB/s
+  meta                                             0.000 GiB         6 MB/s
+done: 14 sections, 0.027 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmp77oehfht\base.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         6 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB         6 MB/s
+  vision/mmproj                                    0.000 GiB         4 MB/s
+  vision/text_vocab                                0.000 GiB         0 MB/s
+  hc8                                              0.000 GiB         0 MB/s
+  meta                                             0.000 GiB         5 MB/s
+..done: 14 sections, 0.027 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmp77oehfht\new.basalt
+reading the source GGUFs ...
+note: pack_vision.py (vision_sections) not found; only vision/mmproj is written
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         1 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         1 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB         9 MB/s
+  hc8                                              0.000 GiB         3 MB/s
+  vision/mmproj                                    0.000 GiB         2 MB/s
+  meta                                             0.000 GiB         2 MB/s
+done: 13 sections, 0.025 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmpa2okg3ou\out.basalt
+reading the source GGUFs ...
+note: pack_vision.py (vision_sections) not found; only vision/mmproj is written
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         1 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         1 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        19 MB/s
+  hc8                                              0.000 GiB         4 MB/s
+  vision/mmproj                                    0.000 GiB         2 MB/s
+  meta                                             0.000 GiB         6 MB/s
+done: 13 sections, 0.025 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmpa2okg3ou\with-tpl.basalt
+C:\Users\Donny\AppData\Local\Temp\tmpa2okg3ou\with-tpl.basalt: 13 sections, 27269472 bytes; source 1 GGUFs, 16 tensors
+sections:
+  tokenizer/chat_template.jinja          2097152                7  sha256 ok
+  tokenizer/merges.txt              4194304                4  sha256 ok
+  tokenizer/token_type.json          6291456                3  sha256 ok
+  tokenizer/tokenizer.json          8388608                2  sha256 ok
+  tokenizer/vocab.json             10485760               48  sha256 ok
+  dense                            12582912             4992  sha256 ok
+  dense.index                      14680064              635  sha256 ok
+  experts                          16777216              576  sha256 ok
+  experts.layout                   18874368              101  sha256 ok
+  gguf                             20971520            40996  sha256 ok
+  hc8                              23068672             3840  sha256 ok
+  vision/mmproj                    25165824             4321  sha256 ok
+  meta                             27262976             6496  sha256 ok
+tensors: 16 checked, 0 differ, 0 copied from --sections-from
+by section:
+  dense (bf16/f32 pool)            8 tensors      0.000 GiB
+  experts                          6 tensors      0.000 GiB
+  gguf (F32)                       9 tensors      0.000 GiB
+  gguf (Q2_0)                      1 tensors      0.000 GiB
+  source: 16 tensors, 0.000 GiB; located 16 (float tensors are in the dense pool and in gguf)
+verify: OK in 0 s
+reading the source GGUFs ...
+note: pack_vision.py (vision_sections) not found; only vision/mmproj is written
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        11 MB/s
+  hc8                                              0.000 GiB         0 MB/s
+  vision/mmproj                                    0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         5 MB/s
+done: 13 sections, 0.025 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmpa2okg3ou\v7.basalt
+C:\Users\Donny\AppData\Local\Temp\tmpa2okg3ou\v7.basalt: 13 sections, 27268171 bytes; source 2 GGUFs, 10 tensors
+sections:
+  tokenizer/chat_template.jinja          2097152                7  sha256 ok
+  tokenizer/merges.txt              4194304                4  sha256 ok
+  tokenizer/token_type.json          6291456                3  sha256 ok
+  tokenizer/tokenizer.json          8388608                2  sha256 ok
+  tokenizer/vocab.json             10485760               48  sha256 ok
+  dense                            12582912              320  sha256 ok
+  dense.index                      14680064              241  sha256 ok
+  experts                          16777216             6448  sha256 ok
+  experts.layout                   18874368              121  sha256 ok
+  gguf                             20971520            12416  sha256 ok
+  hc8                              23068672               16  sha256 ok
+  vision/mmproj                    25165824             4321  sha256 ok
+  meta                             27262976             5195  sha256 ok
+tensors: 10 checked, 0 differ, 0 copied from --sections-from
+by section:
+  dense (bf16/f32 pool)            3 tensors      0.000 GiB
+  experts                          6 tensors      0.000 GiB
+  gguf (F32)                       4 tensors      0.000 GiB
+  source: 10 tensors, 0.000 GiB; located 10 (float tensors are in the dense pool and in gguf)
+verify: OK in 0 s
+C:\Users\Donny\AppData\Local\Temp\tmpa2okg3ou\bad_v7.basalt: 13 sections, 27268171 bytes; source 2 GGUFs, 10 tensors
+sections:
+  tokenizer/chat_template.jinja          2097152                7  sha256 ok
+  tokenizer/merges.txt              4194304                4  sha256 ok
+  tokenizer/token_type.json          6291456                3  sha256 ok
+  tokenizer/tokenizer.json          8388608                2  sha256 ok
+  tokenizer/vocab.json             10485760               48  sha256 ok
+  dense                            12582912              320  sha256 ok
+  dense.index                      14680064              241  sha256 ok
+  experts                          16777216             6448  sha256 ok
+  experts.layout                   18874368              121  sha256 ok
+  gguf                             20971520            12416  sha256 ok
+  hc8                              23068672               16  sha256 ok
+  vision/mmproj                    25165824             4321  sha256 ok
+  meta                             27262976             5195  sha256 ok
+  FAIL experts layer 1: layout 13/13/8/840 does not match the source tensors
+.tensors: 10 checked, 0 differ, 0 copied from --sections-from
+by section:
+  dense (bf16/f32 pool)            3 tensors      0.000 GiB
+  experts                          6 tensors      0.000 GiB
+  gguf (F32)                       4 tensors      0.000 GiB
+  source: 10 tensors, 0.000 GiB; located 10 (float tensors are in the dense pool and in gguf)
+verify: 1 problems in 0 s
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         1 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        19 MB/s
+  hc8                                              0.000 GiB         4 MB/s
+  vision/mmproj                                    0.000 GiB         4 MB/s
+  vision/a                                         0.000 GiB         0 MB/s
+  vision/b                                         0.000 GiB         0 MB/s
+  meta                                             0.000 GiB         6 MB/s
+.done: 15 sections, 0.029 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmp6xqw36kt\out.basalt
+reading the source GGUFs ...
+note: pack_vision.py (vision_sections) not found; only vision/mmproj is written
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         4 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         1 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        15 MB/s
+  hc8                                              0.000 GiB         2 MB/s
+  vision/mmproj                                    0.000 GiB         2 MB/s
+  meta                                             0.000 GiB         6 MB/s
+...done: 13 sections, 0.025 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmpmkue0x1w\out.basalt
+reading the source GGUFs ...
+note: pack_vision.py (vision_sections) not found; only vision/mmproj is written
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         1 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB         7 MB/s
+  mtp/dense                                        0.000 GiB         1 MB/s
+  mtp/dense.index                                  0.000 GiB         0 MB/s
+  mtp/experts                                      0.000 GiB         0 MB/s
+  mtp/draft_vocab                                  0.000 GiB         0 MB/s
+  hc8                                              0.000 GiB         2 MB/s
+  vision/mmproj                                    0.000 GiB         4 MB/s
+  meta                                             0.000 GiB         6 MB/s
+done: 17 sections, 0.033 GiB, 0.3 s -> C:\Users\Donny\AppData\Local\Temp\tmpiya67mjn\out.basalt
+reading the source GGUFs ...
+note: pack_vision.py (vision_sections) not found; only vision/mmproj is written
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         3 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         0 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        15 MB/s
+  mtp/dense                                        0.000 GiB         1 MB/s
+  mtp/dense.index                                  0.000 GiB         0 MB/s
+  mtp/experts                                      0.000 GiB         0 MB/s
+  mtp/draft_vocab                                  0.000 GiB         0 MB/s
+  hc8                                              0.000 GiB         4 MB/s
+  vision/mmproj                                    0.000 GiB         4 MB/s
+  meta                                             0.000 GiB         6 MB/s
+done: 17 sections, 0.033 GiB, 0.3 s -> C:\Users\Donny\AppData\Local\Temp\tmpiya67mjn\mtp-verify.basalt
+C:\Users\Donny\AppData\Local\Temp\tmpiya67mjn\mtp-verify.basalt: 17 sections, 35658220 bytes; source 1 GGUFs, 16 tensors
+sections:
+  tokenizer/chat_template.jinja          2097152                7  sha256 ok
+  tokenizer/merges.txt              4194304                4  sha256 ok
+  tokenizer/token_type.json          6291456                3  sha256 ok
+  tokenizer/tokenizer.json          8388608                2  sha256 ok
+  tokenizer/vocab.json             10485760               48  sha256 ok
+  dense                            12582912             4992  sha256 ok
+  dense.index                      14680064              635  sha256 ok
+  experts                          16777216              576  sha256 ok
+  experts.layout                   18874368              101  sha256 ok
+  gguf                             20971520            40996  sha256 ok
+  mtp/dense                        23068672             1280  sha256 ok
+  mtp/dense.index                  25165824              123  sha256 ok
+  mtp/experts                      27262976             6912  sha256 ok
+  mtp/draft_vocab                  29360128               12  sha256 ok
+  hc8                              31457280             3840  sha256 ok
+  vision/mmproj                    33554432             4321  sha256 ok
+  meta                             35651584             6636  sha256 ok
+tensors: 16 checked, 0 differ, 0 copied from --sections-from
+by section:
+  dense (bf16/f32 pool)            8 tensors      0.000 GiB
+  experts                          6 tensors      0.000 GiB
+  gguf (F32)                       9 tensors      0.000 GiB
+  gguf (Q2_0)                      1 tensors      0.000 GiB
+  source: 16 tensors, 0.000 GiB; located 16 (float tensors are in the dense pool and in gguf)
+verify: OK in 0 s
+reading the source GGUFs ...
+..reading the source GGUFs ...
+note: pack_vision.py (vision_sections) not found; only vision/mmproj is written
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         4 MB/s
+  dense.index                                      0.000 GiB       inf MB/s
+  experts                                          0.000 GiB         1 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        19 MB/s
+  mtp/dense                                        0.000 GiB         0 MB/s
+  mtp/dense.index                                  0.000 GiB         0 MB/s
+  mtp/experts                                      0.000 GiB         0 MB/s
+  hc8                                              0.000 GiB         4 MB/s
+  vision/mmproj                                    0.000 GiB         4 MB/s
+  meta                                             0.000 GiB       inf MB/s
+done: 16 sections, 0.031 GiB, 0.3 s -> C:\Users\Donny\AppData\Local\Temp\tmpa60yqsfu\out.basalt
+reading the source GGUFs ...
+note: pack_vision.py (vision_sections) not found; only vision/mmproj is written
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         1 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        38 MB/s
+..........  dense                                            0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         0 MB/s
+  meta                                             0.000 GiB         1 MB/s
+.done: 4 sections, 1 tensors to Q6_K, 0.008 GiB, max BF16-to-Q8_0 distance 0.000 steps -> C:\Users\Donny\AppData\Local\Temp\tmp794ne8v0\out.basalt
+  dense                                            0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB         0 MB/s
+  engram                                           0.000 GiB         0 MB/s
+  meta                                             0.000 GiB         1 MB/s
+.............done: 4 sections, 1 tensors to Q6_K, 0.008 GiB, max BF16-to-Q8_0 distance 0.000 steps -> C:\Users\Donny\AppData\Local\Temp\tmp505z6jyx\out.basalt
+C:\Users\Donny\AppData\Local\Temp\tmpp_bimmoi\pack.basalt: 8 sections, 14680190 bytes; source 1 GGUFs, 2 tensors
+sections:
+  dense                             2097152             4096  sha256 ok
+  dense.index                       4194304              177  sha256 ok
+  tokenizer/vocab.json              6291456                2  sha256 ok
+  tokenizer/merges.txt              8388608                0  sha256 ok
+  tokenizer/token_type.json          8388608                2  sha256 ok
+  tokenizer/tokenizer.json         10485760                2  sha256 ok
+  tokenizer/chat_template.jinja         12582912                3  sha256 ok
+  meta                             14680064              126  sha256 ok
+tensors: 2 checked, 0 differ, 0 copied from --sections-from
+by section:
+  dense (bf16/f32 pool)            2 tensors      0.000 GiB
+  source: 2 tensors, 0.000 GiB; located 2 (float tensors are in the dense pool and in gguf)
+verify: OK in 0 s
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        23 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  dspark/gguf                                      0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+.done: 9 sections, 0.018 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmp09obp7xh\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         2 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        11 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  dspark/gguf                                      0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 9 sections, 0.018 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmp2q8yu8r1\whole.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB       inf MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        12 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+.done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmp2q8yu8r1\out.basalt
+done: C:\Users\Donny\AppData\Local\Temp\tmp2q8yu8r1\out.basalt is 20975133 bytes, 9 sections
+done: C:\Users\Donny\AppData\Local\Temp\tmp2q8yu8r1\out.basalt is back to 16780610 bytes
+reading the source GGUFs ...
+.reading the source GGUFs ...
+planning sections:
+  tokenizer/tokenizer.json                         0.000 GiB       inf MB/s
+  dense                                            0.000 GiB       inf MB/s
+  dense.index                                      0.000 GiB       inf MB/s
+  experts                                          0.000 GiB       inf MB/s
+  experts.layout                                   0.000 GiB       inf MB/s
+  gguf                                             0.000 GiB       inf MB/s
+  engram                                           0.000 GiB       inf MB/s
+  meta                                             0.000 GiB       inf MB/s
+.dry run: section                                offset            bytes
+         tokenizer/tokenizer.json              2097152                2
+         dense                                 4194304              384
+         dense.index                           6291456              496
+         experts                               8388608             2784
+         experts.layout                       10485760              109
+         gguf                                 12582912            24996
+         engram                               14680064              720
+         meta                                 16777216             3394
+dry run: 8 sections, 16780610 bytes (0.016 GiB) -> C:\Users\Donny\AppData\Local\Temp\tmpkvr_bwgr\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        12 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  dspark/gguf                                      0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+.done: 9 sections, 0.018 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmpi7rwtdex\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        23 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+.done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpfuytvvmt\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB       inf MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        11 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         2 MB/s
+done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpx_oqx7lj\out-IQ4_NL.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        12 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpx_oqx7lj\out-Q5_K.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        12 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpx_oqx7lj\out-Q6_K.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        11 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpx_oqx7lj\out-MXFP4.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        23 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+.done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpx_oqx7lj\out-F8_E4M3_RAW.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        23 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+...done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpmdnxoxqt\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB       inf MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        12 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB       inf MB/s
+.done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmp5aqv5l3b\out.basalt
+reading the source GGUFs ...
+.reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        24 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  vision/mmproj                                    0.000 GiB         0 MB/s
+  meta                                             0.000 GiB         3 MB/s
+.done: 9 sections, 0.018 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmpkix_zi_u\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        23 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+.done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpoxnxc5uz\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB       inf MB/s
+  gguf                                             0.000 GiB        24 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+..done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmp0oj1hx99\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB       inf MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        12 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 12 sections, 0.021 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpkr813arj\v-IQ4_NL.basalt
+C:\Users\Donny\AppData\Local\Temp\tmpkr813arj\v-IQ4_NL.basalt: 12 sections, 23072072 bytes; source 1 GGUFs, 14 tensors
+sections:
+  tokenizer/chat_template.jinja          2097152               14  sha256 ok
+  tokenizer/merges.txt              4194304                0  sha256 ok
+  tokenizer/token_type.json          4194304                2  sha256 ok
+  tokenizer/tokenizer.json          6291456                2  sha256 ok
+  tokenizer/vocab.json              8388608               32  sha256 ok
+  dense                            10485760              384  sha256 ok
+  dense.index                      12582912              496  sha256 ok
+  experts                          14680064             2784  sha256 ok
+  experts.layout                   16777216              109  sha256 ok
+  gguf                             18874368            24996  sha256 ok
+  engram                           20971520              720  sha256 ok
+  meta                             23068672             3400  sha256 ok
+tensors: 14 checked, 0 differ, 0 copied from --sections-from
+by section:
+  dense (bf16/f32 pool)            4 tensors      0.000 GiB
+  engram                           1 tensors      0.000 GiB
+  experts                          6 tensors      0.000 GiB
+  gguf (F32)                       4 tensors      0.000 GiB
+  gguf (Q6_K)                      3 tensors      0.000 GiB
+  source: 14 tensors, 0.000 GiB; located 14 (float tensors are in the dense pool and in gguf)
+verify: OK in 0 s
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        11 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 12 sections, 0.021 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpkr813arj\v-Q5_K.basalt
+C:\Users\Donny\AppData\Local\Temp\tmpkr813arj\v-Q5_K.basalt: 12 sections, 23072066 bytes; source 1 GGUFs, 14 tensors
+sections:
+  tokenizer/chat_template.jinja          2097152               14  sha256 ok
+  tokenizer/merges.txt              4194304                0  sha256 ok
+  tokenizer/token_type.json          4194304                2  sha256 ok
+  tokenizer/tokenizer.json          6291456                2  sha256 ok
+  tokenizer/vocab.json              8388608               32  sha256 ok
+  dense                            10485760              384  sha256 ok
+  dense.index                      12582912              496  sha256 ok
+  experts                          14680064             2784  sha256 ok
+  experts.layout                   16777216              109  sha256 ok
+  gguf                             18874368            24996  sha256 ok
+  engram                           20971520              880  sha256 ok
+  meta                             23068672             3394  sha256 ok
+tensors: 14 checked, 0 differ, 0 copied from --sections-from
+by section:
+  dense (bf16/f32 pool)            4 tensors      0.000 GiB
+  engram                           1 tensors      0.000 GiB
+  experts                          6 tensors      0.000 GiB
+  gguf (F32)                       4 tensors      0.000 GiB
+  gguf (Q6_K)                      3 tensors      0.000 GiB
+  source: 14 tensors, 0.000 GiB; located 14 (float tensors are in the dense pool and in gguf)
+verify: OK in 0 s
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        11 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 12 sections, 0.021 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpkr813arj\v-Q6_K.basalt
+C:\Users\Donny\AppData\Local\Temp\tmpkr813arj\v-Q6_K.basalt: 12 sections, 23072068 bytes; source 1 GGUFs, 14 tensors
+sections:
+  tokenizer/chat_template.jinja          2097152               14  sha256 ok
+  tokenizer/merges.txt              4194304                0  sha256 ok
+  tokenizer/token_type.json          4194304                2  sha256 ok
+  tokenizer/tokenizer.json          6291456                2  sha256 ok
+  tokenizer/vocab.json              8388608               32  sha256 ok
+  dense                            10485760              384  sha256 ok
+  dense.index                      12582912              496  sha256 ok
+  experts                          14680064             2784  sha256 ok
+  experts.layout                   16777216              109  sha256 ok
+  gguf                             18874368            24996  sha256 ok
+  engram                           20971520             1050  sha256 ok
+  meta                             23068672             3396  sha256 ok
+tensors: 14 checked, 0 differ, 0 copied from --sections-from
+by section:
+  dense (bf16/f32 pool)            4 tensors      0.000 GiB
+  engram                           1 tensors      0.000 GiB
+  experts                          6 tensors      0.000 GiB
+  gguf (F32)                       4 tensors      0.000 GiB
+  gguf (Q6_K)                      3 tensors      0.000 GiB
+  source: 14 tensors, 0.000 GiB; located 14 (float tensors are in the dense pool and in gguf)
+verify: OK in 0 s
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB       inf MB/s
+  experts                                          0.000 GiB         1 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        12 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 12 sections, 0.021 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpkr813arj\v-MXFP4.basalt
+C:\Users\Donny\AppData\Local\Temp\tmpkr813arj\v-MXFP4.basalt: 12 sections, 23072069 bytes; source 1 GGUFs, 14 tensors
+sections:
+  tokenizer/chat_template.jinja          2097152               14  sha256 ok
+  tokenizer/merges.txt              4194304                0  sha256 ok
+  tokenizer/token_type.json          4194304                2  sha256 ok
+  tokenizer/tokenizer.json          6291456                2  sha256 ok
+  tokenizer/vocab.json              8388608               32  sha256 ok
+  dense                            10485760              384  sha256 ok
+  dense.index                      12582912              496  sha256 ok
+  experts                          14680064             2784  sha256 ok
+  experts.layout                   16777216              109  sha256 ok
+  gguf                             18874368            24996  sha256 ok
+  engram                           20971520              680  sha256 ok
+  meta                             23068672             3397  sha256 ok
+tensors: 14 checked, 0 differ, 0 copied from --sections-from
+by section:
+  dense (bf16/f32 pool)            4 tensors      0.000 GiB
+  engram                           1 tensors      0.000 GiB
+  experts                          6 tensors      0.000 GiB
+  gguf (F32)                       4 tensors      0.000 GiB
+  gguf (Q6_K)                      3 tensors      0.000 GiB
+  source: 14 tensors, 0.000 GiB; located 14 (float tensors are in the dense pool and in gguf)
+verify: OK in 0 s
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB         8 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+.......done: 12 sections, 0.021 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpkr813arj\v-F8_E4M3_RAW.basalt
+C:\Users\Donny\AppData\Local\Temp\tmpkr813arj\v-F8_E4M3_RAW.basalt: 12 sections, 23072089 bytes; source 1 GGUFs, 14 tensors
+sections:
+  tokenizer/chat_template.jinja          2097152               14  sha256 ok
+  tokenizer/merges.txt              4194304                0  sha256 ok
+  tokenizer/token_type.json          4194304                2  sha256 ok
+  tokenizer/tokenizer.json          6291456                2  sha256 ok
+  tokenizer/vocab.json              8388608               32  sha256 ok
+  dense                            10485760              384  sha256 ok
+  dense.index                      12582912              496  sha256 ok
+  experts                          14680064             2784  sha256 ok
+  experts.layout                   16777216              109  sha256 ok
+  gguf                             18874368            24996  sha256 ok
+  engram                           20971520             1320  sha256 ok
+  meta                             23068672             3417  sha256 ok
+tensors: 14 checked, 0 differ, 0 copied from --sections-from
+by section:
+  dense (bf16/f32 pool)            4 tensors      0.000 GiB
+  engram                           1 tensors      0.000 GiB
+  experts                          6 tensors      0.000 GiB
+  gguf (F32)                       4 tensors      0.000 GiB
+  gguf (Q6_K)                      3 tensors      0.000 GiB
+  source: 14 tensors, 0.000 GiB; located 14 (float tensors are in the dense pool and in gguf)
+verify: OK in 0 s
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        11 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  dspark/gguf                                      0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+.done: 9 sections, 0.018 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmpwm9n8zdj\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB       inf MB/s
+  experts                                          0.000 GiB       inf MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        11 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  dspark/gguf                                      0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 9 sections, 0.018 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmp6dx5crgt\whole.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        24 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+.done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmp6dx5crgt\out.basalt
+done: C:\Users\Donny\AppData\Local\Temp\tmp6dx5crgt\out.basalt is 20975133 bytes, 9 sections
+done: C:\Users\Donny\AppData\Local\Temp\tmp6dx5crgt\out.basalt is back to 16780610 bytes
+reading the source GGUFs ...
+.reading the source GGUFs ...
+planning sections:
+  tokenizer/tokenizer.json                         0.000 GiB       inf MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB       inf MB/s
+  experts                                          0.000 GiB       inf MB/s
+  experts.layout                                   0.000 GiB       inf MB/s
+  gguf                                             0.000 GiB       inf MB/s
+  engram                                           0.000 GiB       inf MB/s
+  meta                                             0.000 GiB       inf MB/s
+.dry run: section                                offset            bytes
+         tokenizer/tokenizer.json              2097152                2
+         dense                                 4194304              384
+         dense.index                           6291456              496
+         experts                               8388608             2784
+         experts.layout                       10485760              109
+         gguf                                 12582912            24996
+         engram                               14680064              720
+         meta                                 16777216             3394
+dry run: 8 sections, 16780610 bytes (0.016 GiB) -> C:\Users\Donny\AppData\Local\Temp\tmpz8z0iofx\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        23 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  dspark/gguf                                      0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+.done: 9 sections, 0.018 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmpzla16xfa\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        23 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+.done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmp7depr_8l\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         2 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        12 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpu0lqfjxr\out-IQ4_NL.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        23 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpu0lqfjxr\out-Q5_K.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        23 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpu0lqfjxr\out-Q6_K.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB       inf MB/s
+  gguf                                             0.000 GiB        12 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpu0lqfjxr\out-MXFP4.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         2 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        23 MB/s
+  engram                                           0.000 GiB       inf MB/s
+  meta                                             0.000 GiB         2 MB/s
+.done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpu0lqfjxr\out-F8_E4M3_RAW.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        22 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+...done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpto5be3o3\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        23 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+.done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmp5kru9418\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         2 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        16 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  dspark/gguf                                      0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 9 sections, 0.018 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmpjmv7ivo4\base.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB       inf MB/s
+  gguf                                             0.000 GiB        11 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  dspark/gguf                                      0.000 GiB         0 MB/s
+  meta                                             0.000 GiB         3 MB/s
+.done: 9 sections, 0.018 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmpjmv7ivo4\new.basalt
+reading the source GGUFs ...
+.reading the source GGUFs ...
+.reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB       inf MB/s
+  gguf                                             0.000 GiB        22 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  vision/mmproj                                    0.000 GiB         0 MB/s
+  meta                                             0.000 GiB         3 MB/s
+.done: 9 sections, 0.018 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmp_fz15xm1\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        23 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+.done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpcn3_apov\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        22 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+..done: 8 sections, 0.016 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpl9y5ys8s\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB       inf MB/s
+  experts                                          0.000 GiB       inf MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        11 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 12 sections, 0.021 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmplb42ekl8\v-IQ4_NL.basalt
+C:\Users\Donny\AppData\Local\Temp\tmplb42ekl8\v-IQ4_NL.basalt: 12 sections, 23072072 bytes; source 1 GGUFs, 14 tensors
+sections:
+  tokenizer/chat_template.jinja          2097152               14  sha256 ok
+  tokenizer/merges.txt              4194304                0  sha256 ok
+  tokenizer/token_type.json          4194304                2  sha256 ok
+  tokenizer/tokenizer.json          6291456                2  sha256 ok
+  tokenizer/vocab.json              8388608               32  sha256 ok
+  dense                            10485760              384  sha256 ok
+  dense.index                      12582912              496  sha256 ok
+  experts                          14680064             2784  sha256 ok
+  experts.layout                   16777216              109  sha256 ok
+  gguf                             18874368            24996  sha256 ok
+  engram                           20971520              720  sha256 ok
+  meta                             23068672             3400  sha256 ok
+tensors: 14 checked, 0 differ, 0 copied from --sections-from
+by section:
+  dense (bf16/f32 pool)            4 tensors      0.000 GiB
+  engram                           1 tensors      0.000 GiB
+  experts                          6 tensors      0.000 GiB
+  gguf (F32)                       4 tensors      0.000 GiB
+  gguf (Q6_K)                      3 tensors      0.000 GiB
+  source: 14 tensors, 0.000 GiB; located 14 (float tensors are in the dense pool and in gguf)
+verify: OK in 0 s
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        11 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 12 sections, 0.021 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmplb42ekl8\v-Q5_K.basalt
+C:\Users\Donny\AppData\Local\Temp\tmplb42ekl8\v-Q5_K.basalt: 12 sections, 23072066 bytes; source 1 GGUFs, 14 tensors
+sections:
+  tokenizer/chat_template.jinja          2097152               14  sha256 ok
+  tokenizer/merges.txt              4194304                0  sha256 ok
+  tokenizer/token_type.json          4194304                2  sha256 ok
+  tokenizer/tokenizer.json          6291456                2  sha256 ok
+  tokenizer/vocab.json              8388608               32  sha256 ok
+  dense                            10485760              384  sha256 ok
+  dense.index                      12582912              496  sha256 ok
+  experts                          14680064             2784  sha256 ok
+  experts.layout                   16777216              109  sha256 ok
+  gguf                             18874368            24996  sha256 ok
+  engram                           20971520              880  sha256 ok
+  meta                             23068672             3394  sha256 ok
+tensors: 14 checked, 0 differ, 0 copied from --sections-from
+by section:
+  dense (bf16/f32 pool)            4 tensors      0.000 GiB
+  engram                           1 tensors      0.000 GiB
+  experts                          6 tensors      0.000 GiB
+  gguf (F32)                       4 tensors      0.000 GiB
+  gguf (Q6_K)                      3 tensors      0.000 GiB
+  source: 14 tensors, 0.000 GiB; located 14 (float tensors are in the dense pool and in gguf)
+verify: OK in 0 s
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         2 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        11 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 12 sections, 0.021 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmplb42ekl8\v-Q6_K.basalt
+C:\Users\Donny\AppData\Local\Temp\tmplb42ekl8\v-Q6_K.basalt: 12 sections, 23072068 bytes; source 1 GGUFs, 14 tensors
+sections:
+  tokenizer/chat_template.jinja          2097152               14  sha256 ok
+  tokenizer/merges.txt              4194304                0  sha256 ok
+  tokenizer/token_type.json          4194304                2  sha256 ok
+  tokenizer/tokenizer.json          6291456                2  sha256 ok
+  tokenizer/vocab.json              8388608               32  sha256 ok
+  dense                            10485760              384  sha256 ok
+  dense.index                      12582912              496  sha256 ok
+  experts                          14680064             2784  sha256 ok
+  experts.layout                   16777216              109  sha256 ok
+  gguf                             18874368            24996  sha256 ok
+  engram                           20971520             1050  sha256 ok
+  meta                             23068672             3396  sha256 ok
+tensors: 14 checked, 0 differ, 0 copied from --sections-from
+by section:
+  dense (bf16/f32 pool)            4 tensors      0.000 GiB
+  engram                           1 tensors      0.000 GiB
+  experts                          6 tensors      0.000 GiB
+  gguf (F32)                       4 tensors      0.000 GiB
+  gguf (Q6_K)                      3 tensors      0.000 GiB
+  source: 14 tensors, 0.000 GiB; located 14 (float tensors are in the dense pool and in gguf)
+verify: OK in 0 s
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         1 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        12 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         3 MB/s
+done: 12 sections, 0.021 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmplb42ekl8\v-MXFP4.basalt
+C:\Users\Donny\AppData\Local\Temp\tmplb42ekl8\v-MXFP4.basalt: 12 sections, 23072069 bytes; source 1 GGUFs, 14 tensors
+sections:
+  tokenizer/chat_template.jinja          2097152               14  sha256 ok
+  tokenizer/merges.txt              4194304                0  sha256 ok
+  tokenizer/token_type.json          4194304                2  sha256 ok
+  tokenizer/tokenizer.json          6291456                2  sha256 ok
+  tokenizer/vocab.json              8388608               32  sha256 ok
+  dense                            10485760              384  sha256 ok
+  dense.index                      12582912              496  sha256 ok
+  experts                          14680064             2784  sha256 ok
+  experts.layout                   16777216              109  sha256 ok
+  gguf                             18874368            24996  sha256 ok
+  engram                           20971520              680  sha256 ok
+  meta                             23068672             3397  sha256 ok
+tensors: 14 checked, 0 differ, 0 copied from --sections-from
+by section:
+  dense (bf16/f32 pool)            4 tensors      0.000 GiB
+  engram                           1 tensors      0.000 GiB
+  experts                          6 tensors      0.000 GiB
+  gguf (F32)                       4 tensors      0.000 GiB
+  gguf (Q6_K)                      3 tensors      0.000 GiB
+  source: 14 tensors, 0.000 GiB; located 14 (float tensors are in the dense pool and in gguf)
+verify: OK in 0 s
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         2 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        12 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  meta                                             0.000 GiB         6 MB/s
+.done: 12 sections, 0.021 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmplb42ekl8\v-F8_E4M3_RAW.basalt
+C:\Users\Donny\AppData\Local\Temp\tmplb42ekl8\v-F8_E4M3_RAW.basalt: 12 sections, 23072089 bytes; source 1 GGUFs, 14 tensors
+sections:
+  tokenizer/chat_template.jinja          2097152               14  sha256 ok
+  tokenizer/merges.txt              4194304                0  sha256 ok
+  tokenizer/token_type.json          4194304                2  sha256 ok
+  tokenizer/tokenizer.json          6291456                2  sha256 ok
+  tokenizer/vocab.json              8388608               32  sha256 ok
+  dense                            10485760              384  sha256 ok
+  dense.index                      12582912              496  sha256 ok
+  experts                          14680064             2784  sha256 ok
+  experts.layout                   16777216              109  sha256 ok
+  gguf                             18874368            24996  sha256 ok
+  engram                           20971520             1320  sha256 ok
+  meta                             23068672             3417  sha256 ok
+tensors: 14 checked, 0 differ, 0 copied from --sections-from
+by section:
+  dense (bf16/f32 pool)            4 tensors      0.000 GiB
+  engram                           1 tensors      0.000 GiB
+  experts                          6 tensors      0.000 GiB
+  gguf (F32)                       4 tensors      0.000 GiB
+  gguf (Q6_K)                      3 tensors      0.000 GiB
+  source: 14 tensors, 0.000 GiB; located 14 (float tensors are in the dense pool and in gguf)
+verify: OK in 0 s
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         6 MB/s
+  dense.index                                      0.000 GiB         5 MB/s
+  experts                                          0.000 GiB        23 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        45 MB/s
+  mtp/dense                                        0.000 GiB         2 MB/s
+  mtp/dense.index                                  0.000 GiB         2 MB/s
+  mtp/experts                                      0.000 GiB         6 MB/s
+  mtp/experts.layout                               0.000 GiB         0 MB/s
+.reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         5 MB/s
+  experts                                          0.000 GiB        23 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        48 MB/s
+  mtp/dense                                        0.000 GiB         2 MB/s
+  mtp/dense.index                                  0.000 GiB         2 MB/s
+  mtp/experts                                      0.000 GiB        11 MB/s
+  mtp/experts.layout                               0.000 GiB         0 MB/s
+...reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         3 MB/s
+  dense.index                                      0.000 GiB         5 MB/s
+  experts                                          0.000 GiB        23 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        46 MB/s
+  mtp/dense                                        0.000 GiB         2 MB/s
+  mtp/dense.index                                  0.000 GiB         2 MB/s
+  mtp/experts                                      0.000 GiB        12 MB/s
+  mtp/experts.layout                               0.000 GiB         0 MB/s
+  meta                                             0.000 GiB        14 MB/s
+.done: 11 sections, 0.021 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmp3d_mlje_\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         6 MB/s
+  dense.index                                      0.000 GiB         3 MB/s
+  experts                                          0.000 GiB        24 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        45 MB/s
+  mtp/dense                                        0.000 GiB         2 MB/s
+  mtp/dense.index                                  0.000 GiB         1 MB/s
+  mtp/experts                                      0.000 GiB        12 MB/s
+  mtp/experts.layout                               0.000 GiB         0 MB/s
+  meta                                             0.000 GiB        14 MB/s
+.done: 11 sections, 0.021 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpwbxyvzpq\out.basalt
+reading the source GGUFs ...
+.reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         3 MB/s
+  dense.index                                      0.000 GiB         5 MB/s
+  experts                                          0.000 GiB        23 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        41 MB/s
+  mtp/dense                                        0.000 GiB         2 MB/s
+  mtp/dense.index                                  0.000 GiB         2 MB/s
+  mtp/experts                                      0.000 GiB        12 MB/s
+  mtp/experts.layout                               0.000 GiB         0 MB/s
+  vision/mmproj                                    0.000 GiB         0 MB/s
+  meta                                             0.000 GiB        14 MB/s
+.done: 12 sections, 0.023 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmpalf9w_cy\out.basalt
+reading the source GGUFs ...
+...reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         3 MB/s
+  dense.index                                      0.000 GiB         5 MB/s
+  experts                                          0.000 GiB        24 MB/s
+  experts.layout                                   0.000 GiB       inf MB/s
+  gguf                                             0.000 GiB        46 MB/s
+  mtp/dense                                        0.000 GiB         2 MB/s
+  mtp/dense.index                                  0.000 GiB         2 MB/s
+  mtp/experts                                      0.000 GiB        11 MB/s
+  mtp/experts.layout                               0.000 GiB         0 MB/s
+  meta                                             0.000 GiB        13 MB/s
+..done: 11 sections, 0.021 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpx_qz59uc\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  dense                                            0.003 GiB       527 MB/s
+  dense.index                                      0.000 GiB         6 MB/s
+  experts                                          0.004 GiB       582 MB/s
+  experts.layout                                   0.000 GiB       inf MB/s
+  gguf                                             0.003 GiB       330 MB/s
+  mtp/dense                                        0.002 GiB       597 MB/s
+  mtp/dense.index                                  0.000 GiB       inf MB/s
+  mtp/experts                                      0.002 GiB       575 MB/s
+  mtp/experts.layout                               0.000 GiB       inf MB/s
+  meta                                             0.000 GiB        13 MB/s
+.done: 11 sections, 0.027 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmpxyhypy2f\out.basalt
+reading the source GGUFs ...
+planning sections:
+  tokenizer/chat_template.jinja                    0.000 GiB       inf MB/s
+  tokenizer/merges.txt                             0.000 GiB       inf MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB       inf MB/s
+  tokenizer/vocab.json                             0.000 GiB       inf MB/s
+  dense                                            0.000 GiB       inf MB/s
+  dense.index                                      0.000 GiB       inf MB/s
+  experts                                          0.000 GiB       inf MB/s
+  experts.layout                                   0.000 GiB       inf MB/s
+  gguf                                             0.000 GiB       inf MB/s
+  engram                                           0.000 GiB       inf MB/s
+  mtp/dense                                        0.000 GiB       inf MB/s
+  mtp/dense.index                                  0.000 GiB       inf MB/s
+  mtp/experts                                      0.000 GiB       inf MB/s
+  mtp/experts.layout                               0.000 GiB       inf MB/s
+  meta                                             0.000 GiB       inf MB/s
+.dry run: section                                offset            bytes
+         tokenizer/chat_template.jinja          2097152               14
+         tokenizer/merges.txt                  4194304                0
+         tokenizer/token_type.json             4194304                9
+         tokenizer/tokenizer.json              6291456                2
+         tokenizer/vocab.json                  8388608               32
+         dense                                10485760              576
+         dense.index                          12582912              801
+         experts                              14680064             7440
+         experts.layout                       16777216              109
+         gguf                                 18874368            45328
+         engram                               20971520              768
+         mtp/dense                            23068672              832
+         mtp/dense.index                      25165824              315
+         mtp/experts                          27262976            12288
+         mtp/experts.layout                   29360128               94
+         meta                                 31457280             3958
+dry run: 16 sections, 31461238 bytes (0.029 GiB) -> C:\Users\Donny\AppData\Local\Temp\tmpf9b3cvzj\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         1 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         7 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        20 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  mtp/dense                                        0.000 GiB         1 MB/s
+  mtp/dense.index                                  0.000 GiB         0 MB/s
+  mtp/experts                                      0.000 GiB        11 MB/s
+  mtp/experts.layout                               0.000 GiB         0 MB/s
+  meta                                             0.000 GiB         4 MB/s
+..done: 16 sections, 0.029 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpexfq8lb2\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         1 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         7 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        20 MB/s
+  engram                                           0.000 GiB         0 MB/s
+  mtp/dense                                        0.000 GiB         1 MB/s
+  mtp/dense.index                                  0.000 GiB         1 MB/s
+  mtp/experts                                      0.000 GiB        12 MB/s
+  mtp/experts.layout                               0.000 GiB         0 MB/s
+  vision/mmproj                                    0.000 GiB         0 MB/s
+  meta                                             0.000 GiB         2 MB/s
+.done: 17 sections, 0.031 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmpko0bwxuc\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         1 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         7 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        21 MB/s
+  engram                                           0.000 GiB         0 MB/s
+  mtp/dense                                        0.000 GiB         1 MB/s
+  mtp/dense.index                                  0.000 GiB         0 MB/s
+  mtp/experts                                      0.000 GiB        11 MB/s
+  mtp/experts.layout                               0.000 GiB         0 MB/s
+  meta                                             0.000 GiB         4 MB/s
+.done: 16 sections, 0.029 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpprw2lz6y\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         1 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         7 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        21 MB/s
+  engram                                           0.000 GiB         0 MB/s
+  mtp/dense                                        0.000 GiB         1 MB/s
+  mtp/dense.index                                  0.000 GiB         0 MB/s
+  mtp/experts                                      0.000 GiB        11 MB/s
+  mtp/experts.layout                               0.000 GiB         0 MB/s
+  meta                                             0.000 GiB         4 MB/s
+.done: 16 sections, 0.029 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmpdg127_r9\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         1 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         7 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        20 MB/s
+  engram                                           0.000 GiB         0 MB/s
+  mtp/dense                                        0.000 GiB         1 MB/s
+  mtp/dense.index                                  0.000 GiB         0 MB/s
+  mtp/experts                                      0.000 GiB        11 MB/s
+  mtp/experts.layout                               0.000 GiB       inf MB/s
+  vision/mmproj                                    0.000 GiB         0 MB/s
+  meta                                             0.000 GiB         2 MB/s
+done: 17 sections, 0.031 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmpc51yiibm\base.basalt
+done: C:\Users\Donny\AppData\Local\Temp\tmpc51yiibm\base.basalt is 37756728 bytes, 18 sections
+reading the source GGUFs ...
+planning sections:
+  tokenizer/chat_template.jinja                    0.000 GiB       inf MB/s
+  tokenizer/merges.txt                             0.000 GiB       inf MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB       inf MB/s
+  tokenizer/vocab.json                             0.000 GiB       inf MB/s
+  dense                                            0.000 GiB       inf MB/s
+  dense.index                                      0.000 GiB       inf MB/s
+  experts                                          0.000 GiB       inf MB/s
+  experts.layout                                   0.000 GiB       inf MB/s
+  gguf                                             0.000 GiB       inf MB/s
+  engram                                           0.000 GiB       inf MB/s
+  vision/mmproj                                    0.000 GiB       inf MB/s
+  dfly                                             0.000 GiB       inf MB/s
+  mtp/dense                                        0.000 GiB       inf MB/s
+  mtp/dense.index                                  0.000 GiB       inf MB/s
+  mtp/experts                                      0.000 GiB       inf MB/s
+  mtp/experts.layout                               0.000 GiB       inf MB/s
+  meta                                             0.000 GiB       inf MB/s
+dry run: section                                offset            bytes
+         tokenizer/chat_template.jinja          2097152               14
+         tokenizer/merges.txt                  4194304                0
+         tokenizer/token_type.json             4194304                9
+         tokenizer/tokenizer.json              6291456                2
+         tokenizer/vocab.json                  8388608               32
+         dense                                10485760              576
+         dense.index                          12582912              801
+         experts                              14680064             7440
+         experts.layout                       16777216              109
+         gguf                                 18874368            45328
+         engram                               20971520              768
+         vision/mmproj                        23068672              131
+         dfly                                 25165824             4784
+         mtp/dense                            27262976              832
+         mtp/dense.index                      29360128              315
+         mtp/experts                          31457280            12288
+         mtp/experts.layout                   33554432               94
+         meta                                 35651584             8083
+dry run: 18 sections, 35659667 bytes (0.033 GiB) -> C:\Users\Donny\AppData\Local\Temp\tmpc51yiibm\new.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         1 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         7 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        14 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  vision/mmproj                                    0.000 GiB         0 MB/s
+  dfly                                             0.000 GiB         4 MB/s
+  mtp/dense                                        0.000 GiB         1 MB/s
+  mtp/dense.index                                  0.000 GiB         0 MB/s
+  mtp/experts                                      0.000 GiB        11 MB/s
+  mtp/experts.layout                               0.000 GiB         0 MB/s
+  meta                                             0.000 GiB         7 MB/s
+.done: 18 sections, 0.033 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmpc51yiibm\new.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  experts                                          0.000 GiB         3 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        21 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  mtp/dense                                        0.000 GiB         0 MB/s
+  mtp/dense.index                                  0.000 GiB         0 MB/s
+  mtp/experts                                      0.000 GiB        11 MB/s
+  mtp/experts.layout                               0.000 GiB         0 MB/s
+  meta                                             0.000 GiB         4 MB/s
+.done: 16 sections, 0.029 GiB, 0.0 s -> C:\Users\Donny\AppData\Local\Temp\tmp9aphudxo\out.basalt
+reading the source GGUFs ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         0 MB/s
+  dense.index                                      0.000 GiB         0 MB/s
+  experts                                          0.000 GiB         7 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        14 MB/s
+  engram                                           0.000 GiB         0 MB/s
+  mtp/dense                                        0.000 GiB         1 MB/s
+  mtp/dense.index                                  0.000 GiB         0 MB/s
+  mtp/experts                                      0.000 GiB         6 MB/s
+  mtp/experts.layout                               0.000 GiB         0 MB/s
+  meta                                             0.000 GiB         2 MB/s
+done: 16 sections, 0.029 GiB, 0.1 s -> C:\Users\Donny\AppData\Local\Temp\tmp0733oek8\out.basalt
+C:\Users\Donny\AppData\Local\Temp\tmp0733oek8\out.basalt: 16 sections, 31461238 bytes; source 1 GGUFs, 26 tensors
+sections:
+  tokenizer/chat_template.jinja          2097152               14  sha256 ok
+  tokenizer/merges.txt              4194304                0  sha256 ok
+  tokenizer/token_type.json          4194304                9  sha256 ok
+  tokenizer/tokenizer.json          6291456                2  sha256 ok
+  tokenizer/vocab.json              8388608               32  sha256 ok
+  dense                            10485760              576  sha256 ok
+  dense.index                      12582912              801  sha256 ok
+  experts                          14680064             7440  sha256 ok
+  experts.layout                   16777216              109  sha256 ok
+  gguf                             18874368            45328  sha256 ok
+  engram                           20971520              768  sha256 ok
+  mtp/dense                        23068672              832  sha256 ok
+  mtp/dense.index                  25165824              315  sha256 ok
+  mtp/experts                      27262976            12288  sha256 ok
+  mtp/experts.layout               29360128               94  sha256 ok
+  meta                             31457280             3958  sha256 ok
+tensors: 26 checked, 0 differ, 0 copied from --sections-from
+by section:
+  dense (bf16/f32 pool)            7 tensors      0.000 GiB
+  engram                           1 tensors      0.000 GiB
+  experts                          6 tensors      0.000 GiB
+  gguf (BF16)                      1 tensors      0.000 GiB
+  gguf (F32)                       6 tensors      0.000 GiB
+  gguf (Q8_0)                      5 tensors      0.000 GiB
+  mtp/dense (bf16/f32 pool)        4 tensors      0.000 GiB
+  mtp/experts                      3 tensors      0.000 GiB
+  source: 26 tensors, 0.000 GiB; located 26 (float tensors are in the dense pool and in gguf)
+verify: OK in 0 s
+C:\Users\Donny\AppData\Local\Temp\tmp0733oek8\out.basalt: 16 sections, 31461238 bytes; source 1 GGUFs, 26 tensors
+sections:
+  tokenizer/chat_template.jinja          2097152               14  sha256 ok
+  tokenizer/merges.txt              4194304                0  sha256 ok
+  tokenizer/token_type.json          4194304                9  sha256 ok
+  tokenizer/tokenizer.json          6291456                2  sha256 ok
+  tokenizer/vocab.json              8388608               32  sha256 ok
+  dense                            10485760              576  sha256 ok
+  dense.index                      12582912              801  sha256 ok
+  experts                          14680064             7440  sha256 MISMATCH
+  FAIL section experts: checksum differs
+  experts.layout                   16777216              109  sha256 ok
+  gguf                             18874368            45328  sha256 ok
+  engram                           20971520              768  sha256 ok
+  mtp/dense                        23068672              832  sha256 ok
+  mtp/dense.index                  25165824              315  sha256 ok
+  mtp/experts                      27262976            12288  sha256 ok
+  mtp/experts.layout               29360128               94  sha256 ok
+  meta                             31457280             3958  sha256 ok
+  FAIL blk.1.ffn_gate_exps.weight: bytes differ from the source
+..tensors: 26 checked, 1 differ, 0 copied from --sections-from
+by section:
+  dense (bf16/f32 pool)            7 tensors      0.000 GiB
+  engram                           1 tensors      0.000 GiB
+  experts                          6 tensors      0.000 GiB
+  gguf (BF16)                      1 tensors      0.000 GiB
+  gguf (F32)                       6 tensors      0.000 GiB
+  gguf (Q8_0)                      5 tensors      0.000 GiB
+  mtp/dense (bf16/f32 pool)        4 tensors      0.000 GiB
+  mtp/experts                      3 tensors      0.000 GiB
+  source: 26 tensors, 0.000 GiB; located 26 (float tensors are in the dense pool and in gguf)
+verify: 2 problems in 0 s
+reading the source GGUF ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB         0 MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  layer 1 experts
+  layer 2 experts
+  experts                                          0.000 GiB         0 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB         9 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  engram table to E4M3: 6.28 % of the values exact, relative RMS error 0.443 %, max |value| 448.000, 1 non-zero values to zero
+  vision/mmproj                                    0.000 GiB         0 MB/s
+  dfly                                             0.000 GiB         4 MB/s
+  meta                                             0.000 GiB         9 MB/s
+.done: 14 sections, 0.025 GiB, 0.4 s -> C:\Users\Donny\AppData\Local\Temp\tmpzybkqxqp\out.basalt
+reading the source GGUF ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         3 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  layer 1 experts
+  layer 2 experts
+  experts                                          0.000 GiB         0 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB         8 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  engram table to E4M3: 6.28 % of the values exact, relative RMS error 0.443 %, max |value| 448.000, 1 non-zero values to zero
+  vision/mmproj                                    0.000 GiB         0 MB/s
+  dfly                                             0.000 GiB         4 MB/s
+  meta                                             0.000 GiB       inf MB/s
+done: 14 sections, 0.025 GiB, 0.4 s -> C:\Users\Donny\AppData\Local\Temp\tmpr1hmz8ze\sharded.basalt
+C:\Users\Donny\AppData\Local\Temp\tmpr1hmz8ze\sharded.basalt: 14 sections, 27272825 bytes; source 2 GGUFs, 25 tensors
+  tokenizer/chat_template.jinja          2097152               14  sha256 ok
+  tokenizer/merges.txt              4194304                0  sha256 ok
+  tokenizer/token_type.json          4194304                9  sha256 ok
+  tokenizer/tokenizer.json          6291456                2  sha256 ok
+  tokenizer/vocab.json              8388608               32  sha256 ok
+  dense                            10485760             3584  sha256 ok
+  dense.index                      12582912             1225  sha256 ok
+  experts                          14680064            13952  sha256 ok
+  experts.layout                   16777216              166  sha256 ok
+  gguf                             18874368            70656  sha256 ok
+  engram                           20971520             3840  sha256 ok
+  vision/mmproj                    23068672              135  sha256 ok
+  dfly                             25165824             4784  sha256 ok
+  meta                             27262976             9849  sha256 ok
+  dense compared
+  layer 1 experts
+  layer 2 experts
+  experts compared
+  gguf compared
+  engram compared
+verify: OK in 0 s
+reading the source GGUF ...
+.reading the source GGUF ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  layer 1 experts
+  layer 2 experts
+  experts                                          0.000 GiB         0 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB         9 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  engram table to E4M3: 6.28 % of the values exact, relative RMS error 0.443 %, max |value| 448.000, 1 non-zero values to zero
+  vision/mmproj                                    0.000 GiB         0 MB/s
+  dfly                                             0.000 GiB         2 MB/s
+  meta                                             0.000 GiB         9 MB/s
+done: 14 sections, 0.025 GiB, 0.4 s -> C:\Users\Donny\AppData\Local\Temp\tmp7ns9qw1i\out.basalt
+C:\Users\Donny\AppData\Local\Temp\tmp7ns9qw1i\out.basalt: 14 sections, 27272703 bytes; source 1 GGUFs, 25 tensors
+  tokenizer/chat_template.jinja          2097152               14  sha256 ok
+  tokenizer/merges.txt              4194304                0  sha256 ok
+  tokenizer/token_type.json          4194304                9  sha256 ok
+  tokenizer/tokenizer.json          6291456                2  sha256 ok
+  tokenizer/vocab.json              8388608               32  sha256 ok
+  dense                            10485760             3584  sha256 ok
+  dense.index                      12582912             1225  sha256 ok
+  experts                          14680064            13952  sha256 ok
+  experts.layout                   16777216              166  sha256 ok
+  gguf                             18874368            70656  sha256 ok
+  engram                           20971520             3840  sha256 ok
+  vision/mmproj                    23068672              135  sha256 ok
+  dfly                             25165824             4784  sha256 ok
+  meta                             27262976             9727  sha256 ok
+  dense compared
+  layer 1 experts
+  layer 2 experts
+  experts compared
+  gguf compared
+  engram compared
+.verify: OK in 0 s
+reading the source GGUF ...
+planning sections:
+  tokenizer/chat_template.jinja                    0.000 GiB       inf MB/s
+  tokenizer/merges.txt                             0.000 GiB       inf MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB       inf MB/s
+  tokenizer/vocab.json                             0.000 GiB       inf MB/s
+  dense                                            0.000 GiB       inf MB/s
+  dense.index                                      0.000 GiB       inf MB/s
+  experts                                          0.000 GiB       inf MB/s
+  experts.layout                                   0.000 GiB       inf MB/s
+  gguf                                             0.000 GiB        64 MB/s
+  engram                                           0.000 GiB       inf MB/s
+  vision/mmproj                                    0.000 GiB       inf MB/s
+  dfly                                             0.000 GiB       inf MB/s
+  meta                                             0.000 GiB       inf MB/s
+dry run: section                                offset            bytes
+         tokenizer/chat_template.jinja          2097152               14
+         tokenizer/merges.txt                  4194304                0
+         tokenizer/token_type.json             4194304                9
+         tokenizer/tokenizer.json              6291456                2
+         tokenizer/vocab.json                  8388608               32
+         dense                                10485760             3584
+         dense.index                          12582912             1225
+         experts                              14680064            13952
+         experts.layout                       16777216              166
+         gguf                                 18874368            70656
+         engram                               20971520             3840
+         vision/mmproj                        23068672              135
+         dfly                                 25165824             4784
+         meta                                 27262976             9417
+dry run: 14 sections, 27272393 bytes (0.025 GiB) -> C:\Users\Donny\AppData\Local\Temp\tmp6vls6_fo\out.basalt
+reading the source GGUF ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  layer 1 experts
+  layer 2 experts
+  experts                                          0.000 GiB         0 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB         9 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  engram table to E4M3: 6.28 % of the values exact, relative RMS error 0.443 %, max |value| 448.000, 1 non-zero values to zero
+  vision/mmproj                                    0.000 GiB         0 MB/s
+  dfly                                             0.000 GiB         2 MB/s
+  meta                                             0.000 GiB         9 MB/s
+.done: 14 sections, 0.025 GiB, 0.4 s -> C:\Users\Donny\AppData\Local\Temp\tmp6vls6_fo\out.basalt
+reading the source GGUF ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  layer 1 experts
+  layer 2 experts
+  experts                                          0.000 GiB         0 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        11 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  engram table to E4M3: 6.28 % of the values exact, relative RMS error 0.443 %, max |value| 448.000, 1 non-zero values to zero
+  vision/mmproj                                    0.000 GiB         0 MB/s
+  dfly                                             0.000 GiB         5 MB/s
+  meta                                             0.000 GiB         9 MB/s
+.done: 14 sections, 0.025 GiB, 0.4 s -> C:\Users\Donny\AppData\Local\Temp\tmpxywigwet\out.basalt
+reading the source GGUF ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  layer 1 experts
+  layer 2 experts
+  experts                                          0.000 GiB         0 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        11 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  engram table to E4M3: 6.28 % of the values exact, relative RMS error 0.443 %, max |value| 448.000, 1 non-zero values to zero
+  vision/mmproj                                    0.000 GiB         0 MB/s
+  dfly                                             0.000 GiB         4 MB/s
+  meta                                             0.000 GiB         4 MB/s
+.done: 14 sections, 0.025 GiB, 0.4 s -> C:\Users\Donny\AppData\Local\Temp\tmpuobjuo2o\out.basalt
+reading the source GGUF ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         3 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  layer 1 experts
+  layer 2 experts
+  experts                                          0.000 GiB         0 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        13 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  engram table to E4M3: 6.28 % of the values exact, relative RMS error 0.443 %, max |value| 448.000, 1 non-zero values to zero
+  vision/mmproj                                    0.000 GiB         0 MB/s
+  dfly                                             0.000 GiB         4 MB/s
+  meta                                             0.000 GiB         9 MB/s
+.done: 14 sections, 0.025 GiB, 0.3 s -> C:\Users\Donny\AppData\Local\Temp\tmpqvqtcf3e\out.basalt
+reading the source GGUF ...
+reading the source GGUF ...
+reading the source GGUF ...
+.reading the source GGUF ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  layer 1 experts
+  layer 2 experts
+  experts                                          0.000 GiB         0 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        11 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  engram table to E4M3: 6.28 % of the values exact, relative RMS error 0.443 %, max |value| 448.000, 1 non-zero values to zero
+  vision/mmproj                                    0.000 GiB         0 MB/s
+  dfly                                             0.000 GiB         4 MB/s
+  meta                                             0.000 GiB         9 MB/s
+.done: 14 sections, 0.025 GiB, 0.4 s -> C:\Users\Donny\AppData\Local\Temp\tmppf_z8kg6\out.basalt
+reading the source GGUF ...
+writing sections:
+  tokenizer/chat_template.jinja                    0.000 GiB         0 MB/s
+  tokenizer/merges.txt                             0.000 GiB         0 MB/s
+  tokenizer/token_type.json                        0.000 GiB       inf MB/s
+  tokenizer/tokenizer.json                         0.000 GiB         0 MB/s
+  tokenizer/vocab.json                             0.000 GiB         0 MB/s
+  dense                                            0.000 GiB         2 MB/s
+  dense.index                                      0.000 GiB         1 MB/s
+  layer 1 experts
+  layer 2 experts
+  experts                                          0.000 GiB         0 MB/s
+  experts.layout                                   0.000 GiB         0 MB/s
+  gguf                                             0.000 GiB        13 MB/s
+  engram                                           0.000 GiB         1 MB/s
+  engram table to E4M3: 6.28 % of the values exact, relative RMS error 0.443 %, max |value| 448.000, 1 non-zero values to zero
+  vision/mmproj                                    0.000 GiB         0 MB/s
+  dfly                                             0.000 GiB         4 MB/s
+  meta                                             0.000 GiB         9 MB/s
+done: 14 sections, 0.025 GiB, 0.4 s -> C:\Users\Donny\AppData\Local\Temp\tmpdi1jqsr8\out.basalt
+C:\Users\Donny\AppData\Local\Temp\tmpdi1jqsr8\out.basalt: 14 sections, 27272575 bytes; source 1 GGUFs, 25 tensors
+  tokenizer/chat_template.jinja          2097152               14  sha256 ok
+  tokenizer/merges.txt              4194304                0  sha256 ok
+  tokenizer/token_type.json          4194304                9  sha256 ok
+  tokenizer/tokenizer.json          6291456                2  sha256 ok
+  tokenizer/vocab.json              8388608               32  sha256 ok
+  dense                            10485760             3584  sha256 ok
+  dense.index                      12582912             1225  sha256 ok
+  experts                          14680064            13952  sha256 ok
+  experts.layout                   16777216              166  sha256 ok
+  gguf                             18874368            70656  sha256 ok
+  engram                           20971520             3840  sha256 ok
+  vision/mmproj                    23068672              135  sha256 ok
+  dfly                             25165824             4784  sha256 ok
+  meta                             27262976             9599  sha256 ok
+  dense compared
+  layer 1 experts
+  layer 2 experts
+  experts compared
+  gguf compared
+  engram compared
+verify: OK in 0 s
+C:\Users\Donny\AppData\Local\Temp\tmpdi1jqsr8\out.basalt: 14 sections, 27272575 bytes; source 1 GGUFs, 25 tensors
+  tokenizer/chat_template.jinja          2097152               14  sha256 ok
+  tokenizer/merges.txt              4194304                0  sha256 ok
+  tokenizer/token_type.json          4194304                9  sha256 ok
+  tokenizer/tokenizer.json          6291456                2  sha256 ok
+  tokenizer/vocab.json              8388608               32  sha256 ok
+  dense                            10485760             3584  sha256 ok
+  dense.index                      12582912             1225  sha256 ok
+  experts                          14680064            13952  sha256 MISMATCH
+  FAIL section experts: checksum differs
+  experts.layout                   16777216              166  sha256 ok
+  gguf                             18874368            70656  sha256 ok
+  engram                           20971520             3840  sha256 ok
+  vision/mmproj                    23068672              135  sha256 ok
+  dfly                             25165824             4784  sha256 ok
+  meta                             27262976             9599  sha256 ok
+  dense compared
+  FAIL experts: the bytes at 0 differ from the rounding of the source
+  experts compared
+  gguf compared
+  engram compared
+verify: 2 problems in 0 s
+C:\Users\Donny\AppData\Local\Temp\tmpdi1jqsr8\out.basalt: 14 sections, 27272575 bytes; source 1 GGUFs, 25 tensors
+  tokenizer/chat_template.jinja          2097152               14  sha256 ok
+  tokenizer/merges.txt              4194304                0  sha256 ok
+  tokenizer/token_type.json          4194304                9  sha256 ok
+  tokenizer/tokenizer.json          6291456                2  sha256 ok
+  tokenizer/vocab.json              8388608               32  sha256 ok
+  dense                            10485760             3584  sha256 ok
+  dense.index                      12582912             1225  sha256 ok
+  experts                          14680064            13952  sha256 ok
+  experts.layout                   16777216              166  sha256 ok
+  gguf                             18874368            70656  sha256 ok
+  engram                           20971520             3840  sha256 MISMATCH
+  FAIL section engram: checksum differs
+  vision/mmproj                    23068672              135  sha256 ok
+  dfly                             25165824             4784  sha256 ok
+  meta                             27262976             9599  sha256 ok
+  dense compared
+  layer 1 experts
+  layer 2 experts
+  experts compared
+  gguf compared
+  FAIL engram: the bytes at 0 differ from the rounding of the source
+  engram compared
+verify: 2 problems in 0 s
+C:\Users\Donny\AppData\Local\Temp\tmpdi1jqsr8\out.basalt: 14 sections, 27272575 bytes; source 1 GGUFs, 25 tensors
+  tokenizer/chat_template.jinja          2097152               14  sha256 ok
+  tokenizer/merges.txt              4194304                0  sha256 ok
+  tokenizer/token_type.json          4194304                9  sha256 ok
+  tokenizer/tokenizer.json          6291456                2  sha256 ok
+  tokenizer/vocab.json              8388608               32  sha256 ok
+  dense                            10485760             3584  sha256 MISMATCH
+  FAIL section dense: checksum differs
+  dense.index                      12582912             1225  sha256 ok
+  experts                          14680064            13952  sha256 ok
+  experts.layout                   16777216              166  sha256 ok
+  gguf                             18874368            70656  sha256 ok
+  engram                           20971520             3840  sha256 ok
+  vision/mmproj                    23068672              135  sha256 ok
+  dfly                             25165824             4784  sha256 ok
+  meta                             27262976             9599  sha256 ok
+  FAIL dense: the bytes at 0 differ from the rounding of the source
+  FAIL the dense section has the wrong size
+  FAIL dense.index differs from the source's tensors
+  dense compared
+  layer 1 experts
+  layer 2 experts
+  experts compared
+  gguf compared
+  engram compared
+verify: 4 problems in 0 s
+C:\Users\Donny\AppData\Local\Temp\tmpdi1jqsr8\out.basalt: 14 sections, 27272575 bytes; source 1 GGUFs, 25 tensors
+  tokenizer/chat_template.jinja          2097152               14  sha256 ok
+  tokenizer/merges.txt              4194304                0  sha256 ok
+  tokenizer/token_type.json          4194304                9  sha256 ok
+  tokenizer/tokenizer.json          6291456                2  sha256 ok
+  tokenizer/vocab.json              8388608               32  sha256 ok
+  dense                            10485760             3584  sha256 ok
+  dense.index                      12582912             1225  sha256 ok
+  experts                          14680064            13952  sha256 ok
+  experts.layout                   16777216              166  sha256 ok
+  gguf                             18874368            70656  sha256 MISMATCH
+  FAIL section gguf: checksum differs
+  engram                           20971520             3840  sha256 ok
+  vision/mmproj                    23068672              135  sha256 ok
+  dfly                             25165824             4784  sha256 ok
+  meta                             27262976             9599  sha256 ok
+  dense compared
+  layer 1 experts
+  layer 2 experts
+  experts compared
+  FAIL blk.1.attn_q_a.weight: the bytes at 36864 differ from the rounding of the source
+  FAIL blk.1.attn_q_a.weight: wrong length
+  gguf compared
+  engram compared
+verify: 3 problems in 0 s
+C:\Users\Donny\AppData\Local\Temp\tmpdi1jqsr8\out.basalt: 14 sections, 27272575 bytes; source 1 GGUFs, 25 tensors
+  tokenizer/chat_template.jinja          2097152               14  sha256 ok
+  tokenizer/merges.txt              4194304                0  sha256 ok
+  tokenizer/token_type.json          4194304                9  sha256 ok
+  tokenizer/tokenizer.json          6291456                2  sha256 ok
+  tokenizer/vocab.json              8388608               32  sha256 ok
+  dense                            10485760             3584  sha256 ok
+  dense.index                      12582912             1225  sha256 ok
+  experts                          14680064            13952  sha256 ok
+  experts.layout                   16777216              166  sha256 ok
+  gguf                             18874368            70656  sha256 MISMATCH
+  FAIL section gguf: checksum differs
+  engram                           20971520             3840  sha256 ok
+  vision/mmproj                    23068672              135  sha256 ok
+  dfly                             25165824             4784  sha256 ok
+  meta                             27262976             9599  sha256 ok
+  dense compared
+  layer 1 experts
+  layer 2 experts
+  experts compared
+  FAIL blk.1.attn_norm.weight: the bytes at 32768 differ from the rounding of the source
+  FAIL blk.1.attn_norm.weight: wrong length
+  gguf compared
+  engram compared
+verify: 3 problems in 0 s
+C:\Users\Donny\AppData\Local\Temp\tmpdi1jqsr8\out.basalt: 14 sections, 27272575 bytes; source 1 GGUFs, 25 tensors
+  tokenizer/chat_template.jinja          2097152               14  sha256 ok
+  tokenizer/merges.txt              4194304                0  sha256 ok
+  tokenizer/token_type.json          4194304                9  sha256 ok
+  tokenizer/tokenizer.json          6291456                2  sha256 ok
+  tokenizer/vocab.json              8388608               32  sha256 ok
+  dense                            10485760             3584  sha256 ok
+  dense.index                      12582912             1225  sha256 ok
+  experts                          14680064            13952  sha256 ok
+  experts.layout                   16777216              166  sha256 ok
+  gguf                             18874368            70656  sha256 ok
+  engram                           20971520             3840  sha256 ok
+  vision/mmproj                    23068672              135  sha256 ok
+  dfly                             25165824             4784  sha256 ok
+  meta                             27262976             9599  sha256 ok
+  dense compared
+  layer 1 experts
+  layer 2 experts
+  experts compared
+  gguf compared
+  engram compared
+..C:\Users\Donny\AppData\Local\Programs\Python\Python311\Lib\tempfile.py:934: ResourceWarning: Implicitly cleaning up <TemporaryDirectory 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmprm6ff_pf'>
+  _warnings.warn(warn_message, ResourceWarning)
+.C:\Users\Donny\AppData\Local\Programs\Python\Python311\Lib\tempfile.py:934: ResourceWarning: Implicitly cleaning up <TemporaryDirectory 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmpot790tyv'>
+  _warnings.warn(warn_message, ResourceWarning)
+.C:\Users\Donny\AppData\Local\Programs\Python\Python311\Lib\tempfile.py:934: ResourceWarning: Implicitly cleaning up <TemporaryDirectory 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmp2qil6vcl'>
+  _warnings.warn(warn_message, ResourceWarning)
+.C:\Users\Donny\AppData\Local\Programs\Python\Python311\Lib\tempfile.py:934: ResourceWarning: Implicitly cleaning up <TemporaryDirectory 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmpqq1ecfd3'>
+  _warnings.warn(warn_message, ResourceWarning)
+verify: OK in 0 s
+done: C:\Users\Donny\AppData\Local\Temp\tmprm6ff_pf\p.basalt is 8392769 bytes, 3 sections
+done: C:\Users\Donny\AppData\Local\Temp\tmpot790tyv\p.basalt is 8392922 bytes, 3 sections
+done: C:\Users\Donny\AppData\Local\Temp\tmpot790tyv\p.basalt is back to 4194627 bytes
+dspark blob written: 0.00 GiB (dense 0.2 MiB, experts 0.00 GiB) in 0.3s
+done: C:\Users\Donny\AppData\Local\Temp\tmp4_mohc63\mini.basalt is 0.010 GiB, sections=['gguf', 'experts', 'experts.layout', 'dspark', 'meta']
+..................FF.............
+======================================================================
+ERROR: setUpClass (test_checkpoint_inkling2.ConvertTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "L:\models\basalt-speculative\tools\convert\test_checkpoint_inkling2.py", line 212, in setUpClass
+    raise AssertionError(r.stdout + r.stderr)
+AssertionError: Traceback (most recent call last):
+  File "L:\models\basalt-speculative\tools\convert\convert.py", line 1064, in <module>
+    main()
+  File "L:\models\basalt-speculative\tools\convert\convert.py", line 1012, in main
+    I.build(a, Job, fingerprint, die)
+  File "L:\models\basalt-speculative\tools\convert\checkpoint_inkling2.py", line 744, in build
+    import tokenizer
+  File "L:\models\basalt-speculative\tools\tokenizer.py", line 13, in <module>
+    import regex
+ModuleNotFoundError: No module named 'regex'
+
+
+======================================================================
+ERROR: setUpClass (test_checkpoint_inkling2.DFlash2ConvertTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "L:\models\basalt-speculative\tools\convert\test_checkpoint_inkling2.py", line 401, in setUpClass
+    raise AssertionError(r.stdout + r.stderr)
+AssertionError: Traceback (most recent call last):
+  File "L:\models\basalt-speculative\tools\convert\checkpoint_inkling2.py", line 845, in <module>
+    build(a, _conv.Job, _conv.fingerprint, _conv.die)
+  File "L:\models\basalt-speculative\tools\convert\checkpoint_inkling2.py", line 744, in build
+    import tokenizer
+  File "L:\models\basalt-speculative\tools\tokenizer.py", line 13, in <module>
+    import regex
+ModuleNotFoundError: No module named 'regex'
+
+
+======================================================================
+ERROR: setUpClass (test_checkpoint_qwen35.Qwen35CompressedTensorsTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "L:\models\basalt-speculative\tools\convert\test_checkpoint_qwen35.py", line 532, in setUpClass
+    raise RuntimeError(r.stdout + r.stderr)
+RuntimeError: Traceback (most recent call last):
+  File "L:\models\basalt-speculative\tools\convert\convert.py", line 1064, in <module>
+    main()
+  File "L:\models\basalt-speculative\tools\convert\convert.py", line 1027, in main
+    Q.build(a, Job, fingerprint, die)
+  File "L:\models\basalt-speculative\tools\convert\checkpoint_qwen35.py", line 759, in build
+    import tokenizer
+  File "L:\models\basalt-speculative\tools\tokenizer.py", line 13, in <module>
+    import regex
+ModuleNotFoundError: No module named 'regex'
+
+
+======================================================================
+ERROR: setUpClass (test_checkpoint_qwen35.Qwen35Fp8HeadTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "L:\models\basalt-speculative\tools\convert\test_checkpoint_qwen35.py", line 621, in setUpClass
+    raise RuntimeError(r.stdout + r.stderr)
+RuntimeError: Traceback (most recent call last):
+  File "L:\models\basalt-speculative\tools\convert\convert.py", line 1064, in <module>
+    main()
+  File "L:\models\basalt-speculative\tools\convert\convert.py", line 1027, in main
+    Q.build(a, Job, fingerprint, die)
+  File "L:\models\basalt-speculative\tools\convert\checkpoint_qwen35.py", line 759, in build
+    import tokenizer
+  File "L:\models\basalt-speculative\tools\tokenizer.py", line 13, in <module>
+    import regex
+ModuleNotFoundError: No module named 'regex'
+
+
+======================================================================
+ERROR: setUpClass (test_checkpoint_qwen35.Qwen35Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "L:\models\basalt-speculative\tools\convert\test_checkpoint_qwen35.py", line 263, in setUpClass
+    raise RuntimeError(r.stdout + r.stderr)
+RuntimeError: Traceback (most recent call last):
+  File "L:\models\basalt-speculative\tools\convert\convert.py", line 1064, in <module>
+    main()
+  File "L:\models\basalt-speculative\tools\convert\convert.py", line 1027, in main
+    Q.build(a, Job, fingerprint, die)
+  File "L:\models\basalt-speculative\tools\convert\checkpoint_qwen35.py", line 759, in build
+    import tokenizer
+  File "L:\models\basalt-speculative\tools\tokenizer.py", line 13, in <module>
+    import regex
+ModuleNotFoundError: No module named 'regex'
+
+
+======================================================================
+FAIL: test_end_to_end_convert_and_verify (test_checkpoint_ernie55.TestCheckpointErnie55.test_end_to_end_convert_and_verify)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "L:\models\basalt-speculative\tools\convert\test_checkpoint_ernie55.py", line 306, in test_end_to_end_convert_and_verify
+    self.assertEqual(proc.returncode, 0, f"stdout:\n{proc.stdout}\nstderr:\n{proc.stderr}")
+AssertionError: 1 != 0 : stdout:
+
+stderr:
+Traceback (most recent call last):
+  File "L:\models\basalt-speculative\tools\convert\convert.py", line 1064, in <module>
+    main()
+  File "L:\models\basalt-speculative\tools\convert\convert.py", line 1020, in main
+    E.build(a, Job, fingerprint, die)
+  File "L:\models\basalt-speculative\tools\convert\checkpoint_ernie55.py", line 746, in build
+    import tokenizer
+  File "L:\models\basalt-speculative\tools\tokenizer.py", line 13, in <module>
+    import regex
+ModuleNotFoundError: No module named 'regex'
+
+
+======================================================================
+FAIL: test_scalar_base_model_and_single_nvfp4_decode (test_checkpoint_qwen35.Qwen35RefusalTest.test_scalar_base_model_and_single_nvfp4_decode)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "L:\models\basalt-speculative\tools\convert\test_checkpoint_qwen35.py", line 747, in test_scalar_base_model_and_single_nvfp4_decode
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "L:\models\basalt-speculative\tools\convert\convert.py", line 1064, in <module>
+    main()
+  File "L:\models\basalt-speculative\tools\convert\convert.py", line 1027, in main
+    Q.build(a, Job, fingerprint, die)
+  File "L:\models\basalt-speculative\tools\convert\checkpoint_qwen35.py", line 759, in build
+    import tokenizer
+  File "L:\models\basalt-speculative\tools\tokenizer.py", line 13, in <module>
+    import regex
+ModuleNotFoundError: No module named 'regex'
+
+
+======================================================================
+FAIL: test_bf16_gguf_to_nvfp4_basalt (test_inkling2_gguf.Inkling2GgufTest.test_bf16_gguf_to_nvfp4_basalt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "L:\models\basalt-speculative\tools\convert\test_inkling2_gguf.py", line 135, in test_bf16_gguf_to_nvfp4_basalt
+    self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "L:\models\basalt-speculative\tools\convert\convert.py", line 1064, in <module>
+    main()
+  File "L:\models\basalt-speculative\tools\convert\convert.py", line 1049, in main
+    IG.build(a, Job, source_paths, export_tokenizer, fingerprint, die)
+  File "L:\models\basalt-speculative\tools\convert\inkling2_gguf.py", line 332, in build
+    tok_files = export_tokenizer(paths[0], tmp_dir)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "L:\models\basalt-speculative\tools\convert\convert.py", line 234, in export_tokenizer
+    import tokenizer
+  File "L:\models\basalt-speculative\tools\tokenizer.py", line 13, in <module>
+    import regex
+ModuleNotFoundError: No module named 'regex'
+
+
+======================================================================
+FAIL: test_q8_0_gguf_passthrough (test_inkling2_gguf.Inkling2GgufTest.test_q8_0_gguf_passthrough)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "L:\models\basalt-speculative\tools\convert\test_inkling2_gguf.py", line 174, in test_q8_0_gguf_passthrough
+    self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "L:\models\basalt-speculative\tools\convert\convert.py", line 1064, in <module>
+    main()
+  File "L:\models\basalt-speculative\tools\convert\convert.py", line 1049, in main
+    IG.build(a, Job, source_paths, export_tokenizer, fingerprint, die)
+  File "L:\models\basalt-speculative\tools\convert\inkling2_gguf.py", line 332, in build
+    tok_files = export_tokenizer(paths[0], tmp_dir)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "L:\models\basalt-speculative\tools\convert\convert.py", line 234, in export_tokenizer
+    import tokenizer
+  File "L:\models\basalt-speculative\tools\tokenizer.py", line 13, in <module>
+    import regex
+ModuleNotFoundError: No module named 'regex'
+
+
+----------------------------------------------------------------------
+Ran 227 tests in 25.611s
+
+FAILED (failures=4, errors=5)
+
+103/103 Test #253: pool_native_test .....................   Passed   35.87 sec
+
+98% tests passed, 2 tests failed out of 103
+
+Label Time Summary:
+avx2      =   3.08 sec*proc (3 tests)
+avx512    =   0.01 sec*proc (1 test)
+cpu       = 126.56 sec*proc (103 tests)
+
+Total Test time (real) =  35.88 sec
+
+The following tests FAILED:
+	 66 - convert_tests (Failed)                            cpu
+	 67 - migration_tests (Failed)                          cpu
+Errors while running CTest

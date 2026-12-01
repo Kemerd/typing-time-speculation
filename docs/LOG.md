@@ -187,3 +187,47 @@ repetition, typing replayed in real time.
   first request reads the new user message through the windows path; the
   earlier probe's turn 2 had no tools. One repetition only: the spread across
   repetitions is not known yet.
+
+## 2026-12-01 08:05 PST: the engine read request, validated on the GPU
+
+Raw and tables: `results/s1-validation-2026-12-01/` (`SUMMARY.md`,
+`ahead_checks.py`, `raw-final.json`). Engine branch `basalt-speculative`, final
+commit c5303244 (28 commits on upstream c4556f21). Three repetitions per case,
+fresh session each, client-side time to first token.
+
+- New in the engine and server: a read-only request (`GEN 0`, `GENT 0 draft=1`,
+  `SGEN <slot> 0`), the rule that holds back a draft's unfinished last word, a
+  checkpoint at a finished draft read's end, draft checkpoints that leave the
+  cache first, and `POST /v1/ahead/prefill`.
+- Paste then instruct, 11.5K-token prompt: 2.80 to 3.26 s without the read,
+  0.039 to 0.053 s with it.
+- A draft rewritten from its first word costs the same as never having read it
+  (1.49 to 1.52 s against 1.49 to 1.50 s).
+- Typing growth in nine calls: every call extended the last one and read 4 to 6
+  tokens in 8 to 25 ms. The hold rule did not break once.
+- Session open: an empty draft reads the system prompt ahead (5,530 tokens in
+  1.4 s of idle time); the first request then starts in 0.06 to 0.08 s.
+- A side request that extends the draft in the same conversation reuses all of
+  it, and the next draft reads 7 tokens in 15 to 17 ms.
+- Enter 50 ms into a long read: 2.82 to 2.85 s, the same as no read. Before the
+  adoption rule it was 2.89 to 2.93 s.
+- A draft whose text the real request does not extend still holds the request
+  back until the chunk in flight ends (up to about 1.5 s here). The stop is only
+  checked between chunks. Not fixed.
+- Greedy output of the new build is identical to the upstream build
+  (`tools/greedy_identity.py`, 900 tokens). Both GPU test scripts pass.
+
+## 2026-12-01 08:10 PST: first full-stack smoke, and why the speculator moved
+
+Raw: `work/smoke-real/20261201T160416Z-smoke-real` (not kept as a result; it
+used a design that was replaced). Two sessions, one repetition.
+
+- Ahead read alone: paste turn first token at 0.31 s (baseline pass: 1.57 s).
+- Full stack, predictions right: one request and 0.70 to 0.72 s for turns that
+  took 3 to 4 requests and 4 to 5 s in the baseline pass.
+- Full stack, paste turn: 1.81 s to first token. Five speculator runs at about
+  2.4 s each, in their own conversation and re-reading the paste each time,
+  pushed the paste's own read past enter.
+- Change made: the speculator now extends the draft inside the main
+  conversation, so it reads only its own suffix, and the draft is always read
+  first.

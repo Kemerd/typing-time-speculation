@@ -1,0 +1,123 @@
+{
+ "engine": "L:\\models\\basalt-speculative",
+ "commit": "597b2628",
+ "gpus": [
+  "0, NVIDIA GeForce RTX 5060 Ti, 180.00 W, 3090 MHz",
+  "1, NVIDIA GeForce RTX 5090, 575.00 W, 3090 MHz"
+ ],
+ "config": {
+  "version": 2,
+  "models": [
+   {
+    "model": "L:/models/Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt",
+    "alias": "flash-next",
+    "gpu": "1",
+    "max-context": 65536,
+    "kv": "int8"
+   }
+  ],
+  "engine": {
+   "resident-experts": true,
+   "vram-reserve-mib": 768,
+   "ram-reserve-mib": 4096
+  },
+  "server": {
+   "host": "127.0.0.1",
+   "port": 8091,
+   "totals-file": "none"
+  }
+ },
+ "started": "2026-12-01 06:52:22",
+ "cases": {
+  "e": [
+   {
+    "case": "e",
+    "rep": 0,
+    "first": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 11544,
+      "reused_tokens": 0,
+      "read_tokens": 11543,
+      "ms": 3195.2
+     },
+     "client_s": 3.2205,
+     "t_send": 12332.4481418
+    },
+    "second": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "skipped",
+      "prompt_tokens": 11544,
+      "reused_tokens": 11543,
+      "read_tokens": 0,
+      "ms": 0.1
+     },
+     "client_s": 0.022,
+     "t_send": 12335.6688563
+    }
+   }
+  ],
+  "f": [
+   {
+    "case": "f",
+    "rep": 0,
+    "empty": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 5528,
+      "reused_tokens": 0,
+      "read_tokens": 5527,
+      "ms": 1442.3
+     },
+     "client_s": 1.4673,
+     "t_send": 12335.691582
+    },
+    "space": null,
+    "real": {
+     "http": 200,
+     "t_send": 12337.1590518,
+     "client_ttft_s": 0.1389,
+     "client_total_s": 0.3107,
+     "text": "*   **Server Lifecycle & Concurrency:** The server starts immediately with background model",
+     "usage": {
+      "prompt_tokens": 5554,
+      "completion_tokens": 16,
+      "total_tokens": 5570,
+      "prompt_tokens_details": {
+       "cached_tokens": 5527
+      }
+     },
+     "metrics": {
+      "time": 1796136785.5710123,
+      "prompt_tokens": 5554,
+      "reused": 5527,
+      "prompt_ms": 84.5,
+      "ttft_s": 0.13,
+      "decode_tok_s": 77.8,
+      "hit_rate": 0.784,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    }
+   }
+  ]
+ },
+ "texts": {
+  "counts": {
+   "system_body": 5488,
+   "paste": 5999,
+   "code_paste": 5992
+  },
+  "code_literals": [
+   "</think>",
+   "<|vision_start|>"
+  ]
+ },
+ "finished": "2026-12-01 06:53:14"
+}

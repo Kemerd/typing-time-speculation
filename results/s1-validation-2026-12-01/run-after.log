@@ -1,0 +1,14 @@
+start: L:\models\basalt-speculative\bin\basalt.exe serve --config L:\models\basalt-spec-decode\results\s1-validation-2026-12-01\server-config.json --python C:\Users\Donny\AppData\Local\Programs\Python\Python310\python.exe
+loaded after 38.3 s
+texts: {'system_body': 5488, 'paste': 5999, 'code_paste': 5973} literals: ['</think>']
+[a] rep 0: base reused=0 prompt_ms=3231.8 ttft=3.2835 | ahead {'object': 'ahead.prefill', 'status': 'done', 'prompt_tokens': 11546, 'reused_tokens': 0, 'read_tokens': 11545, 'ms': 2787.2} | real reused=11545 prompt_ms=18.1 ttft=0.0552
+[a] rep 1: base reused=0 prompt_ms=2788.7 ttft=2.8241 | ahead {'object': 'ahead.prefill', 'status': 'done', 'prompt_tokens': 11545, 'reused_tokens': 0, 'read_tokens': 11544, 'ms': 2774.6} | real reused=11544 prompt_ms=13.5 ttft=0.0397
+[a] rep 2: base reused=0 prompt_ms=2761.8 ttft=2.7962 | ahead {'object': 'ahead.prefill', 'status': 'done', 'prompt_tokens': 11546, 'reused_tokens': 0, 'read_tokens': 11545, 'ms': 2791.2} | real reused=11545 prompt_ms=11.9 ttft=0.042
+[h-extends] rep 0: gap=0.0514s ahead {'object': 'ahead.prefill', 'status': 'done', 'prompt_tokens': 11527, 'reused_tokens': 0, 'read_tokens': 11526, 'ms': 2781.2} | real reused=11526 prompt_ms=56.3 ttft=2.8191 total=2.8983
+[h-extends] rep 1: gap=0.0502s ahead {'object': 'ahead.prefill', 'status': 'done', 'prompt_tokens': 11527, 'reused_tokens': 0, 'read_tokens': 11526, 'ms': 2768.6} | real reused=11526 prompt_ms=39.3 ttft=2.7815 total=2.83
+[h-extends] rep 2: gap=0.0503s ahead {'object': 'ahead.prefill', 'status': 'done', 'prompt_tokens': 11527, 'reused_tokens': 0, 'read_tokens': 11526, 'ms': 2770.7} | real reused=11526 prompt_ms=39.4 ttft=2.7962 total=2.8441
+[h-diverges] rep 0: gap=0.0503s ahead {'object': 'ahead.prefill', 'status': 'cancelled', 'prompt_tokens': 11529, 'reused_tokens': 0, 'read_tokens': 5528, 'ms': 1450.1} | real reused=5528 prompt_ms=1485.5 ttft=2.9162 total=2.9613
+[h-diverges] rep 1: gap=0.0501s ahead {'object': 'ahead.prefill', 'status': 'cancelled', 'prompt_tokens': 11529, 'reused_tokens': 0, 'read_tokens': 5528, 'ms': 1434.7} | real reused=5528 prompt_ms=1477.5 ttft=2.9003 total=2.9464
+[h-diverges] rep 2: gap=0.0503s ahead {'object': 'ahead.prefill', 'status': 'cancelled', 'prompt_tokens': 11529, 'reused_tokens': 0, 'read_tokens': 5528, 'ms': 1446.0} | real reused=5528 prompt_ms=1474.4 ttft=2.8913 total=2.9419
+port 8091 closed
+wrote L:\models\basalt-spec-decode\results\s1-validation-2026-12-01\raw-after.json

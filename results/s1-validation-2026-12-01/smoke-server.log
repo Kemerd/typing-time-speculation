@@ -1,0 +1,16 @@
+[server] legend   pp=prompt read  tg=generation  c=cached  acc=drafts accepted  dl=tokens per window  hit=expert cache  pcie=routed experts over PCIe
+[server] flash-next  resident-experts reserve=768MiB ram-reserve=4096MiB ctx=65536 kv=int8 spec=8 temp=1.0 top_p=0.95 top_k=20
+[server] engine log: C:\Users\Donny\.cache\basalt\8a4fb3a7fc6d9f38\engine.log
+[server] ready    http://127.0.0.1:8091/v1  openai+anthropic  stats http://127.0.0.1:8091/
+[server] warning: this CPU has no AVX-512: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+[server] planning weight allocation
+[server] warning: only 638 MiB free once the slots are written (reserve 768 MiB); shrinking the expert cache
+[server] auto     ram-experts=56.0GB pool-affinity=auto pool=15
+[server] loading model weights [==========>             ]  28.8/68.4 GiB  4343 MB/s
+[server] placed   ram 40.2GiB 17.9s
+[server] placed   cuda1 28.2GiB 18.2s
+[server] loaded   68.4GiB 18.9s  cuda1=28.2GiB ram=40.2GiB
+[server] kv       0.7/1.1GiB cuda1 elastic
+[server] weights  loaded, ctx=65536 images=off
+[server] s1 done  pp=5554/5527c 0.1s  tg=16 77.8t/s acc=67% dl=1.6  ttft=0.1s  end=length  hit=78.4%  pcie=0.0%
+[server] model unloaded, the next request loads it

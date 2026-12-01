@@ -1,0 +1,33 @@
+[server] legend   pp=prompt read  tg=generation  c=cached  acc=drafts accepted  dl=tokens per window  hit=expert cache  pcie=routed experts over PCIe
+[server] flash-next  resident-experts reserve=768MiB ram-reserve=4096MiB ctx=65536 kv=int8 spec=8 temp=1.0 top_p=0.95 top_k=20
+[server] engine log: C:\Users\Donny\.cache\basalt\8a4fb3a7fc6d9f38\engine.log
+[server] ready    http://127.0.0.1:8091/v1  openai+anthropic  stats http://127.0.0.1:8091/
+[server] warning: this CPU has no AVX-512: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+[server] planning weight allocation
+[server] warning: only 638 MiB free once the slots are written (reserve 768 MiB); shrinking the expert cache
+[server] auto     ram-experts=56.0GB pool-affinity=auto pool=15
+[server] loading model weights [=========>              ]  27.9/68.4 GiB  4638 MB/s
+[server] placed   ram 40.2GiB 18.2s
+[server] placed   cuda1 28.2GiB 18.5s
+[server] loaded   68.4GiB 19.2s  cuda1=28.2GiB ram=40.2GiB
+[server] kv       0.7/1.1GiB cuda1 elastic
+[server] weights  loaded, ctx=65536 images=off
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11556/0c 3.2s 3576t/s  tg=16 103.7t/s acc=85% dl=2.0  ttft=3.3s  end=length  hit=79.1%  pcie=0.0%
+[server] s1 done  pp=11557/11545c 0.0s  tg=16 180.2t/s acc=90% dl=2.0  ttft=0.0s  end=length  hit=92.3%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11556/0c 2.8s 4144t/s  tg=16 241.7t/s acc=85% dl=2.0  ttft=2.8s  end=length  hit=96.1%  pcie=0.0%
+[server] s1 done  pp=11556/11544c 0.0s  tg=16 253.6t/s acc=90% dl=2.0  ttft=0.0s  end=length  hit=96.2%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11556/0c 2.8s 4184t/s  tg=16 253.6t/s acc=79% dl=2.0  ttft=2.8s  end=length  hit=96.9%  pcie=0.0%
+[server] s1 done  pp=11557/11545c 0.0s  tg=16 262.3t/s acc=89% dl=2.0  ttft=0.0s  end=length  hit=96.8%  pcie=0.0%
+[server] s1 done  pp=11555/11526c 0.1s  tg=16 178.4t/s acc=90% dl=2.0  ttft=0.1s  end=length  hit=97.5%  pcie=0.0%
+[server] s1 done  pp=11555/11526c 0.0s  tg=16 276.8t/s acc=92% dl=2.3  ttft=0.1s  end=length  hit=97.5%  pcie=0.0%
+[server] s1 done  pp=11555/11526c 0.0s  tg=16 280.2t/s acc=91% dl=2.0  ttft=0.1s  end=length  hit=97.8%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11559/5528c 1.5s 4060t/s  tg=16 295.2t/s acc=90% dl=2.0  ttft=1.5s  end=length  hit=98.1%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11559/5528c 1.5s 4082t/s  tg=16 288.8t/s acc=92% dl=2.3  ttft=1.5s  end=length  hit=97.6%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11559/5528c 1.5s 4090t/s  tg=16 268.0t/s acc=82% dl=2.0  ttft=1.5s  end=length  hit=97.2%  pcie=0.0%
+[server] model unloaded, the next request loads it

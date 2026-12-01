@@ -1,0 +1,66 @@
+[server] legend   pp=prompt read  tg=generation  c=cached  acc=drafts accepted  dl=tokens per window  hit=expert cache  pcie=routed experts over PCIe
+[server] flash-next  resident-experts reserve=768MiB ram-reserve=4096MiB ctx=65536 kv=int8 spec=8 temp=1.0 top_p=0.95 top_k=20
+[server] engine log: C:\Users\Donny\.cache\basalt\8a4fb3a7fc6d9f38\engine.log
+[server] ready    http://127.0.0.1:8091/v1  openai+anthropic  stats http://127.0.0.1:8091/
+[server] warning: this CPU has no AVX-512: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+[server] planning weight allocation
+[server] warning: only 638 MiB free once the slots are written (reserve 768 MiB); shrinking the expert cache
+[server] auto     ram-experts=56.0GB pool-affinity=auto pool=15
+[server] loading model weights [==========>             ]  28.8/68.4 GiB  4413 MB/s
+[server] placed   ram 40.2GiB 18.0s
+[server] placed   cuda1 28.2GiB 18.2s
+[server] loaded   68.4GiB 18.8s  cuda1=28.2GiB ram=40.2GiB
+[server] kv       0.7/1.1GiB cuda1 elastic
+[server] weights  loaded, ctx=65536 images=off
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11556/0c 3.2s 3593t/s  tg=16 100.3t/s acc=92% dl=2.0  ttft=3.3s  end=length  hit=79.4%  pcie=0.0%
+[server] s1 done  pp=11556/11544c 0.0s  tg=16 174.7t/s acc=90% dl=2.0  ttft=0.0s  end=length  hit=91.4%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11555/0c 2.8s 4178t/s  tg=16 219.5t/s acc=82% dl=1.8  ttft=2.8s  end=length  hit=95.2%  pcie=0.0%
+[server] s1 done  pp=11557/11545c 0.0s  tg=16 229.2t/s acc=90% dl=1.8  ttft=0.0s  end=length  hit=96.1%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11556/0c 2.8s 4171t/s  tg=16 250.4t/s acc=85% dl=2.0  ttft=2.8s  end=length  hit=96.3%  pcie=0.0%
+[server] s1 done  pp=11557/11545c 0.0s  tg=16 250.0t/s acc=89% dl=1.8  ttft=0.0s  end=length  hit=97.2%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11553/0c 3.0s 3819t/s  tg=16 194.4t/s acc=80% dl=1.8  ttft=3.0s  end=length  hit=93.3%  pcie=0.0%
+[server] s1 done  pp=11553/11541c 0.0s  tg=16 289.3t/s acc=91% dl=2.7  ttft=0.0s  end=length  hit=96.1%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11553/0c 3.0s 3836t/s  tg=16 321.9t/s acc=83% dl=2.7  ttft=3.0s  end=length  hit=97.2%  pcie=0.0%
+[server] s1 done  pp=11554/11542c 0.0s  tg=16 233.6t/s acc=80% dl=1.8  ttft=0.0s  end=length  hit=96.0%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11553/0c 3.0s 3838t/s  tg=16 336.1t/s acc=91% dl=2.7  ttft=3.0s  end=length  hit=97.6%  pcie=0.0%
+[server] s1 done  pp=11554/11542c 0.0s  tg=16 343.3t/s acc=91% dl=2.7  ttft=0.0s  end=length  hit=97.8%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11559/5527c 1.5s 4080t/s  tg=16 139.5t/s acc=92% dl=2.7  ttft=1.5s  end=length  hit=77.2%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11560/5529c 1.5s 4097t/s  tg=16 147.7t/s acc=77% dl=2.3  ttft=1.5s  end=length  hit=85.3%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11559/5527c 1.5s 4076t/s  tg=16 250.4t/s acc=92% dl=3.2  ttft=1.5s  end=length  hit=92.5%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11559/5528c 1.5s 4101t/s  tg=16 222.8t/s acc=77% dl=2.3  ttft=1.5s  end=length  hit=93.5%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11558/5526c 1.5s 4095t/s  tg=16 291.4t/s acc=92% dl=3.2  ttft=1.5s  end=length  hit=95.0%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11560/5529c 1.5s 4107t/s  tg=16 233.6t/s acc=83% dl=2.3  ttft=1.5s  end=length  hit=94.2%  pcie=0.0%
+[server] s1 done  pp=5555/5528c 0.1s  tg=16 139.7t/s acc=89% dl=1.6  ttft=0.1s  end=length  hit=91.9%  pcie=0.0%
+[server] s1 done  pp=5555/5528c 0.0s  tg=16 208.6t/s acc=67% dl=1.6  ttft=0.1s  end=length  hit=97.1%  pcie=0.0%
+[server] s1 done  pp=5555/5528c 0.0s  tg=16 250.0t/s acc=70% dl=1.8  ttft=0.1s  end=length  hit=97.0%  pcie=0.0%
+[server] s1 done  pp=11561/11537c 0.0s  tg=64 223.2t/s acc=89% dl=2.1  ttft=0.1s  end=length  hit=92.7%  pcie=0.0%
+[server] s1 done  pp=11556/11544c 0.0s  tg=16 248.8t/s acc=86% dl=2.3  ttft=0.0s  end=length  hit=96.1%  pcie=0.0%
+[server] s1 done  pp=11561/11537c 0.0s  tg=64 262.7t/s acc=75% dl=1.9  ttft=0.0s  end=length  hit=96.6%  pcie=0.0%
+[server] s1 done  pp=11556/11544c 0.0s  tg=16 265.3t/s acc=92% dl=2.0  ttft=0.0s  end=length  hit=97.4%  pcie=0.0%
+[server] s1 done  pp=11561/11537c 0.0s  tg=64 285.6t/s acc=86% dl=1.9  ttft=0.0s  end=length  hit=97.0%  pcie=0.0%
+[server] s1 done  pp=11556/11544c 0.0s  tg=16 289.9t/s acc=92% dl=2.3  ttft=0.0s  end=length  hit=97.2%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11556/5527c 1.5s 4059t/s  tg=16 283.7t/s acc=90% dl=2.0  ttft=1.5s  end=length  hit=98.0%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11556/5527c 1.5s 4069t/s  tg=16 293.6t/s acc=92% dl=2.3  ttft=1.5s  end=length  hit=98.0%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11556/5527c 1.5s 4081t/s  tg=16 293.0t/s acc=90% dl=2.0  ttft=1.5s  end=length  hit=98.5%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11559/5528c 1.5s 4076t/s  tg=16 293.6t/s acc=90% dl=2.0  ttft=1.5s  end=length  hit=98.6%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11559/5528c 1.5s 4061t/s  tg=16 277.8t/s acc=89% dl=1.8  ttft=1.5s  end=length  hit=98.7%  pcie=0.0%
+[server] live | s1 tg=1/16 | total 0t/s
+[server] s1 done  pp=11559/5528c 1.5s 4076t/s  tg=16 280.2t/s acc=89% dl=1.8  ttft=1.5s  end=length  hit=98.6%  pcie=0.0%
+[server] model unloaded, the next request loads it

@@ -1,0 +1,28 @@
+commit c5303244 gpus ['0, NVIDIA GeForce RTX 5060 Ti, 180.00 W, 3090 MHz', '1, NVIDIA GeForce RTX 5090, 575.00 W, 3090 MHz'] texts {'counts': {'system_body': 5488, 'paste': 5999, 'code_paste': 5998}, 'code_literals': ['</think>']}
+a base 11558 0 3207.2 3.2559 | ahead {'object': 'ahead.prefill', 'status': 'done', 'prompt_tokens': 11548, 'reused_tokens': 0, 'read_tokens': 11547, 'ms': 2787.4} | real 11559 11547 17.3 0.0529
+a base 11558 0 2781.6 2.8022 | ahead {'object': 'ahead.prefill', 'status': 'done', 'prompt_tokens': 11548, 'reused_tokens': 0, 'read_tokens': 11547, 'ms': 2782.1} | real 11559 11547 13.0 0.0387
+a base 11558 0 2784.6 2.8176 | ahead {'object': 'ahead.prefill', 'status': 'done', 'prompt_tokens': 11548, 'reused_tokens': 0, 'read_tokens': 11547, 'ms': 2781.4} | real 11559 11547 11.7 0.0413
+c 11545 11560 5528 1489.5 1.5199 ctl 5530 11561 5530 1472.3 1.4929
+c 11545 11560 5528 1468.1 1.5183 ctl 5531 11562 5531 1463.6 1.4898
+c 11546 11561 5529 1462.8 1.491 ctl 5531 11562 5531 1479.7 1.5042
+d True [(5536, 0, 5535, 1436.7, 'done'), (5541, 5535, 5, 18.3, 'done'), (5546, 5540, 5, 21.5, 'done'), (5552, 5545, 6, 24.8, 'done'), (5556, 5551, 4, 14.6, 'done'), (5560, 5555, 4, 13.4, 'done'), (5565, 5559, 5, 16.6, 'done'), (5570, 5564, 5, 16.0, 'done'), (5575, 5569, 5, 15.3, 'done')] 5589 5574 27.5 0.0647
+d True [(5536, 0, 5535, 1425.1, 'done'), (5541, 5535, 5, 11.8, 'done'), (5546, 5540, 5, 12.1, 'done'), (5552, 5545, 6, 15.8, 'done'), (5556, 5551, 4, 8.8, 'done'), (5560, 5555, 4, 9.7, 'done'), (5565, 5559, 5, 11.4, 'done'), (5570, 5564, 5, 10.5, 'done'), (5575, 5569, 5, 10.9, 'done')] 5589 5574 17.3 0.0464
+d True [(5536, 0, 5535, 1422.7, 'done'), (5541, 5535, 5, 10.6, 'done'), (5546, 5540, 5, 9.7, 'done'), (5552, 5545, 6, 13.3, 'done'), (5556, 5551, 4, 7.8, 'done'), (5560, 5555, 4, 8.4, 'done'), (5565, 5559, 5, 10.0, 'done'), (5570, 5564, 5, 9.7, 'done'), (5575, 5569, 5, 9.4, 'done')] 5589 5574 13.7 0.0433
+e {'object': 'ahead.prefill', 'status': 'done', 'prompt_tokens': 11547, 'reused_tokens': 0, 'read_tokens': 11546, 'ms': 2800.7} {'object': 'ahead.prefill', 'status': 'skipped', 'prompt_tokens': 11547, 'reused_tokens': 11546, 'read_tokens': 0, 'ms': 0.2} 0.0235
+e {'object': 'ahead.prefill', 'status': 'done', 'prompt_tokens': 11547, 'reused_tokens': 0, 'read_tokens': 11546, 'ms': 2811.1} {'object': 'ahead.prefill', 'status': 'skipped', 'prompt_tokens': 11547, 'reused_tokens': 11546, 'read_tokens': 0, 'ms': 0.1} 0.017
+e {'object': 'ahead.prefill', 'status': 'done', 'prompt_tokens': 11547, 'reused_tokens': 0, 'read_tokens': 11546, 'ms': 2816.5} {'object': 'ahead.prefill', 'status': 'skipped', 'prompt_tokens': 11547, 'reused_tokens': 11546, 'read_tokens': 0, 'ms': 0.1} 0.0161
+f {'object': 'ahead.prefill', 'status': 'done', 'prompt_tokens': 5531, 'reused_tokens': 0, 'read_tokens': 5530, 'ms': 1425.2} 5557 5530 46.0 0.0784
+f {'object': 'ahead.prefill', 'status': 'done', 'prompt_tokens': 5531, 'reused_tokens': 0, 'read_tokens': 5530, 'ms': 1415.7} 5557 5530 35.4 0.0609
+f {'object': 'ahead.prefill', 'status': 'done', 'prompt_tokens': 5531, 'reused_tokens': 0, 'read_tokens': 5530, 'ms': 1411.0} 5557 5530 32.3 0.0595
+g 11540 11539 side 11563 11539 44.0 64 D2 {'object': 'ahead.prefill', 'status': 'done', 'prompt_tokens': 11547, 'reused_tokens': 11539, 'read_tokens': 7, 'ms': 16.9} real 11558 11546 11.4 0.042
+g 11540 11539 side 11563 11539 33.3 32 D2 {'object': 'ahead.prefill', 'status': 'done', 'prompt_tokens': 11547, 'reused_tokens': 11539, 'read_tokens': 7, 'ms': 15.3} real 11558 11546 9.5 0.0418
+g 11540 11539 side 11563 11539 29.7 64 D2 {'object': 'ahead.prefill', 'status': 'done', 'prompt_tokens': 11547, 'reused_tokens': 11539, 'read_tokens': 7, 'ms': 16.2} real 11558 11546 10.0 0.0401
+h extends 0.0498 None done 11529 2830.2 11558 11529 39.0 2.8472 0.05
+h extends 0.0507 None done 11529 2824.2 11558 11529 34.4 2.8299 0.05
+h extends 0.0505 None done 11529 2805.5 11558 11529 34.4 2.822 0.05
+h diverges 0.0501 None cancelled 5529 1457.3 11560 5529 1492.0 2.935 1.51
+h diverges 0.0503 None cancelled 5530 1466.9 11561 5530 1489.8 2.9355 1.51
+h diverges 0.051 None cancelled 5530 1455.3 11561 5530 1479.3 2.9155 1.5
+h hangup 0.0506 0.251 None None None 11559 11530 36.8 2.8426 0.06
+h hangup 0.05 0.2504 None None None 11559 11530 34.8 2.8161 0.05
+h hangup 0.051 0.2499 None None None 11558 11529 33.9 2.8146 0.05

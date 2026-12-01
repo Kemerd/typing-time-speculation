@@ -1,0 +1,1888 @@
+{
+ "engine": "L:\\models\\basalt-speculative",
+ "commit": "c5303244",
+ "gpus": [
+  "0, NVIDIA GeForce RTX 5060 Ti, 180.00 W, 3090 MHz",
+  "1, NVIDIA GeForce RTX 5090, 575.00 W, 3090 MHz"
+ ],
+ "config": {
+  "version": 2,
+  "models": [
+   {
+    "model": "L:/models/Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt",
+    "alias": "flash-next",
+    "gpu": "1",
+    "max-context": 65536,
+    "kv": "int8"
+   }
+  ],
+  "engine": {
+   "resident-experts": true,
+   "vram-reserve-mib": 768,
+   "ram-reserve-mib": 4096
+  },
+  "server": {
+   "host": "127.0.0.1",
+   "port": 8091,
+   "totals-file": "none"
+  }
+ },
+ "started": "2026-12-01 08:00:30",
+ "cases": {
+  "a": [
+   {
+    "case": "a",
+    "rep": 0,
+    "baseline": {
+     "http": 200,
+     "t_send": 16419.6673618,
+     "client_ttft_s": 3.2559,
+     "client_total_s": 3.3878,
+     "text": "Here is a summary for a new contributor:\n\n*   **Unified Batching",
+     "usage": {
+      "prompt_tokens": 11558,
+      "completion_tokens": 16,
+      "total_tokens": 11574,
+      "prompt_tokens_details": {
+       "cached_tokens": 0
+      }
+     },
+     "metrics": {
+      "time": 1796140868.0810862,
+      "prompt_tokens": 11558,
+      "reused": 0,
+      "prompt_ms": 3207.2,
+      "ttft_s": 3.24,
+      "decode_tok_s": 98.2,
+      "hit_rate": 0.798,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "ahead": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 11548,
+      "reused_tokens": 0,
+      "read_tokens": 11547,
+      "ms": 2787.4
+     },
+     "client_s": 2.804,
+     "t_send": 16423.0677754
+    },
+    "real": {
+     "http": 200,
+     "t_send": 16425.8720531,
+     "client_ttft_s": 0.0529,
+     "client_total_s": 0.133,
+     "text": "*   **Unified Batching Architecture:** All models share a single batching path via",
+     "usage": {
+      "prompt_tokens": 11559,
+      "completion_tokens": 16,
+      "total_tokens": 11575,
+      "prompt_tokens_details": {
+       "cached_tokens": 11547
+      }
+     },
+     "metrics": {
+      "time": 1796140874.2848482,
+      "prompt_tokens": 11559,
+      "reused": 11547,
+      "prompt_ms": 17.3,
+      "ttft_s": 0.04,
+      "decode_tok_s": 169.9,
+      "hit_rate": 0.922,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    }
+   },
+   {
+    "case": "a",
+    "rep": 1,
+    "baseline": {
+     "http": 200,
+     "t_send": 16426.0169272,
+     "client_ttft_s": 2.8022,
+     "client_total_s": 2.8584,
+     "text": "Here is a summary for a new contributor:\n\n*   **Unified Batching",
+     "usage": {
+      "prompt_tokens": 11558,
+      "completion_tokens": 16,
+      "total_tokens": 11574,
+      "prompt_tokens_details": {
+       "cached_tokens": 0
+      }
+     },
+     "metrics": {
+      "time": 1796140874.42019,
+      "prompt_tokens": 11558,
+      "reused": 0,
+      "prompt_ms": 2781.6,
+      "ttft_s": 2.8,
+      "decode_tok_s": 237.7,
+      "hit_rate": 0.962,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "ahead": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 11548,
+      "reused_tokens": 0,
+      "read_tokens": 11547,
+      "ms": 2782.1
+     },
+     "client_s": 2.7997,
+     "t_send": 16428.8874226
+    },
+    "real": {
+     "http": 200,
+     "t_send": 16431.6874698,
+     "client_ttft_s": 0.0387,
+     "client_total_s": 0.0926,
+     "text": "Here is a summary for a new contributor:\n\n*   **Unified Batching",
+     "usage": {
+      "prompt_tokens": 11559,
+      "completion_tokens": 16,
+      "total_tokens": 11575,
+      "prompt_tokens_details": {
+       "cached_tokens": 11547
+      }
+     },
+     "metrics": {
+      "time": 1796140880.0995662,
+      "prompt_tokens": 11559,
+      "reused": 11547,
+      "prompt_ms": 13.0,
+      "ttft_s": 0.03,
+      "decode_tok_s": 246.2,
+      "hit_rate": 0.967,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    }
+   },
+   {
+    "case": "a",
+    "rep": 2,
+    "baseline": {
+     "http": 200,
+     "t_send": 16431.7923662,
+     "client_ttft_s": 2.8176,
+     "client_total_s": 2.8695,
+     "text": "Here is a summary for a new contributor:\n\n*   **Unified Batching",
+     "usage": {
+      "prompt_tokens": 11558,
+      "completion_tokens": 16,
+      "total_tokens": 11574,
+      "prompt_tokens_details": {
+       "cached_tokens": 0
+      }
+     },
+     "metrics": {
+      "time": 1796140880.205508,
+      "prompt_tokens": 11558,
+      "reused": 0,
+      "prompt_ms": 2784.6,
+      "ttft_s": 2.81,
+      "decode_tok_s": 256.4,
+      "hit_rate": 0.971,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "ahead": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 11548,
+      "reused_tokens": 0,
+      "read_tokens": 11547,
+      "ms": 2781.4
+     },
+     "client_s": 2.7913,
+     "t_send": 16434.6645128
+    },
+    "real": {
+     "http": 200,
+     "t_send": 16437.4561064,
+     "client_ttft_s": 0.0413,
+     "client_total_s": 0.0914,
+     "text": "Here is a summary for a new contributor:\n\n*   **Unified Batching",
+     "usage": {
+      "prompt_tokens": 11559,
+      "completion_tokens": 16,
+      "total_tokens": 11575,
+      "prompt_tokens_details": {
+       "cached_tokens": 11547
+      }
+     },
+     "metrics": {
+      "time": 1796140885.8690653,
+      "prompt_tokens": 11559,
+      "reused": 11547,
+      "prompt_ms": 11.7,
+      "ttft_s": 0.03,
+      "decode_tok_s": 266.7,
+      "hit_rate": 0.976,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    }
+   }
+  ],
+  "c": [
+   {
+    "case": "c",
+    "rep": 0,
+    "ahead": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 11546,
+      "reused_tokens": 0,
+      "read_tokens": 11545,
+      "ms": 2785.2
+     },
+     "client_s": 2.8015,
+     "t_send": 16437.5604232
+    },
+    "real": {
+     "http": 200,
+     "t_send": 16440.3622424,
+     "client_ttft_s": 1.5199,
+     "client_total_s": 1.6162,
+     "text": "ModelSession\nModelAdapter\nBatchSession\nWindowSegs\nKvPool",
+     "usage": {
+      "prompt_tokens": 11560,
+      "completion_tokens": 16,
+      "total_tokens": 11576,
+      "prompt_tokens_details": {
+       "cached_tokens": 5528
+      }
+     },
+     "metrics": {
+      "time": 1796140888.7749636,
+      "prompt_tokens": 11560,
+      "reused": 5528,
+      "prompt_ms": 1489.5,
+      "ttft_s": 1.51,
+      "decode_tok_s": 144.3,
+      "hit_rate": 0.747,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "control_ahead": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 5531,
+      "reused_tokens": 0,
+      "read_tokens": 5530,
+      "ms": 1417.2
+     },
+     "client_s": 1.4406,
+     "t_send": 16441.9902422
+    },
+    "control": {
+     "http": 200,
+     "t_send": 16443.4311292,
+     "client_ttft_s": 1.4929,
+     "client_total_s": 1.5883,
+     "text": "ModelAdapter\nBatchSession\nModelSession\nKvPool\nWindowSegs",
+     "usage": {
+      "prompt_tokens": 11561,
+      "completion_tokens": 16,
+      "total_tokens": 11577,
+      "prompt_tokens_details": {
+       "cached_tokens": 5530
+      }
+     },
+     "metrics": {
+      "time": 1796140891.834375,
+      "prompt_tokens": 11561,
+      "reused": 5530,
+      "prompt_ms": 1472.3,
+      "ttft_s": 1.49,
+      "decode_tok_s": 149.1,
+      "hit_rate": 0.834,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    }
+   },
+   {
+    "case": "c",
+    "rep": 1,
+    "ahead": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 11546,
+      "reused_tokens": 0,
+      "read_tokens": 11545,
+      "ms": 2779.1
+     },
+     "client_s": 2.7888,
+     "t_send": 16445.0317548
+    },
+    "real": {
+     "http": 200,
+     "t_send": 16447.82084,
+     "client_ttft_s": 1.5183,
+     "client_total_s": 1.5816,
+     "text": "ModelSession\nModelAdapter\nBatchSession\nWindowSegs\nKvPool",
+     "usage": {
+      "prompt_tokens": 11560,
+      "completion_tokens": 16,
+      "total_tokens": 11576,
+      "prompt_tokens_details": {
+       "cached_tokens": 5528
+      }
+     },
+     "metrics": {
+      "time": 1796140896.2560644,
+      "prompt_tokens": 11560,
+      "reused": 5528,
+      "prompt_ms": 1468.1,
+      "ttft_s": 1.48,
+      "decode_tok_s": 215.6,
+      "hit_rate": 0.885,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "control_ahead": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 5532,
+      "reused_tokens": 0,
+      "read_tokens": 5531,
+      "ms": 1414.5
+     },
+     "client_s": 1.4227,
+     "t_send": 16449.4148897
+    },
+    "control": {
+     "http": 200,
+     "t_send": 16450.8378282,
+     "client_ttft_s": 1.4898,
+     "client_total_s": 1.5621,
+     "text": "ModelSession\nModelAdapter\nBatchSession\nWindowSegs\nKvPool",
+     "usage": {
+      "prompt_tokens": 11562,
+      "completion_tokens": 16,
+      "total_tokens": 11578,
+      "prompt_tokens_details": {
+       "cached_tokens": 5531
+      }
+     },
+     "metrics": {
+      "time": 1796140899.2505038,
+      "prompt_tokens": 11562,
+      "reused": 5531,
+      "prompt_ms": 1463.6,
+      "ttft_s": 1.48,
+      "decode_tok_s": 193.5,
+      "hit_rate": 0.912,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    }
+   },
+   {
+    "case": "c",
+    "rep": 2,
+    "ahead": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 11547,
+      "reused_tokens": 0,
+      "read_tokens": 11546,
+      "ms": 2795.0
+     },
+     "client_s": 2.8183,
+     "t_send": 16452.4120464
+    },
+    "real": {
+     "http": 200,
+     "t_send": 16455.2306615,
+     "client_ttft_s": 1.491,
+     "client_total_s": 1.5344,
+     "text": "ModelSession\nModelAdapter\nBatchSession\nWindowSegs\nKvPool",
+     "usage": {
+      "prompt_tokens": 11561,
+      "completion_tokens": 16,
+      "total_tokens": 11577,
+      "prompt_tokens_details": {
+       "cached_tokens": 5529
+      }
+     },
+     "metrics": {
+      "time": 1796140903.6436126,
+      "prompt_tokens": 11561,
+      "reused": 5529,
+      "prompt_ms": 1462.8,
+      "ttft_s": 1.48,
+      "decode_tok_s": 294.1,
+      "hit_rate": 0.939,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "control_ahead": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 5532,
+      "reused_tokens": 0,
+      "read_tokens": 5531,
+      "ms": 1420.3
+     },
+     "client_s": 1.4455,
+     "t_send": 16456.7771224
+    },
+    "control": {
+     "http": 200,
+     "t_send": 16458.2228683,
+     "client_ttft_s": 1.5042,
+     "client_total_s": 1.5479,
+     "text": "ModelSession\nModelAdapter\nBatchSession\nWindowSegs\nKvPool",
+     "usage": {
+      "prompt_tokens": 11562,
+      "completion_tokens": 16,
+      "total_tokens": 11578,
+      "prompt_tokens_details": {
+       "cached_tokens": 5531
+      }
+     },
+     "metrics": {
+      "time": 1796140906.6265326,
+      "prompt_tokens": 11562,
+      "reused": 5531,
+      "prompt_ms": 1479.7,
+      "ttft_s": 1.5,
+      "decode_tok_s": 294.7,
+      "hit_rate": 0.949,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    }
+   }
+  ],
+  "d": [
+   {
+    "case": "d",
+    "rep": 0,
+    "calls": [
+     {
+      "words": 4,
+      "draft_tail": "Could you look at t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5536,
+       "reused_tokens": 0,
+       "read_tokens": 5535,
+       "ms": 1436.7
+      },
+      "client_s": 1.4622,
+      "t_send": 16459.7834809
+     },
+     {
+      "words": 8,
+      "draft_tail": "he pasted notes and expl",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5541,
+       "reused_tokens": 5535,
+       "read_tokens": 5,
+       "ms": 18.3
+      },
+      "client_s": 0.0417,
+      "t_send": 16461.2458588,
+      "extends_previous": true
+     },
+     {
+      "words": 12,
+      "draft_tail": "xplain, in plain words a",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5546,
+       "reused_tokens": 5540,
+       "read_tokens": 5,
+       "ms": 21.5
+      },
+      "client_s": 0.0346,
+      "t_send": 16461.2876538,
+      "extends_previous": true
+     },
+     {
+      "words": 16,
+      "draft_tail": "nd without jargon, why t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5552,
+       "reused_tokens": 5545,
+       "read_tokens": 6,
+       "ms": 24.8
+      },
+      "client_s": 0.0449,
+      "t_send": 16461.3223723,
+      "extends_previous": true
+     },
+     {
+      "words": 20,
+      "draft_tail": " the server might read t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5556,
+       "reused_tokens": 5551,
+       "read_tokens": 4,
+       "ms": 14.6
+      },
+      "client_s": 0.042,
+      "t_send": 16461.3674193,
+      "extends_previous": true
+     },
+     {
+      "words": 24,
+      "draft_tail": "the chat ahead while som",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5560,
+       "reused_tokens": 5555,
+       "read_tokens": 4,
+       "ms": 13.4
+      },
+      "client_s": 0.0301,
+      "t_send": 16461.4095749,
+      "extends_previous": true
+     },
+     {
+      "words": 28,
+      "draft_tail": "eone is still typing, wh",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5565,
+       "reused_tokens": 5559,
+       "read_tokens": 5,
+       "ms": 16.6
+      },
+      "client_s": 0.0349,
+      "t_send": 16461.4398442,
+      "extends_previous": true
+     },
+     {
+      "words": 32,
+      "draft_tail": "g, what it saves, what i",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5570,
+       "reused_tokens": 5564,
+       "read_tokens": 5,
+       "ms": 16.0
+      },
+      "client_s": 0.0412,
+      "t_send": 16461.474897,
+      "extends_previous": true
+     },
+     {
+      "words": 36,
+      "draft_tail": "hat it costs, and when t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5575,
+       "reused_tokens": 5569,
+       "read_tokens": 5,
+       "ms": 15.3
+      },
+      "client_s": 0.031,
+      "t_send": 16461.5161938,
+      "extends_previous": true
+     }
+    ],
+    "real": {
+     "http": 200,
+     "t_send": 16461.5474436,
+     "client_ttft_s": 0.0647,
+     "client_total_s": 0.1388,
+     "text": "Based on the notes provided, here is an explanation of how the server handles reading",
+     "usage": {
+      "prompt_tokens": 5589,
+      "completion_tokens": 16,
+      "total_tokens": 5605,
+      "prompt_tokens_details": {
+       "cached_tokens": 5574
+      }
+     },
+     "metrics": {
+      "time": 1796140909.9600244,
+      "prompt_tokens": 5589,
+      "reused": 5574,
+      "prompt_ms": 27.5,
+      "ttft_s": 0.05,
+      "decode_tok_s": 180.0,
+      "hit_rate": 0.874,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "all_extend": true
+   },
+   {
+    "case": "d",
+    "rep": 1,
+    "calls": [
+     {
+      "words": 4,
+      "draft_tail": "Could you look at t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5536,
+       "reused_tokens": 0,
+       "read_tokens": 5535,
+       "ms": 1425.1
+      },
+      "client_s": 1.4544,
+      "t_send": 16461.6992081
+     },
+     {
+      "words": 8,
+      "draft_tail": "he pasted notes and expl",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5541,
+       "reused_tokens": 5535,
+       "read_tokens": 5,
+       "ms": 11.8
+      },
+      "client_s": 0.0247,
+      "t_send": 16463.1536957,
+      "extends_previous": true
+     },
+     {
+      "words": 12,
+      "draft_tail": "xplain, in plain words a",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5546,
+       "reused_tokens": 5540,
+       "read_tokens": 5,
+       "ms": 12.1
+      },
+      "client_s": 0.0318,
+      "t_send": 16463.1785508,
+      "extends_previous": true
+     },
+     {
+      "words": 16,
+      "draft_tail": "nd without jargon, why t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5552,
+       "reused_tokens": 5545,
+       "read_tokens": 6,
+       "ms": 15.8
+      },
+      "client_s": 0.0354,
+      "t_send": 16463.210455,
+      "extends_previous": true
+     },
+     {
+      "words": 20,
+      "draft_tail": " the server might read t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5556,
+       "reused_tokens": 5551,
+       "read_tokens": 4,
+       "ms": 8.8
+      },
+      "client_s": 0.0349,
+      "t_send": 16463.2459906,
+      "extends_previous": true
+     },
+     {
+      "words": 24,
+      "draft_tail": "the chat ahead while som",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5560,
+       "reused_tokens": 5555,
+       "read_tokens": 4,
+       "ms": 9.7
+      },
+      "client_s": 0.0325,
+      "t_send": 16463.2809858,
+      "extends_previous": true
+     },
+     {
+      "words": 28,
+      "draft_tail": "eone is still typing, wh",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5565,
+       "reused_tokens": 5559,
+       "read_tokens": 5,
+       "ms": 11.4
+      },
+      "client_s": 0.0333,
+      "t_send": 16463.3136625,
+      "extends_previous": true
+     },
+     {
+      "words": 32,
+      "draft_tail": "g, what it saves, what i",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5570,
+       "reused_tokens": 5564,
+       "read_tokens": 5,
+       "ms": 10.5
+      },
+      "client_s": 0.0305,
+      "t_send": 16463.3470842,
+      "extends_previous": true
+     },
+     {
+      "words": 36,
+      "draft_tail": "hat it costs, and when t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5575,
+       "reused_tokens": 5569,
+       "read_tokens": 5,
+       "ms": 10.9
+      },
+      "client_s": 0.0316,
+      "t_send": 16463.3777529,
+      "extends_previous": true
+     }
+    ],
+    "real": {
+     "http": 200,
+     "t_send": 16463.4095554,
+     "client_ttft_s": 0.0464,
+     "client_total_s": 0.1002,
+     "text": "Based on the notes provided, here is an explanation of how the server handles reading",
+     "usage": {
+      "prompt_tokens": 5589,
+      "completion_tokens": 16,
+      "total_tokens": 5605,
+      "prompt_tokens_details": {
+       "cached_tokens": 5574
+      }
+     },
+     "metrics": {
+      "time": 1796140911.8216374,
+      "prompt_tokens": 5589,
+      "reused": 5574,
+      "prompt_ms": 17.3,
+      "ttft_s": 0.03,
+      "decode_tok_s": 241.0,
+      "hit_rate": 0.943,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "all_extend": true
+   },
+   {
+    "case": "d",
+    "rep": 2,
+    "calls": [
+     {
+      "words": 4,
+      "draft_tail": "Could you look at t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5536,
+       "reused_tokens": 0,
+       "read_tokens": 5535,
+       "ms": 1422.7
+      },
+      "client_s": 1.4459,
+      "t_send": 16463.5128121
+     },
+     {
+      "words": 8,
+      "draft_tail": "he pasted notes and expl",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5541,
+       "reused_tokens": 5535,
+       "read_tokens": 5,
+       "ms": 10.6
+      },
+      "client_s": 0.0345,
+      "t_send": 16464.9588404,
+      "extends_previous": true
+     },
+     {
+      "words": 12,
+      "draft_tail": "xplain, in plain words a",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5546,
+       "reused_tokens": 5540,
+       "read_tokens": 5,
+       "ms": 9.7
+      },
+      "client_s": 0.0307,
+      "t_send": 16464.9934867,
+      "extends_previous": true
+     },
+     {
+      "words": 16,
+      "draft_tail": "nd without jargon, why t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5552,
+       "reused_tokens": 5545,
+       "read_tokens": 6,
+       "ms": 13.3
+      },
+      "client_s": 0.0352,
+      "t_send": 16465.0242975,
+      "extends_previous": true
+     },
+     {
+      "words": 20,
+      "draft_tail": " the server might read t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5556,
+       "reused_tokens": 5551,
+       "read_tokens": 4,
+       "ms": 7.8
+      },
+      "client_s": 0.0263,
+      "t_send": 16465.0596227,
+      "extends_previous": true
+     },
+     {
+      "words": 24,
+      "draft_tail": "the chat ahead while som",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5560,
+       "reused_tokens": 5555,
+       "read_tokens": 4,
+       "ms": 8.4
+      },
+      "client_s": 0.0216,
+      "t_send": 16465.0860909,
+      "extends_previous": true
+     },
+     {
+      "words": 28,
+      "draft_tail": "eone is still typing, wh",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5565,
+       "reused_tokens": 5559,
+       "read_tokens": 5,
+       "ms": 10.0
+      },
+      "client_s": 0.0331,
+      "t_send": 16465.1078254,
+      "extends_previous": true
+     },
+     {
+      "words": 32,
+      "draft_tail": "g, what it saves, what i",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5570,
+       "reused_tokens": 5564,
+       "read_tokens": 5,
+       "ms": 9.7
+      },
+      "client_s": 0.0311,
+      "t_send": 16465.1410783,
+      "extends_previous": true
+     },
+     {
+      "words": 36,
+      "draft_tail": "hat it costs, and when t",
+      "http": 200,
+      "reply": {
+       "object": "ahead.prefill",
+       "status": "done",
+       "prompt_tokens": 5575,
+       "reused_tokens": 5569,
+       "read_tokens": 5,
+       "ms": 9.4
+      },
+      "client_s": 0.0313,
+      "t_send": 16465.1723093,
+      "extends_previous": true
+     }
+    ],
+    "real": {
+     "http": 200,
+     "t_send": 16465.2038157,
+     "client_ttft_s": 0.0433,
+     "client_total_s": 0.0911,
+     "text": "Based on the notes provided, here is an explanation of how the server handles reading",
+     "usage": {
+      "prompt_tokens": 5589,
+      "completion_tokens": 16,
+      "total_tokens": 5605,
+      "prompt_tokens_details": {
+       "cached_tokens": 5574
+      }
+     },
+     "metrics": {
+      "time": 1796140913.616333,
+      "prompt_tokens": 5589,
+      "reused": 5574,
+      "prompt_ms": 13.7,
+      "ttft_s": 0.03,
+      "decode_tok_s": 268.0,
+      "hit_rate": 0.962,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "all_extend": true
+   }
+  ],
+  "e": [
+   {
+    "case": "e",
+    "rep": 0,
+    "first": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 11547,
+      "reused_tokens": 0,
+      "read_tokens": 11546,
+      "ms": 2800.7
+     },
+     "client_s": 2.8067,
+     "t_send": 16465.3092354
+    },
+    "second": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "skipped",
+      "prompt_tokens": 11547,
+      "reused_tokens": 11546,
+      "read_tokens": 0,
+      "ms": 0.2
+     },
+     "client_s": 0.0235,
+     "t_send": 16468.116116
+    }
+   },
+   {
+    "case": "e",
+    "rep": 1,
+    "first": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 11547,
+      "reused_tokens": 0,
+      "read_tokens": 11546,
+      "ms": 2811.1
+     },
+     "client_s": 2.8329,
+     "t_send": 16468.1398269
+    },
+    "second": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "skipped",
+      "prompt_tokens": 11547,
+      "reused_tokens": 11546,
+      "read_tokens": 0,
+      "ms": 0.1
+     },
+     "client_s": 0.017,
+     "t_send": 16470.9729407
+    }
+   },
+   {
+    "case": "e",
+    "rep": 2,
+    "first": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 11547,
+      "reused_tokens": 0,
+      "read_tokens": 11546,
+      "ms": 2816.5
+     },
+     "client_s": 2.839,
+     "t_send": 16470.9901525
+    },
+    "second": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "skipped",
+      "prompt_tokens": 11547,
+      "reused_tokens": 11546,
+      "read_tokens": 0,
+      "ms": 0.1
+     },
+     "client_s": 0.0161,
+     "t_send": 16473.8293587
+    }
+   }
+  ],
+  "f": [
+   {
+    "case": "f",
+    "rep": 0,
+    "empty": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 5531,
+      "reused_tokens": 0,
+      "read_tokens": 5530,
+      "ms": 1425.2
+     },
+     "client_s": 1.4496,
+     "t_send": 16473.8472289
+    },
+    "space": null,
+    "real": {
+     "http": 200,
+     "t_send": 16475.2970144,
+     "client_ttft_s": 0.0784,
+     "client_total_s": 0.178,
+     "text": "*   **Server Lifecycle & Concurrency:** The server starts immediately with background model",
+     "usage": {
+      "prompt_tokens": 5557,
+      "completion_tokens": 16,
+      "total_tokens": 5573,
+      "prompt_tokens_details": {
+       "cached_tokens": 5530
+      }
+     },
+     "metrics": {
+      "time": 1796140923.708991,
+      "prompt_tokens": 5557,
+      "reused": 5530,
+      "prompt_ms": 46.0,
+      "ttft_s": 0.07,
+      "decode_tok_s": 142.7,
+      "hit_rate": 0.921,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    }
+   },
+   {
+    "case": "f",
+    "rep": 1,
+    "empty": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 5531,
+      "reused_tokens": 0,
+      "read_tokens": 5530,
+      "ms": 1415.7
+     },
+     "client_s": 1.4427,
+     "t_send": 16475.4776482
+    },
+    "space": null,
+    "real": {
+     "http": 200,
+     "t_send": 16476.9205502,
+     "client_ttft_s": 0.0609,
+     "client_total_s": 0.1247,
+     "text": "*   **Server Lifecycle & Concurrency:** The server starts immediately with background model",
+     "usage": {
+      "prompt_tokens": 5557,
+      "completion_tokens": 16,
+      "total_tokens": 5573,
+      "prompt_tokens_details": {
+       "cached_tokens": 5530
+      }
+     },
+     "metrics": {
+      "time": 1796140925.3323698,
+      "prompt_tokens": 5557,
+      "reused": 5530,
+      "prompt_ms": 35.4,
+      "ttft_s": 0.05,
+      "decode_tok_s": 213.9,
+      "hit_rate": 0.968,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    }
+   },
+   {
+    "case": "f",
+    "rep": 2,
+    "empty": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 5531,
+      "reused_tokens": 0,
+      "read_tokens": 5530,
+      "ms": 1411.0
+     },
+     "client_s": 1.4259,
+     "t_send": 16477.0567958
+    },
+    "space": null,
+    "real": {
+     "http": 200,
+     "t_send": 16478.482953,
+     "client_ttft_s": 0.0595,
+     "client_total_s": 0.1206,
+     "text": "*   **Server Lifecycle & Concurrency:** The server starts immediately with models loading",
+     "usage": {
+      "prompt_tokens": 5557,
+      "completion_tokens": 16,
+      "total_tokens": 5573,
+      "prompt_tokens_details": {
+       "cached_tokens": 5530
+      }
+     },
+     "metrics": {
+      "time": 1796140926.8957937,
+      "prompt_tokens": 5557,
+      "reused": 5530,
+      "prompt_ms": 32.3,
+      "ttft_s": 0.05,
+      "decode_tok_s": 222.2,
+      "hit_rate": 0.968,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    }
+   }
+  ],
+  "g": [
+   {
+    "case": "g",
+    "rep": 0,
+    "draft": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 11540,
+      "reused_tokens": 0,
+      "read_tokens": 11539,
+      "ms": 2799.6
+     },
+     "client_s": 2.8137,
+     "t_send": 16478.6177821
+    },
+    "side": {
+     "http": 200,
+     "t_send": 16481.4317736,
+     "client_ttft_s": 0.0722,
+     "client_total_s": 0.3673,
+     "text": "The text is a technical reference for engine contributors detailing how the Basalt inference engine implements batched decoding across multiple conversations and manages multi-GPU execution.\n\n**Summary**\n\nThe documentation explains the architecture for batched decoding, where multiple conversations share a single pass through model weights by treating sessions as slots and organizing rows into",
+     "usage": {
+      "prompt_tokens": 11563,
+      "completion_tokens": 64,
+      "total_tokens": 11627,
+      "prompt_tokens_details": {
+       "cached_tokens": 11539
+      }
+     },
+     "metrics": {
+      "time": 1796140929.8438869,
+      "prompt_tokens": 11563,
+      "reused": 11539,
+      "prompt_ms": 44.0,
+      "ttft_s": 0.06,
+      "decode_tok_s": 208.7,
+      "hit_rate": 0.936,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "draft2": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 11547,
+      "reused_tokens": 11539,
+      "read_tokens": 7,
+      "ms": 16.9
+     },
+     "client_s": 0.0341,
+     "t_send": 16481.8112894
+    },
+    "real": {
+     "http": 200,
+     "t_send": 16481.8457107,
+     "client_ttft_s": 0.042,
+     "client_total_s": 0.1011,
+     "text": "Here is a summary for a new contributor:\n\n*   **Unified Batching",
+     "usage": {
+      "prompt_tokens": 11558,
+      "completion_tokens": 16,
+      "total_tokens": 11574,
+      "prompt_tokens_details": {
+       "cached_tokens": 11546
+      }
+     },
+     "metrics": {
+      "time": 1796140930.2587292,
+      "prompt_tokens": 11558,
+      "reused": 11546,
+      "prompt_ms": 11.4,
+      "ttft_s": 0.03,
+      "decode_tok_s": 231.5,
+      "hit_rate": 0.96,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    }
+   },
+   {
+    "case": "g",
+    "rep": 1,
+    "draft": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 11540,
+      "reused_tokens": 0,
+      "read_tokens": 11539,
+      "ms": 2823.7
+     },
+     "client_s": 2.845,
+     "t_send": 16481.9585894
+    },
+    "side": {
+     "http": 200,
+     "t_send": 16484.8039038,
+     "client_ttft_s": 0.0651,
+     "client_total_s": 0.1878,
+     "text": "The text is a technical reference guide for engine contributors detailing how the Basalt inference engine implements batched decoding across multiple conversations and manages multi-GPU configurations.",
+     "usage": {
+      "prompt_tokens": 11563,
+      "completion_tokens": 32,
+      "total_tokens": 11595,
+      "prompt_tokens_details": {
+       "cached_tokens": 11539
+      }
+     },
+     "metrics": {
+      "time": 1796140933.2178102,
+      "prompt_tokens": 11563,
+      "reused": 11539,
+      "prompt_ms": 33.3,
+      "ttft_s": 0.05,
+      "decode_tok_s": 241.1,
+      "hit_rate": 0.97,
+      "finish": "stop",
+      "completion_tokens": null
+     }
+    },
+    "draft2": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 11547,
+      "reused_tokens": 11539,
+      "read_tokens": 7,
+      "ms": 15.3
+     },
+     "client_s": 0.0361,
+     "t_send": 16485.0040551
+    },
+    "real": {
+     "http": 200,
+     "t_send": 16485.0404368,
+     "client_ttft_s": 0.0418,
+     "client_total_s": 0.0878,
+     "text": "Here is a summary for a new contributor:\n\n*   **Unified Batching",
+     "usage": {
+      "prompt_tokens": 11558,
+      "completion_tokens": 16,
+      "total_tokens": 11574,
+      "prompt_tokens_details": {
+       "cached_tokens": 11546
+      }
+     },
+     "metrics": {
+      "time": 1796140933.4528666,
+      "prompt_tokens": 11558,
+      "reused": 11546,
+      "prompt_ms": 9.5,
+      "ttft_s": 0.03,
+      "decode_tok_s": 288.8,
+      "hit_rate": 0.972,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    }
+   },
+   {
+    "case": "g",
+    "rep": 2,
+    "draft": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 11540,
+      "reused_tokens": 0,
+      "read_tokens": 11539,
+      "ms": 2821.5
+     },
+     "client_s": 2.8383,
+     "t_send": 16485.1403796
+    },
+    "side": {
+     "http": 200,
+     "t_send": 16487.9790181,
+     "client_ttft_s": 0.0602,
+     "client_total_s": 0.2982,
+     "text": "The provided text is a technical reference for engine contributors detailing the architecture, scheduling, and implementation of batched decoding across multiple model types and GPU configurations.\n\nThe text explains that batched decoding allows multiple conversations to share a single pass through model weights by treating each conversation as a distinct \"row\" within a window, while",
+     "usage": {
+      "prompt_tokens": 11563,
+      "completion_tokens": 64,
+      "total_tokens": 11627,
+      "prompt_tokens_details": {
+       "cached_tokens": 11539
+      }
+     },
+     "metrics": {
+      "time": 1796140936.3915555,
+      "prompt_tokens": 11563,
+      "reused": 11539,
+      "prompt_ms": 29.7,
+      "ttft_s": 0.05,
+      "decode_tok_s": 259.0,
+      "hit_rate": 0.959,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "draft2": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 11547,
+      "reused_tokens": 11539,
+      "read_tokens": 7,
+      "ms": 16.2
+     },
+     "client_s": 0.0279,
+     "t_send": 16488.2891912
+    },
+    "real": {
+     "http": 200,
+     "t_send": 16488.3173784,
+     "client_ttft_s": 0.0401,
+     "client_total_s": 0.0929,
+     "text": "*   **Unified Batching Architecture:** All models share a single batching path via",
+     "usage": {
+      "prompt_tokens": 11558,
+      "completion_tokens": 16,
+      "total_tokens": 11574,
+      "prompt_tokens_details": {
+       "cached_tokens": 11546
+      }
+     },
+     "metrics": {
+      "time": 1796140936.729325,
+      "prompt_tokens": 11558,
+      "reused": 11546,
+      "prompt_ms": 10.0,
+      "ttft_s": 0.03,
+      "decode_tok_s": 257.2,
+      "hit_rate": 0.97,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    }
+   }
+  ],
+  "h": [
+   {
+    "case": "h",
+    "kind": "extends",
+    "rep": 0,
+    "ahead": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 11530,
+      "reused_tokens": 0,
+      "read_tokens": 11529,
+      "ms": 2830.2
+     },
+     "client_s": 2.8445,
+     "t_send": 16488.4244731
+    },
+    "real": {
+     "http": 200,
+     "t_send": 16488.4742912,
+     "client_ttft_s": 2.8472,
+     "client_total_s": 2.9015,
+     "text": "Here is a summary for a new contributor:\n\n*   **Unified Batching",
+     "usage": {
+      "prompt_tokens": 11558,
+      "completion_tokens": 16,
+      "total_tokens": 11574,
+      "prompt_tokens_details": {
+       "cached_tokens": 11529
+      }
+     },
+     "metrics": {
+      "time": 1796140939.6698723,
+      "prompt_tokens": 11558,
+      "reused": 11529,
+      "prompt_ms": 39.0,
+      "ttft_s": 0.05,
+      "decode_tok_s": 253.6,
+      "hit_rate": 0.971,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "gap_s": 0.0498
+   },
+   {
+    "case": "h",
+    "kind": "extends",
+    "rep": 1,
+    "ahead": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 11530,
+      "reused_tokens": 0,
+      "read_tokens": 11529,
+      "ms": 2824.2
+     },
+     "client_s": 2.8327,
+     "t_send": 16491.3786439
+    },
+    "real": {
+     "http": 200,
+     "t_send": 16491.4293024,
+     "client_ttft_s": 2.8299,
+     "client_total_s": 2.8776,
+     "text": "*   **Unified Batching Architecture:** All models share a single batching path via",
+     "usage": {
+      "prompt_tokens": 11558,
+      "completion_tokens": 16,
+      "total_tokens": 11574,
+      "prompt_tokens_details": {
+       "cached_tokens": 11529
+      }
+     },
+     "metrics": {
+      "time": 1796140942.6123562,
+      "prompt_tokens": 11558,
+      "reused": 11529,
+      "prompt_ms": 34.4,
+      "ttft_s": 0.05,
+      "decode_tok_s": 283.2,
+      "hit_rate": 0.982,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "gap_s": 0.0507
+   },
+   {
+    "case": "h",
+    "kind": "extends",
+    "rep": 2,
+    "ahead": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "done",
+      "prompt_tokens": 11530,
+      "reused_tokens": 0,
+      "read_tokens": 11529,
+      "ms": 2805.5
+     },
+     "client_s": 2.8258,
+     "t_send": 16494.3193528
+    },
+    "real": {
+     "http": 200,
+     "t_send": 16494.369803,
+     "client_ttft_s": 2.822,
+     "client_total_s": 2.8672,
+     "text": "*   **Unified Batching Architecture:** All models share a single batching path via",
+     "usage": {
+      "prompt_tokens": 11558,
+      "completion_tokens": 16,
+      "total_tokens": 11574,
+      "prompt_tokens_details": {
+       "cached_tokens": 11529
+      }
+     },
+     "metrics": {
+      "time": 1796140945.5459223,
+      "prompt_tokens": 11558,
+      "reused": 11529,
+      "prompt_ms": 34.4,
+      "ttft_s": 0.05,
+      "decode_tok_s": 295.7,
+      "hit_rate": 0.984,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "gap_s": 0.0505
+   },
+   {
+    "case": "h",
+    "kind": "diverges",
+    "rep": 0,
+    "ahead": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "cancelled",
+      "prompt_tokens": 11530,
+      "reused_tokens": 0,
+      "read_tokens": 5529,
+      "ms": 1457.3
+     },
+     "client_s": 1.479,
+     "t_send": 16497.2495456
+    },
+    "real": {
+     "http": 200,
+     "t_send": 16497.2996393,
+     "client_ttft_s": 2.935,
+     "client_total_s": 2.9811,
+     "text": "*   **Unified Batching Architecture:** All models share a single batching path via",
+     "usage": {
+      "prompt_tokens": 11560,
+      "completion_tokens": 16,
+      "total_tokens": 11576,
+      "prompt_tokens_details": {
+       "cached_tokens": 5529
+      }
+     },
+     "metrics": {
+      "time": 1796140947.129615,
+      "prompt_tokens": 11560,
+      "reused": 5529,
+      "prompt_ms": 1492.0,
+      "ttft_s": 1.51,
+      "decode_tok_s": 292.5,
+      "hit_rate": 0.984,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "gap_s": 0.0501
+   },
+   {
+    "case": "h",
+    "kind": "diverges",
+    "rep": 1,
+    "ahead": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "cancelled",
+      "prompt_tokens": 11531,
+      "reused_tokens": 0,
+      "read_tokens": 5530,
+      "ms": 1466.9
+     },
+     "client_s": 1.4807,
+     "t_send": 16500.2930625
+    },
+    "real": {
+     "http": 200,
+     "t_send": 16500.3433201,
+     "client_ttft_s": 2.9355,
+     "client_total_s": 2.9837,
+     "text": "*   **Unified Batching Architecture:** All models share a single batching path via",
+     "usage": {
+      "prompt_tokens": 11561,
+      "completion_tokens": 16,
+      "total_tokens": 11577,
+      "prompt_tokens_details": {
+       "cached_tokens": 5530
+      }
+     },
+     "metrics": {
+      "time": 1796140950.1737487,
+      "prompt_tokens": 11561,
+      "reused": 5530,
+      "prompt_ms": 1489.8,
+      "ttft_s": 1.51,
+      "decode_tok_s": 280.2,
+      "hit_rate": 0.979,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "gap_s": 0.0503
+   },
+   {
+    "case": "h",
+    "kind": "diverges",
+    "rep": 2,
+    "ahead": {
+     "http": 200,
+     "reply": {
+      "object": "ahead.prefill",
+      "status": "cancelled",
+      "prompt_tokens": 11531,
+      "reused_tokens": 0,
+      "read_tokens": 5530,
+      "ms": 1455.3
+     },
+     "client_s": 1.467,
+     "t_send": 16503.3298264
+    },
+    "real": {
+     "http": 200,
+     "t_send": 16503.3808714,
+     "client_ttft_s": 2.9155,
+     "client_total_s": 2.9592,
+     "text": "*   **Unified Batching Architecture:** All models share a single batching path via",
+     "usage": {
+      "prompt_tokens": 11561,
+      "completion_tokens": 16,
+      "total_tokens": 11577,
+      "prompt_tokens_details": {
+       "cached_tokens": 5530
+      }
+     },
+     "metrics": {
+      "time": 1796140953.197459,
+      "prompt_tokens": 11561,
+      "reused": 5530,
+      "prompt_ms": 1479.3,
+      "ttft_s": 1.5,
+      "decode_tok_s": 302.5,
+      "hit_rate": 0.986,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "gap_s": 0.051
+   },
+   {
+    "case": "h",
+    "kind": "hangup",
+    "rep": 0,
+    "ahead": {
+     "t_send": 16506.3520499,
+     "reply": null
+    },
+    "closed_after_real_s": 0.251,
+    "real": {
+     "http": 200,
+     "t_send": 16506.4026553,
+     "client_ttft_s": 2.8426,
+     "client_total_s": 2.8977,
+     "text": "Here is a summary for a new contributor:\n\n*   **Unified Batching",
+     "usage": {
+      "prompt_tokens": 11559,
+      "completion_tokens": 16,
+      "total_tokens": 11575,
+      "prompt_tokens_details": {
+       "cached_tokens": 11530
+      }
+     },
+     "metrics": {
+      "time": 1796140957.5897815,
+      "prompt_tokens": 11559,
+      "reused": 11530,
+      "prompt_ms": 36.8,
+      "ttft_s": 0.06,
+      "decode_tok_s": 249.6,
+      "hit_rate": 0.966,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "gap_s": 0.0506
+   },
+   {
+    "case": "h",
+    "kind": "hangup",
+    "rep": 1,
+    "ahead": {
+     "t_send": 16509.312949,
+     "reply": null
+    },
+    "closed_after_real_s": 0.2504,
+    "real": {
+     "http": 200,
+     "t_send": 16509.3629649,
+     "client_ttft_s": 2.8161,
+     "client_total_s": 2.8682,
+     "text": "*   **Unified Batching Architecture:** All models share a single batching path via",
+     "usage": {
+      "prompt_tokens": 11559,
+      "completion_tokens": 16,
+      "total_tokens": 11575,
+      "prompt_tokens_details": {
+       "cached_tokens": 11530
+      }
+     },
+     "metrics": {
+      "time": 1796140960.527656,
+      "prompt_tokens": 11559,
+      "reused": 11530,
+      "prompt_ms": 34.8,
+      "ttft_s": 0.05,
+      "decode_tok_s": 263.2,
+      "hit_rate": 0.977,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "gap_s": 0.05
+   },
+   {
+    "case": "h",
+    "kind": "hangup",
+    "rep": 2,
+    "ahead": {
+     "t_send": 16512.2431423,
+     "reply": null
+    },
+    "closed_after_real_s": 0.2499,
+    "real": {
+     "http": 200,
+     "t_send": 16512.2940931,
+     "client_ttft_s": 2.8146,
+     "client_total_s": 2.8644,
+     "text": "*   **Unified Batching Architecture:** All models share a single batching path via",
+     "usage": {
+      "prompt_tokens": 11558,
+      "completion_tokens": 16,
+      "total_tokens": 11574,
+      "prompt_tokens_details": {
+       "cached_tokens": 11529
+      }
+     },
+     "metrics": {
+      "time": 1796140963.4601505,
+      "prompt_tokens": 11558,
+      "reused": 11529,
+      "prompt_ms": 33.9,
+      "ttft_s": 0.05,
+      "decode_tok_s": 272.6,
+      "hit_rate": 0.98,
+      "finish": "length",
+      "completion_tokens": null
+     }
+    },
+    "gap_s": 0.051
+   }
+  ]
+ },
+ "texts": {
+  "counts": {
+   "system_body": 5488,
+   "paste": 5999,
+   "code_paste": 5998
+  },
+  "code_literals": [
+   "</think>"
+  ]
+ },
+ "finished": "2026-12-01 08:02:52"
+}

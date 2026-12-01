@@ -1,0 +1,12 @@
+'vswhere.exe' is not recognized as an internal or external command,
+operable program or batch file.
+=== configure (L:\models\basalt-speculative, BUILD_TESTING=ON) ===
+-- basalt: x86-64, AVX2 / AVX-512 CPU kernels; CUDA arch 120
+-- basalt: CUDA arch 120
+-- basalt: models qwen4exp
+-- Configuring done (2.3s)
+-- Generating done (0.2s)
+-- Build files have been written to: L:/models/basalt-speculative/build
+=== build ===
+[1/9] Refreshing the commit stamp
+=== built: L:\models\basalt-speculative\bin\basalt.exe ===
