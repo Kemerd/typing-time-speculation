@@ -1,0 +1,7 @@
+{
+  "hw": ["H1"],
+  "configs": ["S15"],
+  "reps": 2,
+  "sessions": "core",
+  "budget_hours": 0.8
+}

@@ -170,7 +170,7 @@ CHECKS_KEYS = {"passed": ("int", False), "total": ("int", False), "failed": ("li
 
 TYPING_VARIANTS = ("typed", "paste_then_instruct", "instant", "backspace", "mid_edit")
 
-FEATURE_CONFIGS = ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL")
+FEATURE_CONFIGS = ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL", "S15")
 
 # ---------------------------------------------------------------------------
 # Server profiles.  A cell's server runs the hardware profile's config
@@ -179,7 +179,7 @@ FEATURE_CONFIGS = ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL")
 # request under a second session id wipes the main conversation (docs/LOG.md,
 # 2026-12-01 04:30: main-turn TTFT 0.06 s -> 3.3 s); with the conversation
 # cache on it costs about 0.1 s.  So every config that sends requests under a
-# second session id (the warm-up reads' "-warm": S5 and FULL) runs with the
+# second session id (the warm-up reads' "-warm": S5, S15 and FULL) runs with the
 # cache, and B0C is the baseline on that same server, which measures what the
 # cache alone does.  The speculator rides the draft in the main session, so a
 # config with the speculator but no warm-up (S23, S123) runs on base.  The key and its unit (MiB, engine section) are
@@ -192,6 +192,7 @@ SERVER_PROFILES = {
 
 CONFIG_SERVER_PROFILE = {
     "B0": "base", "B0C": "cache", "S1": "base", "S23": "base", "S5": "cache", "S123": "base", "FULL": "cache",
+    "S15": "cache",
 }
 
 

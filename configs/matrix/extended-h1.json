@@ -1,0 +1,15 @@
+{
+  "hw": ["H1"],
+  "configs": ["B0", "S1", "FULL"],
+  "reps": 1,
+  "sessions": [
+    "cpp-qa-2", "cpp-edit-2",
+    "pyml-qa-2", "pyml-write-1",
+    "rust-qa-2", "rust-edit-2",
+    "book-write-1", "book-qa-2",
+    "prose-write-1", "prose-qa-2",
+    "planning-write-1", "planning-qa-2",
+    "general-nofile-1", "general-write-1"
+  ],
+  "budget_hours": 1.2
+}

@@ -73,7 +73,7 @@ from specbench.speculate import SpecConfig
 # ---------------------------------------------------------------------------
 HW_DEFAULT = ("H1", "H2")                 # profiles always present in the output
 BASELINE = "B0"
-CONFIG_ORDER = ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL")
+CONFIG_ORDER = ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL", "S15")
 BOOT_N = 4000                             # bootstrap resamples
 BOOT_SEED = 20261201                      # fixed so a table is reproducible
 # The speculation layer's own defaults, so the report judges the run by the
@@ -93,8 +93,8 @@ PCT = "\\%"                          # a literal percent sign inside generated L
 # Okabe-Ito palette: distinguishable under the common colour-vision deficiencies.
 # B0C comes last so the indices of the feature configs (1..5) stay where figure_prefill takes them.
 PALETTE = {"B0": "#7f7f7f", "S1": "#0072B2", "S23": "#E69F00", "S5": "#009E73",
-           "S123": "#D55E00", "FULL": "#CC79A7", "B0C": "#000000"}
-EXTRA_COLOURS = ["#56B4E9", "#F0E442", "#999999"]
+           "S123": "#D55E00", "FULL": "#CC79A7", "B0C": "#000000", "S15": "#56B4E9"}
+EXTRA_COLOURS = ["#F0E442", "#999999"]
 
 
 # ===========================================================================

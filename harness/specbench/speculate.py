@@ -228,6 +228,8 @@ NAMED_CONFIGS = {
     "S5": {"warmup": True},
     "S123": {"ahead": True, "speculator": True, "tool_cache": True},
     "FULL": {"ahead": True, "speculator": True, "tool_cache": True, "context": True, "warmup": True},
+    # Read-ahead with expert warm-up and no prediction: the pair on its own.
+    "S15": {"ahead": True, "warmup": True},
 }
 
 # The JSON schema the server's grammar holds the speculator's reply to.  The

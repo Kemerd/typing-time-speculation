@@ -232,10 +232,10 @@ class CommittedRunTests(unittest.TestCase):
 
 class ServerProfileTests(unittest.TestCase):
     def test_profiles_of_the_named_configs(self):
-        self.assertEqual(results.FEATURE_CONFIGS, ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL"))
+        self.assertEqual(results.FEATURE_CONFIGS, ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL", "S15"))
         self.assertEqual({c: results.server_profile(c) for c in results.FEATURE_CONFIGS},
                          {"B0": "base", "B0C": "cache", "S1": "base", "S23": "base", "S5": "cache",
-                          "S123": "base", "FULL": "cache"})
+                          "S123": "base", "FULL": "cache", "S15": "cache"})
         self.assertEqual(results.SERVER_PROFILES, {"base": {}, "cache": {"conversation-cache-mib": 8192}})
         with self.assertRaises(results.ResultsError):
             results.server_profile("S9")
