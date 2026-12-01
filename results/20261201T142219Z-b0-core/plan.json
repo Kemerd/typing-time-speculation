@@ -1,0 +1,180 @@
+{
+  "matrix_file": "L:\\models\\basalt-spec-decode\\work\\snap\\configs\\matrix\\b0-core.json",
+  "matrix_sha256": "523306174020ce79581f758b75c5fd0f53aa226f68d35cc1f878cf99f47008fe",
+  "matrix": {
+    "hw": [
+      "H1"
+    ],
+    "configs": [
+      "B0"
+    ],
+    "reps": 1,
+    "sessions": "core",
+    "budget_hours": 1.0
+  },
+  "mock": false,
+  "time_scale": 1.0,
+  "mock_scripts": null,
+  "budget_hours": 1.0,
+  "estimates": {
+    "start_s": 55.0,
+    "turn_s": 15.0,
+    "session_s": 3.0
+  },
+  "estimate_full_s": 1066.8,
+  "estimate_planned_s": 1066.8,
+  "sessions": [
+    {
+      "workspace": "cpp",
+      "session": "cpp-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "cpp",
+      "session": "cpp-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "pyml",
+      "session": "pyml-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "pyml",
+      "session": "pyml-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "rust",
+      "session": "rust-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "rust",
+      "session": "rust-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "book",
+      "session": "book-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "book",
+      "session": "book-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "prose",
+      "session": "prose-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "prose",
+      "session": "prose-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "planning",
+      "session": "planning-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "planning",
+      "session": "planning-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "general",
+      "session": "general-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "general",
+      "session": "general-edit-1",
+      "core": true
+    }
+  ],
+  "cells": [
+    {
+      "hw": "H1",
+      "config": "B0",
+      "rep": 1,
+      "sessions": [
+        {
+          "workspace": "cpp",
+          "session": "cpp-qa-1",
+          "core": true
+        },
+        {
+          "workspace": "cpp",
+          "session": "cpp-edit-1",
+          "core": true
+        },
+        {
+          "workspace": "pyml",
+          "session": "pyml-qa-1",
+          "core": true
+        },
+        {
+          "workspace": "pyml",
+          "session": "pyml-edit-1",
+          "core": true
+        },
+        {
+          "workspace": "rust",
+          "session": "rust-qa-1",
+          "core": true
+        },
+        {
+          "workspace": "rust",
+          "session": "rust-edit-1",
+          "core": true
+        },
+        {
+          "workspace": "book",
+          "session": "book-qa-1",
+          "core": true
+        },
+        {
+          "workspace": "book",
+          "session": "book-edit-1",
+          "core": true
+        },
+        {
+          "workspace": "prose",
+          "session": "prose-qa-1",
+          "core": true
+        },
+        {
+          "workspace": "prose",
+          "session": "prose-edit-1",
+          "core": true
+        },
+        {
+          "workspace": "planning",
+          "session": "planning-qa-1",
+          "core": true
+        },
+        {
+          "workspace": "planning",
+          "session": "planning-edit-1",
+          "core": true
+        },
+        {
+          "workspace": "general",
+          "session": "general-qa-1",
+          "core": true
+        },
+        {
+          "workspace": "general",
+          "session": "general-edit-1",
+          "core": true
+        }
+      ]
+    }
+  ],
+  "dropped": [],
+  "over_budget": null,
+  "over_budget_noted": false
+}

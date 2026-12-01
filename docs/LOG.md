@@ -156,3 +156,34 @@ case, a 2.7K-token system prompt with two tools, one question that needs a
   tasks like this are sensitive to tiny prompt changes, so the benchmark needs
   several sessions per category and must report tool-call counts, not just
   times.
+
+## 2026-12-01 06:40 PST: first full baseline pass through the harness
+
+Raw: `results/20261201T142219Z-b0-core/`. Unmodified engine, config B0 (no
+speculation), the 14 core sessions (28 turns) across the seven workspaces, one
+repetition, typing replayed in real time.
+
+- All 59 checks passed in all 28 turns, so the fixture tasks are solvable by the
+  model and the checks are not too strict to be useful.
+- Time to first token: median 477 ms. By typing variant: typed 499 ms (n=12),
+  backspace 338 ms (n=5), mid-edit 325 ms (n=2), instant 249 ms (n=2),
+  paste-then-instruct 2,368 ms (n=7).
+- Wall time per turn: median 4.04 s (p5 1.70 s, p95 9.62 s), with 3.96 requests
+  per turn on average (111 requests: 39 read, 31 grep, 5 glob, 4 ls, 20 edit,
+  2 write).
+- Where the 129 s of turn time went: 71.3 s reading prompts (55%), 50.4 s
+  decoding (39%), the rest in tools and HTTP. The model read 119,146 tokens and
+  wrote 10,353.
+- The median request reads only 170 new tokens but pays the batched read's fixed
+  cost each time. Reading, not decoding, is the larger share of an agent turn on
+  this box, and most of it is tool results. That is what predicted context has
+  to remove.
+- Decode: median 195 tokens/s per request, hit rate median 0.85.
+- The cell took 800 s, of which 550 s was replayed typing. Seven configs at
+  three repetitions would take 4.7 hours, so the night matrix runs two
+  repetitions.
+- Odd-number check: typed turns sit near 0.5 s to first token, not the 0.06 s of
+  the earlier probe. These requests carry the tool definitions and each turn's
+  first request reads the new user message through the windows path; the
+  earlier probe's turn 2 had no tools. One repetition only: the spread across
+  repetitions is not known yet.
