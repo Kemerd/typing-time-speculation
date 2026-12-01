@@ -1,0 +1,41 @@
+material: prose words=6016 cpp chars=73806
+=== prefill curve (raw reads extending a conversation)
+   [rep0 base] wall_s=2.045 {"prompt_tokens": 6130, "reused": 0, "output_tokens": 0, "prompt_ms": 2017.1, "ttft_s": null, "decode_tok_s": null, "hit_rate": 0.492, "pcie_share": 0.0, "draft_len": 0.0}
+   rep0 +    6 words: new_tokens=   16 prompt_ms=132.4 wall_ms=192.7
+   rep0 +   24 words: new_tokens=   38 prompt_ms=259.4 wall_ms=329.8
+   rep0 +   48 words: new_tokens=   38 prompt_ms=232.9 wall_ms=289.9
+   rep0 +   96 words: new_tokens=  166 prompt_ms=494.0 wall_ms=520.0
+   rep0 +  400 words: new_tokens=  926 prompt_ms=791.8 wall_ms=829.3
+   rep0 + 1600 words: new_tokens= 2862 prompt_ms=1332.1 wall_ms=1369.5
+   [rep1 base] wall_s=1.658 {"prompt_tokens": 6130, "reused": 0, "output_tokens": 0, "prompt_ms": 1627.9, "ttft_s": null, "decode_tok_s": null, "hit_rate": 0.787, "pcie_share": 0.0, "draft_len": 0.12}
+   rep1 +    6 words: new_tokens=   16 prompt_ms=115.7 wall_ms=169.8
+   rep1 +   24 words: new_tokens=   38 prompt_ms=206.2 wall_ms=261.1
+   rep1 +   48 words: new_tokens=   38 prompt_ms=192.5 wall_ms=247.9
+   rep1 +   96 words: new_tokens=  166 prompt_ms=416.5 wall_ms=434.0
+   rep1 +  400 words: new_tokens=  926 prompt_ms=732.6 wall_ms=762.9
+   rep1 + 1600 words: new_tokens= 2862 prompt_ms=1181.1 wall_ms=1210.3
+   [rep2 base] wall_s=1.628 {"prompt_tokens": 6130, "reused": 0, "output_tokens": 0, "prompt_ms": 1607.0, "ttft_s": null, "decode_tok_s": null, "hit_rate": 0.881, "pcie_share": 0.0, "draft_len": 0.13}
+   rep2 +    6 words: new_tokens=   16 prompt_ms=117.8 wall_ms=167.2
+   rep2 +   24 words: new_tokens=   38 prompt_ms=179.3 wall_ms=234.6
+   rep2 +   48 words: new_tokens=   38 prompt_ms=162.6 wall_ms=215.5
+   rep2 +   96 words: new_tokens=  166 prompt_ms=389.7 wall_ms=406.9
+   rep2 +  400 words: new_tokens=  926 prompt_ms=725.9 wall_ms=743.1
+   rep2 + 1600 words: new_tokens= 2862 prompt_ms=1184.1 wall_ms=1208.5
+=== warm effect (decode-heavy C++ turn after different preceding work)
+   [r1-none-0 measured turn] wall_s=2.307 {"prompt_tokens": 64, "reused": 0, "output_tokens": 320, "prompt_ms": 294.0, "ttft_s": 0.33, "decode_tok_s": 160.4, "hit_rate": 0.798, "pcie_share": 0.0, "draft_len": 4.51}
+   [r1-cpp_read+32-0 measured turn] wall_s=1.998 {"prompt_tokens": 69, "reused": 0, "output_tokens": 320, "prompt_ms": 369.9, "ttft_s": 0.42, "decode_tok_s": 199.1, "hit_rate": 0.879, "pcie_share": 0.0, "draft_len": 4.85}
+   [r1-cpp_read+160-0 measured turn] wall_s=2.006 {"prompt_tokens": 70, "reused": 0, "output_tokens": 320, "prompt_ms": 392.2, "ttft_s": 0.44, "decode_tok_s": 200.3, "hit_rate": 0.87, "pcie_share": 0.0, "draft_len": 4.71}
+   [r1-prose_read+160-0 measured turn] wall_s=2.365 {"prompt_tokens": 70, "reused": 0, "output_tokens": 320, "prompt_ms": 384.4, "ttft_s": 0.44, "decode_tok_s": 163.1, "hit_rate": 0.818, "pcie_share": 0.0, "draft_len": 4.78}
+   [r1-cpp_read+32-1 measured turn] wall_s=1.953 {"prompt_tokens": 69, "reused": 0, "output_tokens": 320, "prompt_ms": 368.7, "ttft_s": 0.41, "decode_tok_s": 204.7, "hit_rate": 0.877, "pcie_share": 0.0, "draft_len": 4.92}
+   [r1-cpp_read+160-1 measured turn] wall_s=1.997 {"prompt_tokens": 70, "reused": 0, "output_tokens": 320, "prompt_ms": 404.7, "ttft_s": 0.46, "decode_tok_s": 203.9, "hit_rate": 0.876, "pcie_share": 0.0, "draft_len": 4.78}
+   [r1-prose_read+160-1 measured turn] wall_s=2.398 {"prompt_tokens": 70, "reused": 0, "output_tokens": 320, "prompt_ms": 361.0, "ttft_s": 0.42, "decode_tok_s": 158.7, "hit_rate": 0.814, "pcie_share": 0.0, "draft_len": 4.71}
+   [r1-none-1 measured turn] wall_s=2.159 {"prompt_tokens": 64, "reused": 0, "output_tokens": 320, "prompt_ms": 332.2, "ttft_s": 0.37, "decode_tok_s": 177.0, "hit_rate": 0.837, "pcie_share": 0.0, "draft_len": 4.64}
+   [r1-cpp_read+160-2 measured turn] wall_s=2.000 {"prompt_tokens": 70, "reused": 0, "output_tokens": 320, "prompt_ms": 402.8, "ttft_s": 0.45, "decode_tok_s": 202.4, "hit_rate": 0.872, "pcie_share": 0.0, "draft_len": 4.64}
+   [r1-prose_read+160-2 measured turn] wall_s=2.277 {"prompt_tokens": 70, "reused": 0, "output_tokens": 320, "prompt_ms": 357.8, "ttft_s": 0.41, "decode_tok_s": 168.0, "hit_rate": 0.805, "pcie_share": 0.0, "draft_len": 4.71}
+   [r1-none-2 measured turn] wall_s=2.122 {"prompt_tokens": 64, "reused": 0, "output_tokens": 320, "prompt_ms": 332.2, "ttft_s": 0.37, "decode_tok_s": 180.9, "hit_rate": 0.84, "pcie_share": 0.0, "draft_len": 4.78}
+   [r1-cpp_read+32-2 measured turn] wall_s=1.947 {"prompt_tokens": 69, "reused": 0, "output_tokens": 320, "prompt_ms": 371.7, "ttft_s": 0.41, "decode_tok_s": 205.1, "hit_rate": 0.878, "pcie_share": 0.0, "draft_len": 4.85}
+=== summary: decode tok/s and hit rate by arm
+   none             tok/s=[160.4, 177.0, 180.9] hit=[0.798, 0.837, 0.84] ttft=[0.33, 0.37, 0.37] warm_s=[0.0, 0.0, 0.0]
+   cpp_read+32      tok/s=[199.1, 204.7, 205.1] hit=[0.879, 0.877, 0.878] ttft=[0.42, 0.41, 0.41] warm_s=[2.785, 2.421, 2.474]
+   cpp_read+160     tok/s=[200.3, 203.9, 202.4] hit=[0.87, 0.876, 0.872] ttft=[0.44, 0.46, 0.45] warm_s=[3.29, 3.45, 3.508]
+   prose_read+160   tok/s=[163.1, 158.7, 168.0] hit=[0.818, 0.814, 0.805] ttft=[0.44, 0.42, 0.41] warm_s=[3.299, 3.294, 3.488]

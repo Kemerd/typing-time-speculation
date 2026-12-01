@@ -73,3 +73,50 @@ session; then the main conversation's second turn.
   it pulled expert placement away. This is the interference a speculator can
   cause, and it is also the first evidence that speculative reads do move
   placement. Samples are 48 tokens; the benchmark measures it properly.
+
+## 2026-12-01 04:45 PST: cost of small reads, and does a throwaway read warm the next turn?
+
+Raw: `probe5.out`, `probe5.json`. One slot, `conversation-cache-mib 8192`.
+
+Reading more tokens onto a warm 6.1K-token conversation (3 reps, server
+`prompt_ms`):
+
+| New tokens | prompt_ms |
+|---|---|
+| 16 | 132, 116, 118 |
+| 38 | 259, 206, 179 (and 233, 193, 163) |
+| 166 | 494, 417, 390 |
+| 926 | 792, 733, 726 |
+| 2,862 | 1332, 1181, 1184 |
+
+- Up to 64 tokens the read goes through the verify windows at roughly 5 ms per
+  token. Above that the batched read costs about 0.35 to 0.45 s before the first
+  token and then about 0.3 ms per token. A mid-size increment is therefore the
+  worst value for money, and a read in flight can hold a real request back by
+  up to its remaining time unless the real request adopts it.
+- Odd-number check: these raw reads are slower per token than the 15-token tail
+  in the earlier probe (17 to 24 ms). The earlier tail was read inside a request
+  that went on to decode; the difference is not explained yet and the
+  microbenchmark must measure it through the real endpoint.
+
+A 320-token C++ answer after a prose turn, with different throwaway reads in
+between (3 reps, interleaved order):
+
+| Preceding throwaway read | Decode tokens/s | Hit rate | Read cost (s) |
+|---|---|---|---|
+| none | 160.4, 177.0, 180.9 | 0.80, 0.84, 0.84 | 0 |
+| 36 KB of related C++ source, 32 tokens generated | 199.1, 204.7, 205.1 | 0.88, 0.88, 0.88 | 2.4 to 2.8 |
+| same, 160 tokens generated | 200.3, 203.9, 202.4 | 0.87, 0.88, 0.87 | 3.3 to 3.5 |
+| 36 KB of unrelated prose, 160 tokens generated | 163.1, 158.7, 168.0 | 0.82, 0.81, 0.81 | 3.3 to 3.5 |
+
+- A throwaway read of related material raised decode speed by about 17% over no
+  read (mean 203 against 173 tokens/s) and the hit rate by 4 to 8 points. An
+  unrelated read did not help. The existing adaptive tiers do the moving; the
+  read only tells them where to go.
+- Generating 160 tokens after the read was no better than 32, so the short form
+  is enough.
+- This is the gain right after a content shift (prose to code), where the
+  placement is wrong. In a steady coding session the gain will be smaller.
+- The measured turn's first token came about 70 to 80 ms later after a throwaway
+  read (0.41 to 0.46 s against 0.33 to 0.37 s), the cost of switching
+  conversations.
