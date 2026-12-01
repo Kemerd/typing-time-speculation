@@ -1,0 +1,28 @@
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Token-level speculation.}
+Speculative decoding \citep{leviathan2023speculative,chen2023speculative} lets a
+cheap drafter propose tokens that the target model verifies together. It is the
+layer this paper stays on top of; our features neither replace it nor change the
+output distribution it preserves.
+
+\paragraph{Expert prediction and prefetching.}
+Several systems reduce the cost of serving a mixture-of-experts model whose experts
+do not all fit in GPU memory by predicting which experts will be needed and moving
+them early. ProMoE caches proactively \citep{song2024promoe}, ExpertFlow combines
+predictive expert caching with token scheduling \citep{he2024expertflow}, DAOP
+offloads by data awareness and pre-calculates predictively \citep{zhang2025daop},
+and a recent study speculates experts from internal representations
+\citep{madan2026speculating}. These work \emph{inside} a forward pass or from one
+layer to the next, on the model's own activations. Our warm-up (\feat{S5}) works a
+step earlier and from outside: it reads text in a throwaway conversation so that the
+engine's existing adaptive placement already reflects the coming turn. We do not
+propose a new predictor.
+
+\paragraph{Above the model.}
+The remaining features move work that is not about experts at all. Ahead prefill
+relies on prefix reuse in the engine's slots; the speculator, tool cache and
+predicted context are client-side and act on the application's own workflow. As far
+as we know, using the user's typing time as the budget for this work on a local box
+is the part that is specific to this setting.

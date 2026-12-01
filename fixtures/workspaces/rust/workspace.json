@@ -1,0 +1,7 @@
+{
+  "id": "rust",
+  "category": "code",
+  "title": "quillkv: an embedded LSM-tree key-value store",
+  "summary": "A Rust Cargo workspace with a dependency-free storage engine (write-ahead log, memtable, SSTables with block index and bloom filter, leveled compaction, manifest) and a command line crate, with unit and integration tests, benches, a README and a design doc.",
+  "languages": ["rust", "toml", "markdown"]
+}

@@ -1,0 +1,130 @@
+{
+  "now": "2026-12-01T00:00:00+00:00",
+  "author": {"name": "Fixture Author", "email": "fixture@example.invalid"},
+  "commits": [
+    {
+      "message": "core: workspace skeleton with error type, options and key encoding",
+      "date": "2026-10-05T09:12:00+00:00",
+      "files": [
+        "Cargo.toml",
+        "rust-toolchain.toml",
+        "rustfmt.toml",
+        ".gitignore",
+        "crates/quillkv-core/Cargo.toml",
+        "crates/quillkv-core/src/error.rs",
+        "crates/quillkv-core/src/types.rs",
+        "crates/quillkv-core/src/coding.rs",
+        "crates/quillkv-core/src/crc.rs"
+      ],
+      "from_pre": [
+        "crates/quillkv-core/src/options.rs",
+        "crates/quillkv-core/src/lib.rs"
+      ]
+    },
+    {
+      "message": "wal: append-only log with crc framing and write batches",
+      "date": "2026-10-14T15:40:00+00:00",
+      "files": ["crates/quillkv-core/src/batch.rs"],
+      "from_pre": ["crates/quillkv-core/src/wal.rs"]
+    },
+    {
+      "message": "memtable: ordered in-memory buffer with snapshot reads",
+      "date": "2026-10-21T11:05:00+00:00",
+      "files": ["crates/quillkv-core/src/memtable.rs"],
+      "from_pre": []
+    },
+    {
+      "message": "sstable: block builder, bloom filter and table writer",
+      "date": "2026-10-29T16:20:00+00:00",
+      "files": [
+        "crates/quillkv-core/src/block.rs",
+        "crates/quillkv-core/src/sstable_writer.rs"
+      ],
+      "from_pre": ["crates/quillkv-core/src/bloom.rs"]
+    },
+    {
+      "message": "sstable: table reader with block index and bloom probe",
+      "date": "2026-11-06T10:30:00+00:00",
+      "files": [
+        "crates/quillkv-core/src/sstable_reader.rs",
+        "crates/quillkv-core/src/iterator.rs"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "manifest: version edits, level tracking and the CURRENT pointer",
+      "date": "2026-11-12T14:15:00+00:00",
+      "files": [
+        "crates/quillkv-core/src/manifest.rs",
+        "crates/quillkv-core/src/version.rs",
+        "crates/quillkv-core/src/table_cache.rs"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "compaction: leveled picker and merge job",
+      "date": "2026-11-17T17:45:00+00:00",
+      "files": ["crates/quillkv-core/src/compaction.rs"],
+      "from_pre": []
+    },
+    {
+      "message": "db: open, write, read, flush and crash recovery",
+      "date": "2026-11-19T13:10:00+00:00",
+      "files": [
+        "crates/quillkv-core/src/db.rs",
+        "crates/quillkv-core/src/lib.rs",
+        "crates/quillkv-core/tests/common/mod.rs",
+        "crates/quillkv-core/tests/basic.rs",
+        "crates/quillkv-core/tests/compaction.rs"
+      ],
+      "from_pre": ["crates/quillkv-core/tests/recovery.rs"]
+    },
+    {
+      "message": "cli: quillkv command line crate, benches and a captured compaction trace",
+      "date": "2026-11-23T10:00:00+00:00",
+      "files": [
+        "crates/quillkv-cli/Cargo.toml",
+        "crates/quillkv-cli/src/main.rs",
+        "crates/quillkv-cli/src/args.rs",
+        "crates/quillkv-core/benches/write_path.rs",
+        "crates/quillkv-core/benches/bloom_probe.rs",
+        "docs/notes/compaction-trace.log"
+      ],
+      "from_pre": [
+        "crates/quillkv-cli/src/commands.rs",
+        "crates/quillkv-cli/tests/cli.rs",
+        "README.md",
+        "docs/DESIGN.md"
+      ]
+    },
+    {
+      "message": "wal: treat a torn final record as the end of the log instead of an error",
+      "date": "2026-11-30T08:40:00+00:00",
+      "files": [
+        "crates/quillkv-core/src/wal.rs",
+        "crates/quillkv-core/tests/recovery.rs"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "bloom: derive probe count from bits-per-key and raise the default budget to 10",
+      "date": "2026-11-30T14:25:00+00:00",
+      "files": [
+        "crates/quillkv-core/src/bloom.rs",
+        "crates/quillkv-core/src/options.rs",
+        "docs/DESIGN.md"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "cli: print per-level file counts in stats",
+      "date": "2026-11-30T22:10:00+00:00",
+      "files": [
+        "crates/quillkv-cli/src/commands.rs",
+        "crates/quillkv-cli/tests/cli.rs",
+        "README.md"
+      ],
+      "from_pre": []
+    }
+  ]
+}

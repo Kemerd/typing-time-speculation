@@ -1,0 +1,46 @@
+\section{Background}
+\label{sec:background}
+
+\paragraph{The engine.}
+Basalt is a local inference engine for NVIDIA Blackwell GPUs. A model runs on one
+GPU, optionally with further GPUs as peer expert tiers, and for mixture-of-experts
+models system RAM holds the experts that do not fit in VRAM. The studied model is
+Qwen3.8-Flash-Next, a sparse mixture-of-experts model that interleaves Gated
+DeltaNet layers \citep{yang2024gated} with a smaller number of attention layers
+\citep{raschka2026flashnext}. The engine and its published speeds are described on
+the project page and its announcement \citep{basalt2026repo,prismix2026basalt}.
+The server is a Python front end that parses requests and streams replies; a
+resident C++ process owns the model and handles one request at a time. There is
+no priority queue.
+
+\paragraph{Slots, prefixes and checkpoints.}
+Requests are matched to a slot by session identifier and then by exact token
+prefix. If the live session is a prefix of the new prompt it is reused;
+otherwise the engine resumes from the deepest saved checkpoint that is a prefix,
+and a request with no match wipes the slot. There is no truncate operation. The
+key--value cache can be rewound by overwriting it, but the recurrent state of the
+Gated DeltaNet layers can only come from a checkpoint, so checkpoints, taken at
+turn ends, at a pinned root and periodically, define where a turn can resume.
+This matters for speculation: a read that extends the real prompt is reused, a
+read the user later edits falls back to the nearest checkpoint, and the cost
+of that fallback is the cost of reading the message once, which is the baseline.
+
+\paragraph{Prefill is not bit-identical across chunkings.}
+Reading a prompt in one pass and in several passes rounds differently, so greedy
+decoding can diverge at near-ties. Resuming from a checkpoint already belongs to
+this class. For that reason the correctness gate for any change to how a prompt
+is read is a paired task-quality suite together with a reported token-identity
+rate, not strict greedy identity.
+
+\paragraph{Experts and tiers.}
+Expert weights live in one of three places: VRAM, pinned host memory, or a peer
+card. A routed expert that is not in VRAM is served by reading it over the bus, by
+computing it on the peer card, or by computing it on the CPU. The engine
+already adapts placement during decode from decayed per-expert usage counts, and
+it can start from a saved learned profile, so placement adaptation is not built
+here. The open question for \feat{S5} is only whether speculative reads can warm
+that placement before the turn begins.
+
+\paragraph{Token-level speculation.}
+The engine drafts with a multi-token-prediction head and verifies in windows of
+a bounded number of rows. We keep this on in every run (Section~\ref{sec:method}).

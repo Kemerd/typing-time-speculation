@@ -1,0 +1,261 @@
+"""Result files: run ids, turn validation, the append-only writer, the manifest, statistics, power.csv."""
+from __future__ import annotations
+
+import json
+import shutil
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from specbench import WORK_DIR, results
+
+
+def good_turn(run_id: str = "20261201T120000Z", turn: int = 0) -> dict:
+    """A complete, valid turns.jsonl record."""
+    answer = "The fix is in src/build.cpp line 42."
+    return {
+        "run_id": run_id, "hw": "H1", "config": "B0", "rep": 1, "workspace": "cpp", "session": "cpp-qa-1",
+        "turn": turn, "typing": "typed", "typing_ms": 8123, "ttft_ms": 412.5, "wall_ms": 9876.0, "round_trips": 2,
+        "requests": [{"prompt_tokens": 1200, "reused_tokens": 1000, "read_tokens": 200, "prompt_ms": 180.0,
+                      "ttft_ms": 412.5, "completion_tokens": 40, "decode_ms": 900.0, "decode_tok_s": 44.0,
+                      "p5_roll32_tok_s": None, "hit_rate": 0.93, "pcie_share": 0.05,
+                      "token_ms": [412.5, 430.0, 431.0]}],
+        "tool_calls": [{"tool": "read", "args": {"path": "src/build.cpp"}, "cached": False, "ms": 1.5}],
+        "speculation": results.blank_speculation(),
+        "checks": {"passed": 1, "total": 2, "failed": ["check 1 answer_contains_all: answer lacks ['linker']"]},
+        "energy_j": 1234.5, "answer_sha256": results.answer_digest(answer), "answer": answer,
+    }
+
+
+class TempDirCase(unittest.TestCase):
+    """Each test gets its own folder under work/, removed afterwards."""
+
+    def setUp(self):
+        (WORK_DIR / "test-tmp").mkdir(parents=True, exist_ok=True)
+        self.tmp = Path(tempfile.mkdtemp(prefix="results-", dir=WORK_DIR / "test-tmp"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+
+class RunIdTests(TempDirCase):
+    def test_format_and_label(self):
+        ts = datetime(2026, 12, 1, 13, 4, 5, tzinfo=timezone(timedelta(hours=1)))
+        self.assertEqual(results.make_run_id(ts), "20261201T120405Z")
+        self.assertEqual(results.make_run_id(ts, "h1-pilot"), "20261201T120405Z-h1-pilot")
+        self.assertTrue(results.is_run_id("20261201T120405Z-h1-pilot"))
+        self.assertFalse(results.is_run_id("2026-12-01"))
+
+    def test_naive_time_and_bad_label_refused(self):
+        with self.assertRaises(results.ResultsError):
+            results.make_run_id(datetime(2026, 12, 1))
+        with self.assertRaises(results.ResultsError):
+            results.make_run_id(datetime(2026, 12, 1, tzinfo=timezone.utc), "bad label/x")
+
+    def test_run_dir_is_never_reused(self):
+        d = results.create_run_dir("20261201T120000Z", root=self.tmp)
+        self.assertTrue(d.is_dir())
+        with self.assertRaises(results.ResultsError):
+            results.create_run_dir("20261201T120000Z", root=self.tmp)
+
+
+class TurnValidationTests(unittest.TestCase):
+    def test_good_record_passes(self):
+        results.validate_turn(good_turn())
+
+    def assertRejects(self, rec, fragment):
+        with self.assertRaises(results.ResultsError) as cm:
+            results.validate_turn(rec)
+        self.assertIn(fragment, str(cm.exception))
+
+    def test_missing_and_extra_keys(self):
+        rec = good_turn()
+        del rec["wall_ms"]
+        rec["bonus"] = 1
+        self.assertRejects(rec, "missing key(s) wall_ms")
+        self.assertRejects(rec, "unexpected key(s) bonus")
+
+    def test_nested_keys_and_types(self):
+        rec = good_turn()
+        del rec["requests"][0]["hit_rate"]
+        self.assertRejects(rec, "turn.requests[0]: missing key(s) hit_rate")
+        rec = good_turn()
+        rec["speculation"]["ahead_calls"] = 1.5
+        self.assertRejects(rec, "turn.speculation.ahead_calls")
+        rec = good_turn()
+        rec["tool_calls"][0]["cached"] = "no"
+        self.assertRejects(rec, "turn.tool_calls[0].cached")
+        rec = good_turn()
+        rec["round_trips"] = True
+        self.assertRejects(rec, "turn.round_trips")
+
+    def test_cross_field_checks(self):
+        rec = good_turn()
+        rec["answer"] += " changed"
+        self.assertRejects(rec, "answer_sha256")
+        rec = good_turn()
+        rec["requests"][0]["read_tokens"] = 7
+        self.assertRejects(rec, "read_tokens 7")
+        rec = good_turn()
+        rec["requests"][0]["hit_rate"] = 1.5
+        self.assertRejects(rec, "fraction")
+        rec = good_turn()
+        rec["requests"][0]["token_ms"] = [5.0, 4.0]
+        self.assertRejects(rec, "must not decrease")
+        rec = good_turn()
+        rec["checks"]["passed"] = 3
+        self.assertRejects(rec, "exceeds total")
+        rec = good_turn()
+        rec["typing"] = "dictated"
+        self.assertRejects(rec, "unknown typing variant")
+        rec = good_turn()
+        rec["ttft_ms"] = float("nan")
+        self.assertRejects(rec, "turn.ttft_ms")
+
+
+class WriterTests(TempDirCase):
+    def test_append_reload_and_duplicates(self):
+        run_id = "20261201T120000Z"
+        d = results.create_run_dir(run_id, root=self.tmp)
+        w = results.TurnsWriter(d, run_id)
+        w.append(good_turn(run_id, 0))
+        w.append(good_turn(run_id, 1))
+        with self.assertRaises(results.ResultsError):
+            w.append(good_turn(run_id, 1))                  # same identity twice
+        with self.assertRaises(results.ResultsError):
+            w.append(good_turn("20261201T130000Z", 2))      # another run's record
+        bad = good_turn(run_id, 2)
+        del bad["answer"]
+        with self.assertRaises(results.ResultsError):
+            w.append(bad)
+        # one line per accepted record, and a second writer sees them
+        lines = (d / "turns.jsonl").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(lines), 2)
+        w2 = results.TurnsWriter(d, run_id)
+        self.assertEqual(len(w2), 2)
+        with self.assertRaises(results.ResultsError):
+            w2.append(good_turn(run_id, 0))
+        self.assertEqual(results.load_turns(d / "turns.jsonl")[1]["turn"], 1)
+
+    def test_corrupt_line_is_named(self):
+        run_id = "20261201T120000Z"
+        d = results.create_run_dir(run_id, root=self.tmp)
+        (d / "turns.jsonl").write_text(json.dumps(good_turn(run_id)) + "\n{not json\n", encoding="utf-8")
+        with self.assertRaises(results.ResultsError) as cm:
+            results.load_turns(d / "turns.jsonl")
+        self.assertIn(":2:", str(cm.exception))
+
+    def test_non_ascii_answer_round_trips(self):
+        run_id = "20261201T120000Z"
+        d = results.create_run_dir(run_id, root=self.tmp)
+        rec = good_turn(run_id)
+        rec["answer"] = "Kapitel über Maße — fertig"
+        rec["answer_sha256"] = results.answer_digest(rec["answer"])
+        results.TurnsWriter(d, run_id).append(rec)
+        raw = (d / "turns.jsonl").read_bytes()
+        self.assertTrue(all(b < 128 for b in raw))
+        self.assertEqual(results.load_turns(d / "turns.jsonl")[0]["answer"], rec["answer"])
+
+
+class ManifestTests(TempDirCase):
+    def manifest(self, run_id: str) -> dict:
+        return {"run_id": run_id, "started": "2026-12-01T12:00:00+00:00", "ended": None,
+                "host": {"os": "Windows-11", "cpu": "x", "ram_gib": 159.7},
+                "gpus": [{"index": 1, "name": "RTX 5090", "vram_mib": 32607, "power_limit_w": 575.0, "driver": "621.40",
+                          "pcie_gen": 5, "pcie_width": 8}],
+                "engine_commit": "c4556f21", "harness_commit": "abc", "model": {"file": "m.basalt", "size_bytes": 1},
+                "server_configs": {"H1": {"version": 2}}, "matrix": {"hw": ["H1"]}, "executed_order": [],
+                "budget": {"hours": 1.0, "dropped": []}, "preflight": {"ok": True}}
+
+    def test_write_load_round_trip(self):
+        run_id = "20261201T120000Z"
+        d = results.create_run_dir(run_id, root=self.tmp)
+        m = self.manifest(run_id)
+        results.write_manifest(d, m)
+        self.assertEqual(results.load_manifest(d), m)
+        m["ended"] = "2026-12-01T13:00:00+00:00"
+        results.write_manifest(d, m)                       # rewritten at the end of the run
+        self.assertEqual(results.load_manifest(d)["ended"], m["ended"])
+        self.assertFalse((d / "manifest.json.tmp").exists())
+        run = results.load_run(d)
+        self.assertEqual(run["turns"], [])
+        self.assertEqual(run["power"], [])
+
+    def test_missing_fields_refused(self):
+        run_id = "20261201T120000Z"
+        d = results.create_run_dir(run_id, root=self.tmp)
+        m = self.manifest(run_id)
+        del m["preflight"]
+        del m["gpus"][0]["driver"]
+        with self.assertRaises(results.ResultsError) as cm:
+            results.write_manifest(d, m)
+        self.assertIn("preflight", str(cm.exception))
+        self.assertIn("driver", str(cm.exception))
+        m = self.manifest("20261201T130000Z")
+        with self.assertRaises(results.ResultsError):
+            results.write_manifest(d, m)                   # id does not match the folder
+
+    def test_power_csv_loader(self):
+        run_id = "20261201T120000Z"
+        d = results.create_run_dir(run_id, root=self.tmp)
+        results.write_manifest(d, self.manifest(run_id))
+        (d / "power.csv").write_text("t_ms,gpu,power_w,temp_c,util_pct,mem_mib\n0.0,1,100.5,40.0,3,1541\n",
+                                     encoding="utf-8")
+        run = results.load_run(d)
+        self.assertEqual(run["power"], [{"t_ms": 0.0, "gpu": 1, "power_w": 100.5, "temp_c": 40.0, "util_pct": 3.0,
+                                         "mem_mib": 1541.0}])
+        (d / "power.csv").write_text("t,gpu\n", encoding="utf-8")
+        with self.assertRaises(results.ResultsError):
+            results.load_run(d)
+
+
+class StatisticsTests(unittest.TestCase):
+    def test_percentile_matches_linear_interpolation(self):
+        xs = [1, 2, 3, 4]
+        self.assertAlmostEqual(results.percentile(xs, 5), 1.15)
+        self.assertAlmostEqual(results.percentile(xs, 50), 2.5)
+        self.assertAlmostEqual(results.percentile(xs, 100), 4.0)
+        self.assertEqual(results.median([5, None, 1, 3]), 3.0)
+        self.assertIsNone(results.median([]))
+        with self.assertRaises(results.ResultsError):
+            results.percentile(xs, 101)
+
+    def test_summarize(self):
+        s = results.summarize([1, 2, 3, 4, None, float("inf")])
+        self.assertEqual(s["n"], 4)
+        self.assertEqual(s["mean"], 2.5)
+        self.assertEqual(s["min"], 1.0)
+        self.assertEqual(results.summarize([])["median"], None)
+
+    def test_p5_roll32_steady_stream(self):
+        # one token every 10 ms is 100 tokens per second in every window
+        tms = [10.0 * i for i in range(100)]
+        self.assertAlmostEqual(results.p5_roll32(tms), 100.0)
+
+    def test_p5_roll32_bursts_by_window(self):
+        # four tokens arrive together every 40 ms (accepted draft windows): still 100 tok/s overall
+        tms = [40.0 * i for i in range(30)]
+        self.assertAlmostEqual(results.p5_roll32(tms, [4] * 30), 100.0)
+        # the expansion gives one timestamp per token
+        self.assertEqual(results.token_times([1.0, 2.0], [2, 0]), [1.0, 1.0])
+
+    def test_p5_roll32_catches_a_stall(self):
+        # 200 tokens at 10 ms, with one 500 ms stall in the middle
+        tms, t = [], 0.0
+        for i in range(200):
+            t += 510.0 if i == 100 else 10.0
+            tms.append(t)
+        p5 = results.p5_roll32(tms)
+        self.assertLess(p5, 100.0)
+        self.assertGreater(p5, 30.0)
+
+    def test_p5_roll32_short_answers(self):
+        self.assertIsNone(results.p5_roll32([1.0] * 32))
+        self.assertIsNone(results.p5_roll32([5.0] * 40))      # one burst: no window has a span
+        with self.assertRaises(results.ResultsError):
+            results.p5_roll32([1.0, 2.0], [1])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,55 @@
+\section{Results}
+\label{sec:results}
+
+Every number in this section is read from a generated table or figure. The tables
+and figures are written by \code{python -m specbench.report} from the raw result
+files, and each carries the run identifiers, the engine commit and the GPU power
+limit it came from. Where a quantity was not measured, the cell says so. Until the
+report has been run on real result files, this section shows only those
+``not measured'' tables.
+
+% Guarded inputs: a missing generated file produces a visible note instead of a
+% compile error, so the paper builds before any result exists.
+% Every generated table is a longtable, which cannot share a page with a pending
+% float: a figure still waiting to be placed overfills the page by its height.
+% So each table starts after a \FloatBarrier, and each figure is placed before
+% the next part of the section begins.
+\newcommand{\guardedinput}[1]{%
+  \IfFileExists{#1.tex}{\FloatBarrier\input{#1}}{\par\noindent\emph{Generated table #1 is missing; run the report.}\par}}
+\newcommand{\guardedfigure}[2]{%
+  \IfFileExists{#1}{\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{#1}\caption{#2}\end{figure}\FloatBarrier}%
+  {\par\noindent\emph{Generated figure #1 is missing; run the report.}\par}}
+
+\subsection{Provenance}
+\label{sec:res-prov}
+\guardedinput{tables/provenance}
+
+% One block per hardware profile, listed by the report in tables/profiles.tex.
+\newcommand{\generatedprofile}[1]{%
+  \subsection{Hardware profile #1}%
+  \guardedinput{tables/main_#1}%
+  \guardedfigure{figures/fig_latency_#1.pdf}{Hardware profile #1: time to first token, wall time per turn and the 5th-percentile rolling decode rate by configuration, median with 5th to 95th percentile whiskers.}%
+  \subsubsection*{Breakdown by workspace}%
+  \guardedinput{tables/category_#1}%
+  \subsubsection*{Cost of speculative work}%
+  \guardedinput{tables/waste_#1}%
+}
+\IfFileExists{tables/profiles.tex}{\input{tables/profiles}}{%
+  \par\noindent\emph{Generated list of hardware profiles is missing; run the report.}\par}
+
+\subsection{Prefill curve}
+\label{sec:res-prefill}
+\guardedinput{tables/prefill_curve}
+\guardedfigure{figures/fig_prefill_curve.pdf}{Time to read a number of tokens into a slot.}
+
+\subsection{Time to first token by case, with and without ahead prefill}
+\label{sec:res-cases}
+\guardedinput{tables/ttft_cases}
+\guardedfigure{figures/fig_ttft_cases.pdf}{Time to first token by case with ahead prefill off and on.}
+
+\subsection{Kill criteria}
+\label{sec:res-kill}
+Each criterion of the plan, stated in Section~\ref{sec:method}, is evaluated by the
+report from the raw files. A feature is kept only if every part of its criterion is
+met; the number behind each verdict is in the table.
+\guardedinput{tables/kill}

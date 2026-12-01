@@ -1,0 +1,4 @@
+family,run,l0,recon_mse,explained_variance,dead_rate
+relu_l1,l1_64k_c3,52.4,0.0391,0.9218,0.187
+topk,topk_16k_k64,64.0,0.0214,0.9572,0.011
+gated,gated_16k,41.2,0.0305,0.9390,0.044

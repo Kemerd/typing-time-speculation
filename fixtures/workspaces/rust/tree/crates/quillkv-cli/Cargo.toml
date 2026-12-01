@@ -1,0 +1,14 @@
+[package]
+name = "quillkv-cli"
+description = "Command line front end for quillkv"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "quillkv"
+path = "src/main.rs"
+
+[dependencies]
+quillkv-core = { path = "../quillkv-core" }

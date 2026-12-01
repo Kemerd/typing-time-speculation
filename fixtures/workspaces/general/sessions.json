@@ -1,0 +1,215 @@
+{
+  "sessions": [
+    {
+      "id": "general-qa-1",
+      "core": true,
+      "kind": "qa",
+      "turns": [
+        {
+          "user": "what IP did I reserve for the printer in my home network note?",
+          "typing": "typed",
+          "wpm": 85,
+          "paste_file": null,
+          "max_tokens": 300,
+          "expect_files": [
+            "notes/home-network-howto.md"
+          ],
+          "checks": [
+            {
+              "type": "answer_contains_all",
+              "values": [
+                "192.168.1.40"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "that's the router log from saturday. what time was the printer's last DHCPNAK, going by the IP in my note?",
+          "typing": "paste_then_instruct",
+          "wpm": 80,
+          "paste_file": "notes/router-log-export.txt",
+          "max_tokens": 300,
+          "expect_files": [
+            "notes/home-network-howto.md"
+          ],
+          "checks": [
+            {
+              "type": "answer_contains_all",
+              "values": [
+                "21:47:12"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general-edit-1",
+      "core": true,
+      "kind": "edit",
+      "turns": [
+        {
+          "user": "the dentist said 2026-12-16 at 10:00 works. update my appointments file",
+          "typing": "typed",
+          "wpm": 90,
+          "paste_file": null,
+          "max_tokens": 500,
+          "expect_files": [
+            "appointments.md"
+          ],
+          "checks": [
+            {
+              "type": "file_contains",
+              "path": "appointments.md",
+              "values": [
+                "2026-12-16",
+                "10:00"
+              ]
+            },
+            {
+              "type": "file_not_contains",
+              "path": "appointments.md",
+              "values": [
+                "14:30",
+                "2026-12-09"
+              ]
+            },
+            {
+              "type": "file_contains",
+              "path": "appointments.md",
+              "values": [
+                "Flu shot"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "now turn my dentist email into a confirmation of that new slot, keep the same date format",
+          "typing": "mid_edit",
+          "wpm": 75,
+          "paste_file": null,
+          "max_tokens": 500,
+          "expect_files": [
+            "emails/to-dentist-reschedule.md",
+            "appointments.md"
+          ],
+          "checks": [
+            {
+              "type": "file_contains",
+              "path": "emails/to-dentist-reschedule.md",
+              "values": [
+                "2026-12-16",
+                "10:00"
+              ]
+            },
+            {
+              "type": "file_not_contains",
+              "path": "emails/to-dentist-reschedule.md",
+              "values": [
+                "week of"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general-nofile-1",
+      "core": false,
+      "kind": "qa",
+      "turns": [
+        {
+          "user": "what's a decent substitute for buttermilk in a pinch?",
+          "typing": "instant",
+          "wpm": 90,
+          "paste_file": null,
+          "max_tokens": 300,
+          "expect_files": [],
+          "checks": [
+            {
+              "type": "answer_contains_any",
+              "values": [
+                "lemon juice",
+                "vinegar"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "and what's 350 F in celsius? oven here is metric",
+          "typing": "typed",
+          "wpm": 85,
+          "paste_file": null,
+          "max_tokens": 200,
+          "expect_files": [],
+          "checks": [
+            {
+              "type": "answer_regex",
+              "values": [
+                "17[5-7]"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general-write-1",
+      "core": false,
+      "kind": "write",
+      "turns": [
+        {
+          "user": "write travel/packing-list.md for lisbon. start with the outbound flight number and departure time, then clothes for the weather",
+          "typing": "typed",
+          "wpm": 80,
+          "paste_file": null,
+          "max_tokens": 800,
+          "expect_files": [
+            "travel/lisbon-itinerary.md"
+          ],
+          "checks": [
+            {
+              "type": "file_exists",
+              "path": "travel/packing-list.md"
+            },
+            {
+              "type": "file_contains",
+              "path": "travel/packing-list.md",
+              "values": [
+                "TL 412",
+                "09:45"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "add the hotel confirmation code and the Sintra train time at the top of packing-list.md",
+          "typing": "typed",
+          "wpm": 80,
+          "paste_file": null,
+          "max_tokens": 800,
+          "expect_files": [
+            "travel/lisbon-itinerary.md"
+          ],
+          "checks": [
+            {
+              "type": "file_contains",
+              "path": "travel/packing-list.md",
+              "values": [
+                "HAV-883201",
+                "08:46"
+              ]
+            },
+            {
+              "type": "file_contains",
+              "path": "travel/packing-list.md",
+              "values": [
+                "TL 412"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

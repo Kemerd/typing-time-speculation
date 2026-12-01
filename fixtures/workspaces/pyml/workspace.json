@@ -1,0 +1,7 @@
+{
+  "id": "pyml",
+  "category": "python machine-learning research repo",
+  "title": "sparselab: sparse autoencoders on a small transformer",
+  "summary": "A PyTorch research repo that trains ReLU, top-k and gated sparse autoencoders on cached residual-stream activations of a 4-layer transformer, with YAML configs, sweep scripts, a pytest suite, CSV metric tables and markdown write-ups.",
+  "languages": ["python", "yaml", "markdown", "csv"]
+}

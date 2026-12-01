@@ -1,0 +1,52 @@
+\section{System design}
+\label{sec:design}
+
+The design rests on one observation about a local, single-user box: the work
+that dominates the time before the first token is reading text the user has
+already typed or pasted, and reading files the model is about to ask for. Both are
+partly knowable earlier. The features below turn that into speculative work with
+a strict rule: speculation may only spend time the user was going to spend
+anyway, and it must never make the real turn slower.
+
+\subsection{Features}
+
+\begin{description}
+  \item[\feat{S0} Instrumentation.] Time to first token, per-token arrival times, the tier hit split, GPU power and the cost of unused speculative work are recorded for every turn. It is not a feature under test; every other feature is judged with it.
+  \item[\feat{S1} Ahead prefill.] While the user types, the draft up to the last complete word is read into the session's slot. When the user presses enter, only the remainder is read. If the real prompt extends the draft the read is reused in full; if the user rewrites the message the slot falls back as described in Section~\ref{sec:background}, which costs the baseline.
+  \item[\feat{S2} Speculator.] The main model is told that the draft is unfinished and returns the user's likely intent together with the files, searches and commands the turn will need, each with a confidence.
+  \item[\feat{S3} Read-only tool cache.] Read-only tools (read, grep, glob, list, and optionally search) run ahead of the request. A result is kept only if the real turn issues the same call, keyed on the normalised call and the content hash.
+  \item[\feat{S4} Predicted context.] Confident predicted files are placed in a fixed block before the user message, so their key--value state is already in the slot when the real prompt is read. The block is append-only within a turn, which keeps the prefix byte-identical.
+  \item[\feat{S5} Expert warm-up.] Low-confidence guesses and samples of the repository are read in a throwaway conversation. The key--value state is dropped; only the effect on expert placement remains.
+\end{description}
+
+\subsection{Triggering}
+
+Draft changes are debounced: speculative work fires after a pause in typing and
+immediately after a paste. A newer draft cancels an in-flight read of an older one
+at its next chunk boundary, and so does the real request. Typing is replayed from
+seeded traces with per-key jitter, word-boundary pauses and thinking pauses, so
+speculation receives the time a real user would have given it and no more.
+
+\subsection{Scope of speculative actions}
+
+Speculative work is read-only. Paths are resolved, symbolic links included, and
+must stay under the workspace root. A deny list covers environment files, keys,
+credential files, version-control internals and anything named like a secret.
+Files and turns are size-capped, and web search is off unless a configuration
+enables it, in which case only the derived query leaves the machine.
+
+\subsection{The prefix contract}
+
+Every benefit above depends on one invariant: the speculative request and the real
+request must share a byte-identical token prefix. A single function assembles the
+messages for both, and the predicted-context block is the first element of the
+final user message, so everything before it is stable across calls. Anything that
+changes early forces a re-read of everything after it, which is why guesses are
+appended and never reordered.
+
+\subsection{Stacking with token-level speculation}
+
+The draft-and-verify layer is on throughout. Ahead prefill does not interact with
+it, since no tokens are generated; the speculator and warm-up work use the same
+model and therefore the same drafter, and any slowdown they cause is part of the
+cost we measure in the waste tables.

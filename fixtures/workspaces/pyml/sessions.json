@@ -1,0 +1,130 @@
+{
+  "sessions": [
+    {
+      "id": "pyml-qa-1",
+      "core": true,
+      "kind": "qa",
+      "turns": [
+        {
+          "user": "Which function in train.py handles dead features, and what constant sets how long a feature must be inactive before it counts as dead?",
+          "typing": "typed",
+          "wpm": 85,
+          "paste_file": null,
+          "max_tokens": 400,
+          "expect_files": ["sparselab/train.py", "sparselab/resample.py"],
+          "checks": [
+            {"type": "answer_contains_all", "values": ["resample_dead_features", "DEAD_WINDOW_STEPS", "2500"]}
+          ]
+        },
+        {
+          "user": "That resampling shows up in this run log. Which config file produced the run, and what batch_size does that config train with?",
+          "typing": "paste_then_instruct",
+          "wpm": 90,
+          "paste_file": "results/logs/topk_16k_k32.log",
+          "max_tokens": 400,
+          "expect_files": ["configs/topk_16k.yaml", "configs/base.yaml"],
+          "checks": [
+            {"type": "answer_contains_all", "values": ["topk_16k.yaml", "4096"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pyml-edit-1",
+      "core": true,
+      "kind": "edit",
+      "turns": [
+        {
+          "user": "In configs/topk_16k.yaml change k from 32 to 48 and the lr from 0.0004 to 0.0003. Leave everything else alone.",
+          "typing": "typed",
+          "wpm": 80,
+          "paste_file": null,
+          "max_tokens": 300,
+          "expect_files": ["configs/topk_16k.yaml"],
+          "checks": [
+            {"type": "file_contains", "path": "configs/topk_16k.yaml", "values": ["k: 48", "lr: 0.0003"]},
+            {"type": "file_not_contains", "path": "configs/topk_16k.yaml", "values": ["k: 32", "lr: 0.0004"]}
+          ]
+        },
+        {
+          "user": "Now set log_every in that same file to 50 too, then tell me which other configs also set log_every.",
+          "typing": "backspace",
+          "wpm": 75,
+          "paste_file": null,
+          "max_tokens": 400,
+          "expect_files": [
+            "configs/topk_16k.yaml",
+            "configs/topk_64k.yaml",
+            "configs/l1_16k.yaml",
+            "configs/l1_64k.yaml",
+            "configs/gated_16k.yaml"
+          ],
+          "checks": [
+            {"type": "file_contains", "path": "configs/topk_16k.yaml", "values": ["log_every: 50", "k: 48"]},
+            {"type": "file_not_contains", "path": "configs/topk_16k.yaml", "values": ["log_every: 100"]},
+            {"type": "answer_contains_all", "values": ["topk_64k", "l1_16k", "l1_64k", "gated_16k"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pyml-qa-2",
+      "core": false,
+      "kind": "qa",
+      "turns": [
+        {
+          "user": "Which transformer layer do we cache activations from, and where is that constant defined?",
+          "typing": "typed",
+          "wpm": 95,
+          "paste_file": null,
+          "max_tokens": 300,
+          "expect_files": ["sparselab/models/transformer.py"],
+          "checks": [
+            {"type": "answer_contains_all", "values": ["HOOK_LAYER", "transformer.py"]}
+          ]
+        },
+        {
+          "user": "And how many rows go into one activation shard? Which file defines that?",
+          "typing": "instant",
+          "wpm": 100,
+          "paste_file": null,
+          "max_tokens": 300,
+          "expect_files": ["sparselab/data/activations.py"],
+          "checks": [
+            {"type": "answer_contains_all", "values": ["262144", "activations.py"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pyml-write-1",
+      "core": false,
+      "kind": "write",
+      "turns": [
+        {
+          "user": "Write a two-sentence update for the team channel on the November sweep: best explained variance at L0 up to 64, and which family got it.",
+          "typing": "typed",
+          "wpm": 70,
+          "paste_file": null,
+          "max_tokens": 400,
+          "expect_files": ["results/2026-11-sweep.md", "results/summary.csv"],
+          "checks": [
+            {"type": "answer_contains_all", "values": ["0.9572"]},
+            {"type": "answer_contains_any", "values": ["top-k", "topk", "top k"]}
+          ]
+        },
+        {
+          "user": "Good. Add that update to the end of results/2026-11-sweep.md under a heading called Team summary.",
+          "typing": "mid_edit",
+          "wpm": 80,
+          "paste_file": null,
+          "max_tokens": 500,
+          "expect_files": ["results/2026-11-sweep.md"],
+          "checks": [
+            {"type": "file_contains", "path": "results/2026-11-sweep.md", "values": ["## Team summary", "0.9572"]}
+          ]
+        }
+      ]
+    }
+  ]
+}

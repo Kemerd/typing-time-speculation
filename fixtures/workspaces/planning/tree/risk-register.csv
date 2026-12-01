@@ -1,0 +1,9 @@
+id,risk,owner,likelihood,impact,score,mitigation,status,due
+R-01,Certification submission slips past 2027-01-11,Ines,3,5,15,Pre-book the test lab slot and send the paperwork pack by 2026-12-09,open,2026-12-09
+R-02,Wifi module shortage delays production run 1,Jun,2,5,10,Dual-source the module and hold 800 spare units at the contract manufacturer,mitigating,2026-12-18
+R-03,Pen test finds a critical issue,Tomas,3,4,12,Run internal fuzzing before 2027-01-25 and reserve two engineers for fixes,open,2027-01-22
+R-04,Support contacts exceed the surge staffing plan,Marcus,3,3,9,Contract 8 surge agents and ship macros before launch,open,2027-03-01
+R-05,Agency creative delivered late,Priya,2,3,6,Weekly check-ins and a signed delivery schedule,open,2026-12-15
+R-06,Receiving congestion at the 3PL,Jun,2,4,8,Book the 2027-02-22 receiving slot in writing,open,2026-12-07
+R-07,Paid media cost per click above plan,Priya,3,2,6,Cap spend per channel and review weekly,open,2027-03-09
+R-08,Firmware OTA update bricks hubs in the field,Tomas,2,5,10,Staged rollout at 5 percent with automatic rollback,open,2027-02-26

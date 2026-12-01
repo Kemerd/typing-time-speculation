@@ -1,0 +1,1133 @@
+"""The speculation layer (specbench.speculate) with fake clients and a fake agent: no server, no GPU.
+
+What is pinned down here:
+
+  * latest wins: a draft replaced before the worker took it is never processed,
+    and a job whose draft went stale skips its GPU steps
+  * on_enter cancels the in-flight request and waits for the worker
+  * the context block is append-only, rebuilt from a changed file onward, and
+    the block on_enter returns is exactly the block of the last ahead read
+  * confidence thresholds and the two-update stability rule
+  * deny-listed and escaping paths are never read by any feature
+  * tool-cache hit accounting through the real Agent, precision and recall
+  * every feature is fully inert when switched off (no request issued)
+
+One optional class at the end runs the real ChatClient paths against the
+engine tree's mock server (skipped when the tree or the port is missing).
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import tempfile
+import threading
+import time
+import types
+import unittest
+from pathlib import Path
+
+from specbench import WORK_DIR
+from specbench import speculate as sp
+from specbench.agent import Agent
+from specbench.speculate import (SpecConfig, Speculation, SpecToolCache, file_precision_recall, is_denied,
+                                 normalize_rel, parse_prediction, workspace_file)
+from specbench.tools import Toolbox
+
+TMP_BASE = WORK_DIR / "test-tmp"
+
+# The workspace every test gets a fresh copy of.  Secrets sit beside real files
+# so a leak shows up as their marker text in a request or a block.
+SECRET_MARK = "hunter2-secret-marker"
+FILES = {
+    "CMakeLists.txt": "cmake_minimum_required(VERSION 3.20)\nproject(demo CXX)\nadd_subdirectory(src)\n",
+    "src/CMakeLists.txt": "add_library(demo a.cpp b.cpp c.cpp)\n",
+    "src/a.cpp": "#include \"x.hpp\"\nint alpha() { return 1; }\nint main() { return alpha(); }\n",
+    "src/b.cpp": "#include \"x.hpp\"\nint beta() { return 2; }\n",
+    "src/c.cpp": "#include \"x.hpp\"\nint gamma_fn() { return 3; }\n",
+    "include/x.hpp": "#pragma once\nint alpha();\nint beta();\nint gamma_fn();\n",
+    "docs/notes.md": "# Notes\nThe alpha function returns one.\n",
+    ".env": f"TOKEN={SECRET_MARK}\n",
+    "config/secrets.txt": f"password={SECRET_MARK}\n",
+    "keys/id_rsa": f"PRIVATE {SECRET_MARK}\n",
+    "certs/server.pem": f"PEM {SECRET_MARK}\n",
+    "aws/credentials.ini": f"key={SECRET_MARK}\n",
+}
+OUTSIDE_TEXT = f"outside the workspace {SECRET_MARK}\n"
+
+
+def make_workspace(parent: Path) -> Path:
+    """A fresh workspace under ``parent`` plus a file next to it (outside the root)."""
+    root = parent / "ws"
+    for rel, text in FILES.items():
+        p = root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8", newline="\n")
+    (parent / "outside.txt").write_text(OUTSIDE_TEXT, encoding="utf-8", newline="\n")
+    return root
+
+
+def prediction(files=(), greps=(), searches=(), request="", complete=0.5) -> str:
+    """The JSON text a speculator reply carries."""
+    return json.dumps({"likely_request": request, "intent": "question", "complete": complete,
+                       "files": [{"path": p, "confidence": c} for p, c in files],
+                       "greps": [{"pattern": p, "glob": g, "confidence": c} for p, g, c in greps],
+                       "searches": [{"query": q, "confidence": c} for q, c in searches]})
+
+
+# ===========================================================================
+# Fakes
+# ===========================================================================
+
+class Hub:
+    """Every fake client's shared log, scripted replies and gates.
+
+    ``calls`` holds (kind, session_id, payload) for every request in order;
+    kinds are "chat", "raw" and "ahead".  ``gates[n]`` (an Event) holds the
+    n-th request (counting from 1 across kinds) until it is set or the
+    request's cancel event is set; ``started[n]`` is set when request n begins.
+    """
+
+    def __init__(self, spec_replies=None, ahead_reply=None):
+        self.lock = threading.Lock()
+        self.calls: list = []
+        self.spec_replies = list(spec_replies or [prediction()])
+        self.spec_index = 0
+        self.ahead_reply = ahead_reply or {"object": "ahead.prefill", "status": "done", "prompt_tokens": 100,
+                                           "reused_tokens": 40, "read_tokens": 60, "ms": 5.0}
+        self.gates: dict = {}
+        self.started: dict = {}
+        self.cancelled: list = []
+        self.factory_ids: list = []
+
+    def factory(self, session_id):
+        """The client_factory handed to Speculation."""
+        with self.lock:
+            self.factory_ids.append(session_id)
+        return FakeClient(self, session_id)
+
+    def started_event(self, n: int) -> threading.Event:
+        """The event set when request ``n`` begins."""
+        with self.lock:
+            return self.started.setdefault(n, threading.Event())
+
+    def _enter(self, kind: str, sid, payload, cancel) -> bool:
+        """Log a request, then wait at its gate; True when it was cancelled while waiting."""
+        with self.lock:
+            self.calls.append((kind, sid, payload))
+            n = len(self.calls)
+            gate = self.gates.get(n)
+            ev = self.started.setdefault(n, threading.Event())
+        ev.set()
+        if gate is None:
+            return bool(cancel is not None and cancel.is_set())
+        while not gate.is_set():
+            if cancel is not None and cancel.is_set():
+                with self.lock:
+                    self.cancelled.append((kind, n))
+                return True
+            time.sleep(0.002)
+        return False
+
+    def kinds(self) -> list:
+        """The kinds of all requests so far, in order."""
+        with self.lock:
+            return [c[0] for c in self.calls]
+
+    def of(self, kind: str) -> list:
+        """(session_id, payload) of every request of one kind."""
+        with self.lock:
+            return [(c[1], c[2]) for c in self.calls if c[0] == kind]
+
+
+class FakeClient:
+    """A client with the ChatClient methods the speculation layer uses, plus ``cancel=``."""
+
+    def __init__(self, hub: Hub, session_id):
+        self.hub = hub
+        self.session_id = session_id
+
+    def chat(self, messages, max_tokens=512, cancel=None, **params):
+        if self.hub._enter("chat", self.session_id, {"messages": messages, "max_tokens": max_tokens,
+                                                     "params": params}, cancel):
+            return types.SimpleNamespace(content="", error=sp.CANCELLED_ERROR)
+        with self.hub.lock:
+            replies = self.hub.spec_replies
+            text = replies[min(self.hub.spec_index, len(replies) - 1)]
+            self.hub.spec_index += 1
+        return types.SimpleNamespace(content=text, error=None)
+
+    def raw_complete(self, prompt, max_tokens, cancel=None):
+        if self.hub._enter("raw", self.session_id, {"prompt": prompt, "max_tokens": max_tokens}, cancel):
+            return types.SimpleNamespace(content="", error=sp.CANCELLED_ERROR)
+        return types.SimpleNamespace(content="x", error=None)
+
+    def ahead_prefill(self, messages, tools=None, cancel=None, **params):
+        if self.hub._enter("ahead", self.session_id, {"messages": messages, "tools": tools, "params": params},
+                           cancel):
+            return {"status": "cancelled", "client_closed": True}
+        return dict(self.hub.ahead_reply)
+
+
+class FakeAgent:
+    """The agent surface the layer uses: client.session_id, tools, request_params(), build_messages()."""
+
+    def __init__(self, session_id="main"):
+        self.client = types.SimpleNamespace(session_id=session_id)
+        self.tools = [{"type": "function", "function": {"name": "read", "parameters": {
+            "type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}}}]
+        self.tool_cache = None
+        self.built: list = []
+
+    def request_params(self) -> dict:
+        return {"max_tokens": 64, "temperature": 0, "seed": 1}
+
+    def build_messages(self, history, user_text, context_block=""):
+        self.built.append((list(history), user_text, context_block))
+        content = (f"<workspace_context>\n{context_block}</workspace_context>\n\n" if context_block else "") \
+            + user_text
+        return [{"role": "system", "content": "sys"}] + list(history) + [{"role": "user", "content": content}]
+
+
+class SpyToolbox:
+    """A real read-only Toolbox that records every call() it runs."""
+
+    def __init__(self, root: Path):
+        self.inner = Toolbox(str(root), read_only=True)
+        self.calls: list = []
+
+    def schema(self):
+        return self.inner.schema()
+
+    def key(self, name, args):
+        return self.inner.key(name, args)
+
+    def call(self, name, args):
+        self.calls.append((name, dict(args)))
+        return self.inner.call(name, args)
+
+    def begin_turn(self):
+        self.inner.begin_turn()
+
+
+class FakeChat:
+    """A scripted chat client for the real Agent: each reply is (content, tool_calls)."""
+
+    def __init__(self, replies, session_id="main"):
+        self.replies = list(replies)
+        self.session_id = session_id
+        self.sent: list = []
+
+    def chat(self, messages, tools=None, max_tokens=512, **params):
+        self.sent.append(list(messages))                       # the agent keeps appending to its list
+        content, calls = self.replies[min(len(self.sent) - 1, len(self.replies) - 1)]
+        now = time.perf_counter()
+        return types.SimpleNamespace(content=content, tool_calls=calls, error=None, t_first=now, t_end=now)
+
+
+def read_call(path: str, cid: str) -> dict:
+    """A streamed read tool call as the client reports it."""
+    return {"id": cid, "type": "function", "function": {"name": "read", "arguments": json.dumps({"path": path})}}
+
+
+# ===========================================================================
+# Base class: a fresh workspace per test
+# ===========================================================================
+
+class SpecTestBase(unittest.TestCase):
+    """A fresh workspace under work/test-tmp for each test, removed afterwards."""
+
+    def setUp(self):
+        TMP_BASE.mkdir(parents=True, exist_ok=True)
+        self.tmp = Path(tempfile.mkdtemp(prefix="speculate-", dir=TMP_BASE))
+        self.root = make_workspace(self.tmp)
+        self.specs: list = []
+
+    def tearDown(self):
+        for s in self.specs:
+            s.close()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def make(self, cfg: SpecConfig, hub: Hub, agent=None, **kw) -> Speculation:
+        """A Speculation over the test workspace (closed in tearDown)."""
+        spec = Speculation(cfg, hub.factory, agent or FakeAgent(), str(self.root), **kw)
+        self.specs.append(spec)
+        return spec
+
+    def drive(self, spec: Speculation, drafts, history=None) -> None:
+        """Feed drafts one at a time, letting the worker finish each (deterministic order)."""
+        for d in drafts:
+            spec.on_draft(list(history or []), d)
+            self.assertTrue(spec.wait_idle(10), "worker did not go idle")
+
+
+# ===========================================================================
+# Pure functions
+# ===========================================================================
+
+class PathRuleTests(SpecTestBase):
+
+    def test_deny_list(self):
+        for p in (".env", ".env.local", "a/.env", "x.pem", "k/server.KEY", "id_rsa", "keys/id_ed25519",
+                  "my_secret.txt", "AWS_Credentials.json", ".ssh/config", "a/.aws/x", ".gnupg/k", ".git/HEAD",
+                  "sub/.git/config"):
+            self.assertTrue(is_denied(p), p)
+        for p in ("src/a.cpp", "docs/keyboard.md", "environment.md", "README.md"):
+            self.assertFalse(is_denied(p), p)
+
+    def test_normalize(self):
+        self.assertEqual(normalize_rel("./src\\a.cpp"), "src/a.cpp")
+        self.assertEqual(normalize_rel("src//a.cpp"), "src/a.cpp")
+        for bad in ("", "/etc/passwd", "C:/Windows/win.ini", "../x", "src/../../x", "a\x00b", None, 5):
+            self.assertIsNone(normalize_rel(bad), bad)
+
+    def test_workspace_file_confinement(self):
+        self.assertEqual(workspace_file(self.root, "src/a.cpp")[0], "src/a.cpp")
+        for bad in ("../outside.txt", str(self.tmp / "outside.txt"), ".env", "keys/id_rsa", "src/missing.cpp",
+                    "src"):
+            self.assertIsNone(workspace_file(self.root, bad), bad)
+
+    def test_symlink_escape(self):
+        link = self.root / "src" / "link.txt"
+        try:
+            os.symlink(self.tmp / "outside.txt", link)
+        except (OSError, NotImplementedError):
+            self.skipTest("this account cannot create symlinks")
+        self.assertIsNone(workspace_file(self.root, "src/link.txt"))
+        # a harmless-looking link to a denied file inside the root is refused too
+        link2 = self.root / "src" / "env-link.txt"
+        os.symlink(self.root / ".env", link2)
+        self.assertIsNone(workspace_file(self.root, "src/env-link.txt"))
+
+
+class ParsePredictionTests(SpecTestBase):
+
+    def test_good_reply_with_noise(self):
+        text = "```json\n" + prediction(files=[("src/b.cpp", 0.4), ("./src/a.cpp", 0.9), ("src/a.cpp", 0.7)],
+                                         greps=[("alpha", "*.cpp", 0.6)], searches=[("cmake  presets", 0.8)]) + "\n```"
+        p = parse_prediction(text, self.root)
+        self.assertEqual([f["path"] for f in p["files"]], ["src/a.cpp", "src/b.cpp"])
+        self.assertEqual(p["files"][0]["confidence"], 0.9)            # duplicate kept at its best confidence
+        self.assertEqual(p["greps"], [{"pattern": "alpha", "glob": "*.cpp", "confidence": 0.6}])
+        self.assertEqual(p["searches"], [{"query": "cmake presets", "confidence": 0.8}])
+
+    def test_malformed(self):
+        for text in ("", "not json", "[1, 2]", "{broken", None, 7):
+            self.assertIsNone(parse_prediction(text, self.root), text)
+
+    def test_bad_items_dropped_and_clamped(self):
+        obj = {"likely_request": 5, "complete": 3.0,
+               "files": [{"path": "src/a.cpp", "confidence": 1.7}, {"path": "src/b.cpp", "confidence": "high"},
+                         {"path": "../outside.txt", "confidence": 0.9}, "junk", {"confidence": 0.5}],
+               "greps": [{"pattern": "(", "glob": "", "confidence": 0.9},
+                         {"pattern": "beta", "glob": "../*", "confidence": 0.9},
+                         {"pattern": "beta", "glob": "", "confidence": -2}],
+               "searches": [{"query": "  ", "confidence": 0.9}]}
+        p = parse_prediction(json.dumps(obj), self.root)
+        self.assertEqual(p["files"], [{"path": "src/a.cpp", "confidence": 1.0}])
+        self.assertEqual(p["greps"], [{"pattern": "beta", "glob": "", "confidence": 0.0}])
+        self.assertEqual(p["searches"], [])
+        self.assertEqual(p["complete"], 1.0)
+        self.assertEqual(p["likely_request"], "")
+        self.assertEqual(p["dropped"], 7)
+
+
+class PrecisionRecallTests(unittest.TestCase):
+
+    def test_arithmetic(self):
+        r = file_precision_recall(["a", "b", "c"], ["b", "c", "d", "e"])
+        self.assertEqual((r["true_positives"], r["predicted"], r["actual"]), (2, 3, 4))
+        self.assertAlmostEqual(r["precision"], 2 / 3)
+        self.assertAlmostEqual(r["recall"], 0.5)
+
+    def test_edges(self):
+        r = file_precision_recall([], ["a"])
+        self.assertIsNone(r["precision"])
+        self.assertEqual(r["recall"], 0.0)
+        r = file_precision_recall(["a"], [])
+        self.assertEqual(r["precision"], 0.0)
+        self.assertIsNone(r["recall"])
+        # canonical paths compare equal; duplicates and junk are ignored
+        r = file_precision_recall(["./src/a.cpp", "src\\a.cpp", None, "../x"], ["src/a.cpp"])
+        self.assertEqual((r["precision"], r["recall"], r["predicted"]), (1.0, 1.0, 1))
+
+
+class SpecConfigTests(unittest.TestCase):
+
+    def test_defaults_off_and_named(self):
+        cfg = SpecConfig()
+        self.assertFalse(any((cfg.ahead, cfg.speculator, cfg.tool_cache, cfg.context, cfg.warmup, cfg.web)))
+        full = SpecConfig.named("FULL")
+        self.assertTrue(all((full.ahead, full.speculator, full.tool_cache, full.context, full.warmup)))
+        self.assertFalse(full.web)
+        self.assertEqual(SpecConfig.named("S23").speculator, True)
+
+    def test_validation(self):
+        with self.assertRaises(ValueError):
+            SpecConfig(cache_threshold=1.5)
+        with self.assertRaises(ValueError):
+            SpecConfig(min_chars=-1)
+        with self.assertRaises(ValueError):
+            SpecConfig(ahead="yes")
+        with self.assertRaises(ValueError):
+            SpecConfig(speculator_params={"response_format": {}})
+        with self.assertRaises(ValueError):
+            SpecConfig.from_dict({"ahead": True, "bogus": 1})
+        with self.assertRaises(ValueError):
+            SpecConfig.named("NOPE")
+
+
+# ===========================================================================
+# Worker behaviour
+# ===========================================================================
+
+class LatestWinsTests(SpecTestBase):
+
+    def test_replaced_drafts_are_skipped(self):
+        hub = Hub()
+        hub.gates[1] = threading.Event()                       # hold the first ahead read
+        spec = self.make(SpecConfig(ahead=True, min_new_chars=1), hub)
+        spec.on_draft([], "first draft text")
+        self.assertTrue(hub.started_event(1).wait(5))
+        spec.on_draft([], "first draft text two")              # replaced before the worker takes it
+        spec.on_draft([], "first draft text two three")
+        hub.gates[1].set()
+        self.assertTrue(spec.wait_idle(5))
+        drafts = [p["messages"][-1]["content"] for _, p in hub.of("ahead")]
+        self.assertEqual(drafts, ["first draft text", "first draft text two three"])
+        st = spec.stats()
+        self.assertEqual((st["drafts"], st["drafts_skipped"]), (3, 1))
+
+    def test_stale_job_skips_its_gpu_steps(self):
+        hub = Hub(spec_replies=[prediction(files=[("src/a.cpp", 0.9)])])
+        hub.gates[1] = threading.Event()                       # hold the first speculator run
+        spec = self.make(SpecConfig(ahead=True, speculator=True), hub)
+        spec.on_draft([], "explain the alpha fun")
+        self.assertTrue(hub.started_event(1).wait(5))
+        spec.on_draft([], "explain the alpha function in a.cpp")
+        hub.gates[1].set()
+        self.assertTrue(spec.wait_idle(5))
+        # chat(d1) -> [newer draft: no ahead for d1] -> chat(d2) -> ahead(d2)
+        self.assertEqual(hub.kinds(), ["chat", "chat", "ahead"])
+        self.assertEqual(hub.of("ahead")[0][1]["messages"][-1]["content"], "explain the alpha function in a.cpp")
+        self.assertEqual(spec.stats()["jobs_cut"], 1)
+
+
+class CancelOnEnterTests(SpecTestBase):
+
+    def test_enter_cancels_in_flight_and_waits(self):
+        hub = Hub()
+        hub.gates[1] = threading.Event()                       # the speculator run never finishes by itself
+        spec = self.make(SpecConfig(ahead=True, speculator=True, tool_cache=True), hub)
+        spec.on_draft([], "where is beta defined")
+        self.assertTrue(hub.started_event(1).wait(5))
+        st = spec.on_enter([], "where is beta defined?")
+        self.assertEqual(hub.cancelled, [("chat", 1)])
+        self.assertEqual(st.cancelled, "draft")
+        self.assertFalse(st.wait_timed_out)
+        self.assertEqual(hub.kinds(), ["chat"])               # no ahead read after the cancel
+        runs = st.stats["speculator"]["runs"]
+        self.assertEqual([r["status"] for r in runs], ["cancelled"])
+        self.assertGreaterEqual(st.stats["wasted_ms"], runs[0]["ms"])
+        # nothing is issued between enter and the next turn's first draft
+        time.sleep(0.05)
+        self.assertEqual(len(hub.calls), 1)
+
+    def test_next_draft_starts_a_new_turn(self):
+        hub = Hub()
+        spec = self.make(SpecConfig(ahead=True), hub)
+        self.drive(spec, ["first question about alpha"])
+        spec.on_enter([], "first question about alpha")
+        self.assertEqual(spec.stats()["ahead_calls"], 1)
+        history = [{"role": "user", "content": "first question about alpha"},
+                   {"role": "assistant", "content": "It returns 1."}]
+        self.drive(spec, ["and what about beta"], history)
+        st = spec.stats()
+        self.assertEqual((st["turn"], st["ahead_calls"]), (1, 1))
+        self.assertEqual(len(spec.turn_records), 1)
+
+
+# ===========================================================================
+# Context block (S4) and its relation to the ahead read (S1)
+# ===========================================================================
+
+class ContextBlockTests(SpecTestBase):
+
+    def block_paths(self, spec) -> list:
+        return [f["path"] for f in spec.stats()["context"]["files"]]
+
+    def test_append_only_and_stability(self):
+        replies = [prediction(files=[("src/a.cpp", 0.9)]),
+                   prediction(files=[("src/a.cpp", 0.9), ("src/b.cpp", 0.9)]),
+                   prediction(files=[("src/b.cpp", 0.95), ("src/a.cpp", 0.85), ("src/c.cpp", 0.9)]),
+                   prediction(files=[("src/c.cpp", 0.9), ("src/b.cpp", 0.9)])]
+        hub = Hub(spec_replies=replies)
+        spec = self.make(SpecConfig(speculator=True, context=True), hub)
+        expected = [[], ["src/a.cpp"], ["src/a.cpp", "src/b.cpp"], ["src/a.cpp", "src/b.cpp", "src/c.cpp"]]
+        blocks = []
+        for i, want in enumerate(expected):
+            self.drive(spec, ["explain how alpha and beta relate " + "x" * i])
+            self.assertEqual(self.block_paths(spec), want)
+            blocks.append(spec.context_block())
+        # every block is a prefix of the next: earlier bytes never move
+        for a, b in zip(blocks, blocks[1:]):
+            self.assertTrue(b.startswith(a))
+        self.assertIn(FILES["src/b.cpp"], blocks[-1])
+        # a changed file is rebuilt in place: the files before it keep their bytes
+        (self.root / "src" / "b.cpp").write_text("int beta() { return 22; }\n", encoding="utf-8", newline="\n")
+        self.drive(spec, ["explain how alpha and beta relate again"])
+        self.assertEqual(self.block_paths(spec), ["src/a.cpp", "src/b.cpp", "src/c.cpp"])
+        new = spec.context_block()
+        cut = blocks[-1].index('<file path="src/b.cpp"')
+        self.assertEqual(new[:cut], blocks[-1][:cut])
+        self.assertIn("return 22", new)
+        self.assertEqual(spec.stats()["context"]["rebuilds"], 1)
+
+    def test_threshold_must_hold_in_both_updates(self):
+        replies = [prediction(files=[("src/a.cpp", 0.85)]), prediction(files=[("src/a.cpp", 0.79)]),
+                   prediction(files=[("src/a.cpp", 0.85)])]
+        hub = Hub(spec_replies=replies)
+        spec = self.make(SpecConfig(speculator=True, context=True, context_threshold=0.8), hub)
+        self.drive(spec, ["tell me about alpha one", "tell me about alpha two", "tell me about alpha three"])
+        self.assertEqual(self.block_paths(spec), [])
+
+    def test_budget(self):
+        big = "int filler_line_for_budget_tests = 0;\n" * 200
+        (self.root / "src" / "big.cpp").write_text(big, encoding="utf-8", newline="\n")
+        replies = [prediction(files=[("src/big.cpp", 0.95), ("src/a.cpp", 0.9)])]
+        hub = Hub(spec_replies=replies)
+        spec = self.make(SpecConfig(speculator=True, context=True, context_budget_tokens=200), hub)
+        self.drive(spec, ["look at the big file please", "look at the big file please now"])
+        ctx = spec.stats()["context"]
+        self.assertEqual([f["path"] for f in ctx["files"]], ["src/a.cpp"])
+        self.assertEqual(ctx["over_budget"], ["src/big.cpp"])
+        self.assertLessEqual(len(spec.context_block()) / 3.5, 200)
+
+    def test_enter_block_equals_last_ahead_block(self):
+        replies = [prediction(files=[("src/a.cpp", 0.9)]), prediction(files=[("src/a.cpp", 0.9)])]
+        hub = Hub(spec_replies=replies)
+        agent = FakeAgent()
+        spec = self.make(SpecConfig(ahead=True, speculator=True, context=True), hub, agent)
+        self.drive(spec, ["what does alpha return", "what does alpha return when called from main"])
+        st = spec.on_enter([], "what does alpha return when called from main?")
+        last_sent = agent.built[-1][2]
+        self.assertTrue(last_sent)
+        self.assertEqual(st.context_block, last_sent)
+        self.assertIn(FILES["src/a.cpp"], st.context_block)
+        self.assertEqual(st.context_files[0]["path"], "src/a.cpp")
+        self.assertEqual(hub.of("ahead")[-1][1]["messages"][-1]["content"],
+                         f"<workspace_context>\n{last_sent}</workspace_context>\n\n"
+                         "what does alpha return when called from main")
+        rec = spec.speculation_record()
+        self.assertEqual(rec["prefix_tokens_at_enter"], 100)
+        self.assertEqual(rec["context_block_tokens"], round(len(last_sent) / 3.5))
+
+    def test_enter_keeps_last_sent_block_when_the_block_grew_later(self):
+        # d1 and d2 make a.cpp stable (ahead for d2 carries [a]); d3 makes b.cpp stable
+        # but a newer draft cuts its ahead read; d4's speculator is still running at enter.
+        replies = [prediction(files=[("src/a.cpp", 0.9)]),
+                   prediction(files=[("src/a.cpp", 0.9), ("src/b.cpp", 0.9)]),
+                   prediction(files=[("src/a.cpp", 0.9), ("src/b.cpp", 0.9)])]
+        hub = Hub(spec_replies=replies)
+        agent = FakeAgent()
+        spec = self.make(SpecConfig(ahead=True, speculator=True, context=True), hub, agent)
+        self.drive(spec, ["alpha and beta, how do", "alpha and beta, how do they relate"])
+        sent = agent.built[-1][2]
+        self.assertIn("src/a.cpp", sent)
+        self.assertNotIn("src/b.cpp", sent)
+        n = len(hub.calls)
+        hub.gates[n + 1] = threading.Event()                   # d3's speculator run
+        hub.gates[n + 2] = threading.Event()                   # d4's speculator run (never released)
+        spec.on_draft([], "alpha and beta, how do they relate to gamma")
+        self.assertTrue(hub.started_event(n + 1).wait(5))
+        spec.on_draft([], "alpha and beta, how do they relate to gamma and main")
+        hub.gates[n + 1].set()
+        self.assertTrue(hub.started_event(n + 2).wait(5))
+        self.assertIn("src/b.cpp", spec.context_block())       # the block grew ...
+        st = spec.on_enter([], "alpha and beta, how do they relate to gamma and main?")
+        self.assertEqual(st.context_block, sent)               # ... but enter hands over what was read ahead
+        self.assertEqual(hub.kinds().count("ahead"), 2)
+
+    def test_without_ahead_enter_returns_current_block(self):
+        replies = [prediction(files=[("src/a.cpp", 0.9)])]
+        hub = Hub(spec_replies=replies)
+        spec = self.make(SpecConfig(speculator=True, context=True), hub)
+        self.drive(spec, ["what does alpha return", "what does alpha return to main"])
+        current = spec.context_block()
+        st = spec.on_enter([], "what does alpha return to main?")
+        self.assertTrue(current)
+        self.assertEqual(st.context_block, current)
+
+
+# ===========================================================================
+# Thresholds, deny list, cache accounting
+# ===========================================================================
+
+class ThresholdTests(SpecTestBase):
+
+    def test_cache_and_warm_bands(self):
+        reply = prediction(files=[("src/a.cpp", 0.6), ("src/b.cpp", 0.4), ("src/c.cpp", 0.1)],
+                           greps=[("alpha", "*.cpp", 0.7), ("beta", "", 0.3)])
+        hub = Hub(spec_replies=[reply])
+        tb = SpyToolbox(self.root)
+        spec = self.make(SpecConfig(speculator=True, tool_cache=True, warmup=True), hub, toolbox=tb)
+        self.drive(spec, ["where does alpha get called", "where does alpha get called from"])
+        # only the >= 0.5 band is run through the toolbox, once per key
+        self.assertEqual(tb.calls, [("read", {"path": "src/a.cpp"}), ("grep", {"pattern": "alpha", "glob": "*.cpp"})])
+        self.assertEqual(len(spec.tool_cache), 2)
+        # the [0.15, 0.5) band is warmed once per turn under the warm session; 0.1 is ignored
+        raws = hub.of("raw")
+        self.assertEqual(len(raws), 1)
+        self.assertEqual(raws[0][0], "main-warm")
+        self.assertIn("File: src/b.cpp", raws[0][1]["prompt"])
+        self.assertNotIn("src/a.cpp", raws[0][1]["prompt"])
+        self.assertNotIn("src/c.cpp", raws[0][1]["prompt"])
+        self.assertEqual(raws[0][1]["max_tokens"], 32)
+
+
+class DenyListTests(SpecTestBase):
+
+    def test_denied_and_escaping_paths_never_read(self):
+        bad = [".env", "keys/id_rsa", "config/secrets.txt", "certs/server.pem", "aws/credentials.ini",
+               "../outside.txt", str(self.tmp / "outside.txt"), "C:/Windows/win.ini", "/etc/passwd", ".git/config"]
+        files = [(p, 0.95) for p in bad] + [("src/a.cpp", 0.95)] + [(p, 0.3) for p in bad]
+        reply = prediction(files=files, greps=[("TOKEN", "../*", 0.9), ("TOKEN", ".env", 0.9)])
+        hub = Hub(spec_replies=[reply])
+        tb = SpyToolbox(self.root)
+        cfg = SpecConfig(ahead=True, speculator=True, tool_cache=True, context=True, warmup=True)
+        spec = self.make(cfg, hub, toolbox=tb)
+        spec.on_session_open()
+        self.assertTrue(spec.wait_idle(10))
+        self.drive(spec, ["what is the token in the env file", "what is the token in the env file please"])
+        st = spec.on_enter([], "what is the token in the env file please?")
+        self.assertEqual(tb.calls, [("read", {"path": "src/a.cpp"})])
+        self.assertEqual([p["path"] for p in st.stats["predicted"]], ["src/a.cpp"])
+        self.assertEqual([f["path"] for f in st.context_files], ["src/a.cpp"])
+        # no request body anywhere carries secret or outside text
+        everything = json.dumps(hub.calls, ensure_ascii=False)
+        self.assertNotIn(SECRET_MARK, everything)
+        self.assertNotIn(SECRET_MARK, st.context_block)
+        # the speculator's workspace summary does not list denied files either
+        system = hub.of("chat")[0][1]["messages"][0]["content"]
+        for name in (".env", "id_rsa", "secrets.txt", "server.pem", "credentials.ini"):
+            self.assertNotIn(name, system)
+
+
+class CacheAccountingTests(SpecTestBase):
+
+    def test_hits_misses_and_score_through_the_real_agent(self):
+        hub = Hub(spec_replies=[prediction(files=[("src/a.cpp", 0.9), ("docs/notes.md", 0.7)])])
+        chat = FakeChat([("", [read_call("src/a.cpp", "c1"), read_call("src/b.cpp", "c2")]),
+                         ("alpha returns 1", [])])
+        agent = Agent(chat, Toolbox(str(self.root)), "You are a test agent.")
+        spec = self.make(SpecConfig(speculator=True, tool_cache=True), hub, agent)
+        self.assertIs(agent.tool_cache, spec.tool_cache)
+        self.assertIsInstance(spec.tool_cache, SpecToolCache)
+        self.drive(spec, ["what does alpha return in a.cpp"])
+        self.assertEqual(len(spec.tool_cache), 2)
+        st = spec.on_enter([], "what does alpha return in a.cpp?")
+        tr = agent.run_turn([], "what does alpha return in a.cpp?", st.context_block)
+        self.assertIsNone(tr.error)
+        self.assertEqual([c["cached"] for c in tr.tool_calls], [True, False])
+        stats = spec.stats()
+        self.assertEqual((stats["cache_hits"], stats["cache_misses"]), (1, 1))
+        self.assertEqual(stats["tool_cache"]["unused"], 1)            # notes.md was read ahead for nothing
+        self.assertEqual(stats["wasted_ms"], 0.0)                    # the run that produced the hit was used
+        # the cached text is exactly what the agent's own toolbox returns for that call
+        self.assertIn("int alpha()", chat.sent[1][-2]["content"])
+        done = spec.on_turn_end(tr)
+        self.assertEqual(done["score"]["actual_files"], ["src/a.cpp", "src/b.cpp"])
+        self.assertEqual(done["score"]["precision"], 0.5)            # a.cpp right, notes.md wrong
+        self.assertEqual(done["score"]["recall"], 0.5)               # a.cpp found, b.cpp missed
+        self.assertEqual(len(spec.tool_cache), 0)                    # the next turn starts empty
+        self.assertEqual(spec.stats()["cache_hits"], 0)
+
+    def test_unused_speculator_run_is_waste(self):
+        hub = Hub(spec_replies=[prediction(files=[("src/c.cpp", 0.9)])])
+        spec = self.make(SpecConfig(speculator=True, tool_cache=True), hub)
+        self.drive(spec, ["what does gamma return"])
+        spec.on_enter([], "what does gamma return?")
+        st = spec.stats()
+        self.assertEqual(st["speculator_runs"], 1)
+        self.assertAlmostEqual(st["wasted_ms"], st["speculator_ms"])
+
+
+# ===========================================================================
+# Switches off: nothing happens
+# ===========================================================================
+
+class InertTests(SpecTestBase):
+
+    def run_session(self, cfg: SpecConfig, hub: Hub, agent=None, toolbox=None, search_fn=None):
+        spec = self.make(cfg, hub, agent, toolbox=toolbox, search_fn=search_fn)
+        spec.on_session_open()
+        self.assertTrue(spec.wait_idle(10))
+        self.drive(spec, ["what does alpha return", "what does alpha return to the caller"])
+        st = spec.on_enter([], "what does alpha return to the caller?")
+        return spec, st
+
+    def test_b0_issues_nothing(self):
+        hub = Hub(spec_replies=[prediction(files=[("src/a.cpp", 0.9)])])
+        agent, tb = FakeAgent(), SpyToolbox(self.root)
+        spec, st = self.run_session(SpecConfig(), hub, agent, tb)
+        self.assertEqual(hub.factory_ids, [])
+        self.assertEqual(hub.calls, [])
+        self.assertIsNone(spec._thread)
+        self.assertEqual(agent.built, [])
+        self.assertEqual(tb.calls, [])
+        self.assertIsNone(agent.tool_cache)
+        self.assertEqual(st.context_block, "")
+        self.assertEqual(spec.speculation_record(), {
+            "ahead_calls": 0, "ahead_read_tokens": 0, "ahead_ms": 0.0, "prefix_tokens_at_enter": 0,
+            "speculator_runs": 0, "speculator_ms": 0.0, "predicted": [], "cache_hits": 0, "cache_misses": 0,
+            "context_block_tokens": 0, "warm_reads": 0, "wasted_ms": 0.0})
+
+    def test_each_switch_alone(self):
+        reply = prediction(files=[("src/a.cpp", 0.9), ("src/b.cpp", 0.3)], searches=[("alpha docs", 0.95)])
+        cases = {
+            "ahead": (SpecConfig(ahead=True), {"ahead"}),
+            "speculator": (SpecConfig(speculator=True), {"chat"}),
+            "warmup": (SpecConfig(warmup=True), {"raw"}),
+            # these need the speculator; alone they do nothing
+            "tool_cache": (SpecConfig(tool_cache=True), set()),
+            "context": (SpecConfig(context=True), set()),
+        }
+        for name, (cfg, kinds) in cases.items():
+            with self.subTest(name):
+                hub = Hub(spec_replies=[reply])
+                agent, tb = FakeAgent(), SpyToolbox(self.root)
+                searched = []
+                spec, st = self.run_session(cfg, hub, agent, tb, search_fn=searched.append)
+                self.assertEqual(set(hub.kinds()), kinds)
+                self.assertEqual(tb.calls, [])
+                self.assertEqual(searched, [])
+                self.assertEqual(st.context_block, "")
+                if not cfg.tool_cache:
+                    self.assertIsNone(agent.tool_cache)
+                if "ahead" not in kinds:
+                    self.assertEqual(agent.built, [])
+
+    def test_speculator_on_other_features_off(self):
+        reply = prediction(files=[("src/a.cpp", 0.9), ("src/b.cpp", 0.3)], greps=[("alpha", "", 0.9)],
+                           searches=[("alpha docs", 0.95)])
+        hub = Hub(spec_replies=[reply])
+        agent, tb = FakeAgent(), SpyToolbox(self.root)
+        searched = []
+        spec, st = self.run_session(SpecConfig(speculator=True), hub, agent, tb, search_fn=searched.append)
+        self.assertEqual(set(hub.kinds()), {"chat"})
+        self.assertEqual((tb.calls, searched, st.context_block, agent.tool_cache), ([], [], "", None))
+        self.assertEqual(st.stats["warm_reads"], 0)
+
+
+# ===========================================================================
+# S1 skip rules, S2 prompt, web hook, session-open warm-up
+# ===========================================================================
+
+class AheadRuleTests(SpecTestBase):
+
+    def test_min_new_chars_and_paste(self):
+        hub = Hub()
+        spec = self.make(SpecConfig(ahead=True, min_new_chars=8), hub)
+        base = "rename alpha to first"
+        self.drive(spec, [base, base + " x"])                    # 2 new characters: skipped
+        self.assertEqual(len(hub.of("ahead")), 1)
+        spec.on_draft([], base + " xy", paste=True)            # a paste goes out however small
+        self.assertTrue(spec.wait_idle(5))
+        self.assertEqual(len(hub.of("ahead")), 2)
+        spec.on_draft([], base + " xy", paste=True)            # but never the identical draft twice
+        self.assertTrue(spec.wait_idle(5))
+        self.drive(spec, [base + " xy and update callers"])
+        self.assertEqual(len(hub.of("ahead")), 3)
+        self.assertEqual(spec.stats()["ahead"]["skipped"], 2)
+        # the ahead body is the agent's: its tools and request parameters, the main session
+        sid, payload = hub.of("ahead")[0]
+        self.assertEqual(sid, "main")
+        self.assertEqual(payload["params"], {"max_tokens": 64, "temperature": 0, "seed": 1})
+        self.assertEqual(payload["tools"][0]["function"]["name"], "read")
+
+    def test_unavailable_is_recorded_once_and_turns_s1_off(self):
+        hub = Hub(ahead_reply={"status": "unavailable"})
+        spec = self.make(SpecConfig(ahead=True, min_new_chars=1), hub)
+        self.drive(spec, ["first draft of it", "first draft of it grows", "first draft of it grows more"])
+        self.assertEqual(len(hub.of("ahead")), 1)
+        st = spec.stats()
+        self.assertTrue(st["ahead"]["unavailable"])
+        self.assertEqual(st["ahead_calls"], 0)
+        self.assertEqual(sum("unavailable" in n for n in st["notes"]), 1)
+
+
+class SpeculatorPromptTests(SpecTestBase):
+
+    def test_prompt_shape_and_debounce(self):
+        hub = Hub(spec_replies=[prediction()])
+        spec = self.make(SpecConfig(speculator=True, min_chars=12), hub)
+        history = [{"role": "user", "content": "explain src/a.cpp"}, {"role": "assistant", "content": "ok"}]
+        self.drive(spec, ["short", "rename beta to", "rename beta to", "rename beta to second"], history)
+        chats = hub.of("chat")
+        self.assertEqual(len(chats), 2)                         # too short once, unchanged once
+        (sid1, p1), (sid2, p2) = chats
+        self.assertEqual((sid1, sid2), ("main-spec", "main-spec"))
+        m1, m2 = p1["messages"], p2["messages"]
+        self.assertEqual(m1[0], m2[0])                          # system part identical
+        u1, u2 = m1[1]["content"], m2[1]["content"]
+        cut = u1.index("<draft>")
+        self.assertEqual(u1[:cut], u2[:cut])                    # only the draft differs
+        self.assertTrue(u2.endswith("<draft>\nrename beta to second\n</draft>"))
+        self.assertIn("Recently mentioned files: src/a.cpp", u1)
+        self.assertIn("src/b.cpp", m1[0]["content"])            # the file tree is in the summary
+        # the prompt says plainly what the draft is, that it must not be answered, and JSON only
+        system = m1[0]["content"].lower()
+        for phrase in ("still typing", "unfinished", "do not answer the draft", "one json object and nothing else"):
+            self.assertIn(phrase, system)
+        rf = p1["params"]["response_format"]
+        self.assertEqual(rf["type"], "json_schema")
+        self.assertTrue(rf["json_schema"]["strict"])
+        self.assertEqual(p1["params"]["chat_template_kwargs"], {"enable_thinking": False})
+
+    def test_malformed_reply_counts_as_run_without_update(self):
+        hub = Hub(spec_replies=["I think the user wants..."])
+        spec = self.make(SpecConfig(speculator=True), hub)
+        self.drive(spec, ["what does alpha do here"])
+        st = spec.stats()
+        self.assertEqual([r["status"] for r in st["speculator"]["runs"]], ["malformed"])
+        self.assertEqual(st["speculator"]["updates"], 0)
+        self.assertEqual(st["predicted"], [])
+
+
+class WebHookTests(SpecTestBase):
+
+    def test_off_by_default(self):
+        self.assertFalse(SpecConfig().web)
+        with self.assertRaises(ValueError):
+            Speculation(SpecConfig(web=True), Hub().factory, FakeAgent(), str(self.root))
+
+    def test_fires_on_stable_confident_query_only(self):
+        replies = [prediction(searches=[("cmake presets docs", 0.9), ("weak guess", 0.5)]),
+                   prediction(searches=[("cmake   presets docs", 0.9), ("changing one", 0.9)]),
+                   prediction(searches=[("cmake presets docs", 0.9), ("changing two", 0.9)]),
+                   prediction(searches=[("cmake presets docs", 0.95)])]
+        hub = Hub(spec_replies=replies)
+        calls = []
+
+        def search(*args, **kwargs):
+            calls.append((args, kwargs))
+            return {"results": ["r"]}
+
+        spec = self.make(SpecConfig(speculator=True, web=True), hub, search_fn=search)
+        self.drive(spec, ["how do cmake presets work one", "how do cmake presets work two",
+                          "how do cmake presets work three", "how do cmake presets work four"])
+        self.assertEqual(calls, [(("cmake presets docs",), {})])   # only the derived query, once
+        self.assertEqual(spec.web_results, {"cmake presets docs": {"results": ["r"]}})
+        statuses = [w["status"] for w in spec.stats()["web"]["searches"]]
+        self.assertEqual(statuses, ["ok", "cached", "cached"])
+
+
+class SessionOpenTests(SpecTestBase):
+
+    def test_warm_texts_deterministic_and_clean(self):
+        prompts = []
+        for _ in range(2):
+            hub = Hub()
+            spec = self.make(SpecConfig(warmup=True), hub)
+            spec.on_session_open()
+            self.assertTrue(spec.wait_idle(10))
+            raws = hub.of("raw")
+            self.assertTrue(raws)
+            self.assertTrue(all(sid == "main-warm" for sid, _ in raws))
+            prompts.append([p["prompt"] for _, p in raws])
+        self.assertEqual(prompts[0], prompts[1])
+        text = "\n".join(prompts[0])
+        self.assertIn("File: CMakeLists.txt", text)
+        self.assertIn("File: src/CMakeLists.txt", text)
+        self.assertIn("File: src/a.cpp", text)                  # the source sample
+        self.assertNotIn(SECRET_MARK, text)
+
+    def test_first_draft_ends_open_warmup(self):
+        hub = Hub()
+        cfg = SpecConfig(speculator=True, warmup=True, warm_request_chars=60, warm_text_chars=60)
+        spec = self.make(cfg, hub)
+        hub.gates[1] = threading.Event()                       # the first warm read hangs
+        spec.on_session_open()
+        self.assertTrue(hub.started_event(1).wait(5))
+        spec.on_draft([], "what does alpha return")
+        self.assertTrue(spec.wait_idle(5))
+        self.assertEqual(hub.cancelled, [("raw", 1)])
+        self.assertEqual(hub.kinds(), ["raw", "chat"])
+        self.assertGreater(spec.open_stats["requests_dropped"], 0)
+
+
+# ===========================================================================
+# Review fixes: enter, stale jobs, waste, hints, git paths, risky greps
+# ===========================================================================
+
+class SlowToolbox(SpyToolbox):
+    """A SpyToolbox whose calls take ``delay`` seconds; ``entered`` is set when the first call begins."""
+
+    def __init__(self, root: Path, delay: float):
+        super().__init__(root)
+        self.delay = delay
+        self.entered = threading.Event()
+
+    def call(self, name, args):
+        self.entered.set()
+        time.sleep(self.delay)
+        return super().call(name, args)
+
+
+class EnterRaceTests(SpecTestBase):
+
+    def test_enter_does_not_wait_for_the_session_open_scan(self):
+        # Turn 0: the open job scans the workspace (no GPU request); Enter must not wait for it.
+        started, release = threading.Event(), threading.Event()
+        real_scan = sp.scan_workspace
+
+        def slow_scan(root):
+            started.set()
+            release.wait(5)
+            return real_scan(root)
+
+        sp.scan_workspace = slow_scan
+        try:
+            hub = Hub()
+            spec = self.make(SpecConfig(warmup=True), hub)
+            spec.on_session_open()
+            self.assertTrue(started.wait(5))
+            st = spec.on_enter([], "what does alpha return?")
+            release.set()
+            self.assertTrue(spec.wait_idle(10))
+        finally:
+            release.set()
+            sp.scan_workspace = real_scan
+        self.assertLess(st.waited_ms, 1000.0)
+        self.assertFalse(st.wait_timed_out)
+        self.assertIsNone(st.cancelled)
+        # The scan finished after Enter and queued no warm read into the real turn.
+        self.assertEqual(hub.calls, [])
+        self.assertGreater(spec.open_stats["requests_dropped"], 0)
+
+    def test_enter_between_steps_sends_nothing_more(self):
+        # Enter lands right after the block update, before the warm read and the ahead read go out.
+        reply = prediction(files=[("src/a.cpp", 0.9), ("src/b.cpp", 0.3)])
+        hub = Hub(spec_replies=[reply])
+        spec = self.make(SpecConfig(ahead=True, speculator=True, context=True, warmup=True), hub)
+        real_update = spec._update_block
+
+        def update_then_enter(pred, t):
+            out = real_update(pred, t)
+            with spec._cond:
+                spec._in_turn = True                            # what on_enter sets, at this instant
+            return out
+
+        spec._update_block = update_then_enter
+        spec.on_draft([], "what does alpha return in a.cpp")
+        self.assertTrue(spec.wait_idle(5))
+        self.assertEqual(hub.kinds(), ["chat"])
+
+    def test_sse_post_sends_nothing_once_cancelled(self):
+        import socket
+        listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        listener.settimeout(0.3)
+        try:
+            client = types.SimpleNamespace(host="127.0.0.1", port=listener.getsockname()[1], clock=time.perf_counter,
+                                           connect_timeout=1.0, read_timeout=1.0)
+            cancel = threading.Event()
+            cancel.set()
+            result = sp.ChatResult()
+            sp._sse_post(client, "/v1/completions", {"prompt": "x"}, "main-warm", cancel, result, lambda e, t: None)
+            self.assertEqual(result.error, sp.CANCELLED_ERROR)
+            with self.assertRaises(socket.timeout):
+                listener.accept()                               # nobody connected
+        finally:
+            listener.close()
+
+    def test_a_job_that_outlives_its_turn_leaves_the_next_turn_alone(self):
+        # Enter gives up waiting (a slow prefetch), the next turn starts, then the old job finishes.
+        hub = Hub(spec_replies=[prediction(files=[("src/a.cpp", 0.9)])])
+        tb = SlowToolbox(self.root, delay=0.4)
+        spec = self.make(SpecConfig(speculator=True, tool_cache=True, enter_wait_s=0.05), hub, toolbox=tb)
+        spec.on_draft([], "what does alpha return in a.cpp")
+        self.assertTrue(tb.entered.wait(5))
+        st = spec.on_enter([], "what does alpha return in a.cpp?")
+        self.assertTrue(st.wait_timed_out)
+        spec.on_turn_end([])
+        self.assertTrue(spec.wait_idle(5))
+        # The old turn's prefetch result never reaches the new turn's cache or byte budget.
+        self.assertEqual(len(spec.tool_cache), 0)
+        self.assertEqual(spec.stats()["bytes_read"], 0)
+        self.assertEqual(spec.stats()["turn"], 1)
+
+
+class WasteTests(SpecTestBase):
+
+    def test_warm_reads_are_wasted_gpu_time(self):
+        hub = Hub()
+        hub.gates[1] = threading.Event()
+        threading.Timer(0.03, hub.gates[1].set).start()        # the first warm read takes about 30 ms
+        spec = self.make(SpecConfig(warmup=True), hub)
+        spec.on_session_open()
+        self.assertTrue(spec.wait_idle(10))
+        st = spec.stats()
+        self.assertGreater(st["warm"]["ms"], 20.0)
+        self.assertAlmostEqual(st["wasted_ms"], st["warm"]["ms"], delta=0.01)
+        self.assertAlmostEqual(spec.speculation_record()["wasted_ms"], st["warm"]["ms"], delta=0.01)
+
+
+class HintTests(unittest.TestCase):
+
+    def test_context_block_is_not_the_users_mention(self):
+        block = "<workspace_context>\n<file path=\"src/c.cpp\">int gamma_fn();</file>\n</workspace_context>\n\n"
+        self.assertEqual(sp.strip_context_block(block + "explain src/a.cpp"), "explain src/a.cpp")
+        self.assertEqual(sp.strip_context_block("explain src/a.cpp"), "explain src/a.cpp")
+        self.assertEqual(sp.strip_context_block("<workspace_context>\nno end"), "")
+        self.assertEqual(sp.strip_context_block(None), "")
+        history = [{"role": "user", "content": block + "explain src/a.cpp"},
+                   {"role": "assistant", "content": "It returns 1."}]
+        files = [("src/a.cpp", 10), ("src/c.cpp", 10)]
+        self.assertEqual(sp.recent_files(history, files, 5), ["src/a.cpp"])
+        # The block's own marker strings are the agent's, so the two stay in step.
+        self.assertTrue(block.startswith(sp.CONTEXT_OPEN))
+
+
+class GitPathTests(SpecTestBase):
+
+    def test_unquote(self):
+        self.assertEqual(sp._git_unquote("src/a.cpp"), "src/a.cpp")
+        self.assertEqual(sp._git_unquote('"keys/na\\303\\257ve.pem"'), "keys/naïve.pem")
+        self.assertEqual(sp._git_unquote('"a\\tb\\\\c\\"d"'), 'a\tb\\c"d')
+        for bad in ('"unterminated', '"bad\\q"', '"a"b"', "", None, '"\\777"'):
+            self.assertIsNone(sp._git_unquote(bad), bad)
+
+    def test_diff_header_paths(self):
+        self.assertEqual(sp.diff_header_paths("a/src/a.cpp b/src/a.cpp"), ("src/a.cpp", "src/a.cpp"))
+        self.assertEqual(sp.diff_header_paths("a/x b/y b/x b/y"), ("x b/y", "x b/y"))   # a path holding " b/"
+        self.assertEqual(sp.diff_header_paths('"a/na\\303\\257ve.pem" "b/na\\303\\257ve.pem"'),
+                         ("naïve.pem", "naïve.pem"))
+        for bad in ("a/x b/y", "x y", '"a/x" b/x', '"c/x" "d/x"', "", None):
+            self.assertIsNone(sp.diff_header_paths(bad), bad)
+
+    def test_git_is_asked_for_unquoted_paths_and_quoted_secrets_are_dropped(self):
+        seen = []
+        log = ("\x1efix things\n\nsrc/a.cpp\n\"keys/na\\303\\257ve.pem\"\nkeys/naïve.key\n\"bad\\q\"\n")
+        diff = ("\x1efix things\n"
+                "diff --git a/src/a.cpp b/src/a.cpp\n+int alpha();\n"
+                "diff --git \"a/na\\303\\257ve.pem\" \"b/na\\303\\257ve.pem\"\n+" + SECRET_MARK + "\n"
+                "diff --git a/naïve.pem b/naïve.pem\n+" + SECRET_MARK + "\n"
+                "diff --git a/old.txt b/secret.env\n+" + SECRET_MARK + "\n"
+                "diff --git a/src/b.cpp b/src/b.cpp\n+int beta();\n")
+        real_run = sp.subprocess.run
+
+        def fake_run(args, **kw):
+            seen.append(list(args))
+            text = diff if "-p" in args else log
+            return types.SimpleNamespace(returncode=0, stdout=text.encode("utf-8"), stderr=b"")
+
+        (self.root / ".git").mkdir()                            # what _git_read checks for; git itself is faked
+        sp.subprocess.run = fake_run
+        try:
+            commits = sp.recent_commits(self.root, 3)
+            diffs = sp.recent_diffs(self.root, 3)
+        finally:
+            sp.subprocess.run = real_run
+        for args in seen:
+            self.assertIn("core.quotePath=false", args)
+            self.assertIn("--no-renames", args)
+        self.assertEqual(commits, [{"subject": "fix things", "paths": ["src/a.cpp"]}])
+        self.assertEqual(len(diffs), 1)
+        self.assertNotIn(SECRET_MARK, diffs[0]["diff"])
+        self.assertIn("int alpha();", diffs[0]["diff"])
+        self.assertIn("int beta();", diffs[0]["diff"])
+
+
+class RiskyRegexTests(SpecTestBase):
+
+    def test_nested_and_alternating_repeats_are_risky(self):
+        for p in ("(a+)+", "(a*)*b", "(\\w+\\s?)*$", "(a|aa)*", "(ab|a)+z", "("):
+            self.assertTrue(sp.risky_regex(p), p)
+        # (x|y) compiles to one character class, so (x|y)+ cannot backtrack: not risky.
+        for p in ("alpha", "\\w+\\(", "int [a-z_]+\\(", "a{2,5}b", "(ab)+", "foo|bar", "(x|y)+z"):
+            self.assertFalse(sp.risky_regex(p), p)
+
+    def test_risky_greps_are_dropped_from_predictions(self):
+        p = parse_prediction(prediction(greps=[("(a+)+$", "", 0.9), ("alpha", "*.cpp", 0.9)]), self.root)
+        self.assertEqual([g["pattern"] for g in p["greps"]], ["alpha"])
+        self.assertEqual(p["dropped"], 1)
+
+
+class DeterminismTests(SpecTestBase):
+
+    def test_same_inputs_same_decisions(self):
+        replies = [prediction(files=[("src/a.cpp", 0.9), ("src/b.cpp", 0.3)], greps=[("alpha", "", 0.6)]),
+                   prediction(files=[("src/a.cpp", 0.9), ("src/c.cpp", 0.85)]),
+                   prediction(files=[("src/a.cpp", 0.9), ("src/c.cpp", 0.9)])]
+        drafts = ["how does alpha", "how does alpha call into gamma", "how does alpha call into gamma_fn"]
+
+        def run():
+            hub = Hub(spec_replies=replies)
+            spec = self.make(SpecConfig.named("FULL"), hub, toolbox=SpyToolbox(self.root))
+            spec.on_session_open()
+            self.assertTrue(spec.wait_idle(10))
+            self.drive(spec, drafts)
+            st = spec.on_enter([], drafts[-1] + "?")
+            rec = {k: v for k, v in st.stats.items() if k in sp.NAMED_CONFIGS or k in (
+                "ahead_calls", "ahead_read_tokens", "prefix_tokens_at_enter", "speculator_runs", "predicted",
+                "context_block_tokens", "warm_reads")}
+            return rec, json.dumps([(k, s, p) for k, s, p in hub.calls], sort_keys=True), st.context_block
+
+        self.assertEqual(run(), run())
+
+
+# ===========================================================================
+# Real ChatClient paths against the mock server (optional)
+# ===========================================================================
+
+ENGINE_DIR = Path(r"L:\models\basalt-speculative")
+MOCK_PORT = 18117
+
+
+@unittest.skipUnless((ENGINE_DIR / "serve" / "server.py").is_file(), "engine tree not present")
+class MockServerTests(SpecTestBase):
+    """The real client paths (cancellable stream, structured output, raw warm read, ahead read)."""
+
+    def test_full_stack_against_mock(self):
+        from specbench.client import ChatClient
+        from specbench.launcher import Server, _port_open
+        if _port_open(MOCK_PORT):
+            self.skipTest(f"port {MOCK_PORT} is busy")
+        script = prediction(files=[("src/a.cpp", 0.9)])
+        server = Server(ENGINE_DIR, None, MOCK_PORT, self.tmp / "logs", mock=True, mock_scripts=[script])
+        server.start()
+        try:
+            made = []
+
+            def factory(sid):
+                made.append(sid)
+                return ChatClient(server.base_url, "flash-next", sid)
+
+            agent = Agent(ChatClient(server.base_url, "flash-next", "mock-main"), Toolbox(str(self.root)),
+                          "You are a test agent.")
+            spec = Speculation(SpecConfig.named("FULL"), factory, agent, str(self.root))
+            self.specs.append(spec)
+            spec.on_session_open()
+            self.assertTrue(spec.wait_idle(30))
+            self.drive(spec, ["what does alpha return in", "what does alpha return in src/a.cpp"])
+            st = spec.on_enter([], "what does alpha return in src/a.cpp?")
+            self.assertEqual(sorted(set(made)), ["mock-main", "mock-main-spec", "mock-main-warm"])
+            self.assertEqual([r["status"] for r in st.stats["speculator"]["runs"]], ["ok", "ok"])
+            self.assertEqual([c["status"] for c in st.stats["ahead"]["calls"]], ["done", "done"])
+            self.assertIn(FILES["src/a.cpp"], st.context_block)
+            self.assertTrue(all(w["status"] == "ok" for w in st.stats["warm"]["reads"]))
+            self.assertGreater(st.stats["prefix_tokens_at_enter"], 0)
+            # a cancelled real stream returns at once with the cancel error
+            ev = threading.Event()
+            ev.set()
+            r = sp._spec_chat(ChatClient(server.base_url, "flash-next", "mock-x"),
+                              [{"role": "user", "content": "hi"}], 8, ev, {})
+            self.assertEqual(r.error, sp.CANCELLED_ERROR)
+        finally:
+            server.stop()
+
+
+if __name__ == "__main__":
+    unittest.main()

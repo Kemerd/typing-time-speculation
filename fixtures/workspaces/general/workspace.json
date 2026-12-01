@@ -1,0 +1,11 @@
+{
+  "id": "general",
+  "category": "general",
+  "title": "Everyday personal folder",
+  "summary": "A personal folder for ordinary assistant tasks: recipes, a Lisbon itinerary with bookings, a six-month household budget, email drafts, a home network how-to, a reading list and appointments.",
+  "languages": [
+    "markdown",
+    "csv",
+    "text"
+  ]
+}

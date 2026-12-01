@@ -1,0 +1,36 @@
+\section{Limitations}
+\label{sec:limits}
+
+\paragraph{One machine, one model.}
+Every result comes from one workstation and one model pack. The expert-tier
+behaviour in particular depends on the ratio of VRAM, host memory and bus speed;
+other boxes may move the balance between ahead prefill and warm-up.
+
+\paragraph{Synthetic users and workspaces.}
+Typing is generated from seeded traces and the workspaces are synthetic fixtures.
+Both are built to be realistic and reproducible, and neither is a recording of a
+real person working on a real project. Speculator precision and recall measure how
+well the model guesses the scripted turns, which may be easier or harder than real
+ones.
+
+\paragraph{Scripted tasks and string checks.}
+Task outcome is judged by checks decidable from the answer text and the sandbox
+tree. They catch regressions but are a coarse proxy for answer quality, and the
+quality gate for changed prefill rounding is correspondingly limited.
+
+\paragraph{Confounded stack.}
+\feat{S4} exists only inside \feat{FULL}, together with \feat{S5}, so its criterion
+cannot separate the two. Precision and recall use a fixed confidence cutoff and
+count only files read by the real turn; searches and commands the speculator
+predicts are not scored. Warm-up reads are accounted only in wasted time, not in a
+separate speculative-time column.
+
+\paragraph{Budget.}
+A wall-clock budget bounds the matrix, and the manifest lists whatever it dropped;
+a smaller repetition count widens the bootstrap intervals, which the tables show.
+\feat{H2} is run only for configurations that survive \feat{H1}.
+
+\paragraph{Single user, single slot.}
+The engine handles one request at a time with no priority scheduling. Speculative
+work that overlaps a real request is cancelled at a chunk boundary, so a request
+can still wait for the rest of a chunk. Multi-user serving is out of scope.

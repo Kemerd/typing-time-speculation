@@ -1,0 +1,37 @@
+\section{Implementation}
+\label{sec:impl}
+
+\paragraph{One engine primitive.}
+Reading the engine showed that most of the needed machinery exists: adaptive
+expert placement, a saved learned profile, exact-prefix slot reuse and a
+checkpoint at every turn end. What is missing is a request that reads a prompt
+into a slot and stops, and a way to stop it early. The server therefore gains one
+endpoint, \code{/v1/ahead/prefill}. It takes the body the real chat request would
+carry, with the same session header, renders the prompt identically, cuts it at the
+end of the draft with no end-of-turn marker and no assistant header, holds back the
+trailing partial word, and reads the rest into the session's slot without
+generating. It reports whether the read finished, was cancelled or was skipped,
+and how many tokens were reused and read. A newer ahead call, a real request for
+the same session, or the client closing the connection ends the read at its next
+chunk boundary. A server without the feature answers that the endpoint does not
+exist, and the harness then reports \feat{S1} as unavailable rather than failing.
+
+\paragraph{Layering.}
+The engine core and the model-specific code stay separate: tokenizing and
+per-request work run in the engine, the server parses and streams without naming
+a model, and the new path is the same serving loop with a different stop
+condition. Throwaway warm-up reads use the existing raw completion endpoint.
+
+\paragraph{Client side.}
+The speculator, tool cache, context block and warm-up live in the harness, in
+a per-session object that exposes three events: session open, draft changed (which
+returns at once) and enter (which returns the predicted-context block). A
+single agent class assembles prompts and runs turns with a bounded number of tool
+round trips, and the tool box enforces the scope rules of the previous section.
+
+\paragraph{Result files.}
+Each run writes a manifest, one validated record per user turn, and a power log
+sampled throughout. The manifest records the engine and harness commits, every
+GPU's power limit and driver, the full server configuration per hardware
+profile, the executed order and anything the time budget dropped. The report in
+Section~\ref{sec:results} is generated from these files alone.

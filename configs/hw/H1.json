@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8090,
+    "totals-file": "none"
+  },
+  "engine": {
+    "max-context": 65536,
+    "resident-experts": true,
+    "vram-reserve-mib": 768,
+    "ram-reserve-mib": 4096
+  },
+  "models": [
+    {
+      "model": "L:/models/Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt",
+      "alias": "flash-next",
+      "gpu": "1",
+      "kv": "int8"
+    }
+  ]
+}

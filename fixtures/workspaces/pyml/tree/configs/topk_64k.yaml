@@ -1,0 +1,13 @@
+# Top-k autoencoder with 65536 features (256x expansion).
+extends: base.yaml
+name: topk_64k
+
+sae:
+  variant: topk
+  n_features: 65536
+  k: 32
+
+train:
+  lr: 0.0002
+  log_every: 100
+  batch_size: 2048

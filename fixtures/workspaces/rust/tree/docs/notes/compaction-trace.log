@@ -1,0 +1,171 @@
+# quillkv bench capture: fill 2000000 --value-bytes 100, default options, NVMe scratch volume
+# format: <utc time> <level> <event> key=value ...
+# captured 2026-11-18 by the nightly write-stress job, commit range 4b1e..c7a0
+2026-11-18T14:02:14.076Z INFO  compaction job=0007 L2->L3 inputs=1+0 bytes_in=2403513 bytes_out=5776573 dropped=780 ms=947
+2026-11-18T14:02:16.718Z DEBUG pick job=0008 level=0 score=0.00 action=wait
+2026-11-18T14:02:17.894Z INFO  flush job=0009 memtable_bytes=4194752 -> L0 file=000031.sst bytes=3960088 ms=289 l0_files=1
+2026-11-18T14:02:18.213Z INFO  flush job=0010 memtable_bytes=4230400 -> L0 file=000032.sst bytes=3993209 ms=174 l0_files=2
+2026-11-18T14:02:21.530Z WARN  write stall job=0011 l0_files=7 stalled_ms=1480 reason=l0-trigger
+2026-11-18T14:02:22.237Z INFO  flush job=0012 memtable_bytes=4208339 -> L0 file=000033.sst bytes=4029531 ms=259 l0_files=3
+2026-11-18T14:02:23.920Z INFO  flush job=0013 memtable_bytes=4255235 -> L0 file=000034.sst bytes=3947323 ms=293 l0_files=4
+2026-11-18T14:02:25.156Z DEBUG trivial-move job=0014 L2->L3 file=000032.sst bytes=2097152
+2026-11-18T14:02:26.917Z INFO  flush job=0015 memtable_bytes=4233071 -> L0 file=000035.sst bytes=3989720 ms=302 l0_files=5
+2026-11-18T14:02:29.659Z INFO  compaction job=0016 L0->L1 inputs=5+3 bytes_in=15653472 bytes_out=15670849 dropped=3058 ms=1452
+2026-11-18T14:02:32.753Z INFO  compaction job=0017 L1->L2 inputs=1+0 bytes_in=6730366 bytes_out=9281506 dropped=965 ms=1583
+2026-11-18T14:02:33.067Z DEBUG pick job=0018 level=0 score=0.25 action=wait
+2026-11-18T14:02:36.387Z DEBUG pick job=0019 level=0 score=0.25 action=wait
+2026-11-18T14:02:38.029Z INFO  flush job=0020 memtable_bytes=4230746 -> L0 file=000039.sst bytes=4003389 ms=173 l0_files=2
+2026-11-18T14:02:41.058Z INFO  flush job=0021 memtable_bytes=4239537 -> L0 file=000040.sst bytes=3911125 ms=176 l0_files=3
+2026-11-18T14:02:43.556Z INFO  flush job=0022 memtable_bytes=4245781 -> L0 file=000041.sst bytes=4000379 ms=328 l0_files=4
+2026-11-18T14:02:46.822Z INFO  flush job=0023 memtable_bytes=4253411 -> L0 file=000042.sst bytes=3944429 ms=154 l0_files=5
+2026-11-18T14:02:49.491Z INFO  flush job=0024 memtable_bytes=4201665 -> L0 file=000043.sst bytes=3942281 ms=187 l0_files=6
+2026-11-18T14:02:50.148Z INFO  compaction job=0025 L0->L1 inputs=6+2 bytes_in=18130623 bytes_out=15696401 dropped=1237 ms=2330
+2026-11-18T14:02:51.843Z INFO  flush job=0026 memtable_bytes=4249389 -> L0 file=000047.sst bytes=3906739 ms=236 l0_files=2
+2026-11-18T14:02:54.984Z DEBUG pick job=0027 level=0 score=0.50 action=wait
+2026-11-18T14:02:56.723Z DEBUG trivial-move job=0028 L2->L2 file=000037.sst bytes=2097152
+2026-11-18T14:02:57.277Z INFO  flush job=0029 memtable_bytes=4274984 -> L0 file=000048.sst bytes=4039180 ms=313 l0_files=3
+2026-11-18T14:02:59.486Z INFO  compaction job=0030 L3->L4 inputs=1+0 bytes_in=4571935 bytes_out=8056390 dropped=1144 ms=648
+2026-11-18T14:03:01.753Z INFO  flush job=0031 memtable_bytes=4274728 -> L0 file=000049.sst bytes=3950286 ms=246 l0_files=4
+2026-11-18T14:03:03.337Z INFO  compaction job=0032 L3->L4 inputs=1+2 bytes_in=2492484 bytes_out=3762709 dropped=965 ms=1653
+2026-11-18T14:03:04.162Z INFO  compaction job=0033 L0->L1 inputs=4+2 bytes_in=15886123 bytes_out=16474929 dropped=2917 ms=1378
+2026-11-18T14:03:05.953Z DEBUG pick job=0034 level=0 score=0.00 action=wait
+2026-11-18T14:03:08.428Z DEBUG pick job=0035 level=0 score=0.00 action=wait
+2026-11-18T14:03:11.661Z INFO  flush job=0036 memtable_bytes=4258371 -> L0 file=000053.sst bytes=4026680 ms=223 l0_files=1
+2026-11-18T14:03:14.300Z INFO  flush job=0037 memtable_bytes=4217305 -> L0 file=000054.sst bytes=4001029 ms=292 l0_files=2
+2026-11-18T14:03:17.756Z INFO  flush job=0038 memtable_bytes=4270296 -> L0 file=000055.sst bytes=3983242 ms=179 l0_files=3
+2026-11-18T14:03:19.763Z INFO  compaction job=0039 L1->L2 inputs=1+1 bytes_in=3867222 bytes_out=8680988 dropped=355 ms=1594
+2026-11-18T14:03:20.340Z INFO  compaction job=0040 L3->L4 inputs=1+1 bytes_in=3308570 bytes_out=4868181 dropped=488 ms=445
+2026-11-18T14:03:23.719Z DEBUG pick job=0041 level=0 score=0.75 action=wait
+2026-11-18T14:03:25.002Z INFO  flush job=0042 memtable_bytes=4196524 -> L0 file=000056.sst bytes=4041787 ms=311 l0_files=4
+2026-11-18T14:03:26.919Z INFO  flush job=0043 memtable_bytes=4264868 -> L0 file=000057.sst bytes=3995207 ms=151 l0_files=5
+2026-11-18T14:03:27.639Z INFO  flush job=0044 memtable_bytes=4202624 -> L0 file=000058.sst bytes=3902378 ms=187 l0_files=6
+2026-11-18T14:03:30.301Z INFO  flush job=0045 memtable_bytes=4204845 -> L0 file=000059.sst bytes=4047499 ms=328 l0_files=7
+2026-11-18T14:03:32.148Z WARN  write stall job=0046 l0_files=7 stalled_ms=640 reason=l0-trigger
+2026-11-18T14:03:34.765Z INFO  compaction job=0047 L0->L1 inputs=7+3 bytes_in=16448391 bytes_out=15884694 dropped=2757 ms=2205
+2026-11-18T14:03:35.665Z INFO  flush job=0048 memtable_bytes=4238364 -> L0 file=000063.sst bytes=3921259 ms=183 l0_files=1
+2026-11-18T14:03:36.281Z DEBUG pick job=0049 level=0 score=0.25 action=wait
+2026-11-18T14:03:37.812Z INFO  compaction job=0050 L1->L2 inputs=1+1 bytes_in=4120575 bytes_out=3067769 dropped=950 ms=1359
+2026-11-18T14:03:38.091Z INFO  flush job=0051 memtable_bytes=4218595 -> L0 file=000064.sst bytes=4021903 ms=271 l0_files=2
+2026-11-18T14:03:40.430Z DEBUG pick job=0052 level=0 score=0.50 action=wait
+2026-11-18T14:03:41.007Z INFO  flush job=0053 memtable_bytes=4222648 -> L0 file=000065.sst bytes=3978896 ms=191 l0_files=3
+2026-11-18T14:03:42.864Z INFO  flush job=0054 memtable_bytes=4283673 -> L0 file=000066.sst bytes=4033299 ms=196 l0_files=4
+2026-11-18T14:03:44.331Z INFO  compaction job=0055 L0->L1 inputs=4+3 bytes_in=18796601 bytes_out=17051188 dropped=2817 ms=1891
+2026-11-18T14:03:46.250Z INFO  flush job=0056 memtable_bytes=4273550 -> L0 file=000070.sst bytes=3900495 ms=228 l0_files=1
+2026-11-18T14:03:49.891Z DEBUG pick job=0057 level=0 score=0.25 action=wait
+2026-11-18T14:03:52.834Z INFO  flush job=0058 memtable_bytes=4225534 -> L0 file=000071.sst bytes=3998518 ms=221 l0_files=2
+2026-11-18T14:03:55.207Z INFO  flush job=0059 memtable_bytes=4256971 -> L0 file=000072.sst bytes=3933663 ms=213 l0_files=3
+2026-11-18T14:03:57.013Z DEBUG trivial-move job=0060 L3->L4 file=000038.sst bytes=2097152
+2026-11-18T14:04:00.636Z DEBUG pick job=0061 level=0 score=0.75 action=wait
+2026-11-18T14:04:03.093Z INFO  flush job=0062 memtable_bytes=4214130 -> L0 file=000073.sst bytes=3956748 ms=272 l0_files=4
+2026-11-18T14:04:06.593Z WARN  write stall job=0063 l0_files=8 stalled_ms=905 reason=l0-trigger
+2026-11-18T14:04:08.798Z INFO  flush job=0064 memtable_bytes=4254211 -> L0 file=000074.sst bytes=3947255 ms=221 l0_files=5
+2026-11-18T14:04:10.786Z INFO  flush job=0065 memtable_bytes=4270309 -> L0 file=000075.sst bytes=3933216 ms=298 l0_files=6
+2026-11-18T14:04:12.202Z INFO  flush job=0066 memtable_bytes=4279423 -> L0 file=000076.sst bytes=3934011 ms=274 l0_files=7
+2026-11-18T14:04:15.879Z INFO  flush job=0067 memtable_bytes=4220621 -> L0 file=000077.sst bytes=4003662 ms=225 l0_files=8
+2026-11-18T14:04:16.804Z DEBUG trivial-move job=0068 L1->L2 file=000054.sst bytes=2097152
+2026-11-18T14:04:18.768Z INFO  compaction job=0069 L0->L1 inputs=8+2 bytes_in=18487960 bytes_out=15863607 dropped=2168 ms=2397
+2026-11-18T14:04:19.361Z INFO  flush job=0070 memtable_bytes=4255171 -> L0 file=000081.sst bytes=3929305 ms=225 l0_files=2
+2026-11-18T14:04:20.773Z INFO  flush job=0071 memtable_bytes=4195812 -> L0 file=000082.sst bytes=4009954 ms=164 l0_files=3
+2026-11-18T14:04:22.541Z INFO  flush job=0072 memtable_bytes=4273774 -> L0 file=000083.sst bytes=4049880 ms=279 l0_files=4
+2026-11-18T14:04:25.895Z INFO  flush job=0073 memtable_bytes=4197025 -> L0 file=000084.sst bytes=4021147 ms=150 l0_files=5
+2026-11-18T14:04:27.137Z INFO  flush job=0074 memtable_bytes=4283717 -> L0 file=000085.sst bytes=3915941 ms=301 l0_files=6
+2026-11-18T14:04:30.949Z INFO  compaction job=0075 L3->L4 inputs=1+1 bytes_in=8218575 bytes_out=8256783 dropped=355 ms=472
+2026-11-18T14:04:31.783Z INFO  compaction job=0076 L0->L1 inputs=6+2 bytes_in=16065078 bytes_out=16970371 dropped=2864 ms=1973
+2026-11-18T14:04:32.582Z INFO  compaction job=0077 L1->L2 inputs=1+1 bytes_in=7850546 bytes_out=7394268 dropped=867 ms=1171
+2026-11-18T14:04:35.863Z INFO  flush job=0078 memtable_bytes=4217846 -> L0 file=000089.sst bytes=4036380 ms=221 l0_files=1
+2026-11-18T14:04:38.447Z INFO  compaction job=0079 L1->L2 inputs=1+2 bytes_in=8951630 bytes_out=2469335 dropped=1268 ms=925
+2026-11-18T14:04:39.367Z INFO  flush job=0080 memtable_bytes=4210309 -> L0 file=000090.sst bytes=3971735 ms=203 l0_files=2
+2026-11-18T14:04:42.966Z INFO  flush job=0081 memtable_bytes=4263020 -> L0 file=000091.sst bytes=4023341 ms=155 l0_files=3
+2026-11-18T14:04:45.632Z INFO  flush job=0082 memtable_bytes=4211448 -> L0 file=000092.sst bytes=4013044 ms=227 l0_files=4
+2026-11-18T14:04:47.433Z INFO  compaction job=0083 L1->L2 inputs=1+2 bytes_in=5137249 bytes_out=10010240 dropped=947 ms=1613
+2026-11-18T14:04:49.059Z INFO  flush job=0084 memtable_bytes=4197185 -> L0 file=000093.sst bytes=3965719 ms=284 l0_files=5
+2026-11-18T14:04:52.273Z WARN  write stall job=0085 l0_files=7 stalled_ms=310 reason=l0-trigger
+2026-11-18T14:04:54.795Z INFO  compaction job=0086 L2->L3 inputs=1+2 bytes_in=10938355 bytes_out=3369431 dropped=196 ms=939
+2026-11-18T14:04:55.973Z INFO  compaction job=0087 L0->L1 inputs=5+2 bytes_in=16740294 bytes_out=16544147 dropped=903 ms=1127
+2026-11-18T14:19:42.118Z WARN  write stall job=0141 l0_files=12 stalled_ms=8410 reason=l0-trigger
+2026-11-18T14:19:50.529Z INFO  compaction job=0142 L0->L1 inputs=12+3 bytes_in=58120344 bytes_out=55902110 dropped=9172 ms=7931
+2026-11-18T14:04:58.227Z INFO  flush job=0088 memtable_bytes=4230006 -> L0 file=000097.sst bytes=3976563 ms=250 l0_files=2
+2026-11-18T14:05:00.592Z WARN  write stall job=0089 l0_files=7 stalled_ms=905 reason=l0-trigger
+2026-11-18T14:05:01.134Z INFO  flush job=0090 memtable_bytes=4254992 -> L0 file=000098.sst bytes=3964964 ms=172 l0_files=3
+2026-11-18T14:05:04.089Z DEBUG pick job=0091 level=0 score=0.75 action=wait
+2026-11-18T14:05:06.945Z INFO  compaction job=0092 L3->L4 inputs=1+0 bytes_in=4809508 bytes_out=5510660 dropped=1057 ms=1458
+2026-11-18T14:05:08.487Z DEBUG pick job=0093 level=0 score=0.75 action=wait
+2026-11-18T14:05:10.154Z INFO  compaction job=0094 L1->L2 inputs=1+1 bytes_in=6401676 bytes_out=5311482 dropped=364 ms=1320
+2026-11-18T14:05:12.621Z INFO  flush job=0095 memtable_bytes=4263009 -> L0 file=000099.sst bytes=3977634 ms=282 l0_files=4
+2026-11-18T14:05:14.847Z WARN  write stall job=0096 l0_files=6 stalled_ms=2955 reason=l0-trigger
+2026-11-18T14:05:15.437Z INFO  compaction job=0097 L1->L2 inputs=1+1 bytes_in=7117182 bytes_out=3014532 dropped=835 ms=1306
+2026-11-18T14:05:17.476Z INFO  compaction job=0098 L0->L1 inputs=4+3 bytes_in=18723386 bytes_out=16700561 dropped=3897 ms=947
+2026-11-18T14:05:18.435Z DEBUG pick job=0099 level=0 score=0.25 action=wait
+2026-11-18T14:05:19.426Z DEBUG pick job=0100 level=0 score=0.25 action=wait
+2026-11-18T14:05:22.422Z INFO  flush job=0101 memtable_bytes=4234468 -> L0 file=000103.sst bytes=3908809 ms=185 l0_files=2
+2026-11-18T14:05:23.587Z DEBUG pick job=0102 level=0 score=0.50 action=wait
+2026-11-18T14:05:25.938Z INFO  flush job=0103 memtable_bytes=4279818 -> L0 file=000104.sst bytes=3902002 ms=315 l0_files=3
+2026-11-18T14:05:26.777Z INFO  flush job=0104 memtable_bytes=4242267 -> L0 file=000105.sst bytes=4030095 ms=177 l0_files=4
+2026-11-18T14:05:27.328Z INFO  compaction job=0105 L0->L1 inputs=4+3 bytes_in=17464023 bytes_out=14611212 dropped=2239 ms=1611
+2026-11-18T14:05:30.169Z INFO  flush job=0106 memtable_bytes=4281026 -> L0 file=000109.sst bytes=3959792 ms=231 l0_files=1
+2026-11-18T14:05:33.026Z DEBUG pick job=0107 level=0 score=0.25 action=wait
+2026-11-18T14:05:35.374Z INFO  flush job=0108 memtable_bytes=4212998 -> L0 file=000110.sst bytes=3950077 ms=176 l0_files=2
+2026-11-18T14:05:38.048Z DEBUG pick job=0109 level=0 score=0.50 action=wait
+2026-11-18T14:05:41.355Z DEBUG pick job=0110 level=0 score=0.50 action=wait
+2026-11-18T14:05:43.187Z DEBUG pick job=0111 level=0 score=0.50 action=wait
+2026-11-18T14:05:45.618Z WARN  write stall job=0112 l0_files=8 stalled_ms=2955 reason=l0-trigger
+2026-11-18T14:05:47.817Z INFO  flush job=0113 memtable_bytes=4241809 -> L0 file=000111.sst bytes=3941257 ms=319 l0_files=3
+2026-11-18T14:05:48.174Z INFO  flush job=0114 memtable_bytes=4206829 -> L0 file=000112.sst bytes=4043593 ms=273 l0_files=4
+2026-11-18T14:05:49.962Z INFO  flush job=0115 memtable_bytes=4248122 -> L0 file=000113.sst bytes=3925705 ms=265 l0_files=5
+2026-11-18T14:05:50.473Z INFO  compaction job=0116 L0->L1 inputs=5+2 bytes_in=16966694 bytes_out=15773485 dropped=438 ms=2221
+2026-11-18T14:05:52.013Z INFO  flush job=0117 memtable_bytes=4249597 -> L0 file=000117.sst bytes=4008031 ms=267 l0_files=2
+2026-11-18T14:05:53.177Z INFO  flush job=0118 memtable_bytes=4240783 -> L0 file=000118.sst bytes=3940215 ms=165 l0_files=3
+2026-11-18T14:05:56.017Z DEBUG pick job=0119 level=0 score=0.75 action=wait
+2026-11-18T14:05:57.057Z DEBUG pick job=0120 level=0 score=0.75 action=wait
+2026-11-18T14:05:58.533Z INFO  flush job=0121 memtable_bytes=4211570 -> L0 file=000119.sst bytes=3924190 ms=268 l0_files=4
+2026-11-18T14:05:59.583Z INFO  flush job=0122 memtable_bytes=4265476 -> L0 file=000120.sst bytes=3907622 ms=153 l0_files=5
+2026-11-18T14:06:01.290Z INFO  compaction job=0123 L0->L1 inputs=5+2 bytes_in=15434579 bytes_out=17363467 dropped=1030 ms=2026
+2026-11-18T14:06:03.436Z INFO  flush job=0124 memtable_bytes=4211845 -> L0 file=000124.sst bytes=3946335 ms=293 l0_files=2
+2026-11-18T14:06:05.873Z INFO  flush job=0125 memtable_bytes=4276810 -> L0 file=000125.sst bytes=4041306 ms=274 l0_files=3
+2026-11-18T14:06:07.762Z INFO  compaction job=0126 L3->L4 inputs=1+1 bytes_in=8596653 bytes_out=7469807 dropped=1341 ms=1562
+2026-11-18T14:06:08.437Z INFO  flush job=0127 memtable_bytes=4246609 -> L0 file=000126.sst bytes=4031330 ms=187 l0_files=4
+2026-11-18T14:06:09.913Z INFO  flush job=0128 memtable_bytes=4238578 -> L0 file=000127.sst bytes=3917616 ms=290 l0_files=5
+2026-11-18T14:06:10.721Z INFO  flush job=0129 memtable_bytes=4259093 -> L0 file=000128.sst bytes=3970204 ms=226 l0_files=6
+2026-11-18T14:06:12.563Z INFO  compaction job=0130 L0->L1 inputs=6+3 bytes_in=16340170 bytes_out=16944389 dropped=903 ms=2131
+2026-11-18T14:06:15.918Z INFO  flush job=0131 memtable_bytes=4198584 -> L0 file=000132.sst bytes=4024972 ms=325 l0_files=1
+2026-11-18T14:06:17.519Z DEBUG trivial-move job=0132 L3->L2 file=000104.sst bytes=2097152
+2026-11-18T14:06:18.506Z INFO  flush job=0133 memtable_bytes=4206810 -> L0 file=000133.sst bytes=3904835 ms=266 l0_files=2
+2026-11-18T14:06:20.693Z INFO  flush job=0134 memtable_bytes=4238787 -> L0 file=000134.sst bytes=3970805 ms=223 l0_files=3
+2026-11-18T14:06:23.109Z DEBUG pick job=0135 level=0 score=0.75 action=wait
+2026-11-18T14:06:24.506Z INFO  flush job=0136 memtable_bytes=4232345 -> L0 file=000135.sst bytes=3937566 ms=189 l0_files=4
+2026-11-18T14:06:25.028Z INFO  flush job=0137 memtable_bytes=4228991 -> L0 file=000136.sst bytes=3986805 ms=180 l0_files=5
+2026-11-18T14:06:28.626Z INFO  compaction job=0138 L0->L1 inputs=5+2 bytes_in=17566283 bytes_out=14291721 dropped=2946 ms=2308
+2026-11-18T14:06:29.777Z DEBUG trivial-move job=0139 L1->L3 file=000101.sst bytes=2097152
+2026-11-18T14:06:32.788Z DEBUG pick job=0140 level=0 score=0.25 action=wait
+2026-11-18T14:06:33.456Z INFO  flush job=0143 memtable_bytes=4250337 -> L0 file=000140.sst bytes=3902813 ms=214 l0_files=2
+2026-11-18T14:06:35.507Z DEBUG pick job=0144 level=0 score=0.50 action=wait
+2026-11-18T14:06:36.677Z DEBUG pick job=0145 level=0 score=0.50 action=wait
+2026-11-18T14:06:39.427Z INFO  flush job=0146 memtable_bytes=4199996 -> L0 file=000141.sst bytes=4046355 ms=263 l0_files=3
+2026-11-18T14:06:40.750Z INFO  flush job=0147 memtable_bytes=4207097 -> L0 file=000142.sst bytes=3920587 ms=305 l0_files=4
+2026-11-18T14:06:42.301Z INFO  compaction job=0148 L0->L1 inputs=4+3 bytes_in=15628617 bytes_out=14402769 dropped=1732 ms=1770
+2026-11-18T14:06:44.427Z INFO  compaction job=0149 L3->L4 inputs=1+2 bytes_in=6993016 bytes_out=2472534 dropped=201 ms=1690
+2026-11-18T14:06:45.378Z INFO  flush job=0150 memtable_bytes=4196487 -> L0 file=000146.sst bytes=3968463 ms=175 l0_files=1
+2026-11-18T14:06:46.520Z WARN  write stall job=0151 l0_files=8 stalled_ms=640 reason=l0-trigger
+2026-11-18T14:06:47.190Z DEBUG pick job=0152 level=0 score=0.25 action=wait
+2026-11-18T14:06:50.334Z DEBUG trivial-move job=0153 L2->L4 file=000083.sst bytes=2097152
+2026-11-18T14:06:52.047Z DEBUG pick job=0154 level=0 score=0.25 action=wait
+2026-11-18T14:06:55.356Z INFO  flush job=0155 memtable_bytes=4216256 -> L0 file=000147.sst bytes=4020722 ms=246 l0_files=2
+2026-11-18T14:06:56.551Z DEBUG pick job=0156 level=0 score=0.50 action=wait
+2026-11-18T14:06:58.574Z INFO  flush job=0157 memtable_bytes=4245349 -> L0 file=000148.sst bytes=4036843 ms=298 l0_files=3
+2026-11-18T14:07:01.990Z INFO  flush job=0158 memtable_bytes=4222085 -> L0 file=000149.sst bytes=3907957 ms=329 l0_files=4
+2026-11-18T14:07:03.856Z INFO  compaction job=0159 L2->L3 inputs=1+2 bytes_in=3511845 bytes_out=6077412 dropped=625 ms=1228
+2026-11-18T14:07:04.142Z INFO  flush job=0160 memtable_bytes=4203735 -> L0 file=000150.sst bytes=3920972 ms=244 l0_files=5
+2026-11-18T14:07:05.729Z INFO  compaction job=0161 L0->L1 inputs=5+1 bytes_in=16962178 bytes_out=14193359 dropped=459 ms=1450
+2026-11-18T14:07:08.424Z DEBUG pick job=0162 level=0 score=0.25 action=wait
+2026-11-18T14:07:09.110Z DEBUG trivial-move job=0163 L3->L4 file=000052.sst bytes=2097152
+2026-11-18T14:07:11.388Z INFO  flush job=0164 memtable_bytes=4200496 -> L0 file=000154.sst bytes=4021067 ms=157 l0_files=2
+2026-11-18T14:07:12.348Z INFO  compaction job=0165 L3->L4 inputs=1+1 bytes_in=7649343 bytes_out=5045981 dropped=839 ms=1223
+2026-11-18T14:07:14.754Z INFO  flush job=0166 memtable_bytes=4234026 -> L0 file=000155.sst bytes=4010316 ms=162 l0_files=3
+2026-11-18T14:07:17.844Z DEBUG pick job=0167 level=0 score=0.75 action=wait
+2026-11-18T14:07:18.950Z DEBUG pick job=0168 level=0 score=0.75 action=wait
+2026-11-18T14:07:19.774Z WARN  write stall job=0169 l0_files=9 stalled_ms=640 reason=l0-trigger
+2026-11-18T14:07:22.626Z INFO  flush job=0170 memtable_bytes=4254032 -> L0 file=000156.sst bytes=3992238 ms=204 l0_files=4
+2026-11-18T14:07:23.732Z DEBUG trivial-move job=0171 L1->L3 file=000103.sst bytes=2097152
+2026-11-18T14:07:25.318Z DEBUG trivial-move job=0172 L3->L4 file=000068.sst bytes=2097152
+2026-11-18T14:07:27.577Z INFO  flush job=0173 memtable_bytes=4221789 -> L0 file=000157.sst bytes=3989073 ms=240 l0_files=5
+# end of capture: 171 lines

@@ -1,0 +1,116 @@
+{
+  "now": "2026-12-01T00:00:00+00:00",
+  "author": {
+    "name": "Fixture Author",
+    "email": "fixture@example.invalid"
+  },
+  "commits": [
+    {
+      "message": "outline: first pass at the eight-chapter structure and the thread list",
+      "date": "2026-10-02T10:00:00+00:00",
+      "files": [
+        "outline.md"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "style: pin voice, spelling, money and tide-line conventions",
+      "date": "2026-10-05T14:30:00+00:00",
+      "files": [
+        "style-guide.md"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "characters: draft the principals and the antagonist's first sketch",
+      "date": "2026-10-09T11:15:00+00:00",
+      "files": [
+        "characters/ilsa-varden.md",
+        "characters/tamsin-rook.md",
+        "characters/jevan-aldous.md",
+        "characters/mara-quill.md",
+        "characters/hesper-dunmoor.md"
+      ],
+      "from_pre": [
+        "characters/oswin-pell.md"
+      ]
+    },
+    {
+      "message": "worldbuilding: calendar, Weir mechanics, currency and law, with a first timeline",
+      "date": "2026-10-14T16:00:00+00:00",
+      "files": [
+        "worldbuilding/calendar.md",
+        "worldbuilding/weir-mechanics.md",
+        "worldbuilding/currency-and-law.md"
+      ],
+      "from_pre": [
+        "timeline.md"
+      ]
+    },
+    {
+      "message": "chapters: draft ch01 to ch04",
+      "date": "2026-10-20T19:45:00+00:00",
+      "files": [
+        "chapters/ch01.md",
+        "chapters/ch03.md",
+        "chapters/ch04.md"
+      ],
+      "from_pre": [
+        "chapters/ch02.md"
+      ]
+    },
+    {
+      "message": "chapters: draft ch05 to ch08",
+      "date": "2026-11-03T20:10:00+00:00",
+      "files": [
+        "chapters/ch05.md",
+        "chapters/ch06.md",
+        "chapters/ch08.md"
+      ],
+      "from_pre": [
+        "chapters/ch07.md"
+      ]
+    },
+    {
+      "message": "editor-notes: first read-through comments from the editor",
+      "date": "2026-11-12T09:30:00+00:00",
+      "files": [
+        "editor-notes.md"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "worldbuilding: gazetteer of sluices, districts, distances and the wall's staff",
+      "date": "2026-11-22T13:20:00+00:00",
+      "files": [
+        "worldbuilding/gazetteer.md"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "timeline: correct Corrin's death date and add the lease deadlines",
+      "date": "2026-11-30T06:40:00+00:00",
+      "files": [
+        "timeline.md"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "ch02: rewrite the archive scene so Jevan names the last reader and the date",
+      "date": "2026-11-30T14:05:00+00:00",
+      "files": [
+        "chapters/ch02.md"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "characters: fix Pell's injury to the left hand and propagate it to ch07",
+      "date": "2026-11-30T22:20:00+00:00",
+      "files": [
+        "characters/oswin-pell.md",
+        "chapters/ch07.md"
+      ],
+      "from_pre": []
+    }
+  ]
+}

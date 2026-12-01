@@ -1,0 +1,104 @@
+{
+  "now": "2026-12-01T00:00:00+00:00",
+  "author": {"name": "Fixture Author", "email": "fixture@example.invalid"},
+  "commits": [
+    {
+      "message": "repo: scaffold the sparselab package and project metadata",
+      "date": "2026-11-09T10:00:00+00:00",
+      "files": ["pyproject.toml", ".gitignore", "sparselab/__init__.py", "sparselab/utils.py"],
+      "from_pre": ["README.md"]
+    },
+    {
+      "message": "config: add dataclass configs with yaml inheritance",
+      "date": "2026-11-11T14:30:00+00:00",
+      "files": ["sparselab/config.py", "configs/base.yaml"],
+      "from_pre": []
+    },
+    {
+      "message": "data: add synthetic corpus and sharded activation storage",
+      "date": "2026-11-13T11:15:00+00:00",
+      "files": ["sparselab/data/__init__.py", "sparselab/data/activations.py", "sparselab/data/corpus.py"],
+      "from_pre": []
+    },
+    {
+      "message": "models: add the small transformer with a layer-2 hook",
+      "date": "2026-11-15T16:00:00+00:00",
+      "files": ["sparselab/models/transformer.py"],
+      "from_pre": []
+    },
+    {
+      "message": "sae: add the relu autoencoder and its sparsity loss",
+      "date": "2026-11-17T10:45:00+00:00",
+      "files": ["sparselab/losses.py"],
+      "from_pre": ["sparselab/models/sae.py"]
+    },
+    {
+      "message": "train: add the training loop, schedules and dead-feature resampling",
+      "date": "2026-11-19T15:20:00+00:00",
+      "files": ["sparselab/schedules.py"],
+      "from_pre": ["sparselab/train.py", "sparselab/resample.py"]
+    },
+    {
+      "message": "sae: add top-k and gated variants",
+      "date": "2026-11-21T09:50:00+00:00",
+      "files": ["sparselab/models/sae.py", "sparselab/models/__init__.py"],
+      "from_pre": []
+    },
+    {
+      "message": "metrics: add reconstruction, L0 and dead-feature metrics",
+      "date": "2026-11-23T13:05:00+00:00",
+      "files": ["sparselab/eval.py"],
+      "from_pre": ["sparselab/metrics.py"]
+    },
+    {
+      "message": "scripts: add experiment configs and sweep scripts",
+      "date": "2026-11-25T17:40:00+00:00",
+      "files": [
+        "configs/topk_16k.yaml",
+        "configs/topk_64k.yaml",
+        "configs/l1_16k.yaml",
+        "configs/l1_64k.yaml",
+        "configs/gated_16k.yaml",
+        "scripts/extract_activations.py",
+        "scripts/train_sae.py",
+        "scripts/run_sweep.py",
+        "scripts/make_tables.py"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "tests: add the pytest suite",
+      "date": "2026-11-26T12:00:00+00:00",
+      "files": ["tests/conftest.py", "tests/test_data.py", "tests/test_losses.py", "tests/test_sae.py"],
+      "from_pre": ["tests/test_metrics.py"]
+    },
+    {
+      "message": "results: add l1 and top-k sweeps with a first write-up",
+      "date": "2026-11-28T20:00:00+00:00",
+      "files": [
+        "results/metrics_l1_sweep.csv",
+        "results/metrics_topk_sweep.csv",
+        "results/logs/topk_16k_k32.log"
+      ],
+      "from_pre": ["results/2026-11-sweep.md", "results/summary.csv"]
+    },
+    {
+      "message": "metrics: stop counting padding positions as feature activity",
+      "date": "2026-11-30T09:10:00+00:00",
+      "files": ["sparselab/metrics.py", "tests/test_metrics.py", "results/dead_feature_notes.md"],
+      "from_pre": []
+    },
+    {
+      "message": "resample: use DEAD_WINDOW_STEPS and clear optimizer state",
+      "date": "2026-11-30T15:40:00+00:00",
+      "files": ["sparselab/resample.py", "sparselab/train.py"],
+      "from_pre": []
+    },
+    {
+      "message": "docs: rewrite the sweep write-up around a fixed L0 budget",
+      "date": "2026-11-30T22:30:00+00:00",
+      "files": ["results/2026-11-sweep.md", "README.md", "results/summary.csv"],
+      "from_pre": []
+    }
+  ]
+}

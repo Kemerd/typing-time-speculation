@@ -1,0 +1,12 @@
+category,line_item,owner,planned_usd,committed_usd,status
+Marketing,Agency retainer (Northwind Creative),Priya,118000,0,quoted
+Marketing,Paid media,Priya,90000,0,planned
+Marketing,Launch event,Priya,24000,12000,deposit paid
+Support,Surge contractors (Calloway Staffing),Marcus,62000,0,quoted
+Support,Knowledge base and training,Marcus,18000,0,planned
+Logistics,3PL onboarding (Harbor Freight Logistics),Jun,36000,36000,contracted
+Logistics,Packaging inserts and print,Jun,14500,14500,ordered
+Engineering,Pen test (Sable Security),Tomas,28000,28000,contracted
+Engineering,Cloud capacity reserve,Tomas,21500,0,planned
+Legal,FCC and CE certification,Ines,33000,33000,lab booked
+Contingency,Reserve,Dana,35000,0,held

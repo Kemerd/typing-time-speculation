@@ -1,0 +1,12 @@
+# Top-k autoencoder with 16384 features, 64x expansion of d_model=256.
+extends: base.yaml
+name: topk_16k
+
+sae:
+  variant: topk
+  n_features: 16384
+  k: 32
+
+train:
+  lr: 0.0004
+  log_every: 100

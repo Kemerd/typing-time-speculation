@@ -1,0 +1,95 @@
+{"sessions": [
+  {"id": "rust-qa-1", "core": true, "kind": "qa",
+   "turns": [
+     {"user": "whats the footer length of an sstable and the magic constant? writing a hexdump script and need both",
+      "typing": "typed",
+      "wpm": 85,
+      "paste_file": null,
+      "max_tokens": 400,
+      "expect_files": ["crates/quillkv-core/src/options.rs"],
+      "checks": [
+        {"type": "answer_contains_any", "values": ["5155494c4c4b5631", "5155_494c_4c4b_5631", "QUILLKV1"]},
+        {"type": "answer_contains_all", "values": ["40"]}
+      ]},
+     {"user": "which fn checks that magic when a table is opened, and what error text comes back if its wrong?",
+      "typing": "backspace",
+      "wpm": 80,
+      "paste_file": null,
+      "max_tokens": 400,
+      "expect_files": ["crates/quillkv-core/src/sstable_reader.rs"],
+      "checks": [
+        {"type": "answer_contains_all", "values": ["bad table magic", "sstable_reader"]},
+        {"type": "answer_contains_any", "values": ["Table::open", "open"]}
+      ]}
+   ]},
+  {"id": "rust-edit-1", "core": true, "kind": "edit",
+   "turns": [
+     {"user": "Put the worst write stall from this trace (job number and ms) into a new docs/notes/stalls.md.",
+      "typing": "paste_then_instruct",
+      "wpm": 90,
+      "paste_file": "docs/notes/compaction-trace.log",
+      "max_tokens": 600,
+      "expect_files": [],
+      "checks": [
+        {"type": "file_exists", "path": "docs/notes/stalls.md"},
+        {"type": "file_contains", "path": "docs/notes/stalls.md", "values": ["0141", "8410"]}
+      ]},
+     {"user": "now set the L0 compaction trigger to 6 in options.rs, fix DESIGN.md to match, and add a line 'trigger: 6' to stalls.md",
+      "typing": "instant",
+      "wpm": 90,
+      "paste_file": null,
+      "max_tokens": 700,
+      "expect_files": ["crates/quillkv-core/src/options.rs", "docs/DESIGN.md"],
+      "checks": [
+        {"type": "file_contains", "path": "crates/quillkv-core/src/options.rs", "values": ["L0_COMPACTION_TRIGGER: usize = 6"]},
+        {"type": "file_not_contains", "path": "crates/quillkv-core/src/options.rs", "values": ["L0_COMPACTION_TRIGGER: usize = 4"]},
+        {"type": "file_contains", "path": "docs/DESIGN.md", "values": ["(6 files)"]},
+        {"type": "file_not_contains", "path": "docs/DESIGN.md", "values": ["(4 files)"]},
+        {"type": "file_contains", "path": "docs/notes/stalls.md", "values": ["trigger: 6"]}
+      ]}
+   ]},
+  {"id": "rust-qa-2", "core": false, "kind": "qa",
+   "turns": [
+     {"user": "when db.get misses the memtable, how does it order the tables it checks? name the Version method too",
+      "typing": "typed",
+      "wpm": 95,
+      "paste_file": null,
+      "max_tokens": 450,
+      "expect_files": ["crates/quillkv-core/src/db.rs", "crates/quillkv-core/src/version.rs"],
+      "checks": [
+        {"type": "answer_contains_all", "values": ["files_for_key"]},
+        {"type": "answer_contains_any", "values": ["newest", "highest", "descending", "reverse"]}
+      ]},
+     {"user": "and inside that table lookup, what lets it bail out early without reading a block?",
+      "typing": "instant",
+      "wpm": 90,
+      "paste_file": null,
+      "max_tokens": 350,
+      "expect_files": ["crates/quillkv-core/src/sstable_reader.rs"],
+      "checks": [
+        {"type": "answer_contains_all", "values": ["may_contain"]},
+        {"type": "answer_contains_any", "values": ["bloom_skips", "bloom"]}
+      ]}
+   ]},
+  {"id": "rust-edit-2", "core": false, "kind": "edit",
+   "turns": [
+     {"user": "make the cli stats command also print bloom_skips and compactions_run",
+      "typing": "mid_edit",
+      "wpm": 100,
+      "paste_file": null,
+      "max_tokens": 600,
+      "expect_files": ["crates/quillkv-cli/src/commands.rs", "crates/quillkv-core/src/db.rs"],
+      "checks": [
+        {"type": "file_contains", "path": "crates/quillkv-cli/src/commands.rs", "values": ["bloom_skips:", "compactions_run:"]}
+      ]},
+     {"user": "now add a test in tests/cli.rs that checks both new lines show up in stats output",
+      "typing": "typed",
+      "wpm": 100,
+      "paste_file": null,
+      "max_tokens": 600,
+      "expect_files": ["crates/quillkv-cli/tests/cli.rs"],
+      "checks": [
+        {"type": "file_contains", "path": "crates/quillkv-cli/tests/cli.rs", "values": ["bloom_skips", "compactions_run"]}
+      ]}
+   ]}
+]}

@@ -1,0 +1,83 @@
+{"sessions": [
+  {"id": "cpp-qa-1", "core": true, "kind": "qa",
+   "turns": [
+     {"user": "What is the default debounce quiet window, and which constant sets it?",
+      "typing": "typed",
+      "wpm": 90,
+      "paste_file": null,
+      "max_tokens": 400,
+      "expect_files": ["include/tidewatch/options.hpp"],
+      "checks": [{"type": "answer_contains_all", "values": ["kDefaultQuietMs", "75"]}]},
+     {"user": "which function in src copies that value into the debouncer config, and in what file?",
+      "typing": "backspace",
+      "wpm": 85,
+      "paste_file": null,
+      "max_tokens": 400,
+      "expect_files": ["src/watcher.cpp"],
+      "checks": [{"type": "answer_contains_all", "values": ["make_debounce_config", "watcher.cpp"]}]}
+   ]},
+  {"id": "cpp-edit-1", "core": true, "kind": "edit",
+   "turns": [
+     {"user": "Linux CI log pasted above. Name the failing step, and set the inotify read buffer constant to 65536 bytes.",
+      "typing": "paste_then_instruct",
+      "wpm": 80,
+      "paste_file": "tests/data/linux-ci-run-4182.log",
+      "max_tokens": 600,
+      "expect_files": ["src/platform/inotify_backend.cpp"],
+      "checks": [
+        {"type": "answer_contains_any", "values": ["smoke"]},
+        {"type": "file_contains", "path": "src/platform/inotify_backend.cpp", "values": ["65536"]},
+        {"type": "file_not_contains", "path": "src/platform/inotify_backend.cpp", "values": ["= 4096"]}
+      ]},
+     {"user": "Now make docs/backends.md quote the same buffer size, it still has the old one.",
+      "typing": "instant",
+      "wpm": 95,
+      "paste_file": null,
+      "max_tokens": 600,
+      "expect_files": ["docs/backends.md", "src/platform/inotify_backend.cpp"],
+      "checks": [
+        {"type": "file_contains", "path": "docs/backends.md", "values": ["65536"]},
+        {"type": "file_not_contains", "path": "docs/backends.md", "values": ["chunks of 4096"]}
+      ]}
+   ]},
+  {"id": "cpp-qa-2", "core": false, "kind": "qa",
+   "turns": [
+     {"user": "Which FILE_NOTIFY_CHANGE flags does the Windows backend pass to ReadDirectoryChangesW?",
+      "typing": "typed",
+      "wpm": 100,
+      "paste_file": null,
+      "max_tokens": 500,
+      "expect_files": ["src/platform/win32_backend.cpp"],
+      "checks": [{"type": "answer_contains_all", "values": [
+        "FILE_NOTIFY_CHANGE_FILE_NAME", "FILE_NOTIFY_CHANGE_DIR_NAME",
+        "FILE_NOTIFY_CHANGE_LAST_WRITE", "FILE_NOTIFY_CHANGE_SIZE",
+        "FILE_NOTIFY_CHANGE_CREATION"]}]},
+     {"user": "and on macOS, what happens when FSEvents fails to start?",
+      "typing": "mid_edit",
+      "wpm": 70,
+      "paste_file": null,
+      "max_tokens": 500,
+      "expect_files": ["src/platform/backend_factory.cpp"],
+      "checks": [{"type": "answer_contains_all", "values": ["kqueue", "FallbackBackend"]}]}
+   ]},
+  {"id": "cpp-edit-2", "core": false, "kind": "edit",
+   "turns": [
+     {"user": "Add a --version flag to tools/tidewatch_cli.cpp that prints kVersion from tidewatch/version.hpp and exits 0.",
+      "typing": "instant",
+      "wpm": 90,
+      "paste_file": null,
+      "max_tokens": 700,
+      "expect_files": ["tools/tidewatch_cli.cpp", "include/tidewatch/version.hpp"],
+      "checks": [{"type": "file_contains", "path": "tools/tidewatch_cli.cpp", "values": ["--version", "kVersion"]}]},
+     {"user": "Bump kVersion to 0.4.1 and add a 0.4.1 entry to the changelog in the README.",
+      "typing": "typed",
+      "wpm": 90,
+      "paste_file": null,
+      "max_tokens": 700,
+      "expect_files": ["include/tidewatch/version.hpp", "README.md"],
+      "checks": [
+        {"type": "file_contains", "path": "include/tidewatch/version.hpp", "values": ["0.4.1"]},
+        {"type": "file_contains", "path": "README.md", "values": ["0.4.1"]}
+      ]}
+   ]}
+]}

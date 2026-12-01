@@ -1,0 +1,13 @@
+# ReLU autoencoder with an L1 penalty, 65536 features.
+extends: base.yaml
+name: l1_64k
+
+sae:
+  variant: relu
+  n_features: 65536
+  l1_coeff: 0.002
+
+train:
+  lr: 0.0002
+  log_every: 100
+  batch_size: 2048

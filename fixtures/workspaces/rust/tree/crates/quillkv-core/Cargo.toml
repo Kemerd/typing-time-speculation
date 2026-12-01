@@ -1,0 +1,20 @@
+[package]
+name = "quillkv-core"
+description = "Storage engine for quillkv: WAL, memtable, SSTables and leveled compaction"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+# The engine is dependency free on purpose: everything lives in std.
+[dependencies]
+
+# Both benches run their own main() and print a plain table, so they do not
+# need the nightly test harness or an external benchmarking crate.
+[[bench]]
+name = "write_path"
+harness = false
+
+[[bench]]
+name = "bloom_probe"
+harness = false

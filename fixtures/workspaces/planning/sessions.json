@@ -1,0 +1,251 @@
+{
+  "sessions": [
+    {
+      "id": "planning-qa-1",
+      "core": true,
+      "kind": "qa",
+      "turns": [
+        {
+          "user": "which 3PL did we pick and what's the one-time onboarding fee?",
+          "typing": "typed",
+          "wpm": 85,
+          "paste_file": null,
+          "max_tokens": 400,
+          "expect_files": [
+            "vendors/harbor-logistics-quote.md",
+            "meetings/2026-11-05-pricing-and-3pl.md"
+          ],
+          "checks": [
+            {
+              "type": "answer_contains_all",
+              "values": [
+                "Harbor Freight Logistics"
+              ]
+            },
+            {
+              "type": "answer_regex",
+              "values": [
+                "36,?000"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "that's the discovery interview notes. how many of the 40 said yes to buying at $149, and what monthly order minimum does Harbor require?",
+          "typing": "paste_then_instruct",
+          "wpm": 80,
+          "paste_file": "research/discovery-interviews.md",
+          "max_tokens": 400,
+          "expect_files": [
+            "vendors/harbor-logistics-quote.md"
+          ],
+          "checks": [
+            {
+              "type": "answer_regex",
+              "values": [
+                "\\b30\\b"
+              ]
+            },
+            {
+              "type": "answer_regex",
+              "values": [
+                "2,?000"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "planning-edit-1",
+      "core": true,
+      "kind": "edit",
+      "turns": [
+        {
+          "user": "add risk R-09 to risk-register.csv: pen test fixes land after the firmware freeze. owner Tomas, likelihood 2, impact 4, score 8, status open",
+          "typing": "typed",
+          "wpm": 90,
+          "paste_file": null,
+          "max_tokens": 600,
+          "expect_files": [
+            "risk-register.csv"
+          ],
+          "checks": [
+            {
+              "type": "file_contains",
+              "path": "risk-register.csv",
+              "values": [
+                "R-09",
+                "Tomas,2,4,8"
+              ]
+            },
+            {
+              "type": "file_contains",
+              "path": "risk-register.csv",
+              "values": [
+                "R-08"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "now bump R-01 likelihood to 4 and fix its score, same file",
+          "typing": "backspace",
+          "wpm": 75,
+          "paste_file": null,
+          "max_tokens": 600,
+          "expect_files": [
+            "risk-register.csv"
+          ],
+          "checks": [
+            {
+              "type": "file_contains",
+              "path": "risk-register.csv",
+              "values": [
+                "4,5,20"
+              ]
+            },
+            {
+              "type": "file_contains",
+              "path": "risk-register.csv",
+              "values": [
+                "Tomas,2,4,8"
+              ]
+            },
+            {
+              "type": "file_not_contains",
+              "path": "risk-register.csv",
+              "values": [
+                "3,5,15"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "planning-write-1",
+      "core": false,
+      "kind": "write",
+      "turns": [
+        {
+          "user": "write status-summary.md: launch date, budget committed vs total (full dollar figures with commas) and the top-scored risk by id",
+          "typing": "typed",
+          "wpm": 80,
+          "paste_file": null,
+          "max_tokens": 900,
+          "expect_files": [
+            "roadmap.md",
+            "budget.csv",
+            "risk-register.csv"
+          ],
+          "checks": [
+            {
+              "type": "file_exists",
+              "path": "status-summary.md"
+            },
+            {
+              "type": "file_contains",
+              "path": "status-summary.md",
+              "values": [
+                "2027-03-16",
+                "123,500",
+                "480,000",
+                "R-01"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "add a section to status-summary.md listing every action item due in December 2026 from the meeting notes, with dates",
+          "typing": "typed",
+          "wpm": 80,
+          "paste_file": null,
+          "max_tokens": 900,
+          "expect_files": [
+            "meetings/2026-11-19-certification-checkpoint.md",
+            "meetings/2026-11-26-budget-review.md"
+          ],
+          "checks": [
+            {
+              "type": "file_contains",
+              "path": "status-summary.md",
+              "values": [
+                "2026-12-04",
+                "2026-12-07",
+                "2026-12-09",
+                "2026-12-11",
+                "2026-12-14",
+                "2026-12-15"
+              ]
+            },
+            {
+              "type": "file_contains",
+              "path": "status-summary.md",
+              "values": [
+                "123,500"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "planning-qa-2",
+      "core": false,
+      "kind": "qa",
+      "turns": [
+        {
+          "user": "what's the first production run quantity and the date it should be done?",
+          "typing": "instant",
+          "wpm": 90,
+          "paste_file": null,
+          "max_tokens": 400,
+          "expect_files": [
+            "roadmap.md",
+            "product-brief.md"
+          ],
+          "checks": [
+            {
+              "type": "answer_regex",
+              "values": [
+                "6,?000"
+              ]
+            },
+            {
+              "type": "answer_contains_all",
+              "values": [
+                "2027-02-12"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "and which day does the pen test start, who's running it and what does a retest cost?",
+          "typing": "typed",
+          "wpm": 85,
+          "paste_file": null,
+          "max_tokens": 400,
+          "expect_files": [
+            "vendors/sable-security-quote.md"
+          ],
+          "checks": [
+            {
+              "type": "answer_contains_all",
+              "values": [
+                "2027-01-25",
+                "Sable"
+              ]
+            },
+            {
+              "type": "answer_regex",
+              "values": [
+                "4,?500"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

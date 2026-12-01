@@ -1,0 +1,7 @@
+{
+  "id": "cpp",
+  "category": "code",
+  "title": "tidewatch: a debounced directory watcher",
+  "summary": "A cross-platform C++20 library with Win32, inotify and FSEvents/kqueue backends, a debouncer, a glob path filter, a small CLI, unit tests on a header-only helper, CMake presets and CI.",
+  "languages": ["cpp", "cmake", "yaml", "markdown"]
+}

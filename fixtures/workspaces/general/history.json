@@ -1,0 +1,121 @@
+{
+  "now": "2026-12-01T00:00:00+00:00",
+  "author": {
+    "name": "Fixture Author",
+    "email": "fixture@example.invalid"
+  },
+  "commits": [
+    {
+      "message": "recipes: lemon garlic chicken and mushroom risotto",
+      "date": "2026-09-02T18:00:00+00:00",
+      "files": [
+        "recipes/lemon-garlic-chicken.md",
+        "recipes/mushroom-risotto.md"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "recipes: black bean chili and banana oat pancakes",
+      "date": "2026-09-15T19:30:00+00:00",
+      "files": [
+        "recipes/black-bean-chili.md",
+        "recipes/banana-oat-pancakes.md"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "recipes: sheet pan salmon and peanut noodles",
+      "date": "2026-10-03T11:00:00+00:00",
+      "files": [
+        "recipes/sheet-pan-salmon.md",
+        "recipes/peanut-noodles.md"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "lists: start the reading list",
+      "date": "2026-10-19T20:00:00+00:00",
+      "files": [
+        "lists/reading-list.md"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "finance: start the household budget with June to October",
+      "date": "2026-11-02T09:15:00+00:00",
+      "files": [],
+      "from_pre": [
+        "finance/household-budget.csv"
+      ]
+    },
+    {
+      "message": "notes: first draft of the home network how-to",
+      "date": "2026-11-09T21:40:00+00:00",
+      "files": [],
+      "from_pre": [
+        "notes/home-network-howto.md"
+      ]
+    },
+    {
+      "message": "appointments: add the car service, dentist, flu shot, passport and eye exam",
+      "date": "2026-11-14T16:10:00+00:00",
+      "files": [
+        "appointments.md"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "emails: drafts to the landlord, dentist, ISP and Mum",
+      "date": "2026-11-18T10:30:00+00:00",
+      "files": [
+        "emails/to-landlord-heating.md",
+        "emails/to-dentist-reschedule.md",
+        "emails/to-isp-refund.md"
+      ],
+      "from_pre": [
+        "emails/to-mum-trip-details.md"
+      ]
+    },
+    {
+      "message": "travel: Lisbon flights and hotel bookings",
+      "date": "2026-11-21T09:00:00+00:00",
+      "files": [],
+      "from_pre": [
+        "travel/lisbon-itinerary.md"
+      ]
+    },
+    {
+      "message": "notes: router log export from the Saturday outage",
+      "date": "2026-11-29T08:20:00+00:00",
+      "files": [
+        "notes/router-log-export.txt"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "network: fix the printer's reserved address and add the guest wifi steps",
+      "date": "2026-11-30T08:45:00+00:00",
+      "files": [
+        "notes/home-network-howto.md"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "finance: add November to the household budget",
+      "date": "2026-11-30T13:20:00+00:00",
+      "files": [
+        "finance/household-budget.csv"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "travel: correct hotel check-in, add Sintra train times and fix the departure date in Mum's note",
+      "date": "2026-11-30T19:05:00+00:00",
+      "files": [
+        "travel/lisbon-itinerary.md",
+        "emails/to-mum-trip-details.md"
+      ],
+      "from_pre": []
+    }
+  ]
+}

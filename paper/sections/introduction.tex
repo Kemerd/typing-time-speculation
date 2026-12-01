@@ -1,0 +1,39 @@
+\section{Introduction}
+\label{sec:intro}
+
+Local inference engines are tuned for two numbers: how fast they read a prompt
+and how fast they emit tokens. Both are measured from the moment a request
+arrives. For one person at one machine, that framing misses most of the clock.
+A turn begins when the user starts to type, not when they press enter, and an
+agent's turn is a chain of model calls separated by tool execution. In both
+cases the accelerator is idle for long stretches while the next piece of work is
+already partly determined.
+
+This paper studies \emph{speculation above the token level}: using that idle
+time to remove work from the critical path of the next request. The target is a
+local box with one Blackwell-class GPU, optionally a second card as a peer
+expert tier, and a large mixture-of-experts model whose experts mostly live in
+system memory. The engine, Basalt, serves the model through an OpenAI-style API.
+
+\paragraph{Relation to draft-and-verify speculative decoding.}
+Classic speculative decoding \citep{leviathan2023speculative,chen2023speculative}
+speeds up \emph{generation}: a cheap drafter proposes several tokens and the
+target model verifies them in one pass, which leaves the output distribution
+unchanged. The engine we build on already does this with a multi-token-prediction
+head, and we keep it enabled in every run of every configuration. The features
+here are a different layer. They do not propose output tokens; they act on the
+\emph{input side} and on the \emph{environment}, before the real request exists:
+they read a prompt that has not been sent, call tools that have not been
+requested, and place experts for a turn that has not started. The two layers
+compose, since token-level speculation shortens the decode that follows and
+speculation above it shortens what comes before the first token. Because both
+are on, every comparison in this paper is between stacks that already include
+the token-level layer; no result here is a claim about draft-and-verify itself.
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item A design for five features, \feat{S1} to \feat{S5}, that spend idle time on prompt reads, speculator runs, read-only tool calls, predicted context and expert warm-up (Section~\ref{sec:design}).
+  \item The one engine primitive they need, a prefill-only request that can be cancelled at a chunk boundary (Section~\ref{sec:impl}).
+  \item A benchmark harness that replays typing in real time, pairs every configuration against a baseline turn by turn, and records power and energy (Section~\ref{sec:method}).
+  \item Kill criteria fixed before the runs, evaluated automatically from the raw files, with every table and figure generated rather than typed (Section~\ref{sec:results}).
+\end{itemize}

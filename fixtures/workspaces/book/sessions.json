@@ -1,0 +1,246 @@
+{
+  "sessions": [
+    {
+      "id": "book-qa-1",
+      "core": true,
+      "kind": "qa",
+      "turns": [
+        {
+          "user": "Who last borrowed volume 17 of the tide ledger from the Salt Archive, and on what date? It's in ch02.",
+          "typing": "typed",
+          "wpm": 85,
+          "paste_file": null,
+          "max_tokens": 500,
+          "expect_files": [
+            "chapters/ch02.md"
+          ],
+          "checks": [
+            {
+              "type": "answer_contains_all",
+              "values": [
+                "Corrin"
+              ]
+            },
+            {
+              "type": "answer_regex",
+              "pattern": "(6|sixth|6th)( of)? Hollow",
+              "values": [
+                "(6|sixth|6th)( of)? Hollow"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "Here's my gazetteer. What number is that borrower's tally key, and what draw does this give for its sluice?",
+          "typing": "paste_then_instruct",
+          "wpm": 70,
+          "paste_file": "worldbuilding/gazetteer.md",
+          "max_tokens": 500,
+          "expect_files": [
+            "characters/ilsa-varden.md",
+            "worldbuilding/weir-mechanics.md",
+            "worldbuilding/gazetteer.md"
+          ],
+          "checks": [
+            {
+              "type": "answer_contains_all",
+              "values": [
+                "41",
+                "612"
+              ]
+            },
+            {
+              "type": "answer_contains_any",
+              "values": [
+                "Ninth"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-edit-1",
+      "core": true,
+      "kind": "edit",
+      "turns": [
+        {
+          "user": "Make Mara sixteen in characters/mara-quill.md, and tell me which other file still says she is fifteen.",
+          "typing": "typed",
+          "wpm": 95,
+          "paste_file": null,
+          "max_tokens": 500,
+          "expect_files": [
+            "characters/mara-quill.md",
+            "chapters/ch01.md"
+          ],
+          "checks": [
+            {
+              "type": "file_contains",
+              "path": "characters/mara-quill.md",
+              "values": [
+                "sixteen"
+              ]
+            },
+            {
+              "type": "file_not_contains",
+              "path": "characters/mara-quill.md",
+              "values": [
+                "fifteen"
+              ]
+            },
+            {
+              "type": "answer_contains_any",
+              "values": [
+                "ch01",
+                "chapters/ch01.md"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "Update that other file to match too, and add Mara's new age to timeline.md under 3 Sowing.",
+          "typing": "mid_edit",
+          "wpm": 90,
+          "paste_file": null,
+          "max_tokens": 500,
+          "expect_files": [
+            "chapters/ch01.md",
+            "timeline.md"
+          ],
+          "checks": [
+            {
+              "type": "file_contains",
+              "path": "chapters/ch01.md",
+              "values": [
+                "sixteen"
+              ]
+            },
+            {
+              "type": "file_not_contains",
+              "path": "chapters/ch01.md",
+              "values": [
+                "fifteen"
+              ]
+            },
+            {
+              "type": "file_contains",
+              "path": "timeline.md",
+              "values": [
+                "sixteen"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-write-1",
+      "core": false,
+      "kind": "write",
+      "turns": [
+        {
+          "user": "Write a 100-word back-cover blurb for the novel, using the title and premise from outline.md.",
+          "typing": "typed",
+          "wpm": 75,
+          "paste_file": null,
+          "max_tokens": 700,
+          "expect_files": [
+            "outline.md"
+          ],
+          "checks": [
+            {
+              "type": "answer_contains_all",
+              "values": [
+                "Ninth Sluice",
+                "Ilsa"
+              ]
+            },
+            {
+              "type": "answer_contains_any",
+              "values": [
+                "Kessery",
+                "tide-clerk",
+                "tide clerk"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "Now write the opening paragraph of a ninth chapter in the style guide's format, tide line included.",
+          "typing": "typed",
+          "wpm": 75,
+          "paste_file": null,
+          "max_tokens": 700,
+          "expect_files": [
+            "style-guide.md",
+            "chapters/ch08.md"
+          ],
+          "checks": [
+            {
+              "type": "answer_regex",
+              "pattern": "\\*?(high|low) water,",
+              "values": [
+                "\\*?(high|low) water,"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-qa-2",
+      "core": false,
+      "kind": "qa",
+      "turns": [
+        {
+          "user": "when does the weir lease expire and who gets the wall if it lapses? check the notes",
+          "typing": "instant",
+          "wpm": 90,
+          "paste_file": null,
+          "max_tokens": 500,
+          "expect_files": [
+            "worldbuilding/currency-and-law.md"
+          ],
+          "checks": [
+            {
+              "type": "answer_contains_all",
+              "values": [
+                "Highsun",
+                "Aurel"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "Which chapter first shows Tamsin's boat, and what is the boat called?",
+          "typing": "typed",
+          "wpm": 80,
+          "paste_file": null,
+          "max_tokens": 500,
+          "expect_files": [
+            "chapters/ch01.md",
+            "characters/tamsin-rook.md"
+          ],
+          "checks": [
+            {
+              "type": "answer_contains_all",
+              "values": [
+                "Apology"
+              ]
+            },
+            {
+              "type": "answer_contains_any",
+              "values": [
+                "ch01",
+                "chapter 1",
+                "chapter one",
+                "chapter 01"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

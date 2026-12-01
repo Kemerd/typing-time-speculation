@@ -1,0 +1,10 @@
+{
+  "id": "planning",
+  "category": "planning",
+  "title": "Tidewater launch planning folder",
+  "summary": "Project-planning folder for the fictional Tidewater leak-sensor product launch: brief, roadmap, risk register, budget, team, meeting notes, vendor quotes and a draft rollout plan.",
+  "languages": [
+    "markdown",
+    "csv"
+  ]
+}

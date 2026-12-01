@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.venv/
+
+# generated activations and checkpoints are large and reproducible
+data/shards/
+runs/
+*.pt

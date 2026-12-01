@@ -1,0 +1,11 @@
+{"intent":"qa","complete":0.9,"files":[{"path":"include/tidewatch/options.hpp","confidence":0.9},{"path":"README.md","confidence":0.3}],"greps":[{"pattern":"kDefaultQuietMs","glob":"*.hpp","confidence":0.8}]}
+<tool_call>
+<function=grep>
+<parameter=pattern>
+kDefaultQuietMs
+</parameter>
+<parameter=glob>
+*.hpp
+</parameter>
+</function>
+</tool_call>

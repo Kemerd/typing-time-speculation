@@ -1,0 +1,18 @@
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{lrrrrrrrr}
+\caption{Hardware profile H2: cost of speculative work per turn. Speculative time is ahead-prefill plus speculator time; unused share is wasted GPU time over speculative time (warm-up reads count only in wasted time, so the share can exceed 100 percent). Precision and recall are over predicted files with confidence of at least 0.5 against files the real turn read. Cache is the tool-cache hit rate; Prefix is the median prefix tokens already in the slot at enter. \emph{Source.} Runs: none. Engine commit: not recorded. GPU power limit: not recorded.}\label{tab:waste-H2}\\
+\toprule
+\textbf{Config} & \textbf{n} & \textbf{Spec. ms} & \textbf{Waste ms} & \textbf{Unused \%} & \textbf{Prec. \%} & \textbf{Recall \%} & \textbf{Cache \%} & \textbf{Prefix} \\ \midrule
+\endfirsthead
+\toprule
+\textbf{Config} & \textbf{n} & \textbf{Spec. ms} & \textbf{Waste ms} & \textbf{Unused \%} & \textbf{Prec. \%} & \textbf{Recall \%} & \textbf{Cache \%} & \textbf{Prefix} \\ \midrule
+\endhead
+\bottomrule
+\endlastfoot
+S1 & 0 & not measured &  &  &  &  &  &  \\
+S23 & 0 & not measured &  &  &  &  &  &  \\
+S5 & 0 & not measured &  &  &  &  &  &  \\
+S123 & 0 & not measured &  &  &  &  &  &  \\
+FULL & 0 & not measured &  &  &  &  &  &  \\
+\end{longtable}
+\endgroup

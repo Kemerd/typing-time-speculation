@@ -1,0 +1,23 @@
+# Workspace root for quillkv, an embedded LSM-tree key-value store.
+[workspace]
+resolver = "2"
+members = ["crates/quillkv-core", "crates/quillkv-cli"]
+
+[workspace.package]
+version = "0.4.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.74"
+authors = ["Quill Maintainers"]
+
+# Release builds favour throughput; thin LTO keeps link times reasonable.
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+
+# Benchmarks keep debug symbols so profilers can attribute samples.
+[profile.bench]
+inherits = "release"
+debug = true

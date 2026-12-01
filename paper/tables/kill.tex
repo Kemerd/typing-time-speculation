@@ -1,0 +1,38 @@
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{ll>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{4.4cm}l}
+\caption{Kill criteria of the plan, evaluated per hardware profile. A feature is kept only if every part is met; a part without data reads not measured. \emph{Source.} Runs: none. Engine commit: not recorded. GPU power limit: not recorded.}\label{tab:kill}\\
+\toprule
+\textbf{Profile} & \textbf{Feature} & \textbf{Criterion} & \textbf{Measured} & \textbf{Verdict} \\ \midrule
+\endfirsthead
+\toprule
+\textbf{Profile} & \textbf{Feature} & \textbf{Criterion} & \textbf{Measured} & \textbf{Verdict} \\ \midrule
+\endhead
+\bottomrule
+\endlastfoot
+H1 & S1 & median TTFT gain on paste\_then\_instruct or first turn (needs at least 30\%) & paste then instruct not measured; first turn not measured & not measured \\
+ &  & worst variant median TTFT change, instant included (needs at most +5 ms) & not measured & not measured \\
+ &  & \textit{overall} &  & \textbf{not measured} \\
+H1 & S2+S3 & file recall (needs at least 50\%) at precision (needs at least 60\%) & recall not measured, precision not measured & not measured \\
+ &  & wall time of S123 below S1, the stack without them (median paired difference below zero) & not measured & not measured \\
+ &  & \textit{overall} &  & \textbf{not measured} \\
+H1 & S4 & FULL wall time gain over S123 (needs at least 10\%) & not measured & not measured \\
+ &  & mean check pass rate, FULL minus S123 (needs at least 0) & not measured & not measured \\
+ &  & largest context block (needs at most 4096 tokens) & not measured & not measured \\
+ &  & \textit{overall} &  & \textbf{not measured} \\
+H1 & S5 & miss rate or p5 rolling tok/s on the first turn improves, bootstrap interval clear of zero & miss rate change not measured pp; p5 change not measured tok/s & not measured \\
+ &  & \textit{overall} &  & \textbf{not measured} \\
+\midrule
+H2 & S1 & median TTFT gain on paste\_then\_instruct or first turn (needs at least 30\%) & paste then instruct not measured; first turn not measured & not measured \\
+ &  & worst variant median TTFT change, instant included (needs at most +5 ms) & not measured & not measured \\
+ &  & \textit{overall} &  & \textbf{not measured} \\
+H2 & S2+S3 & file recall (needs at least 50\%) at precision (needs at least 60\%) & recall not measured, precision not measured & not measured \\
+ &  & wall time of S123 below S1, the stack without them (median paired difference below zero) & not measured & not measured \\
+ &  & \textit{overall} &  & \textbf{not measured} \\
+H2 & S4 & FULL wall time gain over S123 (needs at least 10\%) & not measured & not measured \\
+ &  & mean check pass rate, FULL minus S123 (needs at least 0) & not measured & not measured \\
+ &  & largest context block (needs at most 4096 tokens) & not measured & not measured \\
+ &  & \textit{overall} &  & \textbf{not measured} \\
+H2 & S5 & miss rate or p5 rolling tok/s on the first turn improves, bootstrap interval clear of zero & miss rate change not measured pp; p5 change not measured tok/s & not measured \\
+ &  & \textit{overall} &  & \textbf{not measured} \\
+\end{longtable}
+\endgroup

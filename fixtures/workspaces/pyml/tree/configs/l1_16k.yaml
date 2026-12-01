@@ -1,0 +1,13 @@
+# ReLU autoencoder with an L1 penalty, 16384 features.
+# run_sweep.py overrides l1_coeff for each point of the sweep.
+extends: base.yaml
+name: l1_16k
+
+sae:
+  variant: relu
+  n_features: 16384
+  l1_coeff: 0.002
+
+train:
+  lr: 0.0004
+  log_every: 100

@@ -1,0 +1,114 @@
+{
+  "now": "2026-12-01T00:00:00+00:00",
+  "author": {
+    "name": "Fixture Author",
+    "email": "fixture@example.invalid"
+  },
+  "commits": [
+    {
+      "message": "style-guide: set spelling, number and sourcing rules for my drafts",
+      "date": "2026-10-01T09:30:00+00:00",
+      "files": [],
+      "from_pre": [
+        "style-guide.md"
+      ]
+    },
+    {
+      "message": "research-notes: repair trade survey and the Achterberg interview",
+      "date": "2026-10-04T15:00:00+00:00",
+      "files": [
+        "research-notes/repair-trade-survey.md",
+        "research-notes/interview-achterberg.md"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "essays: first draft of the last repair bench",
+      "date": "2026-10-08T18:20:00+00:00",
+      "files": [
+        "essays/the-last-repair-bench.md"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "research-notes: queue experiments and the seed library census",
+      "date": "2026-10-12T10:10:00+00:00",
+      "files": [
+        "research-notes/seed-library-census.md"
+      ],
+      "from_pre": [
+        "research-notes/queue-experiments.md"
+      ]
+    },
+    {
+      "message": "essays: draft why we queue and seed libraries",
+      "date": "2026-10-16T17:45:00+00:00",
+      "files": [],
+      "from_pre": [
+        "essays/why-we-queue.md",
+        "essays/seed-libraries.md"
+      ]
+    },
+    {
+      "message": "research-notes: quiet hour trials and night bus ridership",
+      "date": "2026-10-22T12:00:00+00:00",
+      "files": [
+        "research-notes/quiet-hour-trials.md",
+        "research-notes/night-bus-ridership.md"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "essays: draft the quiet hour and night buses",
+      "date": "2026-10-27T20:30:00+00:00",
+      "files": [
+        "essays/the-quiet-hour.md",
+        "essays/night-buses.md"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "pitches: first list of five pieces with outlets and angles",
+      "date": "2026-11-04T11:00:00+00:00",
+      "files": [],
+      "from_pre": [
+        "pitches.md"
+      ]
+    },
+    {
+      "message": "published: file the kettle and door chime pieces as printed",
+      "date": "2026-11-09T16:25:00+00:00",
+      "files": [
+        "published/the-weight-of-a-good-kettle.md",
+        "published/a-short-history-of-the-door-chime.md"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "research-notes: correct the queue study's sample size and abandonment rate, and update why-we-queue to match",
+      "date": "2026-11-30T07:15:00+00:00",
+      "files": [
+        "research-notes/queue-experiments.md",
+        "essays/why-we-queue.md"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "essays: rewrite the seed libraries ending as an image instead of a moral",
+      "date": "2026-11-30T15:10:00+00:00",
+      "files": [
+        "essays/seed-libraries.md"
+      ],
+      "from_pre": []
+    },
+    {
+      "message": "style-guide: ban exclamation marks and label fictional sources; pitches: log what is out and add repair cafes",
+      "date": "2026-11-30T22:45:00+00:00",
+      "files": [
+        "style-guide.md",
+        "pitches.md"
+      ],
+      "from_pre": []
+    }
+  ]
+}

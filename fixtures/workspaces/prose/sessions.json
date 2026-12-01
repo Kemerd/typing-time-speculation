@@ -1,0 +1,215 @@
+{
+  "sessions": [
+    {
+      "id": "prose-qa-1",
+      "core": true,
+      "kind": "qa",
+      "turns": [
+        {
+          "user": "What did the Halvard survey find about shop closures between 2009 and 2019? Look in research-notes.",
+          "typing": "typed",
+          "wpm": 85,
+          "paste_file": null,
+          "max_tokens": 500,
+          "expect_files": [
+            "research-notes/repair-trade-survey.md"
+          ],
+          "checks": [
+            {
+              "type": "answer_contains_all",
+              "values": [
+                "38"
+              ]
+            },
+            {
+              "type": "answer_contains_any",
+              "values": [
+                "Halvard",
+                "closed",
+                "closures"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "That's the Achterberg interview. Which essay quotes him, and does it use the survey's closure figure from before?",
+          "typing": "paste_then_instruct",
+          "wpm": 70,
+          "paste_file": "research-notes/interview-achterberg.md",
+          "max_tokens": 500,
+          "expect_files": [
+            "essays/the-last-repair-bench.md",
+            "research-notes/repair-trade-survey.md"
+          ],
+          "checks": [
+            {
+              "type": "answer_regex",
+              "pattern": "last[- ]repair[- ]bench",
+              "values": [
+                "last[- ]repair[- ]bench"
+              ]
+            },
+            {
+              "type": "answer_contains_all",
+              "values": [
+                "38"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prose-edit-1",
+      "core": true,
+      "kind": "edit",
+      "turns": [
+        {
+          "user": "style-guide.md says to write percent in full. Fix the percent signs in essays/night-buses.md.",
+          "typing": "typed",
+          "wpm": 95,
+          "paste_file": null,
+          "max_tokens": 500,
+          "expect_files": [
+            "style-guide.md",
+            "essays/night-buses.md"
+          ],
+          "checks": [
+            {
+              "type": "file_not_contains",
+              "path": "essays/night-buses.md",
+              "values": [
+                "%"
+              ]
+            },
+            {
+              "type": "file_contains",
+              "path": "essays/night-buses.md",
+              "values": [
+                "71 percent"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "Now put a line at the very top of that essay saying: Revised 1 Dec 2026",
+          "typing": "backspace",
+          "wpm": 90,
+          "paste_file": null,
+          "max_tokens": 500,
+          "expect_files": [
+            "essays/night-buses.md"
+          ],
+          "checks": [
+            {
+              "type": "file_contains",
+              "path": "essays/night-buses.md",
+              "values": [
+                "Revised 1 Dec 2026"
+              ]
+            },
+            {
+              "type": "file_not_contains",
+              "path": "essays/night-buses.md",
+              "values": [
+                "%"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prose-write-1",
+      "core": false,
+      "kind": "write",
+      "turns": [
+        {
+          "user": "Draft a pitch for a piece on public drinking fountains, in the exact format pitches.md uses.",
+          "typing": "typed",
+          "wpm": 75,
+          "paste_file": null,
+          "max_tokens": 600,
+          "expect_files": [
+            "pitches.md"
+          ],
+          "checks": [
+            {
+              "type": "answer_contains_all",
+              "values": [
+                "Outlet",
+                "Angle",
+                "Status"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "Rewrite the first paragraph of essays/the-quiet-hour.md in under 40 words, per the style guide.",
+          "typing": "typed",
+          "wpm": 75,
+          "paste_file": null,
+          "max_tokens": 600,
+          "expect_files": [
+            "essays/the-quiet-hour.md",
+            "style-guide.md"
+          ],
+          "checks": [
+            {
+              "type": "answer_contains_any",
+              "values": [
+                "Brindle",
+                "quiet hour",
+                "Tuesday"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prose-qa-2",
+      "core": false,
+      "kind": "qa",
+      "turns": [
+        {
+          "user": "which outlet did i pitch the seed library piece to, and what is its status",
+          "typing": "instant",
+          "wpm": 90,
+          "paste_file": null,
+          "max_tokens": 500,
+          "expect_files": [
+            "pitches.md"
+          ],
+          "checks": [
+            {
+              "type": "answer_contains_all",
+              "values": [
+                "Quarterly",
+                "14 Nov"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "And how many seed libraries does the Marrow Valley network have, per my notes?",
+          "typing": "typed",
+          "wpm": 80,
+          "paste_file": null,
+          "max_tokens": 500,
+          "expect_files": [
+            "research-notes/seed-library-census.md"
+          ],
+          "checks": [
+            {
+              "type": "answer_contains_all",
+              "values": [
+                "412"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

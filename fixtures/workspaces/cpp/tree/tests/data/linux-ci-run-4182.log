@@ -1,0 +1,252 @@
+2026-11-26T20:14:00.0301237Z Current runner version: '2.321.0'
+2026-11-26T20:14:00.0601240Z ##[group]Runner Image
+2026-11-26T20:14:00.0901236Z Image: ubuntu-22.04
+2026-11-26T20:14:00.1201239Z Version: 20261117.1.0
+2026-11-26T20:14:00.1501235Z Included Software: https://github.com/actions/runner-images/blob/ubuntu22/20261117.1/images/ubuntu/Ubuntu2204-Readme.md
+2026-11-26T20:14:00.1801238Z ##[endgroup]
+2026-11-26T20:14:00.2101234Z ##[group]Run actions/checkout@v4
+2026-11-26T20:14:00.2401237Z Syncing repository: tidewatch/tidewatch
+2026-11-26T20:14:00.2701240Z Getting Git version info
+2026-11-26T20:14:00.3001236Z Temporarily overriding HOME='/home/runner/work/_temp/0f1c' before making global git config changes
+2026-11-26T20:14:00.3301239Z Initializing the repository
+2026-11-26T20:14:00.3601235Z Fetching the repository
+2026-11-26T20:14:00.3901238Z Determining the checkout info
+2026-11-26T20:14:00.4201234Z Checking out the ref
+2026-11-26T20:14:00.4501237Z /usr/bin/git log -1 --format='%H'
+2026-11-26T20:14:00.4801240Z '7be1c0d2a9f4415a8f4f2b0ed3d9b1a8c60e55f1'
+2026-11-26T20:14:00.5101236Z ##[endgroup]
+2026-11-26T20:14:00.5401239Z ##[group]Run sudo apt-get update
+2026-11-26T20:14:00.5701235Z Get:1 http://archive.ubuntu.com/ubuntu jammy InRelease [110 kB]
+2026-11-26T20:14:00.6001238Z Get:2 http://archive.ubuntu.com/ubuntu jammy-updates InRelease [117 kB]
+2026-11-26T20:14:00.6301234Z Get:3 http://archive.ubuntu.com/ubuntu jammy-backports InRelease [124 kB]
+2026-11-26T20:14:00.6601237Z Get:4 http://security.ubuntu.com/ubuntu jammy-security InRelease [131 kB]
+2026-11-26T20:14:00.6901240Z Get:5 http://packages.microsoft.com/ubuntu/22.04/prod jammy InRelease [138 kB]
+2026-11-26T20:14:00.7201236Z Fetched 4,812 kB in 2s (2,291 kB/s)
+2026-11-26T20:14:00.7501239Z Reading package lists...
+2026-11-26T20:14:00.7801235Z ##[endgroup]
+2026-11-26T20:14:00.8101238Z ##[group]Install toolchain
+2026-11-26T20:14:00.8401234Z Reading package lists...
+2026-11-26T20:14:00.8701237Z Building dependency tree...
+2026-11-26T20:14:00.9001240Z The following additional packages will be installed:
+2026-11-26T20:14:00.9301236Z   cpp-12 gcc-12 gcc-12-base libasan8 libgcc-12-dev libstdc++-12-dev libtsan2 libubsan1
+2026-11-26T20:14:00.9601239Z The following NEW packages will be installed:
+2026-11-26T20:14:00.9901235Z   g++-12 ninja-build
+2026-11-26T20:14:01.0201238Z 0 upgraded, 2 newly installed, 0 to remove and 21 not upgraded.
+2026-11-26T20:14:01.0501234Z Need to get 11.2 MB of archives.
+2026-11-26T20:14:01.0801237Z Get:1 http://archive.ubuntu.com/ubuntu jammy-updates/universe amd64 ninja-build amd64 [111 kB]
+2026-11-26T20:14:01.1101240Z Get:1 http://archive.ubuntu.com/ubuntu jammy-updates/universe amd64 g++-12 amd64 [11420 kB]
+2026-11-26T20:14:01.1401236Z Get:1 http://archive.ubuntu.com/ubuntu jammy-updates/universe amd64 libstdc++-12-dev amd64 [2347 kB]
+2026-11-26T20:14:01.1701239Z Setting up ninja-build (1.10.1-1) ...
+2026-11-26T20:14:01.2001235Z Setting up g++-12 (12.3.0-1ubuntu1~22.04) ...
+2026-11-26T20:14:01.2301238Z ##[endgroup]
+2026-11-26T20:14:01.2601234Z ##[group]Configure
+2026-11-26T20:14:01.2901237Z Preset CMake variables:
+2026-11-26T20:14:01.3201240Z   CMAKE_BUILD_TYPE="RelWithDebInfo"
+2026-11-26T20:14:01.3501236Z   CMAKE_CXX_COMPILER="g++-12"
+2026-11-26T20:14:01.3801239Z   CMAKE_C_COMPILER="gcc"
+2026-11-26T20:14:01.4101235Z   CMAKE_EXPORT_COMPILE_COMMANDS="ON"
+2026-11-26T20:14:01.4401238Z   TIDEWATCH_BUILD_TESTS="ON"
+2026-11-26T20:14:01.4701234Z   TIDEWATCH_BUILD_TOOLS="ON"
+2026-11-26T20:14:01.5001237Z   TIDEWATCH_WARNINGS_AS_ERRORS="ON"
+2026-11-26T20:14:01.5301240Z -- The CXX compiler identification is GNU 12.3.0
+2026-11-26T20:14:01.5601236Z -- Detecting CXX compiler ABI info - done
+2026-11-26T20:14:01.5901239Z -- Check for working CXX compiler: /usr/bin/g++-12 - skipped
+2026-11-26T20:14:01.6201235Z -- Looking for pthread.h - found
+2026-11-26T20:14:01.6501238Z -- Found Threads: TRUE
+2026-11-26T20:14:01.6801234Z -- Configuring done (0.6s)
+2026-11-26T20:14:01.7101237Z -- Generating done (0.0s)
+2026-11-26T20:14:01.7401240Z -- Build files have been written to: /home/runner/work/tidewatch/tidewatch/build/linux-gcc
+2026-11-26T20:14:01.7701236Z ##[endgroup]
+2026-11-26T20:14:01.8001239Z ##[group]Build
+2026-11-26T20:14:01.8301235Z [1/16] Building CXX object src/CMakeFiles/tidewatch.dir/event.cpp.o
+2026-11-26T20:14:01.8601238Z [2/16] Building CXX object src/CMakeFiles/tidewatch.dir/glob.cpp.o
+2026-11-26T20:14:01.8901234Z [3/16] Building CXX object src/CMakeFiles/tidewatch.dir/path_util.cpp.o
+2026-11-26T20:14:01.9201237Z [4/16] Building CXX object src/CMakeFiles/tidewatch.dir/debouncer.cpp.o
+2026-11-26T20:14:01.9501240Z [5/16] Building CXX object src/CMakeFiles/tidewatch.dir/watcher.cpp.o
+2026-11-26T20:14:01.9801236Z [6/16] Building CXX object src/CMakeFiles/tidewatch.dir/platform/backend_factory.cpp.o
+2026-11-26T20:14:02.0101239Z [7/16] Building CXX object src/CMakeFiles/tidewatch.dir/platform/inotify_backend.cpp.o
+2026-11-26T20:14:02.0401235Z [8/16] Linking CXX static library lib/libtidewatch.a
+2026-11-26T20:14:02.0701238Z [9/16] Building CXX object tools/CMakeFiles/tidewatch_cli.dir/tidewatch_cli.cpp.o
+2026-11-26T20:14:02.1001234Z [10/16] Building CXX object tests/CMakeFiles/tidewatch_tests.dir/test_main.cpp.o
+2026-11-26T20:14:02.1301237Z [11/16] Building CXX object tests/CMakeFiles/tidewatch_tests.dir/test_event.cpp.o
+2026-11-26T20:14:02.1601240Z [12/16] Building CXX object tests/CMakeFiles/tidewatch_tests.dir/test_glob.cpp.o
+2026-11-26T20:14:02.1901236Z [13/16] Building CXX object tests/CMakeFiles/tidewatch_tests.dir/test_path_util.cpp.o
+2026-11-26T20:14:02.2201239Z [14/16] Building CXX object tests/CMakeFiles/tidewatch_tests.dir/test_debouncer.cpp.o
+2026-11-26T20:14:02.2501235Z [15/16] Linking CXX executable bin/tidewatch
+2026-11-26T20:14:02.2801238Z [16/16] Linking CXX executable bin/tidewatch_tests
+2026-11-26T20:14:02.3101234Z ##[endgroup]
+2026-11-26T20:14:02.3401237Z ##[group]Test
+2026-11-26T20:14:02.3701240Z Test project /home/runner/work/tidewatch/tidewatch/build/linux-gcc
+2026-11-26T20:14:02.4001236Z     Start 1: tidewatch_unit
+2026-11-26T20:14:02.4301239Z [ RUN  ] event_kind_names_are_stable
+2026-11-26T20:14:02.4601235Z [  OK  ] event_kind_names_are_stable
+2026-11-26T20:14:02.4901238Z [ RUN  ] format_event_plain_and_rename
+2026-11-26T20:14:02.5201234Z [  OK  ] format_event_plain_and_rename
+2026-11-26T20:14:02.5501237Z [ RUN  ] event_to_json_escapes_special_characters
+2026-11-26T20:14:02.5801240Z [  OK  ] event_to_json_escapes_special_characters
+2026-11-26T20:14:02.6101236Z [ RUN  ] event_to_json_includes_old_path_for_renames
+2026-11-26T20:14:02.6401239Z [  OK  ] event_to_json_includes_old_path_for_renames
+2026-11-26T20:14:02.6701235Z [ RUN  ] merge_created_then_modified_stays_created
+2026-11-26T20:14:02.7001238Z [  OK  ] merge_created_then_modified_stays_created
+2026-11-26T20:14:02.7301234Z [ RUN  ] merge_created_then_removed_cancels
+2026-11-26T20:14:02.7601237Z [  OK  ] merge_created_then_removed_cancels
+2026-11-26T20:14:02.7901240Z [ RUN  ] merge_removed_then_created_is_modified
+2026-11-26T20:14:02.8201236Z [  OK  ] merge_removed_then_created_is_modified
+2026-11-26T20:14:02.8501239Z [ RUN  ] merge_modified_then_removed_is_removed
+2026-11-26T20:14:02.8801235Z [  OK  ] merge_modified_then_removed_is_removed
+2026-11-26T20:14:02.9101238Z [ RUN  ] merge_overflow_always_wins
+2026-11-26T20:14:02.9401234Z [  OK  ] merge_overflow_always_wins
+2026-11-26T20:14:02.9701237Z [ RUN  ] glob_star_matches_within_one_segment
+2026-11-26T20:14:03.0001240Z [  OK  ] glob_star_matches_within_one_segment
+2026-11-26T20:14:03.0301236Z [ RUN  ] glob_question_mark_matches_one_character
+2026-11-26T20:14:03.0601239Z [  OK  ] glob_question_mark_matches_one_character
+2026-11-26T20:14:03.0901235Z [ RUN  ] glob_character_class_and_ranges
+2026-11-26T20:14:03.1201238Z [  OK  ] glob_character_class_and_ranges
+2026-11-26T20:14:03.1501234Z [ RUN  ] glob_negated_class
+2026-11-26T20:14:03.1801237Z [  OK  ] glob_negated_class
+2026-11-26T20:14:03.2101240Z [ RUN  ] glob_literal_segments_must_match_exactly
+2026-11-26T20:14:03.2401236Z [  OK  ] glob_literal_segments_must_match_exactly
+2026-11-26T20:14:03.2701239Z [ RUN  ] glob_double_star_matches_many_directories
+2026-11-26T20:14:03.3001235Z [  OK  ] glob_double_star_matches_many_directories
+2026-11-26T20:14:03.3301238Z [ RUN  ] glob_leading_double_star
+2026-11-26T20:14:03.3601234Z [  OK  ] glob_leading_double_star
+2026-11-26T20:14:03.3901237Z [ RUN  ] glob_trailing_double_star_matches_everything_below
+2026-11-26T20:14:03.4201240Z [  OK  ] glob_trailing_double_star_matches_everything_below
+2026-11-26T20:14:03.4501236Z [ RUN  ] glob_double_star_matches_zero_directories
+2026-11-26T20:14:03.4801239Z [  OK  ] glob_double_star_matches_zero_directories
+2026-11-26T20:14:03.5101235Z [ RUN  ] glob_backslashes_are_treated_as_separators
+2026-11-26T20:14:03.5401238Z [  OK  ] glob_backslashes_are_treated_as_separators
+2026-11-26T20:14:03.5701234Z [ RUN  ] glob_rejects_unterminated_class
+2026-11-26T20:14:03.6001237Z [  OK  ] glob_rejects_unterminated_class
+2026-11-26T20:14:03.6301240Z [ RUN  ] glob_rejects_empty_pattern
+2026-11-26T20:14:03.6601236Z [  OK  ] glob_rejects_empty_pattern
+2026-11-26T20:14:03.6901239Z [ RUN  ] filter_without_includes_accepts_everything_not_excluded
+2026-11-26T20:14:03.7201235Z [  OK  ] filter_without_includes_accepts_everything_not_excluded
+2026-11-26T20:14:03.7501238Z [ RUN  ] filter_include_restricts_the_set
+2026-11-26T20:14:03.7801234Z [  OK  ] filter_include_restricts_the_set
+2026-11-26T20:14:03.8101237Z [ RUN  ] filter_exclude_wins_over_include
+2026-11-26T20:14:03.8401240Z [  OK  ] filter_exclude_wins_over_include
+2026-11-26T20:14:03.8701236Z [ RUN  ] filter_from_options_reports_bad_patterns
+2026-11-26T20:14:03.9001239Z [  OK  ] filter_from_options_reports_bad_patterns
+2026-11-26T20:14:03.9301235Z [ RUN  ] normalize_converts_separators_and_squeezes
+2026-11-26T20:14:03.9601238Z [  OK  ] normalize_converts_separators_and_squeezes
+2026-11-26T20:14:03.9901234Z [ RUN  ] normalize_keeps_roots_intact
+2026-11-26T20:14:04.0201237Z [  OK  ] normalize_keeps_roots_intact
+2026-11-26T20:14:04.0501240Z [ RUN  ] split_segments_skips_empty_pieces
+2026-11-26T20:14:04.0801236Z [  OK  ] split_segments_skips_empty_pieces
+2026-11-26T20:14:04.1101239Z [ RUN  ] join_uses_exactly_one_separator
+2026-11-26T20:14:04.1401235Z [  OK  ] join_uses_exactly_one_separator
+2026-11-26T20:14:04.1701238Z [ RUN  ] basename_returns_last_segment
+2026-11-26T20:14:04.2001234Z [  OK  ] basename_returns_last_segment
+2026-11-26T20:14:04.2301237Z [ RUN  ] relative_to_handles_root_and_children
+2026-11-26T20:14:04.2601240Z [  OK  ] relative_to_handles_root_and_children
+2026-11-26T20:14:04.2901236Z [ RUN  ] relative_to_rejects_siblings_with_shared_prefix
+2026-11-26T20:14:04.3201239Z [  OK  ] relative_to_rejects_siblings_with_shared_prefix
+2026-11-26T20:14:04.3501235Z [ RUN  ] is_hidden_checks_every_segment
+2026-11-26T20:14:04.3801238Z [  OK  ] is_hidden_checks_every_segment
+2026-11-26T20:14:04.4101234Z [ RUN  ] debouncer_holds_event_until_quiet_window_passes
+2026-11-26T20:14:04.4401237Z [  OK  ] debouncer_holds_event_until_quiet_window_passes
+2026-11-26T20:14:04.4701240Z [ RUN  ] debouncer_resets_quiet_window_on_each_event
+2026-11-26T20:14:04.5001236Z [  OK  ] debouncer_resets_quiet_window_on_each_event
+2026-11-26T20:14:04.5301239Z [ RUN  ] debouncer_merges_repeated_events_into_one
+2026-11-26T20:14:04.5601235Z [  OK  ] debouncer_merges_repeated_events_into_one
+2026-11-26T20:14:04.5901238Z [ RUN  ] debouncer_created_then_modified_reports_created
+2026-11-26T20:14:04.6201234Z [  OK  ] debouncer_created_then_modified_reports_created
+2026-11-26T20:14:04.6501237Z [ RUN  ] debouncer_drops_paths_created_and_removed_in_one_window
+2026-11-26T20:14:04.6801240Z [  OK  ] debouncer_drops_paths_created_and_removed_in_one_window
+2026-11-26T20:14:04.7101236Z [ RUN  ] debouncer_removed_then_created_reports_modified
+2026-11-26T20:14:04.7401239Z [  OK  ] debouncer_removed_then_created_reports_modified
+2026-11-26T20:14:04.7701235Z [ RUN  ] debouncer_keeps_rename_origin
+2026-11-26T20:14:04.8001238Z [  OK  ] debouncer_keeps_rename_origin
+2026-11-26T20:14:04.8301234Z [ RUN  ] debouncer_orders_output_by_first_sighting
+2026-11-26T20:14:04.8601237Z [  OK  ] debouncer_orders_output_by_first_sighting
+2026-11-26T20:14:04.8901240Z [ RUN  ] debouncer_max_wait_releases_a_busy_path
+2026-11-26T20:14:04.9201236Z [  OK  ] debouncer_max_wait_releases_a_busy_path
+2026-11-26T20:14:04.9501239Z [ RUN  ] debouncer_overflow_event_replaces_everything
+2026-11-26T20:14:04.9801235Z [  OK  ] debouncer_overflow_event_replaces_everything
+2026-11-26T20:14:05.0101238Z [ RUN  ] debouncer_collapses_to_overflow_past_max_pending
+2026-11-26T20:14:05.0401234Z [  OK  ] debouncer_collapses_to_overflow_past_max_pending
+2026-11-26T20:14:05.0701237Z [ RUN  ] debouncer_flush_returns_everything_pending
+2026-11-26T20:14:05.1001240Z [  OK  ] debouncer_flush_returns_everything_pending
+2026-11-26T20:14:05.1301236Z [ RUN  ] debouncer_next_deadline_tracks_quiet_window
+2026-11-26T20:14:05.1601239Z [  OK  ] debouncer_next_deadline_tracks_quiet_window
+2026-11-26T20:14:05.1901235Z [ RUN  ] debouncer_constructor_repairs_nonsense_config
+2026-11-26T20:14:05.2201238Z [  OK  ] debouncer_constructor_repairs_nonsense_config
+2026-11-26T20:14:05.2501234Z [ RUN  ] debouncer_poll_honours_max_wait_when_timer_fires_late
+2026-11-26T20:14:05.2801237Z [  OK  ] debouncer_poll_honours_max_wait_when_timer_fires_late
+2026-11-26T20:14:05.3101240Z [ RUN  ] debouncer_next_deadline_never_exceeds_max_wait
+2026-11-26T20:14:05.3401236Z [  OK  ] debouncer_next_deadline_never_exceeds_max_wait
+2026-11-26T20:14:05.3701239Z 49 cases, 0 failed
+2026-11-26T20:14:05.4001235Z 1/1 Test #1: tidewatch_unit ..................   Passed    0.04 sec
+2026-11-26T20:14:05.4301238Z 
+2026-11-26T20:14:05.4601234Z 100% tests passed, 0 tests failed out of 1
+2026-11-26T20:14:05.4901237Z Total Test time (real) =   0.05 sec
+2026-11-26T20:14:05.5201240Z ##[endgroup]
+2026-11-26T20:14:05.5501236Z ##[group]Smoke test (burst of file creations)
+2026-11-26T20:14:05.5801239Z tidewatch: watching /home/runner/work/_temp/churn with the inotify backend
+2026-11-26T20:14:05.9801237Z created /home/runner/work/_temp/churn/f1.txt
+2026-11-26T20:14:05.9801237Z created /home/runner/work/_temp/churn/f2.txt
+2026-11-26T20:14:05.9901238Z created /home/runner/work/_temp/churn/f3.txt
+2026-11-26T20:14:05.9901238Z created /home/runner/work/_temp/churn/f4.txt
+2026-11-26T20:14:05.9901238Z created /home/runner/work/_temp/churn/f5.txt
+2026-11-26T20:14:06.0001239Z created /home/runner/work/_temp/churn/f6.txt
+2026-11-26T20:14:06.0001239Z created /home/runner/work/_temp/churn/f7.txt
+2026-11-26T20:14:06.0001239Z created /home/runner/work/_temp/churn/f8.txt
+2026-11-26T20:14:06.0101240Z created /home/runner/work/_temp/churn/f9.txt
+2026-11-26T20:14:06.0101240Z created /home/runner/work/_temp/churn/f10.txt
+2026-11-26T20:14:06.0101240Z created /home/runner/work/_temp/churn/f11.txt
+2026-11-26T20:14:06.0201234Z created /home/runner/work/_temp/churn/f12.txt
+2026-11-26T20:14:06.0201234Z created /home/runner/work/_temp/churn/f13.txt
+2026-11-26T20:14:06.0201234Z created /home/runner/work/_temp/churn/f14.txt
+2026-11-26T20:14:06.0301235Z created /home/runner/work/_temp/churn/f15.txt
+2026-11-26T20:14:06.0301235Z created /home/runner/work/_temp/churn/f16.txt
+2026-11-26T20:14:06.0301235Z created /home/runner/work/_temp/churn/f17.txt
+2026-11-26T20:14:06.0401236Z created /home/runner/work/_temp/churn/f18.txt
+2026-11-26T20:14:06.0401236Z created /home/runner/work/_temp/churn/f19.txt
+2026-11-26T20:14:06.0401236Z created /home/runner/work/_temp/churn/f20.txt
+2026-11-26T20:14:06.0501237Z created /home/runner/work/_temp/churn/f21.txt
+2026-11-26T20:14:06.0501237Z created /home/runner/work/_temp/churn/f22.txt
+2026-11-26T20:14:06.0501237Z created /home/runner/work/_temp/churn/f23.txt
+2026-11-26T20:14:06.0601238Z created /home/runner/work/_temp/churn/f24.txt
+2026-11-26T20:14:06.0601238Z created /home/runner/work/_temp/churn/f25.txt
+2026-11-26T20:14:06.0601238Z created /home/runner/work/_temp/churn/f26.txt
+2026-11-26T20:14:06.0701239Z created /home/runner/work/_temp/churn/f27.txt
+2026-11-26T20:14:06.0701239Z created /home/runner/work/_temp/churn/f28.txt
+2026-11-26T20:14:06.0701239Z created /home/runner/work/_temp/churn/f29.txt
+2026-11-26T20:14:06.0801240Z created /home/runner/work/_temp/churn/f30.txt
+2026-11-26T20:14:06.0801240Z created /home/runner/work/_temp/churn/f31.txt
+2026-11-26T20:14:06.0801240Z created /home/runner/work/_temp/churn/f32.txt
+2026-11-26T20:14:06.0901234Z created /home/runner/work/_temp/churn/f33.txt
+2026-11-26T20:14:06.0901234Z created /home/runner/work/_temp/churn/f34.txt
+2026-11-26T20:14:06.0901234Z created /home/runner/work/_temp/churn/f35.txt
+2026-11-26T20:14:06.1001235Z created /home/runner/work/_temp/churn/f36.txt
+2026-11-26T20:14:06.1001235Z created /home/runner/work/_temp/churn/f37.txt
+2026-11-26T20:14:06.1001235Z created /home/runner/work/_temp/churn/f38.txt
+2026-11-26T20:14:06.1101236Z created /home/runner/work/_temp/churn/f39.txt
+2026-11-26T20:14:06.1101236Z created /home/runner/work/_temp/churn/f40.txt
+2026-11-26T20:14:06.1101236Z created /home/runner/work/_temp/churn/f41.txt
+2026-11-26T20:14:06.1201237Z created /home/runner/work/_temp/churn/f42.txt
+2026-11-26T20:14:06.1201237Z created /home/runner/work/_temp/churn/f43.txt
+2026-11-26T20:14:06.1201237Z created /home/runner/work/_temp/churn/f44.txt
+2026-11-26T20:14:06.1301238Z created /home/runner/work/_temp/churn/f45.txt
+2026-11-26T20:14:06.1301238Z created /home/runner/work/_temp/churn/f46.txt
+2026-11-26T20:14:06.1301238Z created /home/runner/work/_temp/churn/f47.txt
+2026-11-26T20:14:06.1401239Z created /home/runner/work/_temp/churn/f48.txt
+2026-11-26T20:14:06.1401239Z created /home/runner/work/_temp/churn/f49.txt
+2026-11-26T20:14:06.1401239Z created /home/runner/work/_temp/churn/f50.txt
+2026-11-26T20:14:06.1501240Z created /home/runner/work/_temp/churn/f51.txt
+2026-11-26T20:14:06.1501240Z created /home/runner/work/_temp/churn/f52.txt
+2026-11-26T20:14:06.1501240Z created /home/runner/work/_temp/churn/f53.txt
+2026-11-26T20:14:06.1601234Z created /home/runner/work/_temp/churn/f54.txt
+2026-11-26T20:14:06.1601234Z created /home/runner/work/_temp/churn/f55.txt
+2026-11-26T20:14:06.1601234Z created /home/runner/work/_temp/churn/f56.txt
+2026-11-26T20:14:06.1701235Z created /home/runner/work/_temp/churn/f57.txt
+2026-11-26T20:14:06.1701235Z created /home/runner/work/_temp/churn/f58.txt
+2026-11-26T20:14:06.1701235Z created /home/runner/work/_temp/churn/f59.txt
+2026-11-26T20:14:06.1801236Z created /home/runner/work/_temp/churn/f60.txt
+2026-11-26T20:14:06.1901237Z overflow
+2026-11-26T20:14:06.2001238Z overflow
+2026-11-26T20:14:06.2101239Z overflow
+2026-11-26T20:14:06.2701238Z smoke: expected no overflow events
+2026-11-26T20:14:06.2801239Z ##[error]Process completed with exit code 1.
+2026-11-26T20:14:06.2901240Z ##[endgroup]
