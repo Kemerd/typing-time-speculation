@@ -231,3 +231,98 @@ used a design that was replaced). Two sessions, one repetition.
 - Change made: the speculator now extends the draft inside the main
   conversation, so it reads only its own suffix, and the draft is always read
   first.
+
+## 2026-12-01 14:45 PST: the main matrix on the 5090 alone
+
+Raw: `results/20261201T181109Z-night-h1` (six configs, two repetitions, 14 core
+sessions, 28 turns per cell), `results/20261201T213513Z-pair-h1` (S15, two
+repetitions). The run was stopped by hand at 11:10 inside cell 5 (the user
+needed the GPU) and resumed at 12:19; the cut cell was rerun whole.
+
+Pooled over both repetitions, 56 turns per config:
+
+| Config | TTFT median | TTFT p90 | Wall sum | vs B0 | Requests | Checks | Decode tok/s | Hit | J/turn |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| B0 | 442 ms | 2,306 ms | 258.4 s | | 220 | 116/118 | 187.6 | 0.834 | 1,640 |
+| B0C | 702 ms | 2,448 ms | 257.5 s | -0.3% | 215 | 116/118 | 186.6 | 0.833 | 1,259 |
+| S1 | 183 ms | 318 ms | 209.2 s | -19.0% | 213 | 117/118 | 186.7 | 0.831 | 1,701 |
+| S5 | 492 ms | 2,434 ms | 281.1 s | +8.8% | 218 | 117/118 | 181.7 | 0.823 | 2,286 |
+| S15 | 245 ms | 361 ms | 236.4 s | -8.5% | 234 | 116/118 | 190.4 | 0.833 | 2,167 |
+| S123 | 129 ms | 861 ms | 228.3 s | -11.7% | 210 | 118/118 | 191.3 | 0.867 | 2,899 |
+| FULL | 172 ms | 886 ms | 217.3 s | -15.9% | 201 | 114/118 | 198.7 | 0.869 | 3,688 |
+
+- The ahead read alone (S1) is the best config on total time and on the slow
+  tail of first-token time. It holds for the code workspaces (-18%) and for the
+  writing, planning and general ones (-21%).
+- The sampled warm-up reads (S5) lose: slower alone, and S15 gives back more
+  than half of what S1 gains. Decode speed moved by 2% at most.
+- The speculator configs have the lowest median first-token time and fewer
+  requests, but a worse p90 than S1 and no better total. A speculator run still
+  takes about 1.75 s (134 runs per config).
+- FULL failed three checks the baseline passed (`book-edit-1` t0, `pyml-qa-1`
+  t1, `book-qa-1` t1). Not yet examined. `cpp-edit-1` t0 fails in nearly every
+  config, the baseline included.
+- The conversation cache alone (B0C) raises median first-token time from 442 to
+  702 ms, in both repetitions. Unexplained.
+
+Caveats on this run:
+
+- Repetition 1 of B0, B0C, S1 and S5 (10:11 to 11:05) ran while agents were
+  building the opencode client on the same machine (mock servers, Python tests,
+  Node). Experts held in RAM are computed on the CPU, so CPU load can lower
+  decode speed. Decode in those cells was about 5% under repetition 2 for B0,
+  B0C and S5. Repetition 2 of every config, repetition 1 of S123 and FULL, and
+  both S15 cells ran with nothing else going.
+- On repetition 2 alone: B0 118.6 s, B0C 123.5 s, S1 100.5 s (-15.3%),
+  S5 142.2 s (+19.9%), S123 108.4 s (-8.6%), FULL 105.0 s (-11.5%); S15 118.2 s
+  and 118.3 s in its two cells (level with B0).
+- The two B0 cells differ by 15% in wall sum. S1 and FULL beat both B0 cells in
+  both of theirs; S123 and S15 do not.
+
+What the per-request data says about expert placement (705 requests of 60 or
+more tokens): hit rate and decode speed correlate at 0.74, about 67 tok/s per
++0.10 of hit rate (below 0.78: median 134 tok/s; 0.82 to 0.86: 188; 0.90 and
+up: 287). Without a speculator the first request of a turn runs at hit 0.70 to
+0.76 and 119 to 155 tok/s; with one (S123, FULL) it starts at 0.87 to 0.89 and
+207 to 223 tok/s. Request length is a confound, since hit rate climbs inside a
+request.
+
+## 2026-12-01 14:45 PST: extended sessions, first pass (one cell is not usable)
+
+Raw: `results/20261201T220422Z-extended-h1` (B0, S1, FULL; one repetition; the
+14 sessions outside the core set, long "write" turns included).
+
+| Config | TTFT median | TTFT p90 | Wall sum | vs B0 | Requests | Checks | Decode tok/s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B0 | 304 ms | 598 ms | 154.0 s | | 125 | 34/40 | 175.6 |
+| S1 | 187 ms | 322 ms | 207.5 s | +34.7% | 128 | 35/40 | 113.0 |
+| FULL | 267 ms | 1,054 ms | 145.1 s | -5.8% | 104 | 38/40 | 173.1 |
+
+- The S1 cell is an outlier and is not counted. From its fourth session on,
+  decode speed fell steadily (142 tok/s down to 39 by the last turn) at normal
+  hit rates (0.78 to 0.91). GPU memory, power and utilisation while busy look
+  like the other cells, the server log has no warning, and the S1 cells of the
+  main matrix show no such decline. Cause not found; CPU contention from other
+  use of the machine is the suspicion. Rerun started at 14:42, with CPU use of
+  everything but the engine logged every 10 s (`logs/cpu-extended-rerun.csv`).
+- The write sessions fail checks in the baseline too (10/16 for B0).
+
+## 2026-12-01 15:20 PST: extended sessions, rerun (the outlier did not repeat)
+
+Raw: `results/20261201T224201Z-extended-h1`, CPU log `cpu-other-processes.csv` beside it
+(181 samples: everything but the engine used a median 1.8 of 32 cores, 5.3 at
+most).
+
+| Config | TTFT median | TTFT p90 | Wall sum | vs B0 | Requests | Checks | Decode tok/s | Hit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| B0 | 219 ms | 397 ms | 168.5 s | | 135 | 34/40 | 176.4 | 0.835 |
+| S1 | 159 ms | 293 ms | 138.2 s | -18.0% | 124 | 35/40 | 185.0 | 0.829 |
+| FULL | 495 ms | 933 ms | 148.1 s | -12.2% | 107 | 37/40 | 192.7 | 0.867 |
+
+- S1 decoded at 185 tok/s with no decline along the cell, so the 113 tok/s cell
+  of the first pass was the machine, not the build. That cell stays excluded.
+- By kind of session (wall sum, B0 / S1 / FULL): question 53.6 / 49.1 / 47.8 s,
+  edit 41.9 / 38.4 / 41.7 s, write 73.0 / 50.7 / 58.5 s.
+- FULL's median first-token time is worse than the baseline's here (495 against
+  219 ms), the opposite of the core sessions. Not yet examined.
+- The two B0 cells of the extended set (154.0 s and 168.5 s) differ by 9%.
