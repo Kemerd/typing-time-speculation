@@ -14,30 +14,58 @@ ahead for the next one).
 Features (docs/PLAN.md), each switched on its own by ``SpecConfig``:
 
     S1 ahead      reads the typed draft into the main conversation's slot
-                  (POST /v1/ahead/prefill), always the last step for a draft so
-                  the main conversation is what the slot read most recently.
-                  Idle-time reads too: at session open the system prompt and
-                  tools (build_messages([], "")), and at turn end the finished
-                  turn in the form the next request sends it
-                  (build_messages(history, "")).  After any side request
-                  (speculator, warm-up read, search) an ahead read of the main
-                  conversation always follows, even for an unchanged draft,
-                  so with one slot the main conversation is the one in the
-                  slot at Enter.
-    S2 speculator a separate request on the main model, under the session id
-                  "<main>-spec", told the draft is unfinished, answering with
-                  JSON: likely request, intent, files, greps, web searches
+                  (POST /v1/ahead/prefill), always the first step of a draft
+                  cycle.  Idle-time reads too: at session open the system
+                  prompt and tools (build_messages([], "")), and at turn end
+                  the finished turn in the form the next request sends it
+                  (build_messages(history, "")).  After a warm-up read or a
+                  search (the only side requests left) an ahead read of the
+                  main conversation always follows, even for an unchanged
+                  draft, so with one slot the main conversation is the one in
+                  the slot at Enter.
+    S2 speculator rides the draft: an ordinary chat request in the MAIN
+                  session whose final user message is the draft plus a fixed
+                  suffix (a separator line, "this is an unfinished draft, do
+                  not answer it, reply with one JSON object", then a compact
+                  workspace summary).  It carries the agent's own tools and
+                  request parameters, so its prompt extends what the ahead
+                  read just put in the slot and the suffix is all it reads.
+                  The JSON holds the likely request, intent, files, greps and
+                  web searches, each with a confidence.  A finished draft read
+                  leaves a checkpoint at the draft's end, so the next ahead
+                  read (or the real request) resumes from there: no second
+                  conversation, nothing parked.
     S3 tool cache predicted read and grep calls run ahead through a read-only
                   Toolbox; results wait in a ToolCache the agent consults
     S4 context    confident files that held still across two speculator
                   updates go into an append-only context block in front of the
                   user message, so their KV is built by the ahead read
-    S5 warm-up    throwaway raw completions under "<main>-warm": recent diffs,
-                  build files and a source sample at session open, and the
-                  low-confidence predicted files per draft; only expert
-                  placement survives them
+    S5 warm-up    throwaway raw completions under "<main>-warm", the lowest
+                  priority work: recent diffs, build files and a source sample
+                  at session open (only until the first draft arrives), and
+                  during a turn at most one read of the low-confidence
+                  predicted files per draft cycle, started only when the
+                  worker is otherwise idle and no draft is waiting; only
+                  expert placement survives them
     web           optional, off by default: a pluggable search function that
                   only ever sees the speculator's derived query
+
+One draft cycle, in order, on the single worker:
+
+    (a) the ahead read of the draft with the current context block (S1)
+    (b) the speculator riding it, when the draft is long enough and changed
+        enough since the last run; never once Enter has come, never started
+        while a newer draft waits, and cut by a newer draft unless it is
+        already decoding
+    (c) tool-cache fills for confident predictions and the context block
+        update (no GPU)
+    (d) when (c) grew the context block, one more ahead read, so the block and
+        the draft are in the slot in their final order (the block precedes the
+        draft inside the user message, so this re-reads the draft after the
+        block: the price of an accepted file, paid in idle time)
+
+and, afterwards, at most one low-confidence warm-up read (S5) followed by the
+ahead read that brings the main conversation back.
 
 Threading model
 ---------------
@@ -55,11 +83,13 @@ only to the turn it was taken in, so one that outlives Enter cannot reach the
 next turn's state.
 
 Job order, highest first: the session-open scan, the newest draft, a queued
-session-open warm-up read, then one idle-time ahead read (session open or turn
-end; a newer one replaces a queued one).  A draft drops a queued idle-time
-read and makes a running one the last thing it does, like any other step of a
-replaced job: its prompt is a prefix of every draft of the turn, so letting the
-read finish keeps its work.  Enter cancels it like any request in flight.
+session-open warm-up read, one idle-time ahead read (session open or turn
+end; a newer one replaces a queued one), then the turn's low-confidence
+warm-up read.  A draft drops a queued idle-time read and a queued warm-up
+read, and makes a running idle-time read the last thing it does, like any
+other step of a replaced job: its prompt is a prefix of every draft of the
+turn, so letting the read finish keeps its work.  Enter cancels it like any
+request in flight.
 
 Determinism
 -----------
@@ -71,17 +101,18 @@ Clients and the agent
 ---------------------
 ``client_factory(session_id)`` returns a client for one session id.  The main
 id is the agent's own (``agent.client.session_id``); the layer asks for that id
-(ahead reads go into the conversation's slot), the id plus ``"-spec"`` (the
-speculator) and the id plus ``"-warm"`` (warm-up reads).  For a real
-``ChatClient`` the speculator and warm-up requests are sent by this module's
-own cancellable stream reader (``ChatClient.chat`` has no cancel), so Enter can
-close their sockets, which the server treats as the client leaving.  Any other
-client object (the tests' fakes) must accept ``cancel=`` on ``chat`` and
-``raw_complete``.
+(ahead reads and the speculator go into the conversation's slot) and the id
+plus ``"-warm"`` (warm-up reads, S5 only).  For a real ``ChatClient`` the
+speculator and warm-up requests are sent by this module's own cancellable
+stream reader (``ChatClient.chat`` has no cancel), so Enter can close their
+sockets, which the server treats as the client leaving.  Any other client
+object (the tests' fakes) must accept ``tools=``, ``cancel=`` and ``abort=`` on
+``chat`` and ``cancel=`` on ``raw_complete``.
 
-The ahead read carries the agent's own tool list (``agent.tools``) and request
-parameters (``agent.request_params()``), and its messages come from
-``agent.build_messages``, so its body is the real request's body.  With S3 on,
+The ahead read and the speculator carry the agent's own tool list
+(``agent.tools``) and request parameters (``agent.request_params()``), and
+their messages come from ``agent.build_messages``, so the ahead body is the
+real request's body and the speculator's prompt extends it.  With S3 on,
 the layer's ``SpecToolCache`` becomes ``agent.tool_cache`` (when the agent has
 none), which ``Agent.run_turn`` consults for read tools.
 """
@@ -114,11 +145,8 @@ except ImportError:
 # Constants
 # ===========================================================================
 
-# The speculator's system prompt (plain text; read once per Speculation).
-PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "speculator_system.md"
-
-# Session id suffixes appended to the main session id.
-SPEC_SUFFIX = "-spec"
+# Session id suffix of the warm-up reads (S5), appended to the main session id.  The speculator has no
+# session of its own: it rides the draft in the main conversation.
 WARM_SUFFIX = "-warm"
 
 # Base of the side session ids when the main conversation names no session.
@@ -126,6 +154,45 @@ FALLBACK_SESSION = "specbench"
 
 # The error text a cancelled speculative stream carries.
 CANCELLED_ERROR = "cancelled by the speculation layer"
+
+# The error text of a speculator run cut by a newer draft before it decoded anything.
+SUPERSEDED_ERROR = "superseded by a newer draft before decoding"
+
+# How long a runner gives the session-open work (scan, warm-up reads, the open ahead read) before
+# the first keystroke of turn 0: a session is opened up to this long before the user starts typing.
+SESSION_OPEN_WAIT_S = 8.0
+
+# ---------------------------------------------------------------------------
+# The speculator's suffix.  It follows the draft inside the final user message:
+#
+#     [<workspace_context> block]  draft text  \n\n  SEPARATOR  \n  INSTRUCTION
+#     \n\n  workspace summary  \n\n  recently mentioned files
+#
+# Everything up to the end of the draft is exactly what the ahead read put in
+# the slot, so the speculator request reads only this suffix.  The summary
+# comes after the instruction so the main conversation's prefix is untouched.
+# ---------------------------------------------------------------------------
+SPECULATOR_SEPARATOR = "-------- END OF DRAFT. SPECULATOR REQUEST BELOW, NOT WRITTEN BY THE USER --------"
+
+SPECULATOR_INSTRUCTION = (
+    "Everything above this line in this message is an unfinished draft the user is still typing "
+    "(files in a <workspace_context> block are only context). Do not answer it, do not act on it, "
+    "and do not call tools. Reply with one JSON object only, in this shape:\n"
+    '{"likely_request": "the full request you expect the user to send", '
+    '"intent": "a few words: question, edit, write, review, ...", "complete": 0.0, '
+    '"files": [{"path": "relative/path", "confidence": 0.0}], '
+    '"greps": [{"pattern": "a regular expression", "glob": "a file glob or empty", "confidence": 0.0}], '
+    '"searches": [{"query": "a web search query", "confidence": 0.0}]}\n'
+    "Every confidence is your probability (0 to 1) that the assistant will need that item for the finished "
+    "request; \"complete\" is your probability that the draft already says everything. List at most 6 files, "
+    "only paths from the workspace summary below, most likely first; at most 3 greps (an empty glob searches "
+    "every file); web searches only for facts from outside the workspace, else an empty list. When the draft "
+    "is too short to tell, give low confidences and short lists.")
+
+# Kinds of work the worker can be doing at any instant (Speculation._step), for the Enter record.
+STEP_AHEAD = "ahead"
+STEP_SPECULATOR = "speculator"
+STEP_WARM = "warm"
 
 # Kinds of ahead read, as recorded in each ahead call's "kind": a draft's read, and the two idle-time reads.
 AHEAD_DRAFT = "draft"
@@ -231,11 +298,13 @@ class SpecConfig:
     request_params: dict = field(default_factory=dict)   # used only when the agent has no request_params()
 
     # -- S2 speculator --------------------------------------------------------
+    # The speculator sends the agent's own request parameters (sampling, seed, thinking switch) so its
+    # prompt renders exactly like the ahead read's; only max_tokens and response_format differ.
     min_chars: int = 12                 # no speculator run for a shorter draft
-    speculator_max_tokens: int = 384
-    speculator_params: dict = field(default_factory=lambda: {
-        "temperature": 0.0, "seed": 1234, "chat_template_kwargs": {"enable_thinking": False}})
-    summary_max_files: int = 300        # file-tree lines in the workspace summary
+    spec_min_new_chars: int = 24        # and none until the draft changed this much since the last run
+    speculator_max_tokens: int = 256    # the JSON reply's cap: decode time is the run's main cost
+    summary_max_files: int = 120        # file-tree lines in the workspace summary
+    summary_max_chars: int = 3000       # cap on the whole summary: it is re-read on every run
     recent_files: int = 10              # recently mentioned files listed per turn
 
     # -- S3 read-only tool cache ----------------------------------------------
@@ -250,8 +319,8 @@ class SpecConfig:
     warm_min_confidence: float = 0.15   # low-confidence band: [warm_min_confidence, cache_threshold)
     warm_max_tokens: int = 32
     warm_text_chars: int = 8000         # cap per text (one diff, one file)
-    warm_request_chars: int = 24000     # texts are packed into requests of at most this size
-    warm_open_total_chars: int = 96000  # everything read at session open
+    warm_request_chars: int = 8000      # one warm read is at most this long, so each read is bounded
+    warm_open_total_chars: int = 48000  # everything read at session open (a few reads, inside the open wait)
     warm_sample_files: int = 8          # source files sampled at session open
     warm_sample_per_ext: int = 2
 
@@ -279,7 +348,8 @@ class SpecConfig:
             if not isinstance(getattr(self, name), bool):
                 out.append(f"{name} must be true or false")
         # -- positive integers -----------------------------------------------
-        for name in ("min_new_chars", "min_chars", "speculator_max_tokens", "summary_max_files", "recent_files",
+        for name in ("min_new_chars", "min_chars", "spec_min_new_chars", "speculator_max_tokens",
+                     "summary_max_files", "summary_max_chars", "recent_files",
                      "context_budget_tokens", "warm_max_tokens", "warm_text_chars", "warm_request_chars",
                      "warm_open_total_chars", "warm_sample_files", "warm_sample_per_ext", "file_cap_bytes",
                      "turn_cap_bytes", "web_max_per_turn"):
@@ -296,15 +366,16 @@ class SpecConfig:
             v = getattr(self, name)
             if isinstance(v, bool) or not isinstance(v, (int, float)) or not v > 0 or not math.isfinite(v):
                 out.append(f"{name} must be a positive number, not {v!r}")
+        # -- the speculator needs room for at least a minimal JSON object ----------
+        if isinstance(self.speculator_max_tokens, int) and not isinstance(self.speculator_max_tokens, bool) \
+                and 0 <= self.speculator_max_tokens < 16:
+            out.append(f"speculator_max_tokens must be at least 16, not {self.speculator_max_tokens}")
         # -- parameter dicts -------------------------------------------------------
-        for name in ("request_params", "speculator_params"):
-            v = getattr(self, name)
-            if not isinstance(v, dict):
-                out.append(f"{name} must be an object")
-            elif any(k in v for k in ("model", "messages", "stream", "stream_options", "tools", "prompt")):
-                out.append(f"{name} may not set model, messages, stream, stream_options, tools or prompt")
-        if isinstance(self.speculator_params, dict) and "response_format" in self.speculator_params:
-            out.append("speculator_params may not set response_format (the speculator's schema is fixed)")
+        v = self.request_params
+        if not isinstance(v, dict):
+            out.append("request_params must be an object")
+        elif any(k in v for k in ("model", "messages", "stream", "stream_options", "tools", "prompt")):
+            out.append("request_params may not set model, messages, stream, stream_options, tools or prompt")
         return out
 
     @classmethod
@@ -712,29 +783,55 @@ def recent_files(history, files: list, limit: int) -> list:
     return found
 
 
-def build_summary(files: list, commits: list, max_files: int) -> str:
+def build_summary(files: list, commits: list, max_files: int, max_chars: int | None = None) -> str:
     """The compact, session-stable workspace summary the speculator reads.
 
     File tree with sizes, the build and config file names, and the last three
     commit subjects with the paths they changed.  Byte-identical for the same
-    inputs, so the speculator's prompt prefix never changes within a session.
+    inputs, so the speculator's suffix is the same text on every run.
+
+    ``max_chars`` caps the whole text (the suffix is re-read on every
+    speculator run, so its size is paid each time).  The tail (build files and
+    commits) is cut to fit first only when it alone is too long; the file tree
+    then takes whatever room is left, in path order, and says how many files it
+    left out.
     """
-    lines = ["# Workspace", "", "File tree (path, size in bytes):"]
-    for rel, size in files[:max_files]:
-        lines.append(f"  {rel} {size}")
-    if len(files) > max_files:
-        lines.append(f"  (and {len(files) - max_files} more files)")
+    files = files if isinstance(files, list) else []
+    commits = commits if isinstance(commits, list) else []
+    max_files = max(0, int(max_files)) if isinstance(max_files, int) else 0
+    # -- the tail: build/config files and the last commits -------------------------
     builds = [rel for rel, _ in files if is_build_file(rel)]
-    lines.append("")
-    lines.append("Build and config files: " + (", ".join(builds) if builds else "none"))
-    lines.append("")
-    lines.append("Last commits, newest first:")
+    tail = ["", "Build and config files: " + (", ".join(builds) if builds else "none"), "",
+            "Last commits, newest first:"]
     if commits:
         for c in commits:
-            lines.append(f"  - {c['subject']}: " + (", ".join(c["paths"]) if c["paths"] else "(no files)"))
+            paths = c.get("paths") if isinstance(c, dict) else None
+            subject = c.get("subject", "") if isinstance(c, dict) else ""
+            tail.append(f"  - {subject}: " + (", ".join(paths) if paths else "(no files)"))
     else:
-        lines.append("  (no git history)")
-    return "\n".join(lines)
+        tail.append("  (no git history)")
+    head = ["# Workspace", "", "File tree (path, size in bytes):"]
+    tail_text = "\n".join(tail)
+    # -- no cap: the tree up to max_files, as before ---------------------------------
+    cap = max_chars if isinstance(max_chars, int) and not isinstance(max_chars, bool) and max_chars > 0 else None
+    if cap is not None and len("\n".join(head)) + len(tail_text) + 1 > cap // 2:
+        # The tail alone would crowd out the tree: keep at most half the cap for it.
+        tail_text = tail_text[:cap // 2].rstrip()
+    lines = list(head)
+    used = len("\n".join(head)) + 1 + len(tail_text)
+    shown = 0
+    for rel, size in files[:max_files]:
+        line = f"  {rel} {size}"
+        # Room for this line plus a possible "(and N more files)" note.
+        if cap is not None and used + len(line) + 1 + 32 > cap:
+            break
+        lines.append(line)
+        used += len(line) + 1
+        shown += 1
+    if len(files) > shown:
+        lines.append(f"  (and {len(files) - shown} more files)")
+    text = "\n".join(lines) + "\n" + tail_text
+    return text[:cap] if cap is not None else text
 
 
 # ===========================================================================
@@ -1025,7 +1122,8 @@ class SpecToolCache(ToolCache):
 # ===========================================================================
 
 def _sse_post(client: ChatClient, path: str, body: dict, session_id: str | None, cancel: threading.Event,
-              result: ChatResult, on_event: Callable[[dict, float], None]) -> None:
+              result: ChatResult, on_event: Callable[[dict, float], None],
+              abort: Callable[[], bool] | None = None) -> None:
     """POST ``body`` and feed each SSE JSON event to ``on_event``; stop at once when ``cancel`` is set.
 
     The same protocol as ChatClient._stream (HTTP/1.0, the stream ends when
@@ -1033,6 +1131,12 @@ def _sse_post(client: ChatClient, path: str, body: dict, session_id: str | None,
     the socket every CANCEL_POLL_S and, when ``cancel`` is set, shuts the connection
     down and closes it, which the server treats as the client leaving and
     stops the engine.  Never raises; failures land in ``result.error``.
+
+    ``abort``: asked at every poll while nothing has been decoded yet
+    (``result.t_first`` still None).  When it answers True the request is
+    dropped the same way, with SUPERSEDED_ERROR: work that is still reading
+    its prompt is given up for newer work, a request that already decodes is
+    left to finish.
     """
     data = json.dumps(body, ensure_ascii=False).encode("utf-8")
     head = (f"POST {path} HTTP/1.0\r\nHost: {client.host}:{client.port}\r\n"
@@ -1064,6 +1168,15 @@ def _sse_post(client: ChatClient, path: str, body: dict, session_id: str | None,
             if cancel is not None and cancel.is_set():
                 result.error = CANCELLED_ERROR
                 return
+            # -- still reading the prompt: newer work may take its place ---------------
+            if abort is not None and result.t_first is None:
+                try:
+                    stale = bool(abort())
+                except Exception:
+                    stale = False                          # a broken predicate never cuts a request
+                if stale:
+                    result.error = SUPERSEDED_ERROR
+                    return
             now = clock()
             if now - result.t_send > client.total_timeout:
                 result.error = f"request exceeded the total timeout of {client.total_timeout:.0f} s"
@@ -1171,19 +1284,27 @@ def _sse_post(client: ChatClient, path: str, body: dict, session_id: str | None,
                 pass
 
 
-def _spec_chat(client, messages: list, max_tokens: int, cancel: threading.Event, params: dict):
-    """One cancellable chat request; returns a ChatResult-like object (content, error)."""
+def _spec_chat(client, messages: list, tools, max_tokens: int, cancel: threading.Event, params: dict,
+               abort: Callable[[], bool] | None = None):
+    """One cancellable chat request; returns a ChatResult-like object (content, tool_calls, usage, error).
+
+    ``tools`` is the agent's tool list, sent so the prompt renders exactly as
+    the main conversation's (the tools sit in the rendered prefix).  ``abort``
+    is handed to _sse_post: a request still reading its prompt is dropped when
+    it answers True.  Reasoning text is ignored; a streamed tool call is kept
+    only as a marker (``tool_calls``), since the speculator must not call tools.
+    """
     if not isinstance(client, ChatClient):
-        return client.chat(messages, max_tokens=max_tokens, cancel=cancel, **params)
+        return client.chat(messages, tools=tools, max_tokens=max_tokens, cancel=cancel, abort=abort, **params)
     result = ChatResult(path=CHAT_PATH)
     try:
-        body = client.chat_body(messages, None, max_tokens, **params)
+        body = client.chat_body(messages, tools, max_tokens, **params)
     except ValueError as e:
         result.error = f"bad request arguments: {e}"
         return result
 
     def on_event(obj: dict, t: float) -> None:
-        # Only the visible answer and the end of the stream matter here.
+        # The visible answer, any tool call (a wrong turn), usage and the end of the stream matter here.
         if isinstance(obj.get("usage"), dict):
             result.usage = obj["usage"]
         choices = obj.get("choices")
@@ -1194,12 +1315,17 @@ def _spec_chat(client, messages: list, max_tokens: int, cancel: threading.Event,
             result.finish_reason = ch["finish_reason"]
         delta = ch.get("delta") if isinstance(ch.get("delta"), dict) else {}
         c = delta.get("content")
-        if isinstance(c, str) and c:
+        calls = delta.get("tool_calls")
+        # -- the first generated piece of any kind marks the start of decoding ------------
+        if (isinstance(c, str) and c) or calls:
             if result.t_first is None:
                 result.t_first = t
+        if isinstance(c, str) and c:
             result.content += c
+        if isinstance(calls, list) and calls and not result.tool_calls:
+            result.tool_calls = [{"streamed": True}]
 
-    _sse_post(client, CHAT_PATH, body, client.session_id, cancel, result, on_event)
+    _sse_post(client, CHAT_PATH, body, client.session_id, cancel, result, on_event, abort=abort)
     return result
 
 
@@ -1251,7 +1377,10 @@ class _Turn:
         self.jobs_cut = 0               # jobs that skipped GPU steps because a newer draft came
         # -- S2 ----------------------------------------------------------------
         self.updates: list = []         # parsed predictions, oldest first
-        self.spec_runs: list = []       # {"id", "chars", "ms", "status", "error"}
+        # {"id", "chars", "ms", "status", "error", "prompt_tokens", "reused_tokens", "read_tokens",
+        #  "completion_tokens", "ttft_ms", "ahead_left"}: ahead_left is what the ahead read before the
+        #  run left in the slot (its reused + read tokens), which reused_tokens should equal
+        self.spec_runs: list = []
         self.last_spec_draft: str | None = None
         # -- S1 ----------------------------------------------------------------
         self.ahead_calls: list = []     # {"draft", "block", "files", "status", "prompt_tokens", ...}
@@ -1279,11 +1408,13 @@ class _Turn:
         self.enter_wait_ms = 0.0
         self.enter_cancelled: str | None = None
         # -- the main conversation in the slot ---------------------------------------
-        # True from the moment a side request (speculator, warm-up read, search) goes out until an
+        # True from the moment a side request (warm-up read, search) goes out until an
         # ahead read of the main conversation is answered: with one slot the side conversation then
         # holds the slot, and the next ahead read must go out even for an unchanged draft.
         self.main_displaced = False
         self.enter_parked = False       # main_displaced frozen at Enter
+        # An ahead read was still running when Enter came: the real request had to wait for it to stop.
+        self.enter_ahead_in_flight = False
         self.score: dict | None = None  # set when the turn is finished and scored
         self.cache_hits = 0             # the cache's counters frozen at that point
         self.cache_misses = 0
@@ -1333,11 +1464,10 @@ class Speculation:
         self._toolbox = toolbox
         self._search_fn = search_fn
 
-        # -- session ids: the agent's own, plus the side conversations ---------
+        # -- session ids: the agent's own (ahead reads and the speculator), plus the warm-up reads' ----
         main = getattr(getattr(agent, "client", None), "session_id", None)
         self.main_session = main if isinstance(main, str) and main else None
         base = self.main_session or FALLBACK_SESSION
-        self.spec_session = base + SPEC_SUFFIX
         self.warm_session = base + WARM_SUFFIX
 
         # -- S3: one cache, shared with the agent -----------------------------------
@@ -1369,12 +1499,15 @@ class Speculation:
         self._open_pending = False           # the session-open job is queued
         self._open_queue: list = []          # session-open warm requests not yet sent
         self._idle_ahead = None              # (kind, history): the idle-time ahead read not yet taken
+        # (turn, pred, history, draft, paste): the low-confidence warm-up read a draft cycle left behind,
+        # taken only when the worker would otherwise go idle and no draft waits (lowest priority)
+        self._turn_warm = None
         self._drafts_seen = 0
         self._in_turn = False                # between on_enter and the next turn: issue nothing
+        self._step: str | None = None        # the request the worker is sending now (STEP_*), or None
 
         # -- session-level facts and counters ----------------------------------
         self._clients: dict = {}
-        self._prompt: str | None = None
         self._files: list | None = None
         self._summary: str | None = None
         self._tool_args: dict | None = None
@@ -1442,6 +1575,9 @@ class Speculation:
             # A queued idle-time ahead read is superseded: the draft's own ahead read carries the same
             # prefix.  One already running finishes (it is a prefix of this draft's prompt).
             self._idle_ahead = None
+            # A warm-up read waits for an idle worker with no draft pending: a new draft takes its place
+            # (the new cycle may leave its own behind).
+            self._turn_warm = None
             if self._pending is not None:
                 self._t.drafts_skipped += 1
             self._seq += 1
@@ -1471,11 +1607,14 @@ class Speculation:
             self._drop_open_queue_locked()
             self._open_pending = False
             self._idle_ahead = None
+            self._turn_warm = None
             self._in_turn = True
             # The session-open job only scans the workspace and runs git (no GPU request), and it
             # queues no warm read once _in_turn is set: Enter does not wait for it.
             open_job = self._busy and self._job_kind == "open"
             cancelled = self._job_kind if self._busy and not open_job else None
+            # An ahead read on the wire now has to be stopped before the real request can have the slot.
+            ahead_in_flight = self._busy and self._step == STEP_AHEAD
             if self._cancel is not None:
                 self._cancel.set()
             deadline = time.monotonic() + self.cfg.enter_wait_s
@@ -1496,6 +1635,7 @@ class Speculation:
             t.enter_cancelled = cancelled
             # The worker is idle (or gave up): whatever went out last decides what the slot holds now.
             t.enter_parked = t.main_displaced
+            t.enter_ahead_in_flight = bool(ahead_in_flight)
             if timed_out:
                 self._note("the worker did not go idle within enter_wait_s at enter")
             snapshot = self._stats_locked()
@@ -1567,6 +1707,7 @@ class Speculation:
             self._pending = None
             self._open_queue = []
             self._idle_ahead = None
+            self._turn_warm = None
             if self._cancel is not None:
                 self._cancel.set()
             self._cond.notify_all()
@@ -1595,11 +1736,12 @@ class Speculation:
         if self._closing or self._in_turn:
             return False
         return (self._pending is not None or self._open_pending or bool(self._open_queue)
-                or self._idle_ahead is not None)
+                or self._idle_ahead is not None or self._turn_warm is not None)
 
     def _take_job_locked(self):
         """The next job, in priority order: session-open facts, the newest draft, a session-open warm read,
-        then the idle-time ahead read (last, so with one slot it leaves the main conversation in the slot)."""
+        the idle-time ahead read (after the open warm reads, so with one slot it leaves the main conversation
+        in the slot), then the turn's low-confidence warm read (only reached when nothing else waits)."""
         if self._open_pending:
             self._open_pending = False
             return ("open", None)
@@ -1608,8 +1750,11 @@ class Speculation:
             return ("draft", job)
         if self._open_queue:
             return ("open_warm", self._open_queue.pop(0))
-        job, self._idle_ahead = self._idle_ahead, None
-        return ("idle_ahead", job)
+        if self._idle_ahead is not None:
+            job, self._idle_ahead = self._idle_ahead, None
+            return ("idle_ahead", job)
+        job, self._turn_warm = self._turn_warm, None
+        return ("turn_warm", job)
 
     def _worker(self) -> None:
         """The one worker thread: take a job, run it, mark idle, repeat until closed."""
@@ -1633,8 +1778,10 @@ class Speculation:
                     self._job_draft(payload, cancel, turn)
                 elif kind == "open_warm":
                     self._job_open_warm(payload, cancel, turn)
-                else:
+                elif kind == "idle_ahead":
                     self._job_idle_ahead(payload, cancel, turn)
+                else:
+                    self._job_turn_warm(payload, cancel, turn)
             except Exception as e:                             # a bug must not kill the worker
                 with self._cond:
                     self._note(f"{kind} job failed: {type(e).__name__}: {e}")
@@ -1643,7 +1790,13 @@ class Speculation:
                     self._busy = False
                     self._job_kind = None
                     self._cancel = None
+                    self._step = None
                     self._cond.notify_all()
+
+    def _set_step(self, step: str | None) -> None:
+        """Record which request the worker is sending (STEP_*), or None once it is answered."""
+        with self._cond:
+            self._step = step
 
     def _newer_draft(self) -> bool:
         """True when a newer draft is waiting (the running job's draft is stale)."""
@@ -1672,7 +1825,10 @@ class Speculation:
             return cancel.is_set() or self._in_turn or self._closing or t is not self._t or t.entered
 
     def _mark_side_request(self, t: _Turn) -> None:
-        """A side request (another session id, or a search) is going out: the main conversation leaves the slot."""
+        """A side request (a warm-up read under its own session id, or a search) is going out.
+
+        With one slot the main conversation leaves it; the speculator is not a
+        side request, since it rides the draft in the main session."""
         with self._cond:
             t.main_displaced = True
 
@@ -1696,7 +1852,7 @@ class Speculation:
         files = scan_workspace(self.root)
         commits = recent_commits(self.root, 3)
         self._files = files
-        self._summary = build_summary(files, commits, self.cfg.summary_max_files)
+        self._summary = build_summary(files, commits, self.cfg.summary_max_files, self.cfg.summary_max_chars)
 
     def _job_open(self) -> None:
         """Session-open job: workspace facts, then the warm-up texts packed into queued requests."""
@@ -1793,23 +1949,44 @@ class Speculation:
     # =======================================================================
 
     def _job_draft(self, job, cancel: threading.Event, t: _Turn) -> None:
-        """All speculative steps for one draft of turn ``t``; the ahead read always goes last.
+        """One draft cycle of turn ``t``: (a) ahead read, (b) speculator riding it, (c) cache and block,
+        (d) a second ahead read when the block grew; then, possibly, one queued warm-up read.
 
-        Every step that sends a request is preceded by _stop()/_cut(), so once
-        Enter has come (or a newer draft is waiting) nothing more goes out.
-        When a side request went out (in this job or an earlier one of the
-        turn), the closing ahead read goes out whatever its skip rules say: it
-        is what brings the main conversation back into the slot.
+        Every step that sends a request is preceded by _stop()/_cut() or
+        _entered(), so once Enter has come (or, for every step but the
+        speculator's decode, a newer draft is waiting) nothing more goes out.
+        When a side request went out earlier in the turn (a warm-up read or a
+        search), the ahead read goes out whatever its skip rules say: it is
+        what brings the main conversation back into the slot.
         """
         _seq, history, draft, paste = job
         cfg = self.cfg
-        pred = None
-        # -- S2: the speculator (GPU); never started once Enter has come ----------
-        if cfg.speculator and self._speculator_due(draft, t) and not self._entered(cancel, t):
-            pred = self._run_speculator(history, draft, cancel, t)
+        s1 = cfg.ahead and not self._ahead_unavailable
+        spec_due = cfg.speculator and self._speculator_due(draft, t)
+        block0 = self._current_block(t)[0] if cfg.context else ""
+        # The slot holds this draft (and block) up to its end: the condition for the speculator to ride it.
+        rideable = True
+        # -- (a) S1: the ahead read of the draft, always first -------------------------
+        if s1:
+            if self._cut(cancel, t):
+                return
+            with self._cond:
+                force = t.main_displaced
+            # The speculator must find the whole draft in the slot, so a small growth is read too.
+            status = self._ahead_step(history, draft, paste, cancel, t, force=force, read_small=spec_due)
             if cancel.is_set():
                 return
-        # -- S3 and S4 work on the result even when a newer draft is waiting --
+            rideable = status in _AHEAD_RESTORED or status == "current"
+        # -- (b) S2: the speculator riding the draft (GPU) --------------------------------
+        pred = None
+        if spec_due and rideable and not self._entered(cancel, t):
+            # A newer draft already waiting: its own cycle rides it instead, so this one stops here.
+            if self._cut(cancel, t):
+                return
+            pred = self._run_speculator(history, draft, block0, cancel, t)
+            if cancel.is_set():
+                return
+        # -- (c) S3 and S4 work on the result even when a newer draft is waiting (no GPU) --
         if pred is not None and cfg.tool_cache:
             self._prefetch_tools(pred, cancel, t)
             if cancel.is_set():
@@ -1819,19 +1996,25 @@ class Speculation:
         # -- GPU steps below are skipped for a stale draft, and after Enter ---
         if self._cut(cancel, t):
             return
-        if pred is not None and cfg.warmup:
-            self._warm_predicted(pred, cancel, t)
-            if self._cut(cancel, t):
-                return
         if pred is not None and cfg.web:
             self._web_step(cancel, t)
-        if self._cut(cancel, t):
-            return
-        # -- S1: the ahead read, last; forced after a side request ----------------
-        if cfg.ahead and not self._ahead_unavailable:
+            if self._cut(cancel, t):
+                return
+        # -- (d) S1: the block grew (or a search displaced the main conversation): read again ------
+        if s1:
+            block1 = self._current_block(t)[0] if cfg.context else ""
             with self._cond:
-                force = t.main_displaced
-            self._ahead_step(history, draft, paste, cancel, t, force=force)
+                displaced = t.main_displaced
+            if block1 != block0 or displaced:
+                self._ahead_step(history, draft, paste, cancel, t, force=True)
+                if cancel.is_set() or self._cut(cancel, t):
+                    return
+        # -- S5: at most one low-confidence warm-up read per cycle, left for an idle worker ------
+        if pred is not None and cfg.warmup:
+            with self._cond:
+                if self._pending is None and not self._in_turn and not self._closing and t is self._t \
+                        and not t.entered:
+                    self._turn_warm = (t, pred, list(history), draft, paste)
 
     # -- clients ---------------------------------------------------------------
 
@@ -1856,73 +2039,129 @@ class Speculation:
     # -- S2 ----------------------------------------------------------------------
 
     def _speculator_due(self, draft: str, t: _Turn) -> bool:
-        """Debounce: run only for a changed draft of at least ``min_chars`` characters."""
+        """Debounce: run only for a draft of at least ``min_chars`` characters that changed enough.
+
+        The turn's first run needs only the length.  Later runs need the draft
+        to differ from the last run's by ``spec_min_new_chars`` characters or
+        more, counted from where the two first differ (so an edit far back
+        counts in full and a few more letters at the end do not).
+        """
         if len(draft.strip()) < self.cfg.min_chars:
             return False
-        return draft != t.last_spec_draft
+        last = t.last_spec_draft
+        if last is None:
+            return True
+        if draft == last:
+            return False
+        changed = max(len(draft), len(last)) - common_prefix_len(draft, last)
+        return changed >= self.cfg.spec_min_new_chars
 
-    def _speculator_prompt(self) -> str:
-        """The speculator's system prompt text, read once."""
-        if self._prompt is None:
-            self._prompt = PROMPT_PATH.read_text(encoding="utf-8").strip()
-        return self._prompt
+    def speculator_suffix(self, history) -> str:
+        """The text the speculator request appends to the draft: separator, instruction, workspace facts.
 
-    def speculator_messages(self, history, draft: str) -> list:
-        """The speculator's messages: a session-stable system part, then this turn's hints, then the draft.
-
-        Everything before the draft is byte-identical across the drafts of a
-        turn (and the system message across the whole session), so the
-        speculator's own slot only reads the draft anew.
+        Starts with a blank line and the separator line, so the draft's own
+        text (all of which the ahead read put in the slot) is untouched.  The
+        workspace summary is session-stable and capped (summary_max_chars); the
+        recently mentioned files follow the conversation.
         """
         self._ensure_workspace()
-        system = self._speculator_prompt() + "\n\n" + self._summary
         recent = recent_files(history, self._files, self.cfg.recent_files)
-        lines = ["Recently mentioned files: " + (", ".join(recent) if recent else "none")]
-        prev = ""
-        for msg in reversed(history if isinstance(history, list) else []):
-            if isinstance(msg, dict) and msg.get("role") == "user":
-                # What the user typed, not the context block S4 put in front of it.
-                prev = " ".join(_own_text(msg).split())
-                break
-        if prev:
-            lines.append("Previous request: " + prev[:300])
-        lines.append("")
-        lines.append("The draft below is unfinished and still being typed. Do not answer it.")
-        user = "\n".join(lines) + "\n<draft>\n" + draft + "\n</draft>"
-        return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+        return ("\n\n" + SPECULATOR_SEPARATOR + "\n" + SPECULATOR_INSTRUCTION + "\n\n" + (self._summary or "")
+                + "\n\nRecently mentioned files: " + (", ".join(recent) if recent else "none"))
 
-    def _run_speculator(self, history, draft: str, cancel: threading.Event, t: _Turn) -> dict | None:
-        """Send one speculator request and parse its reply; records the run in turn ``t`` either way."""
-        client = self._client(self.spec_session)
+    def speculator_messages(self, history, draft: str, block: str = "") -> list:
+        """The speculator's messages: the main conversation's own, with the suffix after the draft.
+
+        ``agent.build_messages(history, draft + suffix, block)``: the system
+        prompt, the history, and the final user message holding the context
+        block (the one the ahead read sent) and the draft, then the suffix.
+        Up to the end of the draft this is exactly the ahead read's prompt.
+        """
+        return self.agent.build_messages(history, draft + self.speculator_suffix(history), block)
+
+    def _run_speculator(self, history, draft: str, block: str, cancel: threading.Event, t: _Turn) -> dict | None:
+        """Send one speculator request riding the draft and parse its reply; records the run in turn ``t``.
+
+        Sent in the main session with the agent's tools and request parameters
+        (only max_tokens and response_format differ, neither of which changes
+        the rendered prompt), so its prompt extends the ahead read's.  Not
+        started once Enter has come or while a newer draft waits; a newer draft
+        that arrives while it still reads the suffix drops it (status
+        "superseded"), one that arrives while it decodes lets it finish.
+        """
+        client = self._client(self.main_session)
         if client is None:
             return None
-        messages = self.speculator_messages(history, draft)
-        params = dict(self.cfg.speculator_params)
+        try:
+            messages = self.speculator_messages(history, draft, block)
+        except Exception as e:
+            with self._cond:
+                self._note(f"speculator messages failed: {type(e).__name__}: {e}")
+            return None
+        tools, params = self._ahead_body_parts()
+        params.pop("max_tokens", None)
         params["response_format"] = SPECULATOR_RESPONSE_FORMAT
-        # -- the last look before the request: Enter may have come while the prompt was built ----
-        if self._entered(cancel, t):
+        # -- what the ahead read before this run left in the slot: the prefix the run should reuse ----
+        with self._cond:
+            last = t.ahead_calls[-1] if t.ahead_calls else None
+            ahead_left = (last["reused_tokens"] + last["read_tokens"]
+                          if last and last["status"] == "done" and last.get("draft") == draft
+                          and last.get("block") == block else None)
+        # -- the last look before the request: Enter or a newer draft may have come meanwhile ----
+        if self._entered(cancel, t) or self._newer_draft():
             return None
         run_id = self._next_run_id()
-        self._mark_side_request(t)
+
+        def stale() -> bool:
+            # A newer draft (or the end of the turn) makes a run that has not started decoding worthless.
+            with self._cond:
+                return self._pending is not None or self._closing or t is not self._t
+
         t0 = time.perf_counter()
+        self._set_step(STEP_SPECULATOR)
         try:
-            res = _spec_chat(client, messages, self.cfg.speculator_max_tokens, cancel, params)
+            res = _spec_chat(client, messages, tools, self.cfg.speculator_max_tokens, cancel, params, abort=stale)
             err, content = getattr(res, "error", None), getattr(res, "content", "")
         except Exception as e:                                  # a client must not kill the worker
-            err, content = f"{type(e).__name__}: {e}", ""
+            res, err, content = None, f"{type(e).__name__}: {e}", ""
+        finally:
+            self._set_step(None)
         ms = round((time.perf_counter() - t0) * 1000.0, 3)
+        # -- the server's token counts: reused shows whether the run rode the draft -----------------
+        usage = getattr(res, "usage", None) if res is not None else None
+        usage = usage if isinstance(usage, dict) else {}
+        details = usage.get("prompt_tokens_details") if isinstance(usage.get("prompt_tokens_details"), dict) else {}
+
+        def count(v) -> int | None:
+            return v if isinstance(v, int) and not isinstance(v, bool) and v >= 0 else None
+
+        prompt_tokens, reused = count(usage.get("prompt_tokens")), count(details.get("cached_tokens"))
+        t_send, t_first = getattr(res, "t_send", None), getattr(res, "t_first", None)
+        ttft_ms = (round((t_first - t_send) * 1000.0, 3)
+                   if isinstance(t_send, (int, float)) and isinstance(t_first, (int, float)) else None)
         pred = None
         if cancel.is_set() or err == CANCELLED_ERROR:
             status = "cancelled"
+        elif err == SUPERSEDED_ERROR:
+            status = "superseded"
         elif err:
             status = "error"
+        elif getattr(res, "tool_calls", None):
+            status = "tool_call"                                # it called a tool instead: unusable
         else:
             pred = parse_prediction(content, self.root)
             status = "ok" if pred is not None else "malformed"
         with self._cond:
-            t.spec_runs.append({"id": run_id, "chars": len(draft), "ms": ms, "status": status,
-                                "error": err if status == "error" else None, "used": False})
-            if status != "cancelled":
+            t.spec_runs.append({
+                "id": run_id, "chars": len(draft), "ms": ms, "status": status,
+                "error": err if status == "error" else None, "used": False,
+                "prompt_tokens": prompt_tokens, "reused_tokens": reused,
+                "read_tokens": (prompt_tokens - reused) if prompt_tokens is not None and reused is not None
+                else None,
+                "completion_tokens": count(usage.get("completion_tokens")), "ttft_ms": ttft_ms,
+                "ahead_left": ahead_left})
+            # A run that never finished leaves the draft due again; any answered one counts as the last run.
+            if status not in ("cancelled", "superseded"):
                 t.last_spec_draft = draft
             if pred is not None:
                 pred["run"] = run_id
@@ -2225,16 +2464,45 @@ class Speculation:
             return
         self._mark_side_request(t)
         t0 = time.perf_counter()
+        self._set_step(STEP_WARM)
         try:
             res = _warm_raw(client, prompt, self.cfg.warm_max_tokens, cancel)
             err = getattr(res, "error", None)
         except Exception as e:
             err = f"{type(e).__name__}: {e}"
+        finally:
+            self._set_step(None)
         ms = round((time.perf_counter() - t0) * 1000.0, 3)
         status = "cancelled" if (cancel.is_set() or err == CANCELLED_ERROR) else ("error" if err else "ok")
         with self._cond:
             t.warm.append({"kind": kind, "labels": list(labels), "chars": len(prompt), "ms": ms,
                            "status": status, "error": err if status == "error" else None})
+
+    def _job_turn_warm(self, job, cancel: threading.Event, t: _Turn) -> None:
+        """The turn's low-confidence warm-up read, then the ahead read that brings the main conversation back.
+
+        Queued by a draft cycle and taken only when nothing else waits.  It
+        goes out only while its turn is current, Enter has not come and no
+        newer draft waits.  After it, with S1 on, the cycle's draft is read
+        again (forced: the warm read took the slot), unless a newer draft is
+        waiting, whose own ahead read is then forced instead.
+        """
+        if not (isinstance(job, tuple) and len(job) == 5):
+            with self._cond:
+                self._note(f"warm job malformed: {job!r}"[:200])
+            return
+        turn, pred, history, draft, paste = job
+        if turn is not t or self._stop(cancel, t):
+            return
+        before = len(t.warm)
+        self._warm_predicted(pred, cancel, t)
+        with self._cond:
+            sent = len(t.warm) > before
+        if not sent or cancel.is_set():
+            return
+        # -- the warm read used its own session: the main conversation goes back into the slot ----
+        if self.cfg.ahead and not self._ahead_unavailable and not self._stop(cancel, t):
+            self._ahead_step(history, draft, paste, cancel, t, force=True)
 
     def _warm_predicted(self, pred: dict, cancel: threading.Event, t: _Turn) -> None:
         """Read the low-confidence predicted files in one throwaway request (each file once per turn)."""
@@ -2314,42 +2582,55 @@ class Speculation:
         return tools, dict(params)
 
     def _ahead_step(self, history, draft: str, paste: bool, cancel: threading.Event, t: _Turn,
-                    force: bool = False) -> None:
+                    force: bool = False, read_small: bool = False) -> str | None:
         """Read the draft (and turn ``t``'s block) into the main slot, unless it barely changed.
 
-        ``force``: a side request went out since the last ahead read, so the
-        read goes out even for an identical draft.  The server then has little
-        or nothing new to read; the call exists to bring the main conversation
-        back into the slot (it answers "skipped" when nothing is readable).
+        ``force``: a side request went out since the last ahead read (or the
+        block changed), so the read goes out even for an identical draft.  The
+        server then has little or nothing new to read; the call exists to bring
+        the main conversation back into the slot (it answers "skipped" when
+        nothing is readable).  ``read_small``: the speculator is about to ride
+        this draft, so a growth under ``min_new_chars`` is read as well.
+
+        Returns the reply's status ("done", "skipped", "cancelled", "error"),
+        "current" when the slot already holds exactly this draft and block,
+        "small" when the growth was too small to read, or None when nothing
+        went out for another reason (Enter, a newer draft, no client).
         """
         block, files = self._current_block(t) if self.cfg.context else ("", [])
         # -- skip rules: identical, or too little new text (pastes excepted) --------
         if not force and t.last_ahead_draft is not None and block == t.last_ahead_block:
             new_chars = len(draft) - common_prefix_len(draft, t.last_ahead_draft)
-            if draft == t.last_ahead_draft or (not paste and new_chars < self.cfg.min_new_chars):
+            if draft == t.last_ahead_draft:
                 with self._cond:
                     t.ahead_skipped += 1
-                return
+                # Only "current" when the last read of it was answered: a cancelled one left less behind.
+                last = t.ahead_calls[-1]["status"] if t.ahead_calls else None
+                return "current" if last in _AHEAD_RESTORED else "small"
+            if not paste and not read_small and new_chars < self.cfg.min_new_chars:
+                with self._cond:
+                    t.ahead_skipped += 1
+                return "small"
         client = self._client(self.main_session)
         if client is None:
-            return
+            return None
         try:
             messages = self.agent.build_messages(history, draft, block)
         except Exception as e:
             with self._cond:
                 self._note(f"agent.build_messages failed: {type(e).__name__}: {e}")
-            return
+            return None
         tools, params = self._ahead_body_parts()
         # -- Enter may have come while the messages were built: then nothing goes out ----
         if self._stop(cancel, t):
-            return
+            return None
         # -- this is now the block last sent -------------------------------------------
         with self._cond:
             t.last_ahead_draft = draft
             t.last_ahead_block = block
             t.last_ahead_files = files
-        self._send_ahead(client, messages, tools, params, cancel, t, kind=AHEAD_DRAFT, draft=draft, block=block,
-                         paste=paste, forced=force)
+        return self._send_ahead(client, messages, tools, params, cancel, t, kind=AHEAD_DRAFT, draft=draft,
+                                block=block, paste=paste, forced=force)
 
     def _job_idle_ahead(self, job, cancel: threading.Event, t: _Turn) -> None:
         """An idle-time ahead read (session open or turn end) of ``agent.build_messages(history, "")``.
@@ -2385,13 +2666,20 @@ class Speculation:
                          forced=False)
 
     def _send_ahead(self, client, messages: list, tools, params: dict, cancel: threading.Event, t: _Turn, *,
-                    kind: str, draft: str, block: str, paste: bool, forced: bool) -> None:
-        """Send one ahead read and record it in turn ``t`` (the one place an ahead request goes out)."""
+                    kind: str, draft: str, block: str, paste: bool, forced: bool) -> str | None:
+        """Send one ahead read and record it in turn ``t`` (the one place an ahead request goes out).
+
+        Returns the reply's status ("done", "skipped", "cancelled", "error"),
+        or None when the server has no ahead endpoint.
+        """
         t0 = time.perf_counter()
+        self._set_step(STEP_AHEAD)
         try:
             reply = client.ahead_prefill(messages, tools, cancel=cancel, **params)
         except Exception as e:
             reply = {"status": "error", "error": f"{type(e).__name__}: {e}"}
+        finally:
+            self._set_step(None)
         ms = round((time.perf_counter() - t0) * 1000.0, 3)
         if not isinstance(reply, dict):
             reply = {"status": "error", "error": f"unexpected reply {reply!r}"[:300]}
@@ -2403,7 +2691,7 @@ class Speculation:
                 t.last_ahead_draft = t.last_ahead_block = None
                 t.last_ahead_files = []
                 self._note("ahead prefill unavailable on this server (404): S1 is off")
-                return
+                return None
 
             def as_int(v) -> int:
                 return v if isinstance(v, int) and not isinstance(v, bool) and v >= 0 else 0
@@ -2423,6 +2711,7 @@ class Speculation:
             # hold the side conversation, and the record says so at Enter.
             if status in _AHEAD_RESTORED:
                 t.main_displaced = False
+            return t.ahead_calls[-1]["status"]
 
     # =======================================================================
     # Accounting
@@ -2501,6 +2790,9 @@ class Speculation:
             "context_pointer_hits": int(t.context_pointer_hits),
             # Frozen at Enter; before Enter it is what the slot would hold if Enter came now.
             "main_parked_at_enter": bool(t.enter_parked if t.entered else t.main_displaced),
+            # Frozen at Enter; before Enter it is whether an ahead read is on the wire right now.
+            "ahead_in_flight_at_enter": bool(t.enter_ahead_in_flight if t.entered
+                                             else (self._busy and self._step == STEP_AHEAD)),
         }
 
     def _stats_locked(self) -> dict:

@@ -44,7 +44,7 @@ every request gets it, so the speculator parses, the tool cache prefetches, the 
 warm-up reads the low-confidence file, and the agent calls `grep` until the round-trip limit, taking its
 results from the tool cache in S23, S123 and FULL. Its checks fail by design (the answer is the prediction
 text). Each request counts the reply against `max_tokens` in bytes, so a script must stay under the
-smallest cap it meets (the speculator's 384).
+smallest cap it meets (the speculator's 256).
 
 ## Modules
 
@@ -153,11 +153,57 @@ success. Both run on the same single worker, count in `ahead_calls` and `ahead_m
 precede, are dropped by a draft that arrives while they are queued (one already running finishes, since its
 prompt is a prefix of the draft's), and are cancelled by Enter.
 
-The server has one slot. A speculator request, a warm-up read or a search pushes the main conversation out
-of it. With S1 on, every such side request of a draft is followed by an ahead read of the main conversation
-before the worker goes idle, forced past the skip rules when the draft did not change, and no speculator or
-warm-up request starts once Enter has come. With S1 off nothing brings the main conversation back, and the
-turn records `main_parked_at_enter: true` (the report's Parked column).
+Session open precedes typing: abbench and microbench call `on_session_open()` and then wait until the worker
+is idle, at most `speculate.SESSION_OPEN_WAIT_S` (8 s), before turn 0's first keystroke, in every config (it
+returns at once when nothing is queued). The wait goes into turn 0's detail as `session_open_wait`
+(`{"ms", "idle", "limit_s"}`). Session-open warm-up reads still queued when the first draft arrives are
+dropped, and a running one is cancelled.
+
+### One draft cycle, and the speculator riding the draft
+
+Each draft is one cycle on the single worker, in this order:
+
+1. (S1) the ahead read of the draft with the current context block, always first. When the speculator is due
+   it goes out even for a growth under `min_new_chars`, so the speculator finds the whole draft in the slot.
+2. (S2) the speculator, when the draft has at least `min_chars` characters and changed by
+   `spec_min_new_chars` (24) since the turn's last run. It is never started once Enter has come or while a
+   newer draft waits; a newer draft that arrives while it still reads its suffix drops it (`superseded`), one
+   that arrives while it decodes lets it finish.
+3. (S3, S4) tool-cache fills for confident predictions and the context block update. No GPU.
+4. (S1) when step 3 grew the block, one more ahead read (forced), so the block and the draft are in the slot in
+   their final order. The block precedes the draft in the user message, so this re-reads the draft after the
+   block: the price of an accepted file, paid in idle time.
+
+The speculator is an ordinary chat request in the main session: `agent.build_messages(history, draft +
+suffix, block)` with the agent's tools and request parameters, `max_tokens` 256 and the strict JSON schema
+as `response_format`. The suffix (`Speculation.speculator_suffix`) is a blank line, a separator line, the
+instruction (the text above is an unfinished draft; do not answer it, act on it or call tools; one JSON
+object only, in the schema), the workspace summary capped at `summary_max_chars` (3000) and the recently
+mentioned files. Up to the end of the draft the prompt is the ahead read's, so the run reads only the
+suffix; each run records the server's `prompt_tokens`, `reused_tokens` and `read_tokens` and `ahead_left`,
+the reused + read tokens of the ahead read before it, which `reused_tokens` should equal (in
+`speculation.jsonl`, `speculation.speculator.runs`). Nothing must follow a run: a finished draft read leaves
+a checkpoint at the draft's end, and the next ahead read or the real request resumes there.
+
+`tool_choice` is not sent: the server's `"none"` offers no tools (`serve/frontend.py forced_call`), so the
+prompt would render without them and the prefix would change. With tools offered, the strict schema lets the
+grammar take either the JSON value or a tool call (`serve/api/grammar.py`); a run that calls a tool is
+recorded with status `tool_call` and its call is never run.
+
+### Warm-up reads and the slot
+
+Warm-up reads (S5) are the lowest priority. At session open they run only until the first draft of the first
+turn arrives. During a turn, a draft cycle with a prediction leaves at most one read of its low-confidence
+files behind; it is started only when the worker would otherwise go idle and no draft waits, and a new draft
+or Enter drops it. Each read is at most `warm_request_chars` (8000) characters.
+
+The server has one slot. A warm-up read (its own session id) or a search pushes the main conversation out of
+it. With S1 on, each is followed by an ahead read of the main conversation before the worker goes idle,
+forced past the skip rules when the draft did not change, and no speculator or warm-up request starts once
+Enter has come. With S1 off nothing brings the main conversation back, and the turn records
+`main_parked_at_enter: true` (the report's Parked column). The speculator rides the main session and never
+parks it. `ahead_in_flight_at_enter` records an ahead read still on the wire at Enter, which Enter has to
+stop before the real request goes out.
 
 ### Files already in the context block
 
@@ -248,15 +294,16 @@ every flag in them.
 
 ### Server profiles
 
-Each feature config runs on a server profile (`results.CONFIG_SERVER_PROFILE`). `B0` and `S1` run on
-`base`, the hardware profile unchanged. `B0C`, `S23`, `S5`, `S123` and `FULL` run on `cache`, which adds
-`"conversation-cache-mib": 8192` to the `engine` section, so a main conversation pushed out of the one slot
-by a side session is parked in RAM rather than wiped. `B0C` is the no-feature baseline on that server. When
+Each feature config runs on a server profile (`results.CONFIG_SERVER_PROFILE`). `B0`, `S1`, `S23` and `S123`
+run on `base`, the hardware profile unchanged: the speculator rides the main session and sends nothing under
+a second session id. `B0C`, `S5` and `FULL` run on `cache`, which adds `"conversation-cache-mib": 8192` to the
+`engine` section, so a main conversation pushed out of the one slot by a warm-up read is parked in RAM rather
+than wiped. `B0C` is the no-feature baseline on that server. When
 a run starts, abbench writes the `cache` copy once per hardware profile to
 `<run>/server-configs/<hw>-cache.json` (never into `configs/`), and every cell's server starts from its
 config's file. The manifest's `server_profiles` records the profile, the overlay, the file and the full
 effective config per (hardware profile, config), each `executed_order` entry names its cell's profile, and
-the report labels every config with it, e.g. `S23 (cache)`.
+the report labels every config with it, e.g. `S5 (cache)`.
 
 A copy must mean what the hardware profile means, so abbench refuses one when:
 
@@ -272,10 +319,10 @@ bytes is refused with its path, so a changed `configs/hw/<hw>.json` or `results.
 the remaining cells onto another server. A run with cells behind it but no recorded `server_profiles` (one
 started before profiles existed) is refused too: report it as it is and start a new run with `--new`.
 
-The report keeps each kill criterion on one server profile: S1 against B0 (both base), S5 against B0C and
-FULL against S123 (all cache), and the S2+S3 wall-time criterion as the per-turn difference in differences
-`(S123 - B0C) - (S1 - B0)`, so the cache's own effect is not credited to a feature. When B0C (or B0) did not
-run, the part falls back to the plain comparison and its value says `cross-profile`.
+The report keeps each kill criterion on one server profile where it can: S1 against B0 and the S2+S3
+wall-time criterion as S123 against S1 (all base), and S5 against B0C (both cache), so the cache's own effect
+is not credited to a feature. FULL (cache) against S123 (base) cannot stay on one profile and its wall part
+says `cross-profile`; so does S5 against B0 when B0C did not run.
 
 ## Energy per turn
 
@@ -289,6 +336,6 @@ figure as `energy_enter_j`.
 ## Older result files
 
 `results.load_turns` (and with it `load_run`, the report and a resumed run's writer) reads a record written
-before `context_pointer_hits` and `main_parked_at_enter` existed with `0` and `false` for them
-(`results.upgrade_turn`), so the committed `results/20261201T142219Z-b0-core` run still loads. New records are
-always written with both keys.
+before `context_pointer_hits`, `main_parked_at_enter` and `ahead_in_flight_at_enter` existed with `0`,
+`false` and `false` for them (`results.upgrade_turn`), so the committed `results/20261201T142219Z-b0-core` run
+still loads. New records are always written with all three keys.

@@ -1600,6 +1600,7 @@ class Bench:
         spec = None
         agent = None
         alive = True
+        open_wait = None                                  # the session-open wait, for turn 0's detail
         # Where the next turn's energy window opens: just before the session-open speculation for turn 0,
         # then the end of the previous turn's last request.  None (setup failed) opens it at the turn start.
         t_window = None
@@ -1618,6 +1619,13 @@ class Bench:
             # turn its counters are recorded in; configs without it open the same window and spend nothing.
             t_window = time.perf_counter()
             spec.on_session_open()
+            # A session is opened up to SESSION_OPEN_WAIT_S before the first keystroke: the session-open
+            # work (scan, warm-up reads, the open ahead read) gets that idle time, the same in every config
+            # (a config with nothing queued returns at once).  The wait is recorded in turn 0's detail.
+            t_open = time.perf_counter()
+            idle = spec.wait_idle(mods["speculate"].SESSION_OPEN_WAIT_S)
+            open_wait = {"ms": round((time.perf_counter() - t_open) * 1000.0, 3), "idle": bool(idle),
+                         "limit_s": mods["speculate"].SESSION_OPEN_WAIT_S}
         except Exception as e:                            # a module bug: every turn of the session fails
             self._event("session_setup_failed", cell=cell_name(cell), session=ref["session"],
                         error=f"{type(e).__name__}: {e}")
@@ -1630,7 +1638,8 @@ class Bench:
         try:
             for ti in range(len(session["turns"])):
                 rec, detail, history, ok, t_window = self._run_turn(cell, ref, ws, session, ti, agent, live_spec,
-                                                                    client, history, box, info, t_window=t_window)
+                                                                    client, history, box, info, t_window=t_window,
+                                                                    open_wait=open_wait if ti == 0 else None)
                 results.validate_turn(rec)
                 # The partial line carries the speculation detail too, so a crash after the cell's
                 # turns reached turns.jsonl can still restore every line of both files.
@@ -1688,8 +1697,8 @@ class Bench:
     # =======================================================================
 
     def _run_turn(self, cell: dict, ref: dict, ws, session: dict, ti: int, agent, spec, client: ChatClient,
-                  history: list, box: Path, info: dict,
-                  t_window: float | None = None) -> tuple[dict, dict, list, bool, float]:
+                  history: list, box: Path, info: dict, t_window: float | None = None,
+                  open_wait: dict | None = None) -> tuple[dict, dict, list, bool, float]:
         """Replay one turn's typing, run it, evaluate it; returns (record, detail, new history, ok, t_end).
 
         ``detail`` is the speculation layer's full per-turn statistics (file
@@ -1710,6 +1719,9 @@ class Bench:
         and turn-end ahead reads) is paid for in the turn whose ahead_calls and
         ahead_ms count it, the same window for every config.  ``t_end`` is
         returned so the session can open the next turn's window there.
+
+        ``open_wait`` (turn 0 only): how long the session-open wait before the
+        first keystroke took, {"ms", "idle", "limit_s"}; it goes into the detail.
         """
         hw, cfg_name, rep = cell_key(cell)
         turn = session["turns"][ti]
@@ -1862,6 +1874,7 @@ class Bench:
                 "cancelled": getattr(enter_state, "cancelled", None),
                 "wait_timed_out": getattr(enter_state, "wait_timed_out", None),
                 "context_files": getattr(enter_state, "context_files", None)},
+            "session_open_wait": open_wait,
             "speculation": stats, "tool_calls": getattr(tr, "tool_calls", None),
             "untimed_tokens": [c.untimed_tokens for c in chats],
             "energy_enter_j": energy_enter if ok else None, "context_tokens": context_tokens})

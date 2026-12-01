@@ -1,7 +1,7 @@
 {
   "hw": ["H1"],
-  "configs": ["FULL"],
+  "configs": ["S1", "FULL"],
   "reps": 1,
-  "sessions": "core",
+  "sessions": ["cpp-qa-1", "book-qa-1"],
   "budget_hours": 0.5
 }

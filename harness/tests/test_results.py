@@ -122,8 +122,13 @@ class SpeculationKeyTests(unittest.TestCase):
         t["speculation"]["context_pointer_hits"] = 2
         t["speculation"]["main_parked_at_enter"] = True
         results.validate_turn(t)
+        self.assertFalse(blank["ahead_in_flight_at_enter"])
+        t = good_turn()
+        t["speculation"]["ahead_in_flight_at_enter"] = True
+        results.validate_turn(t)
         for key, bad in (("context_pointer_hits", -1), ("context_pointer_hits", True),
-                         ("main_parked_at_enter", 1), ("main_parked_at_enter", None)):
+                         ("main_parked_at_enter", 1), ("main_parked_at_enter", None),
+                         ("ahead_in_flight_at_enter", 0), ("ahead_in_flight_at_enter", "no")):
             t = good_turn()
             t["speculation"][key] = bad
             with self.assertRaises(results.ResultsError, msg=f"{key}={bad!r}"):
@@ -187,7 +192,8 @@ class WriterTests(TempDirCase):
         (d / "turns.jsonl").write_text(json.dumps(old) + "\n", encoding="utf-8")
         loaded = results.load_turns(d / "turns.jsonl")[0]
         self.assertEqual((loaded["speculation"]["context_pointer_hits"],
-                          loaded["speculation"]["main_parked_at_enter"]), (0, False))
+                          loaded["speculation"]["main_parked_at_enter"],
+                          loaded["speculation"]["ahead_in_flight_at_enter"]), (0, False, False))
         self.assertEqual(loaded["speculation"], results.blank_speculation())
         # A resumed run seeds its writer from that file and appends current records after it.
         w = results.TurnsWriter(d, run_id)
@@ -228,8 +234,8 @@ class ServerProfileTests(unittest.TestCase):
     def test_profiles_of_the_named_configs(self):
         self.assertEqual(results.FEATURE_CONFIGS, ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL"))
         self.assertEqual({c: results.server_profile(c) for c in results.FEATURE_CONFIGS},
-                         {"B0": "base", "B0C": "cache", "S1": "base", "S23": "cache", "S5": "cache",
-                          "S123": "cache", "FULL": "cache"})
+                         {"B0": "base", "B0C": "cache", "S1": "base", "S23": "base", "S5": "cache",
+                          "S123": "base", "FULL": "cache"})
         self.assertEqual(results.SERVER_PROFILES, {"base": {}, "cache": {"conversation-cache-mib": 8192}})
         with self.assertRaises(results.ResultsError):
             results.server_profile("S9")
@@ -242,7 +248,7 @@ class ServerProfileTests(unittest.TestCase):
         self.assertEqual(eff["models"], base["models"])
         self.assertIsNot(eff["models"], base["models"])
         self.assertEqual(results.effective_server_config(base, "B0"), base)
-        self.assertEqual(results.effective_server_config({"version": 2}, "S23")["engine"],
+        self.assertEqual(results.effective_server_config({"version": 2}, "S5")["engine"],
                          {"conversation-cache-mib": 8192})
         for bad in (None, [], {"engine": 5}, {"x": float("nan")}):
             with self.assertRaises(results.ResultsError):

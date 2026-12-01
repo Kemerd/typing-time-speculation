@@ -297,7 +297,7 @@ class ServerProfileTests(unittest.TestCase):
         workloads.remove_tree(self.tmp)
 
     def test_base_configs_start_from_the_hardware_file_itself(self):
-        for cfg in ("B0", "S1"):
+        for cfg in ("B0", "S1", "S23", "S123"):
             path, eff, profile = abbench.write_profile_config("H1", cfg, self.base_path, self.base, self.tmp / "out")
             self.assertEqual((path, eff, profile), (self.base_path, self.base, "base"))
         self.assertFalse((self.tmp / "out").exists())
@@ -305,7 +305,7 @@ class ServerProfileTests(unittest.TestCase):
     def test_cache_configs_share_one_written_copy(self):
         out = self.tmp / "out"
         paths = set()
-        for cfg in ("B0C", "S23", "S5", "S123", "FULL"):
+        for cfg in ("B0C", "S5", "FULL"):
             path, eff, profile = abbench.write_profile_config("H1", cfg, self.base_path, self.base, out)
             paths.add(path)
             self.assertEqual(profile, "cache")
@@ -365,7 +365,7 @@ class ServerProfileTests(unittest.TestCase):
         for key in ("conversation-cache-mib", "conversation_cache_mib"):
             cfg = dict(self.base, models=[{"model": model, key: 0}])
             with self.assertRaises(BenchError) as cm:
-                abbench.write_profile_config("H1", "S23", self.base_path, cfg, self.tmp / "out")
+                abbench.write_profile_config("H1", "S5", self.base_path, cfg, self.tmp / "out")
             self.assertIn("override", str(cm.exception))
         # On the base profile there is no overlay to override.
         abbench.write_profile_config("H1", "B0", self.base_path, cfg, self.tmp / "out")
@@ -391,10 +391,10 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(len(smoke["sessions"]), 1)
         h1 = abbench.load_matrix(MATRIX_DIR / "night-h1.json")
         self.assertEqual((h1["hw"], h1["configs"], h1["reps"], h1["sessions"], h1["budget_hours"]),
-                         (["H1"], ["B0", "B0C", "S1", "S23", "S5", "S123", "FULL"], 3, "core", 3.5))
+                         (["H1"], ["B0", "B0C", "S1", "S5", "S123", "FULL"], 2, "core", 3.7))
         h2 = abbench.load_matrix(MATRIX_DIR / "night-h2.json")
         self.assertEqual((h2["hw"], h2["configs"], h2["reps"], h2["sessions"], h2["budget_hours"]),
-                         (["H2"], ["B0", "FULL"], 3, "core", 1.0))
+                         (["H2"], ["B0", "FULL"], 2, "core", 1.2))
         ws = load_all()
         self.assertEqual(len(select_sessions(smoke["sessions"], ws)), 1)
         self.assertEqual(len(select_sessions("core", ws)), 14)
@@ -431,7 +431,7 @@ class MatrixTests(unittest.TestCase):
         texts = abbench.read_mock_scripts([str(script)])
         self.assertEqual(len(texts), 1)
         self.assertIn("<tool_call>", texts[0])
-        self.assertLess(len(texts[0].encode("utf-8")), 384)     # under the speculator's cap in mock tokens
+        self.assertLess(len(texts[0].encode("utf-8")), 256)     # under the speculator's cap in mock tokens
         with self.assertRaises(BenchError):
             abbench.read_mock_scripts([str(REPO_ROOT / "configs" / "mock" / "no-such-script.txt")])
 
@@ -901,6 +901,19 @@ class MockRunTests(unittest.TestCase):
         # Side files: per-turn speculation detail, the ledger, no leftovers.
         with open(runs[0] / "speculation.jsonl", "r", encoding="utf-8") as f:
             self.assertEqual(len([line for line in f if line.strip()]), 4)
+        # Turn 0 of every config records the session-open wait before its first keystroke (bounded,
+        # at once when nothing was queued); later turns record none.
+        details = {(d["config"], d["turn"]): d for d in abbench.read_jsonl(runs[0] / "speculation.jsonl")}
+        for cfg in ("B0", "FULL"):
+            wait = details[(cfg, 0)]["session_open_wait"]
+            self.assertEqual(wait["limit_s"], 8.0)
+            self.assertLessEqual(wait["ms"], 8000.0 + 500.0)
+            self.assertIsNone(details[(cfg, 1)]["session_open_wait"])
+        self.assertTrue(details[("B0", 0)]["session_open_wait"]["idle"])
+        self.assertLess(details[("B0", 0)]["session_open_wait"]["ms"], 100.0)
+        # Every record says whether an ahead read was still on the wire at Enter.
+        for t in turns:
+            self.assertIn("ahead_in_flight_at_enter", t["speculation"])
         ledger = abbench.read_jsonl(runs[0] / "state.jsonl")
         self.assertEqual([e["event"] for e in ledger if e["event"] in ("cell_done", "run_done")],
                          ["cell_done", "cell_done", "run_done"])

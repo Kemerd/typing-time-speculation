@@ -1,0 +1,7 @@
+{
+  "hw": ["H1"],
+  "configs": ["S1", "S123", "FULL"],
+  "reps": 1,
+  "sessions": ["cpp-qa-1", "book-qa-1", "pyml-qa-1"],
+  "budget_hours": 1.0
+}

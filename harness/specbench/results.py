@@ -143,9 +143,13 @@ SPECULATION_KEYS = {
     # read calls the agent answered with a one-line pointer because the file's current content was already
     # in a <workspace_context> block of the session (Toolbox.context_pointer)
     "context_pointer_hits": ("int", False),
-    # true when the last speculative request before Enter was a side request (speculator, warm-up read,
-    # search) and no ahead read brought the main conversation back into the slot afterwards
+    # true when the last speculative request before Enter was a side request (a warm-up read or a search;
+    # the speculator rides the main session and is not one) and no ahead read brought the main
+    # conversation back into the slot afterwards
     "main_parked_at_enter": ("bool", False),
+    # true when an ahead read was still on the wire at Enter, so the real request had to wait for it to
+    # stop (Enter cancels it) before it could have the slot
+    "ahead_in_flight_at_enter": ("bool", False),
 }
 
 # ---------------------------------------------------------------------------
@@ -157,7 +161,8 @@ SPECULATION_KEYS = {
 # existed, so older run folders keep loading and resuming.  Both defaults
 # are what blank_speculation() writes, i.e. exactly what an old record meant.
 # ---------------------------------------------------------------------------
-SPECULATION_ADDED_DEFAULTS = {"context_pointer_hits": 0, "main_parked_at_enter": False}
+SPECULATION_ADDED_DEFAULTS = {"context_pointer_hits": 0, "main_parked_at_enter": False,
+                              "ahead_in_flight_at_enter": False}
 
 PREDICTED_KEYS = {"path": ("str", False), "confidence": ("num", False)}
 
@@ -174,9 +179,10 @@ FEATURE_CONFIGS = ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL")
 # request under a second session id wipes the main conversation (docs/LOG.md,
 # 2026-12-01 04:30: main-turn TTFT 0.06 s -> 3.3 s); with the conversation
 # cache on it costs about 0.1 s.  So every config that sends requests under a
-# second session id (the speculator's "-spec", the warm-up's "-warm") runs
-# with the cache, and B0C is the baseline on that same server, which measures
-# what the cache alone does.  The key and its unit (MiB, engine section) are
+# second session id (the warm-up reads' "-warm": S5 and FULL) runs with the
+# cache, and B0C is the baseline on that same server, which measures what the
+# cache alone does.  The speculator rides the draft in the main session, so a
+# config with the speculator but no warm-up (S23, S123) runs on base.  The key and its unit (MiB, engine section) are
 # the engine's own: serve/config.py ENGINE_NAMES, docs/configuration/index.md.
 # ---------------------------------------------------------------------------
 SERVER_PROFILES = {
@@ -185,7 +191,7 @@ SERVER_PROFILES = {
 }
 
 CONFIG_SERVER_PROFILE = {
-    "B0": "base", "B0C": "cache", "S1": "base", "S23": "cache", "S5": "cache", "S123": "cache", "FULL": "cache",
+    "B0": "base", "B0C": "cache", "S1": "base", "S23": "base", "S5": "cache", "S123": "base", "FULL": "cache",
 }
 
 
@@ -341,7 +347,7 @@ def blank_speculation() -> dict:
     return {"ahead_calls": 0, "ahead_read_tokens": 0, "ahead_ms": 0.0, "prefix_tokens_at_enter": 0,
             "speculator_runs": 0, "speculator_ms": 0.0, "predicted": [], "cache_hits": 0, "cache_misses": 0,
             "context_block_tokens": 0, "warm_reads": 0, "wasted_ms": 0.0, "context_pointer_hits": 0,
-            "main_parked_at_enter": False}
+            "main_parked_at_enter": False, "ahead_in_flight_at_enter": False}
 
 
 def answer_digest(answer: str) -> str:

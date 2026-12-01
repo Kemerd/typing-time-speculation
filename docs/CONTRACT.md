@@ -169,7 +169,7 @@ but recorded no `server_profiles` is not resumed.
                  "speculator_ms": 0.0, "predicted": [{"path": "", "confidence": 0.0}],
                  "cache_hits": 0, "cache_misses": 0, "context_block_tokens": 0,
                  "warm_reads": 0, "wasted_ms": 0.0, "context_pointer_hits": 0,
-                 "main_parked_at_enter": false},
+                 "main_parked_at_enter": false, "ahead_in_flight_at_enter": false},
  "checks": {"passed": 0, "total": 0, "failed": []},
  "energy_j": 0.0, "answer_sha256": "", "answer": ""}
 ```
@@ -193,13 +193,21 @@ but recorded no `server_profiles` is not resumed.
   pointer because the whole file was already in a context block (see
   `Toolbox.context_pointer`). Those calls are recorded with `cached: true`.
 - `main_parked_at_enter`: true when, at Enter, the last speculative request was
-  a side request (speculator, warm-up read or search) with no answered ahead
-  read of the main conversation after it, so the real request first has to bring
-  the main conversation back into the slot. With S1 on this is false unless
-  Enter cut off the read that would have restored it.
-- `context_pointer_hits` and `main_parked_at_enter` joined the schema after the
-  first runs were recorded. Writers always send both; readers fill in `0` and
-  `false` for a record written without them (`results.upgrade_turn`).
+  a side request (a warm-up read or a search) with no answered ahead read of the
+  main conversation after it, so the real request first has to bring the main
+  conversation back into the slot. The speculator is not a side request: it
+  rides the draft in the main session. So this is false whenever no warm-up
+  read (or search) was the last request; with S1 on it is true only when Enter
+  cut off the read that would have restored the main conversation.
+- `ahead_in_flight_at_enter`: true when an ahead read (a draft's or an
+  idle-time one) was still on the wire at Enter, so the real request had to wait
+  for Enter to stop it before it could have the slot.
+- `speculator_runs`, `speculator_ms`: the speculator requests of the turn and
+  their client wall time (send to end of stream), decode included.
+- `context_pointer_hits`, `main_parked_at_enter` and `ahead_in_flight_at_enter`
+  joined the schema after the first runs were recorded. Writers always send
+  them; readers fill in `0`, `false` and `false` for a record written without
+  them (`results.upgrade_turn`).
 
 `results/<run_id>/power.csv`: `t_ms,gpu,power_w,temp_c,util_pct,mem_mib`,
 sampled every 500 ms for the whole run.
@@ -219,19 +227,35 @@ Named feature configs:
 | `B0` | | | | | | base |
 | `B0C` | | | | | | cache |
 | `S1` | x | | | | | base |
-| `S23` | | x | x | | | cache |
+| `S23` | | x | x | | | base |
 | `S5` | | | | | x | cache |
-| `S123` | x | x | x | | | cache |
+| `S123` | x | x | x | | | base |
 | `FULL` | x | x | x | x | x | cache |
 
 Server profiles (`results.SERVER_PROFILES`):
 
 - `base`: the hardware profile's config unchanged.
 - `cache`: the same with `"conversation-cache-mib": 8192` in the `engine`
-  section. Configs that send requests under a second session id (speculator,
-  warm-up reads) run on it, so the main conversation is parked in system RAM
-  rather than wiped when a side request takes the one slot. `B0C` is the
-  baseline on this server.
+  section. Configs that send requests under a second session id (the warm-up
+  reads of S5 and FULL) run on it, so the main conversation is parked in system
+  RAM rather than wiped when a side request takes the one slot. `B0C` is the
+  baseline on this server. The speculator rides the main session, so a config
+  with the speculator but no warm-up (`S23`, `S123`) runs on `base`.
+
+Kill-criteria baselines (`report.evaluate_kill`): S1 against B0, the S2+S3
+wall time as S123 against S1 (all base), S5 against B0C (both cache), and the
+S4+S5 row as FULL (cache) against S123 (base), marked cross-profile.
+
+## Method: session open
+
+A session is opened up to `speculate.SESSION_OPEN_WAIT_S` (8 s) before the
+first keystroke. abbench and microbench call `on_session_open()`, then wait
+until the speculation worker is idle, at most 8 s, before turn 0's typing
+replay starts. They do it in every config (a config with nothing queued
+returns at once) and record the wait in turn 0's detail record
+(`speculation.jsonl` `session_open_wait`: `{"ms", "idle", "limit_s"}`; in
+microbench's ttft records the same object, null for an arm that opened no
+session). Work still queued after the wait is dropped by the first draft.
 
 ## Module interfaces (`harness/specbench/`)
 
@@ -282,9 +306,13 @@ def loaded_files(messages) -> dict      # the same over every user message
 
 # speculate.py
 class SpecConfig: ...   # ahead, speculator, tool_cache, context, warmup + limits
+SESSION_OPEN_WAIT_S = 8.0   # the session-open wait before turn 0's first keystroke
 class Speculation:      # one per session
     def __init__(self, cfg, client_factory, agent, workspace_root): ...
-    def on_session_open(self) -> None   # S1: ahead read of build_messages([], "")
+    def on_session_open(self) -> None   # S5 open warm-up reads, then S1: ahead read of build_messages([], "")
+    def wait_idle(self, timeout=None) -> bool   # False when work is still queued or running at the timeout
+    def speculator_messages(self, history, draft, block="") -> list
+        # agent.build_messages(history, draft + speculator_suffix(history), block)
     def on_draft(self, history, draft_text) -> None   # returns at once
     def on_enter(self, history, final_text) -> "EnterState"  # .context_block
     def on_turn_end(self, actual=None, history=None) -> dict
@@ -302,8 +330,35 @@ call and the real request use it, so the prefix is byte-identical. The context
 block, when present, is the first thing in the final user message, wrapped in
 `<workspace_context>` tags, and is append-only within a turn.
 
-All speculative requests go out from one worker thread. With S1 on, an ahead
-read of the main conversation follows every side request of a draft before the
+All speculative requests go out from one worker thread. One draft cycle runs,
+in order: (a) the ahead read of the draft with the current context block (S1);
+(b) the speculator riding it (S2), when the draft is long enough and changed
+enough since the last run; (c) tool-cache fills and the context block update
+(no GPU); (d) when (c) grew the block, one more ahead read. Then at most one
+low-confidence warm-up read (S5) may follow, only while no draft waits.
+
+The speculator is an ordinary `/v1/chat/completions` request in the MAIN
+session: `messages = agent.build_messages(history, draft + suffix, block)` with
+the agent's own tools and request parameters, `max_tokens` small and
+`response_format` set to the speculator's strict JSON schema. The suffix starts
+with a blank line and a separator line, says the text above is an unfinished
+draft not to be answered or acted on and that no tool may be called, asks for
+one JSON object (likely_request, intent, complete, files, greps, searches, each
+with a confidence), then gives a capped workspace summary (file tree with sizes,
+build and config files, recent commit subjects and paths) and the recently
+mentioned files. With S1 on it is sent only after an answered ahead read of the
+same draft and block, so it reads only the suffix (its `cached_tokens` equal
+what that ahead read left), and nothing has to follow it: the engine keeps a
+checkpoint at the draft's end, from which the next ahead read or the real
+request resumes. `tool_choice` is not sent: the server's `"none"` drops the
+tools from the rendered prompt, which would change the prefix. With tools
+offered, the strict schema lets the reply be the JSON object or a tool call; a
+tool call is recorded as an unusable run (status `tool_call`) and never run.
+
+The speculator never starts once Enter has come or while a newer draft waits,
+and a newer draft that arrives while it still reads its suffix drops it (status
+`superseded`); one that already decodes is left to finish. With S1 on, an ahead
+read of the main conversation follows every warm-up read or search before the
 worker goes idle (forced past the skip rules if need be), and no speculator or
 warm-up request starts after Enter.
 

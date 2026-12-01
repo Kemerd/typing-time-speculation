@@ -98,6 +98,7 @@ class Hub:
         self.gates: dict = {}
         self.started: dict = {}
         self.cancelled: list = []
+        self.superseded: list = []
         self.factory_ids: list = []
 
     def factory(self, session_id):
@@ -111,8 +112,13 @@ class Hub:
         with self.lock:
             return self.started.setdefault(n, threading.Event())
 
-    def _enter(self, kind: str, sid, payload, cancel) -> bool:
-        """Log a request, then wait at its gate; True when it was cancelled while waiting."""
+    def _enter(self, kind: str, sid, payload, cancel, abort=None):
+        """Log a request, then wait at its gate (the fake's "still reading the prompt").
+
+        Returns "cancelled" when ``cancel`` was set while waiting, "superseded"
+        when ``abort()`` answered True while waiting (the real stream drops a
+        request that has not decoded yet the same way), else None.
+        """
         with self.lock:
             self.calls.append((kind, sid, payload))
             n = len(self.calls)
@@ -120,14 +126,18 @@ class Hub:
             ev = self.started.setdefault(n, threading.Event())
         ev.set()
         if gate is None:
-            return bool(cancel is not None and cancel.is_set())
+            return "cancelled" if cancel is not None and cancel.is_set() else None
         while not gate.is_set():
             if cancel is not None and cancel.is_set():
                 with self.lock:
                     self.cancelled.append((kind, n))
-                return True
+                return "cancelled"
+            if abort is not None and abort():
+                with self.lock:
+                    self.superseded.append((kind, n))
+                return "superseded"
             time.sleep(0.002)
-        return False
+        return None
 
     def kinds(self) -> list:
         """The kinds of all requests so far, in order."""
@@ -147,15 +157,20 @@ class FakeClient:
         self.hub = hub
         self.session_id = session_id
 
-    def chat(self, messages, max_tokens=512, cancel=None, **params):
-        if self.hub._enter("chat", self.session_id, {"messages": messages, "max_tokens": max_tokens,
-                                                     "params": params}, cancel):
+    def chat(self, messages, tools=None, max_tokens=512, cancel=None, abort=None, **params):
+        gone = self.hub._enter("chat", self.session_id, {"messages": messages, "tools": tools,
+                                                         "max_tokens": max_tokens, "params": params}, cancel, abort)
+        if gone == "cancelled":
             return types.SimpleNamespace(content="", error=sp.CANCELLED_ERROR)
+        if gone == "superseded":
+            return types.SimpleNamespace(content="", error=sp.SUPERSEDED_ERROR)
         with self.hub.lock:
             replies = self.hub.spec_replies
             text = replies[min(self.hub.spec_index, len(replies) - 1)]
             self.hub.spec_index += 1
-        return types.SimpleNamespace(content=text, error=None)
+        # The usage a real stream reports: the run reused what the ahead read left (the fake's 100).
+        usage = {"prompt_tokens": 140, "completion_tokens": 30, "prompt_tokens_details": {"cached_tokens": 100}}
+        return types.SimpleNamespace(content=text, error=None, usage=usage, tool_calls=[], t_send=0.0, t_first=0.01)
 
     def raw_complete(self, prompt, max_tokens, cancel=None):
         if self.hub._enter("raw", self.session_id, {"prompt": prompt, "max_tokens": max_tokens}, cancel):
@@ -370,7 +385,14 @@ class SpecConfigTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             SpecConfig(ahead="yes")
         with self.assertRaises(ValueError):
-            SpecConfig(speculator_params={"response_format": {}})
+            SpecConfig(request_params={"tools": []})
+        with self.assertRaises(ValueError):
+            SpecConfig(speculator_max_tokens=8)                # no room for even a minimal JSON object
+        with self.assertRaises(ValueError):
+            SpecConfig(spec_min_new_chars=-1)
+        # The speculator has no parameters of its own any more: it sends the agent's.
+        with self.assertRaises(ValueError):
+            SpecConfig.from_dict({"speculator_params": {}})
         with self.assertRaises(ValueError):
             SpecConfig.from_dict({"ahead": True, "bogus": 1})
         with self.assertRaises(ValueError):
@@ -400,16 +422,33 @@ class LatestWinsTests(SpecTestBase):
 
     def test_stale_job_skips_its_gpu_steps(self):
         hub = Hub(spec_replies=[prediction(files=[("src/a.cpp", 0.9)])])
-        hub.gates[1] = threading.Event()                       # hold the first speculator run
+        hub.gates[2] = threading.Event()                       # hold the first speculator run (still reading)
+        spec = self.make(SpecConfig(ahead=True, speculator=True), hub)
+        spec.on_draft([], "explain the alpha fun")
+        self.assertTrue(hub.started_event(2).wait(5))
+        spec.on_draft([], "explain the alpha function in a.cpp")
+        self.assertTrue(spec.wait_idle(5))
+        hub.gates[2].set()
+        # ahead(d1) -> chat(d1), dropped by the newer draft before it decoded -> ahead(d2) -> chat(d2)
+        self.assertEqual(hub.kinds(), ["ahead", "chat", "ahead", "chat"])
+        self.assertEqual(hub.superseded, [("chat", 2)])
+        self.assertEqual(hub.of("ahead")[1][1]["messages"][-1]["content"], "explain the alpha function in a.cpp")
+        st = spec.stats()
+        self.assertEqual([r["status"] for r in st["speculator"]["runs"]], ["superseded", "ok"])
+        self.assertEqual(st["jobs_cut"], 1)
+
+    def test_a_waiting_newer_draft_means_the_speculator_never_starts(self):
+        hub = Hub(spec_replies=[prediction(files=[("src/a.cpp", 0.9)])])
+        hub.gates[1] = threading.Event()                       # hold d1's ahead read
         spec = self.make(SpecConfig(ahead=True, speculator=True), hub)
         spec.on_draft([], "explain the alpha fun")
         self.assertTrue(hub.started_event(1).wait(5))
-        spec.on_draft([], "explain the alpha function in a.cpp")
+        spec.on_draft([], "explain the alpha function in a.cpp")   # waits while d1's read runs
         hub.gates[1].set()
         self.assertTrue(spec.wait_idle(5))
-        # chat(d1) -> [newer draft: no ahead for d1] -> chat(d2) -> ahead(d2)
-        self.assertEqual(hub.kinds(), ["chat", "chat", "ahead"])
-        self.assertEqual(hub.of("ahead")[0][1]["messages"][-1]["content"], "explain the alpha function in a.cpp")
+        # d1's read finishes, but d1's speculator is not started: d2's cycle runs instead
+        self.assertEqual(hub.kinds(), ["ahead", "ahead", "chat"])
+        self.assertEqual(spec.stats()["speculator_runs"], 1)
         self.assertEqual(spec.stats()["jobs_cut"], 1)
 
 
@@ -417,21 +456,38 @@ class CancelOnEnterTests(SpecTestBase):
 
     def test_enter_cancels_in_flight_and_waits(self):
         hub = Hub()
-        hub.gates[1] = threading.Event()                       # the speculator run never finishes by itself
+        hub.gates[2] = threading.Event()                       # the speculator run never finishes by itself
         spec = self.make(SpecConfig(ahead=True, speculator=True, tool_cache=True), hub)
         spec.on_draft([], "where is beta defined")
-        self.assertTrue(hub.started_event(1).wait(5))
+        self.assertTrue(hub.started_event(2).wait(5))
         st = spec.on_enter([], "where is beta defined?")
-        self.assertEqual(hub.cancelled, [("chat", 1)])
+        self.assertEqual(hub.cancelled, [("chat", 2)])
         self.assertEqual(st.cancelled, "draft")
         self.assertFalse(st.wait_timed_out)
-        self.assertEqual(hub.kinds(), ["chat"])               # no ahead read after the cancel
+        self.assertEqual(hub.kinds(), ["ahead", "chat"])      # nothing after the cancel
         runs = st.stats["speculator"]["runs"]
         self.assertEqual([r["status"] for r in runs], ["cancelled"])
         self.assertGreaterEqual(st.stats["wasted_ms"], runs[0]["ms"])
+        # the speculator rides the main session: nothing is parked, and no ahead read was on the wire
+        self.assertFalse(st.stats["main_parked_at_enter"])
+        self.assertFalse(st.stats["ahead_in_flight_at_enter"])
         # nothing is issued between enter and the next turn's first draft
         time.sleep(0.05)
-        self.assertEqual(len(hub.calls), 1)
+        self.assertEqual(len(hub.calls), 2)
+
+    def test_an_ahead_read_on_the_wire_at_enter_is_recorded(self):
+        hub = Hub()
+        hub.gates[1] = threading.Event()                       # the ahead read never finishes by itself
+        spec = self.make(SpecConfig(ahead=True, speculator=True), hub)
+        spec.on_draft([], "where is beta defined")
+        self.assertTrue(hub.started_event(1).wait(5))
+        self.assertTrue(spec.speculation_record()["ahead_in_flight_at_enter"])   # would be, if Enter came now
+        st = spec.on_enter([], "where is beta defined?")
+        self.assertEqual(hub.cancelled, [("ahead", 1)])
+        self.assertTrue(st.stats["ahead_in_flight_at_enter"])
+        self.assertEqual(hub.kinds(), ["ahead"])              # the speculator never rides a cancelled read
+        self.assertTrue(spec.on_turn_end([])["ahead_in_flight_at_enter"])   # frozen at Enter
+        self.assertFalse(spec.speculation_record()["ahead_in_flight_at_enter"])
 
     def test_next_draft_starts_a_new_turn(self):
         hub = Hub()
@@ -462,7 +518,7 @@ class ContextBlockTests(SpecTestBase):
                    prediction(files=[("src/b.cpp", 0.95), ("src/a.cpp", 0.85), ("src/c.cpp", 0.9)]),
                    prediction(files=[("src/c.cpp", 0.9), ("src/b.cpp", 0.9)])]
         hub = Hub(spec_replies=replies)
-        spec = self.make(SpecConfig(speculator=True, context=True), hub)
+        spec = self.make(SpecConfig(speculator=True, context=True, spec_min_new_chars=1), hub)
         expected = [[], ["src/a.cpp"], ["src/a.cpp", "src/b.cpp"], ["src/a.cpp", "src/b.cpp", "src/c.cpp"]]
         blocks = []
         for i, want in enumerate(expected):
@@ -487,7 +543,7 @@ class ContextBlockTests(SpecTestBase):
         replies = [prediction(files=[("src/a.cpp", 0.85)]), prediction(files=[("src/a.cpp", 0.79)]),
                    prediction(files=[("src/a.cpp", 0.85)])]
         hub = Hub(spec_replies=replies)
-        spec = self.make(SpecConfig(speculator=True, context=True, context_threshold=0.8), hub)
+        spec = self.make(SpecConfig(speculator=True, context=True, context_threshold=0.8, spec_min_new_chars=1), hub)
         self.drive(spec, ["tell me about alpha one", "tell me about alpha two", "tell me about alpha three"])
         self.assertEqual(self.block_paths(spec), [])
 
@@ -496,7 +552,8 @@ class ContextBlockTests(SpecTestBase):
         (self.root / "src" / "big.cpp").write_text(big, encoding="utf-8", newline="\n")
         replies = [prediction(files=[("src/big.cpp", 0.95), ("src/a.cpp", 0.9)])]
         hub = Hub(spec_replies=replies)
-        spec = self.make(SpecConfig(speculator=True, context=True, context_budget_tokens=200), hub)
+        spec = self.make(SpecConfig(speculator=True, context=True, context_budget_tokens=200, spec_min_new_chars=1),
+                         hub)
         self.drive(spec, ["look at the big file please", "look at the big file please now"])
         ctx = spec.stats()["context"]
         self.assertEqual([f["path"] for f in ctx["files"]], ["src/a.cpp"])
@@ -507,9 +564,11 @@ class ContextBlockTests(SpecTestBase):
         replies = [prediction(files=[("src/a.cpp", 0.9)]), prediction(files=[("src/a.cpp", 0.9)])]
         hub = Hub(spec_replies=replies)
         agent = FakeAgent()
-        spec = self.make(SpecConfig(ahead=True, speculator=True, context=True), hub, agent)
+        spec = self.make(SpecConfig(ahead=True, speculator=True, context=True, spec_min_new_chars=1), hub, agent)
         self.drive(spec, ["what does alpha return", "what does alpha return when called from main"])
         st = spec.on_enter([], "what does alpha return when called from main?")
+        # The second cycle: ahead (no block), speculator riding it, then the block grew: ahead again with it.
+        self.assertEqual(hub.kinds(), ["ahead", "chat", "ahead", "chat", "ahead"])
         last_sent = agent.built[-1][2]
         self.assertTrue(last_sent)
         self.assertEqual(st.context_block, last_sent)
@@ -523,35 +582,43 @@ class ContextBlockTests(SpecTestBase):
         self.assertEqual(rec["context_block_tokens"], round(len(last_sent) / 3.5))
 
     def test_enter_keeps_last_sent_block_when_the_block_grew_later(self):
-        # d1 and d2 make a.cpp stable (ahead for d2 carries [a]); d3 makes b.cpp stable
-        # but a newer draft cuts its ahead read; d4's speculator is still running at enter.
+        # d1 and d2 make a.cpp stable (d2's second ahead read carries [a]); d3 makes b.cpp stable, but
+        # Enter comes right after its block update, before the ahead read that would carry [a, b].
         replies = [prediction(files=[("src/a.cpp", 0.9)]),
                    prediction(files=[("src/a.cpp", 0.9), ("src/b.cpp", 0.9)]),
                    prediction(files=[("src/a.cpp", 0.9), ("src/b.cpp", 0.9)])]
         hub = Hub(spec_replies=replies)
         agent = FakeAgent()
-        spec = self.make(SpecConfig(ahead=True, speculator=True, context=True), hub, agent)
+        spec = self.make(SpecConfig(ahead=True, speculator=True, context=True, spec_min_new_chars=1), hub, agent)
         self.drive(spec, ["alpha and beta, how do", "alpha and beta, how do they relate"])
-        sent = agent.built[-1][2]
-        self.assertIn("src/a.cpp", sent)
-        self.assertNotIn("src/b.cpp", sent)
-        n = len(hub.calls)
-        hub.gates[n + 1] = threading.Event()                   # d3's speculator run
-        hub.gates[n + 2] = threading.Event()                   # d4's speculator run (never released)
+        sent = spec.stats()["context"]["files"]
+        self.assertEqual([f["path"] for f in sent], ["src/a.cpp"])
+        sent_block = hub.of("ahead")[-1][1]["messages"][-1]["content"]
+        self.assertIn('<file path="src/a.cpp"', sent_block)
+        n_ahead = len(hub.of("ahead"))
+        real_update = spec._update_block
+
+        def update_then_enter(pred, t):
+            out = real_update(pred, t)
+            with spec._cond:
+                spec._in_turn = True                            # what on_enter sets, at this instant
+            return out
+
+        spec._update_block = update_then_enter
         spec.on_draft([], "alpha and beta, how do they relate to gamma")
-        self.assertTrue(hub.started_event(n + 1).wait(5))
-        spec.on_draft([], "alpha and beta, how do they relate to gamma and main")
-        hub.gates[n + 1].set()
-        self.assertTrue(hub.started_event(n + 2).wait(5))
+        self.assertTrue(spec.wait_idle(5))
         self.assertIn("src/b.cpp", spec.context_block())       # the block grew ...
-        st = spec.on_enter([], "alpha and beta, how do they relate to gamma and main?")
-        self.assertEqual(st.context_block, sent)               # ... but enter hands over what was read ahead
-        self.assertEqual(hub.kinds().count("ahead"), 2)
+        st = spec.on_enter([], "alpha and beta, how do they relate to gamma?")
+        self.assertNotIn("src/b.cpp", st.context_block)        # ... but enter hands over what was read ahead
+        self.assertIn("src/a.cpp", st.context_block)
+        # d3's first ahead read went out (with [a]); the second one, with [a, b], never did
+        self.assertEqual(len(hub.of("ahead")), n_ahead + 1)
+        self.assertNotIn("src/b.cpp", hub.of("ahead")[-1][1]["messages"][-1]["content"])
 
     def test_without_ahead_enter_returns_current_block(self):
         replies = [prediction(files=[("src/a.cpp", 0.9)])]
         hub = Hub(spec_replies=replies)
-        spec = self.make(SpecConfig(speculator=True, context=True), hub)
+        spec = self.make(SpecConfig(speculator=True, context=True, spec_min_new_chars=1), hub)
         self.drive(spec, ["what does alpha return", "what does alpha return to main"])
         current = spec.context_block()
         st = spec.on_enter([], "what does alpha return to main?")
@@ -594,7 +661,7 @@ class DenyListTests(SpecTestBase):
         reply = prediction(files=files, greps=[("TOKEN", "../*", 0.9), ("TOKEN", ".env", 0.9)])
         hub = Hub(spec_replies=[reply])
         tb = SpyToolbox(self.root)
-        cfg = SpecConfig(ahead=True, speculator=True, tool_cache=True, context=True, warmup=True)
+        cfg = SpecConfig(ahead=True, speculator=True, tool_cache=True, context=True, warmup=True, spec_min_new_chars=1)
         spec = self.make(cfg, hub, toolbox=tb)
         spec.on_session_open()
         self.assertTrue(spec.wait_idle(10))
@@ -607,10 +674,11 @@ class DenyListTests(SpecTestBase):
         everything = json.dumps(hub.calls, ensure_ascii=False)
         self.assertNotIn(SECRET_MARK, everything)
         self.assertNotIn(SECRET_MARK, st.context_block)
-        # the speculator's workspace summary does not list denied files either
-        system = hub.of("chat")[0][1]["messages"][0]["content"]
+        # the speculator's workspace summary (in its suffix) does not list denied files either
+        suffix = hub.of("chat")[0][1]["messages"][-1]["content"]
+        self.assertIn("src/a.cpp", suffix)
         for name in (".env", "id_rsa", "secrets.txt", "server.pem", "credentials.ini"):
-            self.assertNotIn(name, system)
+            self.assertNotIn(name, suffix)
 
 
 class CacheAccountingTests(SpecTestBase):
@@ -681,7 +749,7 @@ class InertTests(SpecTestBase):
             "ahead_calls": 0, "ahead_read_tokens": 0, "ahead_ms": 0.0, "prefix_tokens_at_enter": 0,
             "speculator_runs": 0, "speculator_ms": 0.0, "predicted": [], "cache_hits": 0, "cache_misses": 0,
             "context_block_tokens": 0, "warm_reads": 0, "wasted_ms": 0.0, "context_pointer_hits": 0,
-            "main_parked_at_enter": False})
+            "main_parked_at_enter": False, "ahead_in_flight_at_enter": False})
 
     def test_each_switch_alone(self):
         reply = prediction(files=[("src/a.cpp", 0.9), ("src/b.cpp", 0.3)], searches=[("alpha docs", 0.95)])
@@ -705,8 +773,11 @@ class InertTests(SpecTestBase):
                 self.assertEqual(st.context_block, "")
                 if not cfg.tool_cache:
                     self.assertIsNone(agent.tool_cache)
-                if "ahead" not in kinds:
+                # Ahead reads and the speculator both build their prompt with the agent; nothing else does.
+                if not kinds & {"ahead", "chat"}:
                     self.assertEqual(agent.built, [])
+                # Only the warm-up reads use a second session id.
+                self.assertEqual({sid for sid, _ in hub.of("chat") + hub.of("ahead")} - {"main"}, set())
 
     def test_speculator_on_other_features_off(self):
         reply = prediction(files=[("src/a.cpp", 0.9), ("src/b.cpp", 0.3)], greps=[("alpha", "", 0.9)],
@@ -761,29 +832,102 @@ class SpeculatorPromptTests(SpecTestBase):
 
     def test_prompt_shape_and_debounce(self):
         hub = Hub(spec_replies=[prediction()])
-        spec = self.make(SpecConfig(speculator=True, min_chars=12), hub)
+        agent = FakeAgent()
+        spec = self.make(SpecConfig(speculator=True, min_chars=12, spec_min_new_chars=5), hub, agent)
         history = [{"role": "user", "content": "explain src/a.cpp"}, {"role": "assistant", "content": "ok"}]
-        self.drive(spec, ["short", "rename beta to", "rename beta to", "rename beta to second"], history)
+        self.drive(spec, ["short", "rename beta to", "rename beta to", "rename beta to x",
+                          "rename beta to second"], history)
         chats = hub.of("chat")
-        self.assertEqual(len(chats), 2)                         # too short once, unchanged once
+        self.assertEqual(len(chats), 2)                 # too short once, unchanged once, changed too little once
         (sid1, p1), (sid2, p2) = chats
-        self.assertEqual((sid1, sid2), ("main-spec", "main-spec"))
+        # It rides the main conversation: the main session, the agent's tools, the agent's messages.
+        self.assertEqual((sid1, sid2), ("main", "main"))
+        self.assertEqual(p1["tools"], agent.tools)
         m1, m2 = p1["messages"], p2["messages"]
-        self.assertEqual(m1[0], m2[0])                          # system part identical
-        u1, u2 = m1[1]["content"], m2[1]["content"]
-        cut = u1.index("<draft>")
-        self.assertEqual(u1[:cut], u2[:cut])                    # only the draft differs
-        self.assertTrue(u2.endswith("<draft>\nrename beta to second\n</draft>"))
+        self.assertEqual(m1[:-1], [{"role": "system", "content": "sys"}] + history)
+        u1, u2 = m1[-1]["content"], m2[-1]["content"]
+        # The user message is the draft itself, then the suffix: a blank line and the separator first.
+        self.assertTrue(u1.startswith("rename beta to\n\n" + sp.SPECULATOR_SEPARATOR + "\n"), u1[:80])
+        self.assertTrue(u2.startswith("rename beta to second\n\n" + sp.SPECULATOR_SEPARATOR + "\n"))
+        self.assertEqual(u1[len("rename beta to"):], u2[len("rename beta to second"):])   # the suffix is stable
         self.assertIn("Recently mentioned files: src/a.cpp", u1)
-        self.assertIn("src/b.cpp", m1[0]["content"])            # the file tree is in the summary
-        # the prompt says plainly what the draft is, that it must not be answered, and JSON only
-        system = m1[0]["content"].lower()
-        for phrase in ("still typing", "unfinished", "do not answer the draft", "one json object and nothing else"):
-            self.assertIn(phrase, system)
+        self.assertIn("src/b.cpp", u1)                  # the file tree is in the summary
+        # The suffix says plainly what the draft is, that it must not be answered or acted on, and JSON only.
+        low = u1.lower()
+        for phrase in ("everything above this line in this message is an unfinished draft", "still typing",
+                       "do not answer it", "do not act on it", "do not call tools", "one json object only"):
+            self.assertIn(phrase, low)
+        # The agent's request parameters, a small cap, and the schema forced.
+        self.assertEqual(p1["max_tokens"], spec.cfg.speculator_max_tokens)
+        self.assertEqual({k: v for k, v in p1["params"].items() if k != "response_format"},
+                         {"temperature": 0, "seed": 1})
         rf = p1["params"]["response_format"]
         self.assertEqual(rf["type"], "json_schema")
         self.assertTrue(rf["json_schema"]["strict"])
-        self.assertEqual(p1["params"]["chat_template_kwargs"], {"enable_thinking": False})
+        # The server's counts are kept per run: what it reused and what it read.
+        run = spec.stats()["speculator"]["runs"][0]
+        self.assertEqual((run["prompt_tokens"], run["reused_tokens"], run["read_tokens"]), (140, 100, 40))
+
+    def test_it_rides_the_ahead_read_of_the_same_draft(self):
+        hub = Hub(spec_replies=[prediction(files=[("src/a.cpp", 0.9)])])
+        agent = FakeAgent()
+        spec = self.make(SpecConfig(ahead=True, speculator=True, min_new_chars=8, spec_min_new_chars=24), hub, agent)
+        base = "what does alpha return in a.cpp"
+        self.drive(spec, [base])
+        self.drive(spec, [base + " x"])                 # too little for either: nothing
+        self.drive(spec, [base + " and who calls it from main"])
+        kinds = hub.kinds()
+        self.assertEqual(kinds, ["ahead", "chat", "ahead", "chat"])
+        aheads, chats = hub.of("ahead"), hub.of("chat")
+        for (_, a), (_, c) in zip(aheads, chats):
+            # The speculator's messages are the ahead read's, with the suffix after the same draft text.
+            self.assertEqual(c["messages"][:-1], a["messages"][:-1])
+            draft = a["messages"][-1]["content"]
+            self.assertTrue(c["messages"][-1]["content"].startswith(draft + "\n\n" + sp.SPECULATOR_SEPARATOR))
+        runs = spec.stats()["speculator"]["runs"]
+        self.assertEqual([r["ahead_left"] for r in runs], [100, 100])      # the reads' reused + read
+
+    def test_a_small_growth_is_read_ahead_when_the_speculator_rides_it(self):
+        hub = Hub(spec_replies=[prediction()])
+        spec = self.make(SpecConfig(ahead=True, speculator=True, min_new_chars=8, spec_min_new_chars=1), hub)
+        base = "what does alpha return in a.cpp"
+        self.drive(spec, [base, base + " x"])
+        # The second draft grew 2 characters (under min_new_chars), but the speculator is due, so the
+        # draft is read first: the speculator must find all of it in the slot.
+        self.assertEqual(hub.kinds(), ["ahead", "chat", "ahead", "chat"])
+        self.assertEqual(hub.of("ahead")[1][1]["messages"][-1]["content"], base + " x")
+
+    def test_a_tool_call_reply_is_unusable(self):
+        hub = Hub(spec_replies=[prediction(files=[("src/a.cpp", 0.9)])])
+        spec = self.make(SpecConfig(speculator=True), hub)
+        real_chat = FakeClient.chat
+
+        def calling(self_, *a, **kw):
+            out = real_chat(self_, *a, **kw)
+            out.tool_calls = [{"streamed": True}]
+            return out
+
+        FakeClient.chat = calling
+        try:
+            self.drive(spec, ["what does alpha do here"])
+        finally:
+            FakeClient.chat = real_chat
+        st = spec.stats()
+        self.assertEqual([r["status"] for r in st["speculator"]["runs"]], ["tool_call"])
+        self.assertEqual(st["predicted"], [])
+
+    def test_summary_is_capped(self):
+        files = [(f"src/module_{i:03d}/file_{i:03d}.cpp", 1000 + i) for i in range(400)]
+        commits = [{"subject": "area: change", "paths": ["src/module_001/file_001.cpp"]}]
+        text = sp.build_summary(files, commits, 300, 1500)
+        self.assertLessEqual(len(text), 1500)
+        self.assertIn("more files)", text)
+        self.assertIn("Last commits, newest first:", text)
+        self.assertIn("area: change", text)
+        # Without a cap the tree runs to max_files; the same inputs give the same bytes.
+        full = sp.build_summary(files, commits, 300)
+        self.assertIn("(and 100 more files)", full)
+        self.assertEqual(text, sp.build_summary(files, commits, 300, 1500))
 
     def test_malformed_reply_counts_as_run_without_update(self):
         hub = Hub(spec_replies=["I think the user wants..."])
@@ -814,7 +958,7 @@ class WebHookTests(SpecTestBase):
             calls.append((args, kwargs))
             return {"results": ["r"]}
 
-        spec = self.make(SpecConfig(speculator=True, web=True), hub, search_fn=search)
+        spec = self.make(SpecConfig(speculator=True, web=True, spec_min_new_chars=1), hub, search_fn=search)
         self.drive(spec, ["how do cmake presets work one", "how do cmake presets work two",
                           "how do cmake presets work three", "how do cmake presets work four"])
         self.assertEqual(calls, [(("cmake presets docs",), {})])   # only the derived query, once
@@ -922,7 +1066,7 @@ class EnterRaceTests(SpecTestBase):
         spec._update_block = update_then_enter
         spec.on_draft([], "what does alpha return in a.cpp")
         self.assertTrue(spec.wait_idle(5))
-        self.assertEqual(hub.kinds(), ["chat"])
+        self.assertEqual(hub.kinds(), ["ahead", "chat"])
 
     def test_sse_post_sends_nothing_once_cancelled(self):
         import socket
@@ -1101,16 +1245,18 @@ class SlotOrderTests(SpecTestBase):
         return hub, search
 
     def assert_main_last(self, hub: Hub, where: str) -> None:
-        """The last speculative request so far is an ahead read of the main conversation."""
+        """The last speculative request so far went to the main conversation (an ahead read or the
+        speculator riding the draft), never a warm-up read or a search."""
         with hub.lock:
             last = hub.calls[-1][:2] if hub.calls else None
-        self.assertEqual(last, ("ahead", "main"), f"{where}: the cycle ended on {last}")
+        self.assertIn(last, (("ahead", "main"), ("chat", "main")), f"{where}: the cycle ended on {last}")
 
     def test_a_side_request_is_never_last_while_s1_is_on(self):
         for name in ("S123", "FULL"):
             with self.subTest(name):
                 hub, search = self.hub_and_search()
-                spec = self.make(SpecConfig.named(name, web=True, min_new_chars=8), hub, search_fn=search)
+                spec = self.make(SpecConfig.named(name, web=True, min_new_chars=8, spec_min_new_chars=1), hub,
+                                 search_fn=search)
                 # -- session open: warm-up reads (FULL), then the open read --------------------------
                 spec.on_session_open()
                 self.assertTrue(spec.wait_idle(10))
@@ -1120,15 +1266,15 @@ class SlotOrderTests(SpecTestBase):
                     spec.on_draft([], draft)
                     self.assertTrue(spec.wait_idle(10))
                     self.assert_main_last(hub, f"draft {draft!r}")
-                # -- a stale cut: a newer draft waits while the speculator of the older one runs -----
-                n = len(hub.calls) + 1
+                # -- a stale cut: a newer draft arrives while the older one's speculator still reads -----
+                n = len(hub.calls) + 2                          # the new draft's ahead read, then its speculator
                 hub.gates[n] = threading.Event()
                 spec.on_draft([], self.BASE + " and its callers")
                 self.assertTrue(hub.started_event(n).wait(5))
                 self.assertEqual(hub.kinds()[-1], "chat")
                 spec.on_draft([], self.BASE + " and its callers too")
-                hub.gates[n].set()
                 self.assertTrue(spec.wait_idle(10))
+                hub.gates[n].set()
                 self.assert_main_last(hub, "after a stale cut")
                 st = spec.stats()
                 self.assertGreaterEqual(st["jobs_cut"], 1)
@@ -1142,7 +1288,9 @@ class SlotOrderTests(SpecTestBase):
                 self.assertFalse(st.stats["main_parked_at_enter"])
 
     def test_main_parked_at_enter_per_config(self):
-        expected = {"B0": False, "B0C": False, "S1": False, "S23": True, "S5": True, "S123": False, "FULL": False}
+        # Only a warm-up read parks the main conversation: S5 has no ahead read to bring it back.  The
+        # speculator rides the main session, so S23 (speculator, no S1) leaves nothing parked.
+        expected = {"B0": False, "B0C": False, "S1": False, "S23": False, "S5": True, "S123": False, "FULL": False}
         for name, parked in expected.items():
             with self.subTest(name):
                 hub = Hub(spec_replies=[self.REPLY])
@@ -1183,10 +1331,13 @@ class SlotOrderTests(SpecTestBase):
                 else:
                     spec.on_draft([], self.BASE)
                 self.assertTrue(reached.wait(5))
+                n_chat = hub.kinds().count("chat")
                 st = spec.on_enter([], self.BASE + "?")
                 self.assertFalse(st.wait_timed_out)
                 self.assertTrue(spec.wait_idle(5))
-                self.assertEqual([k for k in hub.kinds() if k in ("chat", "raw")], [])
+                # No warm-up read went out, and no speculator run started after Enter.
+                self.assertNotIn("raw", hub.kinds())
+                self.assertEqual(hub.kinds().count("chat"), n_chat)
 
 
 class IdleAheadTests(SpecTestBase):
@@ -1288,6 +1439,142 @@ class IdleAheadTests(SpecTestBase):
         self.assertTrue(any("history" in n for n in spec.notes))
 
 
+class TurnWarmTests(SpecTestBase):
+    """S5 during a turn: lowest priority, at most one read per draft cycle, then the main conversation back."""
+
+    REPLY = prediction(files=[("src/a.cpp", 0.9), ("src/b.cpp", 0.3), ("src/c.cpp", 0.2)])
+
+    def test_one_warm_read_per_cycle_then_an_ahead_read(self):
+        hub = Hub(spec_replies=[self.REPLY])
+        spec = self.make(SpecConfig.named("FULL", spec_min_new_chars=1), hub)
+        self.drive(spec, ["what does alpha return in a.cpp"])
+        # ahead, speculator, then (worker idle, no draft waiting) one warm read and the forced ahead read
+        self.assertEqual(hub.kinds(), ["ahead", "chat", "raw", "ahead"])
+        raws = hub.of("raw")
+        self.assertEqual(raws[0][0], "main-warm")
+        self.assertLessEqual(len(raws[0][1]["prompt"]), spec.cfg.warm_request_chars)
+        calls = spec.stats()["ahead"]["calls"]
+        self.assertEqual([c["forced"] for c in calls], [False, True])
+        self.assertFalse(spec.speculation_record()["main_parked_at_enter"])
+        # The same files are warmed once per turn: the next cycle sends no warm read.
+        self.drive(spec, ["what does alpha return in a.cpp to main"])
+        self.assertEqual(hub.kinds().count("raw"), 1)
+
+    def test_a_waiting_draft_drops_the_warm_read(self):
+        hub = Hub(spec_replies=[self.REPLY])
+        hub.gates[2] = threading.Event()                       # hold d1's speculator while it reads
+        spec = self.make(SpecConfig.named("FULL", spec_min_new_chars=1), hub)
+        spec.on_draft([], "what does alpha return in a.cpp")
+        self.assertTrue(hub.started_event(2).wait(5))
+        spec.on_draft([], "what does alpha return in a.cpp and b.cpp")
+        hub.gates[2].set()
+        self.assertTrue(spec.wait_idle(10))
+        # d1's run was dropped while it read (the fake's gate); d1 left no warm read behind, d2's cycle did
+        kinds = hub.kinds()
+        self.assertEqual(kinds.count("raw"), 1)
+        self.assertEqual(kinds[-2:], ["raw", "ahead"])
+
+    def test_enter_stops_a_taken_warm_read(self):
+        hub = Hub(spec_replies=[self.REPLY])
+        spec = self.make(SpecConfig.named("FULL"), hub)
+        hold = threading.Event()
+        real_job = spec._job_turn_warm
+
+        def held(job, cancel, t):
+            hold.wait(5)
+            return real_job(job, cancel, t)
+
+        spec._job_turn_warm = held
+        spec.on_draft([], "what does alpha return in a.cpp")
+        deadline = time.monotonic() + 5
+        while hub.kinds().count("chat") < 1 and time.monotonic() < deadline:
+            time.sleep(0.005)
+        time.sleep(0.05)
+        # The warm job has been taken and is held just before its first step; Enter comes, and the
+        # job is let go a moment later: it must send nothing.
+        threading.Timer(0.1, hold.set).start()
+        st = spec.on_enter([], "what does alpha return in a.cpp?")
+        self.assertEqual(st.cancelled, "turn_warm")
+        self.assertTrue(spec.wait_idle(5))
+        self.assertNotIn("raw", hub.kinds())
+        self.assertFalse(st.stats["main_parked_at_enter"])
+
+
+class SuffixAbortTests(unittest.TestCase):
+    """_sse_post's abort: a request still reading its prompt is dropped, one that decodes finishes."""
+
+    def serve(self, first_chunk: bool, hold_s: float):
+        """A one-shot SSE server: headers, optionally one content chunk, a pause, then [DONE]."""
+        import socket
+        listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+
+        def run():
+            try:
+                conn, _ = listener.accept()
+            except OSError:
+                return
+            try:
+                conn.recv(65536)
+                conn.sendall(b"HTTP/1.0 200 OK\r\nContent-Type: text/event-stream\r\n\r\n")
+                if first_chunk:
+                    conn.sendall(b'data: {"choices": [{"delta": {"content": "{"}}]}\n\n')
+                time.sleep(hold_s)
+                conn.sendall(b'data: {"choices": [{"delta": {"content": "}"}, "finish_reason": "stop"}]}\n\n'
+                             b"data: [DONE]\n\n")
+            except OSError:
+                pass
+            finally:
+                conn.close()
+
+        th = threading.Thread(target=run, daemon=True)
+        th.start()
+        client = types.SimpleNamespace(host="127.0.0.1", port=listener.getsockname()[1], clock=time.perf_counter,
+                                       connect_timeout=2.0, read_timeout=5.0, total_timeout=10.0,
+                                       base_url="http://127.0.0.1")
+        return listener, th, client
+
+    def post(self, client, abort):
+        result = sp.ChatResult()
+        seen = []
+
+        def on_event(obj, t):
+            ch = obj["choices"][0]
+            if ch["delta"].get("content"):
+                seen.append(ch["delta"]["content"])
+                if result.t_first is None:
+                    result.t_first = t
+
+        sp._sse_post(client, "/v1/chat/completions", {"x": 1}, "main", threading.Event(), result, on_event,
+                     abort=abort)
+        return result, seen
+
+    def test_dropped_while_reading(self):
+        listener, th, client = self.serve(first_chunk=False, hold_s=0.5)
+        try:
+            t0 = time.perf_counter()
+            result, seen = self.post(client, abort=lambda: True)
+            self.assertEqual(result.error, sp.SUPERSEDED_ERROR)
+            self.assertEqual(seen, [])
+            self.assertLess(time.perf_counter() - t0, 0.4)
+        finally:
+            listener.close()
+            th.join(2)
+
+    def test_finishes_once_decoding(self):
+        listener, th, client = self.serve(first_chunk=True, hold_s=0.3)
+        try:
+            # The newer draft comes once the first token has arrived: the run is left to finish.
+            t0 = time.perf_counter()
+            result, seen = self.post(client, abort=lambda: time.perf_counter() - t0 > 0.15)
+            self.assertIsNone(result.error)
+            self.assertEqual("".join(seen), "{}")
+        finally:
+            listener.close()
+            th.join(2)
+
+
 # ===========================================================================
 # Real ChatClient paths against the mock server (optional)
 # ===========================================================================
@@ -1317,18 +1604,21 @@ class MockServerTests(SpecTestBase):
 
             agent = Agent(ChatClient(server.base_url, "flash-next", "mock-main"), Toolbox(str(self.root)),
                           "You are a test agent.")
-            spec = Speculation(SpecConfig.named("FULL"), factory, agent, str(self.root))
+            spec = Speculation(SpecConfig.named("FULL", spec_min_new_chars=1), factory, agent, str(self.root))
             self.specs.append(spec)
             spec.on_session_open()
             self.assertTrue(spec.wait_idle(30))
             self.drive(spec, ["what does alpha return in", "what does alpha return in src/a.cpp"])
             st = spec.on_enter([], "what does alpha return in src/a.cpp?")
-            self.assertEqual(sorted(set(made)), ["mock-main", "mock-main-spec", "mock-main-warm"])
-            self.assertEqual([r["status"] for r in st.stats["speculator"]["runs"]], ["ok", "ok"])
-            # the session-open read (system prompt and tools), then one per draft
+            # The speculator rides the main session: the only second session is the warm-up reads'.
+            self.assertEqual(sorted(set(made)), ["mock-main", "mock-main-warm"])
+            runs = st.stats["speculator"]["runs"]
+            self.assertEqual([r["status"] for r in runs], ["ok", "ok"])
+            self.assertTrue(all(isinstance(r["prompt_tokens"], int) for r in runs), runs)
+            # the session-open read, one per draft, and one more when the second update made the block grow
             self.assertEqual([(c["kind"], c["status"]) for c in st.stats["ahead"]["calls"]],
-                             [("open", "done"), ("draft", "done"), ("draft", "done")])
-            # the speculator and warm-up reads went out, but a draft's ahead read came after each
+                             [("open", "done"), ("draft", "done"), ("draft", "done"), ("draft", "done")])
+            # the warm-up reads went out at session open, and the open ahead read came after them
             self.assertFalse(st.stats["main_parked_at_enter"])
             self.assertIn(FILES["src/a.cpp"], st.context_block)
             self.assertTrue(all(w["status"] == "ok" for w in st.stats["warm"]["reads"]))
@@ -1337,7 +1627,7 @@ class MockServerTests(SpecTestBase):
             ev = threading.Event()
             ev.set()
             r = sp._spec_chat(ChatClient(server.base_url, "flash-next", "mock-x"),
-                              [{"role": "user", "content": "hi"}], 8, ev, {})
+                              [{"role": "user", "content": "hi"}], None, 8, ev, {})
             self.assertEqual(r.error, sp.CANCELLED_ERROR)
         finally:
             server.stop()

@@ -668,8 +668,8 @@ def profiles_sentence() -> str:
         keys = ", ".join(f"{k} {v}" for k, v in overlay.items())
         parts.append(f"{name} is the hardware profile's server config" + (f" with {keys}" if keys else " unchanged"))
     return ("The server profile each config ran on is in parentheses: " + "; ".join(parts)
-            + ". Configs that send requests under a second session id run on the cache profile, "
-              "and B0C is the baseline on that server.")
+            + ". Configs that send requests under a second session id (the warm-up reads of S5 and FULL) run on "
+              "the cache profile, and B0C is the baseline on that server; the speculator rides the main session.")
 
 
 def configs_for(idx_hw: dict) -> list[str]:
@@ -945,15 +945,16 @@ def evaluate_kill(idx: dict, hw: str, context_budget: int = DEFAULT_CONTEXT_BUDG
         measured).  Config S1 against B0.
     S2+S3  file recall >= 50 percent at precision >= 60 percent (S23 and S123
         turns pooled), and wall time of S123 below S1's (the stack without
-        them).  S123 runs on the cache server profile and S1 on base, so the
-        test is the median per-turn difference in differences
-        (S123 - B0C) - (S1 - B0) below zero, which removes the profile's own
-        effect; without B0C or B0 it is the plain S123 - S1 median paired
-        difference, marked cross-profile in the part's value.
+        them): the median paired S123 - S1 difference below zero.  The
+        speculator rides the draft in the main session, so S123 and S1 both
+        run on the base server profile and compare directly; were a run's
+        profiles to differ, the part's value says cross-profile.
     S4+S5  FULL against S123.  No named config isolates S4 (FULL turns on S4
         and S5 together), so this row judges both and is labelled so:
         median wall gain >= 10 percent, mean check pass rate not lower, and
-        the largest context block within ``context_budget`` tokens.
+        the largest context block within ``context_budget`` tokens.  FULL
+        runs on the cache profile (its warm-up reads use a second session)
+        and S123 on base, so the wall part is marked cross-profile.
     S5  S5 against B0C, the no-warm-up baseline on the same (cache) server,
         on the first turn of each session (the turn right after the warm-up):
         either the miss rate or the p5 rolling decode rate improves with the
@@ -1015,20 +1016,14 @@ def evaluate_kill(idx: dict, hw: str, context_budget: int = DEFAULT_CONTEXT_BUDG
     both = None if rec_ok is None or prec_ok is None else (rec_ok and prec_ok)
     if (rec_ok is False) or (prec_ok is False):
         both = False
-    # S123 runs on the cache server profile and S1 on base, so a plain S123 - S1 difference would
-    # credit the conversation cache itself to S2+S3.  With both baselines measured the criterion is
-    # the difference in differences (S123 - B0C) - (S1 - B0), in which the profile's effect cancels;
-    # without B0C (or B0) it falls back to the plain difference and says that it crosses profiles.
-    d = paired_did_ci(base, s1, b0c, s123, "wall") if base and b0c else None
-    if d is not None:
-        wall_name = ("wall time of S123 below S1, the stack without them, net of the server profile: median "
-                     "paired (S123 - B0C) - (S1 - B0) below zero")
-        wall_note = ""
-    else:
-        d = paired_ci(s1, s123, "wall")
-        wall_name = ("wall time of S123 below S1, the stack without them (median paired difference below zero)")
-        wall_note = (f" (cross-profile: S123 on {R.CONFIG_SERVER_PROFILE['S123']}, S1 on "
-                     f"{R.CONFIG_SERVER_PROFILE['S1']}; B0C or B0 not measured)")
+    # S123 and S1 both run on the base server profile (the speculator rides the main session and sends
+    # nothing under a second session id), so the two compare directly.  Should the profiles ever differ,
+    # the value says the comparison crosses them.
+    d = paired_ci(s1, s123, "wall")
+    wall_name = "wall time of S123 below S1, the stack without them (median paired difference below zero)"
+    wall_note = ("" if R.CONFIG_SERVER_PROFILE["S123"] == R.CONFIG_SERVER_PROFILE["S1"] else
+                 f" (cross-profile: S123 on {R.CONFIG_SERVER_PROFILE['S123']}, S1 on "
+                 f"{R.CONFIG_SERVER_PROFILE['S1']})")
     s2_parts = [
         {"name": f"file recall (needs at least {S2_MIN_RECALL * 100:.0f}%) at precision (needs at least "
                  f"{S2_MIN_PRECISION * 100:.0f}%)",
@@ -1048,10 +1043,14 @@ def evaluate_kill(idx: dict, hw: str, context_budget: int = DEFAULT_CONTEXT_BUDG
     pass_diff = (sum(pb) / len(pb) - sum(pa) / len(pa)) if pa else None
     ctx = [t["speculation"]["context_block_tokens"] for t in full.values()]
     ctx_max = max(ctx) if ctx else None
+    # FULL needs the cache profile (its warm-up reads use a second session id); S123 runs on base.
+    full_note = ("" if R.CONFIG_SERVER_PROFILE["FULL"] == R.CONFIG_SERVER_PROFILE["S123"] else
+                 f" (cross-profile: FULL on {R.CONFIG_SERVER_PROFILE['FULL']}, S123 on "
+                 f"{R.CONFIG_SERVER_PROFILE['S123']})")
     s4_parts = [
         {"name": f"FULL wall time gain over S123, S4 and S5 together (needs at least "
                  f"{S4_MIN_WALL_GAIN * 100:.0f}%)",
-         "value": NOT_MEASURED if g is None else fnum(g, 1, 100.0) + PCT, "ok": None if g is None
+         "value": NOT_MEASURED if g is None else fnum(g, 1, 100.0) + PCT + full_note, "ok": None if g is None
          else g >= S4_MIN_WALL_GAIN},
         {"name": "mean check pass rate, FULL minus S123 (needs at least 0)",
          "value": NOT_MEASURED if pass_diff is None else fnum(pass_diff, 1, 100.0, True) + " pp",
@@ -1108,10 +1107,10 @@ def table_kill(ds: dict, idx: dict, budget: int) -> str:
                              _status(p["ok"])])
             rows.append(["", "", r"\textit{overall}", "", rf"\textbf{{{f['verdict']}}}"])
     cap = ("Kill criteria of the plan, evaluated per hardware profile. A feature is kept only if every part is "
-           "met; a part without data reads not measured. Each comparison stays on one server profile: S1 is "
-           "judged against B0 (both base), S5 against B0C (both cache), FULL against S123 (both cache), and the "
-           "S2+S3 wall time as (S123 - B0C) - (S1 - B0), so the cache profile's own effect is never credited to "
-           "a feature; a part that has to compare across profiles says cross-profile. " + profiles_sentence())
+           "met; a part without data reads not measured. S1 is judged against B0 and the S2+S3 wall time as "
+           "S123 against S1 (all on the base profile), and S5 against B0C (both cache), so the cache profile's "
+           "own effect is never credited to a feature; FULL (cache) against S123 (base) crosses profiles and "
+           "says so, as does any part that has to. " + profiles_sentence())
     ids = {t["run_id"] for t in ds["turns"]}
     return longtable("tab:kill", caption_with_prov(cap, provenance(ds, None, ids)), r"ll>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{4.4cm}l",
                      ["Profile", "Feature", "Criterion", "Measured", "Verdict"], rows)

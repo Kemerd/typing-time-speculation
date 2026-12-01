@@ -52,6 +52,11 @@ def verdict(feats: list[dict], feature: str) -> str:
     return next(f["verdict"] for f in feats if f["feature"] == feature)
 
 
+def results_profile(config: str) -> str:
+    """The server profile results.py assigns to a named config."""
+    return results.CONFIG_SERVER_PROFILE[config]
+
+
 class TestFixtureRecord(unittest.TestCase):
     def test_helper_builds_valid_records(self):
         # The synthetic builder must itself satisfy the contract, or the tests below prove nothing.
@@ -326,26 +331,30 @@ class TestKillCriteria(unittest.TestCase):
         self.assertIn("cross-profile", part["value"])
         self.assertEqual(verdict(feats, "S5"), "keep")
 
-    def test_s2s3_wall_time_removes_the_cache_profile_effect(self):
-        # The cache server alone saves 1000 ms (B0 5000 -> B0C 4000); S123 (cache) beats S1 (base) by
-        # exactly that, so the features themselves gain nothing and the wall part must fail.
+    def test_s2s3_wall_time_compares_s123_with_s1_directly(self):
+        # S123 and S1 both run on the base profile (the speculator rides the main session), so the
+        # wall part is the plain paired S123 - S1 difference, whatever B0 and B0C did.
         pred = [{"path": "a.cpp", "confidence": 0.9}]
         turns = [make_turn("B0", wall=5000), make_turn("B0C", wall=4000), make_turn("S1", wall=5000),
                  make_turn("S123", wall=4000, spec={"predicted": pred}, reads=["a.cpp"])]
         feats = report.evaluate_kill(idx_of(*turns), "H1")
         wall = next(f for f in feats if f["feature"] == "S2+S3")["parts"][1]
-        self.assertFalse(wall["ok"])
-        self.assertIn("(S123 - B0C) - (S1 - B0)", wall["name"])
-        self.assertTrue(wall["value"].startswith("+0 ms") or wall["value"].startswith("0 ms"), wall["value"])
-        # 500 ms better than the profile alone explains: the part passes.
-        turns[-1] = make_turn("S123", wall=3500, spec={"predicted": pred}, reads=["a.cpp"])
-        wall = next(f for f in report.evaluate_kill(idx_of(*turns), "H1") if f["feature"] == "S2+S3")["parts"][1]
         self.assertTrue(wall["ok"])
-        # Without the baselines the plain difference is used and labelled cross-profile.
-        wall = next(f for f in report.evaluate_kill(idx_of(*turns[2:]), "H1")
-                    if f["feature"] == "S2+S3")["parts"][1]
-        self.assertTrue(wall["ok"])
-        self.assertIn("cross-profile", wall["value"])
+        self.assertNotIn("B0C", wall["name"])
+        self.assertNotIn("cross-profile", wall["value"])
+        self.assertTrue(wall["value"].endswith("1000 ms"), wall["value"])
+        # Slower than S1: the part fails, with or without the baselines.
+        turns[-1] = make_turn("S123", wall=5500, spec={"predicted": pred}, reads=["a.cpp"])
+        for subset in (turns, turns[2:]):
+            wall = next(f for f in report.evaluate_kill(idx_of(*subset), "H1")
+                        if f["feature"] == "S2+S3")["parts"][1]
+            self.assertFalse(wall["ok"])
+        self.assertEqual((results_profile("S123"), results_profile("S1")), ("base", "base"))
+
+    def test_full_against_s123_is_marked_cross_profile(self):
+        turns = [make_turn("S123", wall=5000), make_turn("FULL", wall=4000)]
+        part = next(f for f in report.evaluate_kill(idx_of(*turns), "H1") if f["feature"] == "S4+S5")["parts"][0]
+        self.assertIn("cross-profile: FULL on cache, S123 on base", part["value"])
 
     def test_kill_caption_names_the_server_profiles(self):
         ds = {"runs": [], "turns": []}

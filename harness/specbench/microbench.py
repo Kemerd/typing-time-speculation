@@ -614,6 +614,9 @@ def cmd_ttft(run: MicroRun) -> None:
                 events = ttft_trace(case, texts, paste_text)
                 final = traces.apply_events(events)
                 spec = None
+                # The session-open wait before the first keystroke (abbench does the same): None when no
+                # session was opened in this arm, else {"ms", "idle", "limit_s"}.
+                open_wait = None
                 if ahead:
                     spec = mods["speculate"].Speculation(mods["speculate"].SpecConfig.named("S1"), factory, agent,
                                                          str(ws.tree))
@@ -624,7 +627,13 @@ def cmd_ttft(run: MicroRun) -> None:
                         spec.on_turn_end(None, history=list(history))
                     else:
                         # A fresh session: the session-open ahead read takes the system prompt and tools.
+                        # The session is opened up to SESSION_OPEN_WAIT_S before the first keystroke.
                         spec.on_session_open()
+                        limit = mods["speculate"].SESSION_OPEN_WAIT_S
+                        t_open = time.perf_counter()
+                        idle = spec.wait_idle(limit)
+                        open_wait = {"ms": round((time.perf_counter() - t_open) * 1000.0, 3), "idle": bool(idle),
+                                     "limit_s": limit}
                 last = [None]
                 enter_at: dict = {}
 
@@ -665,6 +674,7 @@ def cmd_ttft(run: MicroRun) -> None:
                             "read_tokens": s["read_tokens"], "prefix_tokens_at_enter": s["reused_tokens"],
                             "enter_wait_ms": getattr(enter, "waited_ms", None) if enter is not None else None,
                             "enter_cancelled": getattr(enter, "cancelled", None) if enter is not None else None,
+                            "session_open_wait": open_wait,
                             "ahead_statuses": statuses, "ahead_skipped": ahead_info.get("skipped"),
                             "s1_available": None if spec is None else not ahead_info.get("unavailable", False),
                             "speculation": spec_rec, "energy_j": run.energy(t_enter, r.t_end), "error": s["error"]})
