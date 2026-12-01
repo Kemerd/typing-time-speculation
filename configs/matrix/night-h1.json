@@ -1,6 +1,6 @@
 {
   "hw": ["H1"],
-  "configs": ["B0", "S1", "S23", "S5", "S123", "FULL"],
+  "configs": ["B0", "B0C", "S1", "S23", "S5", "S123", "FULL"],
   "reps": 3,
   "sessions": "core",
   "budget_hours": 3.5

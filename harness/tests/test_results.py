@@ -114,6 +114,26 @@ class TurnValidationTests(unittest.TestCase):
         self.assertRejects(rec, "turn.ttft_ms")
 
 
+class SpeculationKeyTests(unittest.TestCase):
+    def test_pointer_hits_and_parked_main(self):
+        blank = results.blank_speculation()
+        self.assertEqual((blank["context_pointer_hits"], blank["main_parked_at_enter"]), (0, False))
+        t = good_turn()
+        t["speculation"]["context_pointer_hits"] = 2
+        t["speculation"]["main_parked_at_enter"] = True
+        results.validate_turn(t)
+        for key, bad in (("context_pointer_hits", -1), ("context_pointer_hits", True),
+                         ("main_parked_at_enter", 1), ("main_parked_at_enter", None)):
+            t = good_turn()
+            t["speculation"][key] = bad
+            with self.assertRaises(results.ResultsError, msg=f"{key}={bad!r}"):
+                results.validate_turn(t)
+        t = good_turn()
+        del t["speculation"]["main_parked_at_enter"]
+        with self.assertRaises(results.ResultsError):
+            results.validate_turn(t)
+
+
 class WriterTests(TempDirCase):
     def test_append_reload_and_duplicates(self):
         run_id = "20261201T120000Z"
@@ -157,6 +177,77 @@ class WriterTests(TempDirCase):
         self.assertTrue(all(b < 128 for b in raw))
         self.assertEqual(results.load_turns(d / "turns.jsonl")[0]["answer"], rec["answer"])
 
+    def test_records_from_before_the_added_speculation_keys_load_with_defaults(self):
+        # A record in the schema before context_pointer_hits and main_parked_at_enter existed.
+        run_id = "20261201T120000Z"
+        d = results.create_run_dir(run_id, root=self.tmp)
+        old = good_turn(run_id)
+        for key in results.SPECULATION_ADDED_DEFAULTS:
+            del old["speculation"][key]
+        (d / "turns.jsonl").write_text(json.dumps(old) + "\n", encoding="utf-8")
+        loaded = results.load_turns(d / "turns.jsonl")[0]
+        self.assertEqual((loaded["speculation"]["context_pointer_hits"],
+                          loaded["speculation"]["main_parked_at_enter"]), (0, False))
+        self.assertEqual(loaded["speculation"], results.blank_speculation())
+        # A resumed run seeds its writer from that file and appends current records after it.
+        w = results.TurnsWriter(d, run_id)
+        self.assertEqual(len(w), 1)
+        w.append(good_turn(run_id, 1))
+        self.assertEqual(len(results.load_turns(d / "turns.jsonl")), 2)
+        # The writer itself stays strict: a new record must carry every key.
+        with self.assertRaises(results.ResultsError):
+            w.append(old | {"turn": 2})
+        # A present key with a wrong value is not papered over by the defaults.
+        bad = good_turn(run_id)
+        bad["speculation"]["main_parked_at_enter"] = 1
+        (d / "turns.jsonl").write_text(json.dumps(bad) + "\n", encoding="utf-8")
+        with self.assertRaises(results.ResultsError):
+            results.load_turns(d / "turns.jsonl")
+
+
+class CommittedRunTests(unittest.TestCase):
+    """The committed baseline run that docs/LOG.md cites must keep loading as the schema grows."""
+
+    RUN = Path(__file__).resolve().parents[2] / "results" / "20261201T142219Z-b0-core"
+
+    @unittest.skipUnless(RUN.is_dir(), "the committed b0-core run is not present")
+    def test_committed_b0_core_run_loads(self):
+        run = results.load_run(self.RUN)
+        self.assertEqual(run["manifest"]["run_id"], "20261201T142219Z-b0-core")
+        self.assertEqual(len(run["turns"]), 28)
+        for t in run["turns"]:
+            self.assertEqual((t["speculation"]["context_pointer_hits"], t["speculation"]["main_parked_at_enter"]),
+                             (0, False))
+        # And the report loads it through load_dataset, as `python -m specbench.report` does.
+        from specbench import report
+        ds = report.load_dataset([self.RUN])
+        self.assertEqual(len(ds["turns"]), 28)
+
+
+class ServerProfileTests(unittest.TestCase):
+    def test_profiles_of_the_named_configs(self):
+        self.assertEqual(results.FEATURE_CONFIGS, ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL"))
+        self.assertEqual({c: results.server_profile(c) for c in results.FEATURE_CONFIGS},
+                         {"B0": "base", "B0C": "cache", "S1": "base", "S23": "cache", "S5": "cache",
+                          "S123": "cache", "FULL": "cache"})
+        self.assertEqual(results.SERVER_PROFILES, {"base": {}, "cache": {"conversation-cache-mib": 8192}})
+        with self.assertRaises(results.ResultsError):
+            results.server_profile("S9")
+
+    def test_effective_config_lays_the_overlay_on_the_engine_section(self):
+        base = {"version": 2, "engine": {"max-context": 65536}, "models": [{"model": "m"}]}
+        eff = results.effective_server_config(base, "FULL")
+        self.assertEqual(eff["engine"], {"max-context": 65536, "conversation-cache-mib": 8192})
+        self.assertEqual(base["engine"], {"max-context": 65536})          # the base is not touched
+        self.assertEqual(eff["models"], base["models"])
+        self.assertIsNot(eff["models"], base["models"])
+        self.assertEqual(results.effective_server_config(base, "B0"), base)
+        self.assertEqual(results.effective_server_config({"version": 2}, "S23")["engine"],
+                         {"conversation-cache-mib": 8192})
+        for bad in (None, [], {"engine": 5}, {"x": float("nan")}):
+            with self.assertRaises(results.ResultsError):
+                results.effective_server_config(bad, "FULL")
+
 
 class ManifestTests(TempDirCase):
     def manifest(self, run_id: str) -> dict:
@@ -195,6 +286,25 @@ class ManifestTests(TempDirCase):
         m = self.manifest("20261201T130000Z")
         with self.assertRaises(results.ResultsError):
             results.write_manifest(d, m)                   # id does not match the folder
+
+    def test_server_profiles_are_checked(self):
+        m = self.manifest("20261201T120000Z")
+        base = {"version": 2, "engine": {"max-context": 65536}}
+        good = {"profile": "cache", "engine_overlay": {"conversation-cache-mib": 8192},
+                "config_file": "results/x/server-configs/H1-cache.json",
+                "config": results.effective_server_config(base, "FULL")}
+        m["server_profiles"] = {"H1": {"FULL": good, "B0": {"profile": "base", "engine_overlay": {},
+                                                           "config_file": "configs/hw/H1.json", "config": base}}}
+        results.validate_manifest(m)
+        for bad, why in ((dict(good, config=base), "conversation-cache-mib"), (dict(good, profile="huge"), "huge"),
+                         ({"profile": "cache"}, "missing"), (dict(good, config_file=""), "config_file")):
+            m["server_profiles"]["H1"]["FULL"] = bad
+            with self.assertRaises(results.ResultsError) as cm:
+                results.validate_manifest(m)
+            self.assertIn(why, str(cm.exception))
+        m["server_profiles"] = ["H1"]
+        with self.assertRaises(results.ResultsError):
+            results.validate_manifest(m)
 
     def test_power_csv_loader(self):
         run_id = "20261201T120000Z"

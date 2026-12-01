@@ -680,7 +680,8 @@ class InertTests(SpecTestBase):
         self.assertEqual(spec.speculation_record(), {
             "ahead_calls": 0, "ahead_read_tokens": 0, "ahead_ms": 0.0, "prefix_tokens_at_enter": 0,
             "speculator_runs": 0, "speculator_ms": 0.0, "predicted": [], "cache_hits": 0, "cache_misses": 0,
-            "context_block_tokens": 0, "warm_reads": 0, "wasted_ms": 0.0})
+            "context_block_tokens": 0, "warm_reads": 0, "wasted_ms": 0.0, "context_pointer_hits": 0,
+            "main_parked_at_enter": False})
 
     def test_each_switch_alone(self):
         reply = prediction(files=[("src/a.cpp", 0.9), ("src/b.cpp", 0.3)], searches=[("alpha docs", 0.95)])
@@ -1079,6 +1080,215 @@ class DeterminismTests(SpecTestBase):
 
 
 # ===========================================================================
+# The main conversation back in the slot, and the idle-time ahead reads
+# ===========================================================================
+
+class SlotOrderTests(SpecTestBase):
+    """With S1 on, no draft cycle ends on a side request; with it off, the parked main is recorded."""
+
+    REPLY = prediction(files=[("src/a.cpp", 0.9), ("src/b.cpp", 0.3)], searches=[("alpha docs", 0.95)])
+    BASE = "what does alpha return in a.cpp"
+
+    def hub_and_search(self):
+        """A Hub whose log also takes every search, as ("search", None, {"query"})."""
+        hub = Hub(spec_replies=[self.REPLY])
+
+        def search(query):
+            with hub.lock:
+                hub.calls.append(("search", None, {"query": query}))
+            return "result for " + query
+
+        return hub, search
+
+    def assert_main_last(self, hub: Hub, where: str) -> None:
+        """The last speculative request so far is an ahead read of the main conversation."""
+        with hub.lock:
+            last = hub.calls[-1][:2] if hub.calls else None
+        self.assertEqual(last, ("ahead", "main"), f"{where}: the cycle ended on {last}")
+
+    def test_a_side_request_is_never_last_while_s1_is_on(self):
+        for name in ("S123", "FULL"):
+            with self.subTest(name):
+                hub, search = self.hub_and_search()
+                spec = self.make(SpecConfig.named(name, web=True, min_new_chars=8), hub, search_fn=search)
+                # -- session open: warm-up reads (FULL), then the open read --------------------------
+                spec.on_session_open()
+                self.assertTrue(spec.wait_idle(10))
+                self.assert_main_last(hub, "session open")
+                # -- drafts: a new one, a growth under min_new_chars, the same again, a backspace ------
+                for draft in (self.BASE, self.BASE + " x", self.BASE + " x", self.BASE):
+                    spec.on_draft([], draft)
+                    self.assertTrue(spec.wait_idle(10))
+                    self.assert_main_last(hub, f"draft {draft!r}")
+                # -- a stale cut: a newer draft waits while the speculator of the older one runs -----
+                n = len(hub.calls) + 1
+                hub.gates[n] = threading.Event()
+                spec.on_draft([], self.BASE + " and its callers")
+                self.assertTrue(hub.started_event(n).wait(5))
+                self.assertEqual(hub.kinds()[-1], "chat")
+                spec.on_draft([], self.BASE + " and its callers too")
+                hub.gates[n].set()
+                self.assertTrue(spec.wait_idle(10))
+                self.assert_main_last(hub, "after a stale cut")
+                st = spec.stats()
+                self.assertGreaterEqual(st["jobs_cut"], 1)
+                # The scenario did send side requests, and the reads that followed them were forced.
+                kinds = set(hub.kinds())
+                self.assertTrue({"chat", "search"} <= kinds, kinds)
+                if name == "FULL":
+                    self.assertIn("raw", kinds)
+                self.assertTrue(any(c["forced"] for c in st["ahead"]["calls"]))
+                st = spec.on_enter([], self.BASE + " and its callers too?")
+                self.assertFalse(st.stats["main_parked_at_enter"])
+
+    def test_main_parked_at_enter_per_config(self):
+        expected = {"B0": False, "B0C": False, "S1": False, "S23": True, "S5": True, "S123": False, "FULL": False}
+        for name, parked in expected.items():
+            with self.subTest(name):
+                hub = Hub(spec_replies=[self.REPLY])
+                spec = self.make(SpecConfig.named(name), hub)
+                spec.on_session_open()
+                self.assertTrue(spec.wait_idle(10))
+                self.drive(spec, [self.BASE, self.BASE + " and its callers"])
+                st = spec.on_enter([], self.BASE + " and its callers?")
+                self.assertEqual(st.stats["main_parked_at_enter"], parked)
+                self.assertEqual(spec.speculation_record()["main_parked_at_enter"], parked)
+                # Frozen at Enter: the finished turn's stats keep it.
+                self.assertEqual(spec.on_turn_end([])["main_parked_at_enter"], parked)
+
+    def test_no_side_request_starts_after_enter(self):
+        for phase in ("open", "draft"):
+            with self.subTest(phase):
+                hub = Hub(spec_replies=[self.REPLY])
+                spec = self.make(SpecConfig.named("FULL"), hub)
+                reached = threading.Event()
+                real_client = spec._client
+
+                def held_client(session_id, spec=spec, reached=reached, real_client=real_client):
+                    # A side request fetches its client just before it goes out: hold it there until
+                    # Enter has come, so the request's own last look is all that can stop it.
+                    if session_id != spec.main_session:
+                        reached.set()
+                        deadline = time.monotonic() + 5.0
+                        while time.monotonic() < deadline:
+                            with spec._cond:
+                                if spec._in_turn:
+                                    break
+                            time.sleep(0.002)
+                    return real_client(session_id)
+
+                spec._client = held_client
+                if phase == "open":
+                    spec.on_session_open()
+                else:
+                    spec.on_draft([], self.BASE)
+                self.assertTrue(reached.wait(5))
+                st = spec.on_enter([], self.BASE + "?")
+                self.assertFalse(st.wait_timed_out)
+                self.assertTrue(spec.wait_idle(5))
+                self.assertEqual([k for k in hub.kinds() if k in ("chat", "raw")], [])
+
+
+class IdleAheadTests(SpecTestBase):
+    """The session-open and turn-end ahead reads of build_messages(history, "")."""
+
+    def test_session_open_reads_the_system_prompt_and_tools(self):
+        hub, agent = Hub(), FakeAgent()
+        spec = self.make(SpecConfig.named("S1"), hub, agent)
+        spec.on_session_open()
+        self.assertTrue(spec.wait_idle(5))
+        self.assertEqual(agent.built, [([], "", "")])
+        (sid, payload), = hub.of("ahead")
+        self.assertEqual(sid, "main")
+        # The empty user message: the server reads up to that message's header.
+        self.assertEqual(payload["messages"], [{"role": "system", "content": "sys"}, {"role": "user", "content": ""}])
+        self.assertEqual(payload["tools"][0]["function"]["name"], "read")
+        st = spec.stats()
+        self.assertEqual((st["ahead_calls"], st["ahead_read_tokens"], st["ahead_ms"]), (1, 60, 5.0))
+        self.assertEqual([(c["kind"], c["status"], c["draft_chars"], c["forced"]) for c in st["ahead"]["calls"]],
+                         [("open", "done", 0, False)])
+        # Used once the turn is entered: every request of the turn starts with what it read.
+        st = spec.on_enter([], "what does alpha return?")
+        self.assertTrue(st.stats["ahead"]["calls"][0]["used"])
+        self.assertEqual((st.stats["prefix_tokens_at_enter"], st.stats["wasted_ms"]), (100, 0.0))
+
+    def test_turn_end_reads_the_finished_conversation_into_the_next_turn(self):
+        hub = Hub()
+        spec = self.make(SpecConfig.named("S1"), hub)
+        self.drive(spec, ["what does alpha return"])
+        spec.on_enter([], "what does alpha return?")
+        history = [{"role": "user", "content": "what does alpha return?"}, {"role": "assistant", "content": "42"}]
+        done = spec.on_turn_end(None, history=history)
+        self.assertEqual((done["turn"], [c["kind"] for c in done["ahead"]["calls"]]), (0, ["draft"]))
+        self.assertTrue(spec.wait_idle(5))
+        sid, payload = hub.of("ahead")[-1]
+        self.assertEqual(payload["messages"],
+                         [{"role": "system", "content": "sys"}] + history + [{"role": "user", "content": ""}])
+        st = spec.stats()
+        self.assertEqual((st["turn"], st["ahead_calls"]), (1, 1))
+        self.assertEqual([c["kind"] for c in st["ahead"]["calls"]], ["turn_end"])
+
+    def test_skipped_counts_as_success(self):
+        hub = Hub(ahead_reply={"object": "ahead.prefill", "status": "skipped", "prompt_tokens": 0,
+                               "reused_tokens": 0, "read_tokens": 0, "ms": 0.1})
+        spec = self.make(SpecConfig(ahead=True, warmup=True), hub)
+        spec.on_session_open()
+        self.assertTrue(spec.wait_idle(10))
+        kinds = hub.kinds()
+        self.assertIn("raw", kinds)
+        self.assertEqual(kinds[-1], "ahead")
+        st = spec.on_enter([], "what does alpha return?")
+        self.assertEqual(st.stats["ahead_calls"], 1)
+        self.assertFalse(st.stats["main_parked_at_enter"])
+
+    def test_a_draft_drops_a_queued_idle_read(self):
+        hub = Hub()
+        spec = self.make(SpecConfig(ahead=True, warmup=True, warm_request_chars=60, warm_text_chars=60), hub)
+        hub.gates[1] = threading.Event()                       # the first warm read hangs
+        spec.on_session_open()
+        self.assertTrue(hub.started_event(1).wait(5))
+        spec.on_draft([], "what does alpha return")
+        self.assertTrue(spec.wait_idle(5))
+        # The open read queued behind the warm reads never went out; the draft's read was forced.
+        self.assertEqual(hub.kinds(), ["raw", "ahead"])
+        self.assertEqual([(c["kind"], c["forced"]) for c in spec.stats()["ahead"]["calls"]], [("draft", True)])
+
+    def test_a_draft_lets_a_running_idle_read_finish_and_enter_cancels_it(self):
+        hub = Hub()
+        spec = self.make(SpecConfig.named("S1"), hub)
+        hub.gates[1] = threading.Event()
+        spec.on_session_open()
+        self.assertTrue(hub.started_event(1).wait(5))
+        spec.on_draft([], "what does alpha return")
+        hub.gates[1].set()
+        self.assertTrue(spec.wait_idle(5))
+        self.assertEqual(hub.cancelled, [])
+        self.assertEqual([c["kind"] for c in spec.stats()["ahead"]["calls"]], ["open", "draft"])
+        # Enter during a running idle read cancels it like any other step.
+        hub = Hub()
+        spec = self.make(SpecConfig.named("S1"), hub)
+        hub.gates[1] = threading.Event()
+        spec.on_session_open()
+        self.assertTrue(hub.started_event(1).wait(5))
+        st = spec.on_enter([], "hi there")
+        self.assertEqual(hub.cancelled, [("ahead", 1)])
+        self.assertEqual(st.cancelled, "idle_ahead")
+        self.assertEqual([c["status"] for c in st.stats["ahead"]["calls"]], ["cancelled"])
+
+    def test_off_and_bad_history(self):
+        hub = Hub()
+        spec = self.make(SpecConfig.named("S23"), hub)        # S1 off: no idle read
+        spec.on_turn_end(None, history=[{"role": "user", "content": "x"}])
+        self.assertTrue(spec.wait_idle(5))
+        self.assertEqual(hub.of("ahead"), [])
+        spec = self.make(SpecConfig.named("S1"), hub)
+        spec.on_turn_end(None, history="not a list")
+        self.assertTrue(spec.wait_idle(5))
+        self.assertEqual(hub.of("ahead"), [])
+        self.assertTrue(any("history" in n for n in spec.notes))
+
+
+# ===========================================================================
 # Real ChatClient paths against the mock server (optional)
 # ===========================================================================
 
@@ -1115,7 +1325,11 @@ class MockServerTests(SpecTestBase):
             st = spec.on_enter([], "what does alpha return in src/a.cpp?")
             self.assertEqual(sorted(set(made)), ["mock-main", "mock-main-spec", "mock-main-warm"])
             self.assertEqual([r["status"] for r in st.stats["speculator"]["runs"]], ["ok", "ok"])
-            self.assertEqual([c["status"] for c in st.stats["ahead"]["calls"]], ["done", "done"])
+            # the session-open read (system prompt and tools), then one per draft
+            self.assertEqual([(c["kind"], c["status"]) for c in st.stats["ahead"]["calls"]],
+                             [("open", "done"), ("draft", "done"), ("draft", "done")])
+            # the speculator and warm-up reads went out, but a draft's ahead read came after each
+            self.assertFalse(st.stats["main_parked_at_enter"])
             self.assertIn(FILES["src/a.cpp"], st.context_block)
             self.assertTrue(all(w["status"] == "ok" for w in st.stats["warm"]["reads"]))
             self.assertGreater(st.stats["prefix_tokens_at_enter"], 0)

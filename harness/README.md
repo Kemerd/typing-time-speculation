@@ -15,7 +15,7 @@ Python 3.10 and no GPU unless the command says so. Paths below are relative to `
 | Tests | `python -m unittest discover -s tests -t .` |
 | Fixtures | `python -m specbench.workloads validate --all --materialise` |
 | Smoke run (mock) | `python -m specbench.abbench --matrix ../configs/matrix/smoke.json --engine L:/models/basalt-speculative --out ../work/mock-results --mock --port 18105` |
-| All six configs (mock) | `python -m specbench.abbench --matrix ../configs/matrix/six-configs.json --engine L:/models/basalt-speculative --out ../work/mock-results --mock --port 18105 --mock-script ../configs/mock/cpp-grep-loop.txt` |
+| Six configs (mock) | `python -m specbench.abbench --matrix ../configs/matrix/six-configs.json --engine L:/models/basalt-speculative --out ../work/mock-results --mock --port 18105 --mock-script ../configs/mock/cpp-grep-loop.txt` |
 | Report | `python -m specbench.report ../work/mock-results --paper ../paper --include-mock` (real runs: `../results/<run_id>`, no flag; mock and real runs never share a report) |
 | Paper | from the repository root: `tectonic paper/main.tex` |
 | Real run (GPU) | `python -m specbench.abbench --matrix ../configs/matrix/night-h1.json --engine L:/models/basalt-speculative --out ../results` |
@@ -141,6 +141,35 @@ and usually a little less: the server holds back the draft's unfinished last wor
 at a chunk boundary. The contract's `N - R` is that upper bound, not an identity, so nothing in the harness
 derives `read_tokens` from the other two.
 
+### Idle-time reads and the slot
+
+With S1 on, `Speculation` also reads while nobody types. `on_session_open()` queues an ahead read of
+`agent.build_messages([], "")` (system prompt and tools), behind any session-open warm-up reads.
+`on_turn_end(actual, history=...)`, which abbench calls right after a turn's last request when another turn
+follows (and microbench's ttft cases after their warm-up conversation), queues one of
+`build_messages(history, "")`. For the empty draft the server reads up to the final user message's header
+and holds back the newline after it; it answers `skipped` when nothing new is readable, which counts as
+success. Both run on the same single worker, count in `ahead_calls` and `ahead_ms` of the turn they
+precede, are dropped by a draft that arrives while they are queued (one already running finishes, since its
+prompt is a prefix of the draft's), and are cancelled by Enter.
+
+The server has one slot. A speculator request, a warm-up read or a search pushes the main conversation out
+of it. With S1 on, every such side request of a draft is followed by an ahead read of the main conversation
+before the worker goes idle, forced past the skip rules when the draft did not change, and no speculator or
+warm-up request starts once Enter has come. With S1 off nothing brings the main conversation back, and the
+turn records `main_parked_at_enter: true` (the report's Parked column).
+
+### Files already in the context block
+
+A whole-file `read` (no `offset` or `limit`) of a file whose full content sits in a `<workspace_context>`
+block of this turn or an earlier one, unchanged on disk since (same sha256), is answered with one line
+instead of the content: `<path> is already loaded in <workspace_context> above (sha256 <12 hex>,
+unchanged). Use that copy.` (`Toolbox.context_pointer`, `agent.loaded_files`). The pointer is charged to the
+turn's read budget like any result. When it fits, the call is recorded as cached and counted in
+`context_pointer_hits`; when the budget refuses it, the model gets the refusal and the call is a plain error
+result, neither cached nor counted. A partial read returns the real lines, and a file changed on
+disk returns the real content. The system prompt's "Files already loaded" section tells the model the same.
+
 ## Launcher
 
 - Real mode runs `<engine>\bin\basalt.exe serve --config <cfg> --python <sys.executable> --port <port>`.
@@ -216,3 +245,50 @@ every flag in them.
 - `"totals-file": "none"` stops the server from writing a lifetime totals file beside the config.
 - No `expert-profile-save`, so no learned placement carries over between runs.
 - No sampling defaults: requests send greedy decoding and the seed themselves.
+
+### Server profiles
+
+Each feature config runs on a server profile (`results.CONFIG_SERVER_PROFILE`). `B0` and `S1` run on
+`base`, the hardware profile unchanged. `B0C`, `S23`, `S5`, `S123` and `FULL` run on `cache`, which adds
+`"conversation-cache-mib": 8192` to the `engine` section, so a main conversation pushed out of the one slot
+by a side session is parked in RAM rather than wiped. `B0C` is the no-feature baseline on that server. When
+a run starts, abbench writes the `cache` copy once per hardware profile to
+`<run>/server-configs/<hw>-cache.json` (never into `configs/`), and every cell's server starts from its
+config's file. The manifest's `server_profiles` records the profile, the overlay, the file and the full
+effective config per (hardware profile, config), each `executed_order` entry names its cell's profile, and
+the report labels every config with it, e.g. `S23 (cache)`.
+
+A copy must mean what the hardware profile means, so abbench refuses one when:
+
+- a key the server resolves against the config's own folder (`model`, `tokenizer`, `image-dir`, under any
+  spelling the server accepts, in the `server` or `engine` section or a model entry) holds a relative path;
+  it would point into the run folder for the cache-profile configs only.
+- a model entry sets a key of the overlay (`conversation-cache-mib`): a model entry's settings win over the
+  `engine` section, so the overlay would not apply to that model.
+
+An existing copy is never rewritten. On resume abbench computes every (hardware profile, config) entry again
+and refuses the run unless all of them equal what the manifest recorded, and an existing copy with different
+bytes is refused with its path, so a changed `configs/hw/<hw>.json` or `results.SERVER_PROFILES` cannot move
+the remaining cells onto another server. A run with cells behind it but no recorded `server_profiles` (one
+started before profiles existed) is refused too: report it as it is and start a new run with `--new`.
+
+The report keeps each kill criterion on one server profile: S1 against B0 (both base), S5 against B0C and
+FULL against S123 (all cache), and the S2+S3 wall-time criterion as the per-turn difference in differences
+`(S123 - B0C) - (S1 - B0)`, so the cache's own effect is not credited to a feature. When B0C (or B0) did not
+run, the part falls back to the plain comparison and its value says `cross-profile`.
+
+## Energy per turn
+
+`energy_j` integrates GPU power from the end of the previous turn's last request (turn 0: from just before
+`on_session_open()`) to the end of the turn's last request. The windows of a session's turns meet, so the
+turn-end ahead read, which starts right after a turn's last request and runs while that turn is counted and
+checked, is paid for in the next turn, where its `ahead_calls` and `ahead_ms` are counted. Every config gets
+the same windows; B0 simply spends nothing extra in the gap. `speculation.jsonl` keeps the Enter-to-end
+figure as `energy_enter_j`.
+
+## Older result files
+
+`results.load_turns` (and with it `load_run`, the report and a resumed run's writer) reads a record written
+before `context_pointer_hits` and `main_parked_at_enter` existed with `0` and `false` for them
+(`results.upgrade_turn`), so the committed `results/20261201T142219Z-b0-core` run still loads. New records are
+always written with both keys.

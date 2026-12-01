@@ -140,7 +140,24 @@ SPECULATION_KEYS = {
     "prefix_tokens_at_enter": ("int", False), "speculator_runs": ("int", False), "speculator_ms": ("num", False),
     "predicted": ("list", False), "cache_hits": ("int", False), "cache_misses": ("int", False),
     "context_block_tokens": ("int", False), "warm_reads": ("int", False), "wasted_ms": ("num", False),
+    # read calls the agent answered with a one-line pointer because the file's current content was already
+    # in a <workspace_context> block of the session (Toolbox.context_pointer)
+    "context_pointer_hits": ("int", False),
+    # true when the last speculative request before Enter was a side request (speculator, warm-up read,
+    # search) and no ahead read brought the main conversation back into the slot afterwards
+    "main_parked_at_enter": ("bool", False),
 }
+
+# ---------------------------------------------------------------------------
+# Speculation keys that joined the schema after runs had already been
+# recorded (the committed baseline run 20261201T142219Z-b0-core among them),
+# with the value that means "not in use" for each.  A writer always sends
+# every key of SPECULATION_KEYS; a reader (load_turns, and so load_run and
+# the report) fills in these defaults for a record written before the key
+# existed, so older run folders keep loading and resuming.  Both defaults
+# are what blank_speculation() writes, i.e. exactly what an old record meant.
+# ---------------------------------------------------------------------------
+SPECULATION_ADDED_DEFAULTS = {"context_pointer_hits": 0, "main_parked_at_enter": False}
 
 PREDICTED_KEYS = {"path": ("str", False), "confidence": ("num", False)}
 
@@ -148,7 +165,59 @@ CHECKS_KEYS = {"passed": ("int", False), "total": ("int", False), "failed": ("li
 
 TYPING_VARIANTS = ("typed", "paste_then_instruct", "instant", "backspace", "mid_edit")
 
-FEATURE_CONFIGS = ("B0", "S1", "S23", "S5", "S123", "FULL")
+FEATURE_CONFIGS = ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL")
+
+# ---------------------------------------------------------------------------
+# Server profiles.  A cell's server runs the hardware profile's config
+# (configs/hw/<hw>.json) with the engine keys of its config's server profile
+# laid over the "engine" section.  With one slot and default settings, a
+# request under a second session id wipes the main conversation (docs/LOG.md,
+# 2026-12-01 04:30: main-turn TTFT 0.06 s -> 3.3 s); with the conversation
+# cache on it costs about 0.1 s.  So every config that sends requests under a
+# second session id (the speculator's "-spec", the warm-up's "-warm") runs
+# with the cache, and B0C is the baseline on that same server, which measures
+# what the cache alone does.  The key and its unit (MiB, engine section) are
+# the engine's own: serve/config.py ENGINE_NAMES, docs/configuration/index.md.
+# ---------------------------------------------------------------------------
+SERVER_PROFILES = {
+    "base": {},                                       # the hardware profile unchanged
+    "cache": {"conversation-cache-mib": 8192},        # plus an 8 GiB RAM conversation cache
+}
+
+CONFIG_SERVER_PROFILE = {
+    "B0": "base", "B0C": "cache", "S1": "base", "S23": "cache", "S5": "cache", "S123": "cache", "FULL": "cache",
+}
+
+
+def server_profile(config: str) -> str:
+    """The server profile name a named feature config runs on; ResultsError for an unknown config."""
+    if config not in CONFIG_SERVER_PROFILE:
+        raise ResultsError(f"unknown config {config!r} (one of {', '.join(FEATURE_CONFIGS)})")
+    return CONFIG_SERVER_PROFILE[config]
+
+
+def effective_server_config(base: dict, config: str) -> dict:
+    """A deep copy of hardware config ``base`` with ``config``'s server-profile engine keys laid over it.
+
+    The overlay only adds or replaces keys of the top-level "engine" section
+    (created when absent); everything else is copied unchanged.  ResultsError
+    when ``base`` is not an object or its "engine" section is not one.
+    """
+    if not isinstance(base, dict):
+        raise ResultsError(f"server config: expected an object, not {type(base).__name__}")
+    overlay = SERVER_PROFILES[server_profile(config)]
+    # JSON round trip: a deep copy that also proves the config is plain JSON data.
+    try:
+        out = json.loads(json.dumps(base, allow_nan=False))
+    except (TypeError, ValueError) as e:
+        raise ResultsError(f"server config: not plain JSON data ({e})") from None
+    if not overlay:
+        return out
+    engine = out.setdefault("engine", {})
+    if not isinstance(engine, dict):
+        raise ResultsError("server config: \"engine\" must be an object to take the profile's keys")
+    engine.update(overlay)
+    return out
 
 
 def _check_keys(errors: list, where: str, obj, table: dict) -> bool:
@@ -271,7 +340,8 @@ def blank_speculation() -> dict:
     """The speculation block of a turn on which no speculative feature ran (config B0)."""
     return {"ahead_calls": 0, "ahead_read_tokens": 0, "ahead_ms": 0.0, "prefix_tokens_at_enter": 0,
             "speculator_runs": 0, "speculator_ms": 0.0, "predicted": [], "cache_hits": 0, "cache_misses": 0,
-            "context_block_tokens": 0, "warm_reads": 0, "wasted_ms": 0.0}
+            "context_block_tokens": 0, "warm_reads": 0, "wasted_ms": 0.0, "context_pointer_hits": 0,
+            "main_parked_at_enter": False}
 
 
 def answer_digest(answer: str) -> str:
@@ -341,8 +411,33 @@ class TurnsWriter:
         return len(self._seen)
 
 
+def upgrade_turn(rec):
+    """Bring a turn record read from disk up to the current schema; returns the same object.
+
+    Only keys listed in SPECULATION_ADDED_DEFAULTS are filled in, and only when
+    the record's speculation block is an object that lacks them: a record
+    written before those keys existed.  A present key is never touched, so a
+    wrong value still fails validation.  Anything that is not a record with a
+    speculation object is returned unchanged for validate_turn to report.
+    """
+    if not isinstance(rec, dict):
+        return rec
+    spec = rec.get("speculation")
+    if not isinstance(spec, dict):
+        return rec
+    # -- fill each later-added key with its "not in use" value, keep every present one ---------
+    for key, default in SPECULATION_ADDED_DEFAULTS.items():
+        if key not in spec:
+            spec[key] = default
+    return rec
+
+
 def load_turns(path: str | os.PathLike) -> list[dict]:
-    """Read and validate every line of a turns.jsonl file; ResultsError names the bad line."""
+    """Read and validate every line of a turns.jsonl file; ResultsError names the bad line.
+
+    Records written before a later-added speculation key existed are read with
+    that key's default (upgrade_turn), so they validate like current records.
+    """
     p = Path(path)
     out: list[dict] = []
     with open(p, "r", encoding="utf-8") as f:
@@ -353,6 +448,8 @@ def load_turns(path: str | os.PathLike) -> list[dict]:
                 rec = json.loads(line)
             except json.JSONDecodeError as e:
                 raise ResultsError(f"{p}:{n}: not valid JSON ({e.msg})") from None
+            # -- an older record: the later-added speculation keys take their defaults ----------
+            rec = upgrade_turn(rec)
             try:
                 validate_turn(rec)
             except ResultsError as e:
@@ -416,6 +513,9 @@ def validate_manifest(m) -> None:
     if "server_configs" in m:
         _check(errors, "manifest.server_configs", isinstance(m["server_configs"], dict),
                "expected {hw: full server config}")
+    # -- optional (abbench writes it): the effective server config of every (hw, config) ------
+    if "server_profiles" in m:
+        _check_server_profiles(errors, m["server_profiles"])
     if "executed_order" in m:
         _check(errors, "manifest.executed_order", isinstance(m["executed_order"], list), "expected a list")
     budget = m.get("budget")
@@ -424,6 +524,42 @@ def validate_manifest(m) -> None:
                "expected an object with a \"dropped\" list")
     if errors:
         raise ResultsError("; ".join(errors))
+
+
+SERVER_PROFILE_ENTRY_KEYS = ("profile", "engine_overlay", "config_file", "config")
+
+
+def _check_server_profiles(errors: list, sp) -> None:
+    """Check manifest.server_profiles: {hw: {config: {"profile", "engine_overlay", "config_file", "config"}}}."""
+    where = "manifest.server_profiles"
+    if not isinstance(sp, dict):
+        errors.append(f"{where}: expected {{hw: {{config: entry}}}}")
+        return
+    for hw, per_cfg in sp.items():
+        if not isinstance(per_cfg, dict):
+            errors.append(f"{where}.{hw}: expected {{config: entry}}")
+            continue
+        for cfg, entry in per_cfg.items():
+            at = f"{where}.{hw}.{cfg}"
+            if not isinstance(entry, dict):
+                errors.append(f"{at}: expected an object")
+                continue
+            lacking = [k for k in SERVER_PROFILE_ENTRY_KEYS if k not in entry]
+            if lacking:
+                errors.append(f"{at}: missing {', '.join(lacking)}")
+                continue
+            _check(errors, f"{at}.profile", entry["profile"] in SERVER_PROFILES,
+                   f"unknown profile {entry['profile']!r} (one of {', '.join(SERVER_PROFILES)})")
+            _check(errors, f"{at}.engine_overlay", isinstance(entry["engine_overlay"], dict), "expected an object")
+            _check(errors, f"{at}.config_file", isinstance(entry["config_file"], str) and bool(entry["config_file"]),
+                   "expected the path of the config file the server was started with")
+            _check(errors, f"{at}.config", isinstance(entry["config"], dict), "expected the full server config")
+            # The recorded overlay must actually be in the recorded config, or the entry contradicts itself.
+            if isinstance(entry["engine_overlay"], dict) and isinstance(entry["config"], dict):
+                engine = entry["config"].get("engine")
+                engine = engine if isinstance(engine, dict) else {}
+                off = [k for k, v in entry["engine_overlay"].items() if engine.get(k) != v]
+                _check(errors, f"{at}.config", not off, f"engine section lacks the overlay key(s) {', '.join(off)}")
 
 
 def write_manifest(run_dir: str | os.PathLike, manifest: dict) -> Path:

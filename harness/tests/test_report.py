@@ -305,6 +305,54 @@ class TestKillCriteria(unittest.TestCase):
             one.append(make_turn("S5", session="s0", turn=0, rep=rep, hit=0.90))
         self.assertEqual(verdict(report.evaluate_kill(idx_of(*one), "H1"), "S5"), "not measured")
 
+    def test_s5_is_judged_against_b0c_when_it_ran(self):
+        # B0 (base server) is slow, B0C (cache server, no warm-up) is as good as S5: the gain over B0
+        # is the cache profile's, not the warm-up's, so S5 must be judged against B0C and dropped.
+        turns = []
+        for i in range(12):
+            turns.append(make_turn("B0", session=f"s{i}", turn=0, hit=0.80))
+            turns.append(make_turn("B0C", session=f"s{i}", turn=0, hit=0.90))
+            turns.append(make_turn("S5", session=f"s{i}", turn=0, hit=0.90))
+        feats = report.evaluate_kill(idx_of(*turns), "H1")
+        self.assertEqual(verdict(feats, "S5"), "drop")
+        part = next(f for f in feats if f["feature"] == "S5")["parts"][0]
+        self.assertIn("over B0C", part["name"])
+        self.assertNotIn("cross-profile", part["value"])
+        # Without B0C the fallback to B0 is named as a cross-profile comparison.
+        no_b0c = [t for t in turns if t["config"] != "B0C"]
+        feats = report.evaluate_kill(idx_of(*no_b0c), "H1")
+        part = next(f for f in feats if f["feature"] == "S5")["parts"][0]
+        self.assertIn("over B0 ", part["name"])
+        self.assertIn("cross-profile", part["value"])
+        self.assertEqual(verdict(feats, "S5"), "keep")
+
+    def test_s2s3_wall_time_removes_the_cache_profile_effect(self):
+        # The cache server alone saves 1000 ms (B0 5000 -> B0C 4000); S123 (cache) beats S1 (base) by
+        # exactly that, so the features themselves gain nothing and the wall part must fail.
+        pred = [{"path": "a.cpp", "confidence": 0.9}]
+        turns = [make_turn("B0", wall=5000), make_turn("B0C", wall=4000), make_turn("S1", wall=5000),
+                 make_turn("S123", wall=4000, spec={"predicted": pred}, reads=["a.cpp"])]
+        feats = report.evaluate_kill(idx_of(*turns), "H1")
+        wall = next(f for f in feats if f["feature"] == "S2+S3")["parts"][1]
+        self.assertFalse(wall["ok"])
+        self.assertIn("(S123 - B0C) - (S1 - B0)", wall["name"])
+        self.assertTrue(wall["value"].startswith("+0 ms") or wall["value"].startswith("0 ms"), wall["value"])
+        # 500 ms better than the profile alone explains: the part passes.
+        turns[-1] = make_turn("S123", wall=3500, spec={"predicted": pred}, reads=["a.cpp"])
+        wall = next(f for f in report.evaluate_kill(idx_of(*turns), "H1") if f["feature"] == "S2+S3")["parts"][1]
+        self.assertTrue(wall["ok"])
+        # Without the baselines the plain difference is used and labelled cross-profile.
+        wall = next(f for f in report.evaluate_kill(idx_of(*turns[2:]), "H1")
+                    if f["feature"] == "S2+S3")["parts"][1]
+        self.assertTrue(wall["ok"])
+        self.assertIn("cross-profile", wall["value"])
+
+    def test_kill_caption_names_the_server_profiles(self):
+        ds = {"runs": [], "turns": []}
+        text = report.table_kill(ds, {}, 4096)
+        self.assertIn("conversation-cache-mib 8192", text)
+        self.assertIn("B0C", text)
+
     def test_no_data_is_not_measured_everywhere(self):
         feats = report.evaluate_kill({}, "H1")
         self.assertEqual({f["verdict"] for f in feats}, {"not measured"})
@@ -371,7 +419,11 @@ class TestGeneratedFiles(unittest.TestCase):
         self.assertIn("baseline", main)
         self.assertNotIn("-0.0", main)
         # S5 and FULL have no turns at all: their rows must say so, not show numbers.
-        self.assertIn("S5 & 0 & not measured", main)
+        self.assertIn("S5 (cache) & 0 & not measured", main)
+        # Every config is labelled with the server profile it ran on, and the caption says what each is.
+        self.assertIn("B0 (base) &", main)
+        self.assertIn("B0C (cache) &", main)
+        self.assertIn("conversation-cache-mib 8192", main)
         cases = (paper / "tables" / "ttft_cases.tex").read_text(encoding="utf-8")
         self.assertIn("900.0", cases)
         self.assertIn("50.0", cases)

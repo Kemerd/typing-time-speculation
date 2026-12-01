@@ -3,6 +3,7 @@ and against the engine tree's mock server."""
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import shutil
 import tempfile
@@ -10,9 +11,11 @@ import unittest
 from pathlib import Path
 
 from specbench import WORK_DIR
-from specbench.agent import CONTEXT_CLOSE, CONTEXT_OPEN, Agent, TurnResult, load_system_prompt
+from specbench.agent import (CONTEXT_CLOSE, CONTEXT_OPEN, Agent, TurnResult, context_block_files, loaded_files,
+                             load_system_prompt)
 from specbench.client import ChatClient, ChatResult
 from specbench.launcher import Server, _port_open
+from specbench.speculate import render_context_block
 from specbench.tools import ToolCache, Toolbox
 
 ENGINE_DIR = Path(r"L:\models\basalt-speculative")
@@ -119,12 +122,36 @@ class BuildMessagesTests(unittest.TestCase):
         self.assertEqual(r.stop, "error")
         self.assertIn("history", r.error)
 
+    def test_context_block_files_counts_only_whole_files(self):
+        def entry(path, content):
+            return {"path": path, "sha256": hashlib.sha256(content.encode("utf-8")).hexdigest(), "content": content}
+
+        files = [entry("src/a.cpp", "int a();\n"), entry("src/b.txt", "no newline at the end"),
+                 entry("src/c.md", "text with </file> inside\n"),
+                 # an excerpt: the tag names the whole file's hash, the body is only part of it
+                 {"path": "src/d.cpp", "sha256": hashlib.sha256(b"the whole file\n").hexdigest(),
+                  "content": "the whole"}]
+        text = self.agent.build_messages([], "question", render_context_block(files))[-1]["content"]
+        got = context_block_files(text)
+        self.assertEqual(sorted(got), ["src/a.cpp", "src/b.txt", "src/c.md"])
+        self.assertEqual(got["src/a.cpp"], files[0]["sha256"])
+        # Only a closed block at the very start of a user message counts.
+        self.assertEqual(context_block_files("question " + text), {})
+        self.assertEqual(context_block_files(text.replace(CONTEXT_CLOSE, "")), {})
+        self.assertEqual(context_block_files(None), {})
+        msgs = [{"role": "system", "content": text}, {"role": "user", "content": text},
+                {"role": "user", "content": "plain"}, "junk"]
+        self.assertEqual(loaded_files(msgs), got)
+        self.assertEqual(loaded_files("junk"), {})
+
     def test_shipped_system_prompt(self):
         text = load_system_prompt()
         self.assertEqual(text, load_system_prompt())
         self.assertNotIn("\r", text)
         self.assertTrue(1500 <= len(text.split()) <= 2200, len(text.split()))
         text.encode("ascii")                                 # plain ASCII, the same bytes everywhere
+        self.assertIn("# Files already loaded", text)
+        self.assertIn("do not call read on it again", text)
 
     def test_constructor_checks(self):
         tb = Toolbox(self.tmp / "ws")
@@ -191,6 +218,51 @@ class FakeClientLoopTests(unittest.TestCase):
         self.assertGreater(r.ttft_ms, 50.0)
         self.assertGreaterEqual(r.wall_ms, r.ttft_ms)
         self.assertAlmostEqual(r.wall_ms, (r.t_end - t_enter) * 1000.0)
+
+    def test_read_of_a_file_in_the_context_block_gets_a_pointer(self):
+        data = (self.root / "src" / "x.cpp").read_bytes()
+        sha = hashlib.sha256(data).hexdigest()
+        block = render_context_block([{"path": "src/x.cpp", "sha256": sha, "content": data.decode("utf-8")}])
+        whole, part = {"path": "src/x.cpp"}, {"path": "src/x.cpp", "offset": 2, "limit": 1}
+        client = FakeClient([{"tool_calls": [_tool_call("read", whole, "c1"), _tool_call("read", part, "c2")]},
+                             {"content": "42"}])
+        r = Agent(client, self.tb, "SYS").run_turn([], "What does x.cpp return?", block)
+        pointer = (f"src/x.cpp is already loaded in <workspace_context> above (sha256 {sha[:12]}, unchanged). "
+                   f"Use that copy.")
+        tool_msgs = [m["content"] for m in client.sent[1][0] if m["role"] == "tool"]
+        self.assertEqual(tool_msgs, [pointer, self.tb.call("read", part)])      # a partial read gets its lines
+        self.assertEqual(r.context_pointer_hits, 1)
+        self.assertEqual([(c["cached"], c["context_pointer"]) for c in r.tool_calls], [(True, True), (False, False)])
+        self.assertIsNone(r.tool_calls[0]["saved_ms"])
+        self.assertEqual((r.cache_hits, r.cache_misses), (0, 0))
+        # A later turn: the block sits in the history, the file is unchanged on disk.
+        client = FakeClient([{"tool_calls": [_tool_call("read", whole)]}, {"content": "still 42"}])
+        r2 = Agent(client, self.tb, "SYS").run_turn(r.history, "And now?")
+        self.assertEqual(r2.context_pointer_hits, 1)
+        self.assertEqual(client.sent[1][0][-1]["content"], pointer)
+        # Changed on disk: the read returns the new content.
+        (self.root / "src" / "x.cpp").write_bytes(b"int answer() {\n    return 43;\n}\n")
+        client = FakeClient([{"tool_calls": [_tool_call("read", whole)]}, {"content": "43"}])
+        r3 = Agent(client, self.tb, "SYS").run_turn(r.history, "And now?")
+        self.assertEqual(r3.context_pointer_hits, 0)
+        self.assertFalse(r3.tool_calls[0]["cached"])
+        self.assertIn("return 43", client.sent[1][0][-1]["content"])
+
+    def test_a_pointer_over_the_read_budget_is_a_plain_error(self):
+        # A turn budget smaller than the pointer line: the model is sent the budget refusal, so the
+        # call must be recorded as an error, neither cached nor a pointer hit.
+        data = (self.root / "src" / "x.cpp").read_bytes()
+        sha = hashlib.sha256(data).hexdigest()
+        block = render_context_block([{"path": "src/x.cpp", "sha256": sha, "content": data.decode("utf-8")}])
+        tb = Toolbox(self.root, caps={"turn_bytes": 16})
+        client = FakeClient([{"tool_calls": [_tool_call("read", {"path": "src/x.cpp"}, "c1")]}, {"content": "42"}])
+        r = Agent(client, tb, "SYS").run_turn([], "What does x.cpp return?", block)
+        sent = [m["content"] for m in client.sent[1][0] if m["role"] == "tool"]
+        self.assertEqual(len(sent), 1)
+        self.assertIn("read budget", sent[0])
+        self.assertEqual(r.context_pointer_hits, 0)
+        call = r.tool_calls[0]
+        self.assertEqual((call["cached"], call["context_pointer"], call["error"]), (False, False, True))
 
     def test_round_trip_limit(self):
         client = FakeClient([{"tool_calls": [_tool_call("grep", {"pattern": "answer"}, cid=None)]}])

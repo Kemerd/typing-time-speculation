@@ -20,14 +20,22 @@ Agent.run_turn() sends the request with the tools, runs every tool call the
 reply makes (through the Toolbox, or from the speculative tool cache when it
 holds an entry for the call's key), appends the results and sends the next
 request, until a reply makes no tool call or max_round_trips requests have
-been sent.  Decoding is greedy with a fixed seed, and thinking is off through
-the request's ``chat_template_kwargs`` (the server's openai_to_messages reads
+been sent.  A whole-file ``read`` of a file whose current content already sits
+in a ``<workspace_context>`` block of the session (this turn's or an earlier
+one's, same sha256 as on disk now) is answered with a one-line pointer to
+that copy instead of the content again (Toolbox.context_pointer); it counts as
+cached and in ``context_pointer_hits``.
+
+Decoding is greedy with a fixed seed, and thinking is off through the
+request's ``chat_template_kwargs`` (the server's openai_to_messages reads
 ``enable_thinking`` there; serve/frontend.py).
 """
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
+import re
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -49,6 +57,58 @@ CONTEXT_CLOSE = "</workspace_context>"
 
 # Roles a history may hold (the system prompt is added by build_messages, never taken from history).
 _HISTORY_ROLES = ("user", "assistant", "tool")
+
+# One file of a context block, as speculate.render_context_block writes it:
+#     <file path="src/a.cpp" sha256="<64 hex>">\n<content>[\n]</file>\n
+# (a newline is added after content that does not end in one).
+_FILE_OPEN_RE = re.compile(r'<file path="([^"\n]+)" sha256="([0-9a-f]{64})">\n')
+_FILE_CLOSE = "</file>"
+
+
+def context_block_files(text) -> dict:
+    """{path: sha256} of every file whose FULL content is in the ``<workspace_context>`` block of ``text``.
+
+    ``text`` is a user message's content; only a block at its very start
+    counts (Agent.user_content puts it there).  A file counts only when the
+    text between its opening tag and a closing ``</file>`` hashes to the
+    sha256 the tag names (allowing for the newline the renderer adds), so an
+    excerpt, a cut-off file or a file whose content holds a stray ``</file>``
+    is never mistaken for the whole file.  Never raises; {} for anything else.
+    """
+    out: dict = {}
+    if not isinstance(text, str) or not text.startswith(CONTEXT_OPEN):
+        return out
+    end = text.find("\n" + CONTEXT_CLOSE)
+    if end < 0:
+        return out                                      # an unterminated block: trust none of it
+    block = text[len(CONTEXT_OPEN):end + 1]
+    for m in _FILE_OPEN_RE.finditer(block):
+        path, sha = m.group(1), m.group(2)
+        start = m.end()
+        # -- try every closing tag after the opener until one gives the named hash ---------
+        at = block.find(_FILE_CLOSE, start)
+        while at >= 0:
+            body = block[start:at]
+            data = body.encode("utf-8", errors="surrogatepass")
+            if hashlib.sha256(data).hexdigest() == sha or (
+                    body.endswith("\n") and hashlib.sha256(data[:-1]).hexdigest() == sha):
+                out[path] = sha
+                break
+            at = block.find(_FILE_CLOSE, at + len(_FILE_CLOSE))
+    return out
+
+
+def loaded_files(messages) -> dict:
+    """{path: sha256} of the files fully loaded in the context blocks of every user message in ``messages``.
+
+    A later block wins for a path that appears twice, since it shows the file
+    as it was more recently.
+    """
+    out: dict = {}
+    for m in messages if isinstance(messages, list) else []:
+        if isinstance(m, dict) and m.get("role") == "user":
+            out.update(context_block_files(m.get("content")))
+    return out
 
 
 def load_system_prompt(path=None) -> str:
@@ -84,6 +144,9 @@ class TurnResult:
     ``ttft_ms``       enter -> first streamed token of the first request
     ``wall_ms``       enter -> end of the turn (last request, tool work included)
     ``stop``          "answer", "round_trip_limit" or "error"
+    ``context_pointer_hits``  read calls answered with a one-line pointer
+                      because the file's current content is already in a
+                      ``<workspace_context>`` block (Toolbox.context_pointer)
     """
 
     chat_results: list = field(default_factory=list)
@@ -100,6 +163,7 @@ class TurnResult:
     cache_hits: int = 0
     cache_misses: int = 0
     saved_ms: float = 0.0
+    context_pointer_hits: int = 0
 
     @property
     def round_trips(self) -> int:
@@ -237,6 +301,10 @@ class Agent:
         params = self.request_params()
         max_tokens = params.pop("max_tokens")
         self.toolbox.begin_turn()
+        # -- files whose full content a context block of this session already holds ----------
+        # (this turn's block and every earlier turn's, from the history); a whole-file read of
+        # one that is unchanged on disk is answered with a pointer, not the content again
+        loaded = loaded_files(messages)
 
         # -- request, run tools, repeat -------------------------------------------
         for rt in range(self.max_round_trips):
@@ -268,7 +336,7 @@ class Agent:
             messages.append(reply)
             new_messages.append(copy.deepcopy(reply))
             for c in normalised:
-                text = self._execute(c, rt, out)
+                text = self._execute(c, rt, out, loaded)
                 tool_msg = {"role": "tool", "tool_call_id": c["id"], "content": text}
                 messages.append(tool_msg)
                 new_messages.append(copy.deepcopy(tool_msg))
@@ -312,16 +380,36 @@ class Agent:
         cid = call.get("id") if isinstance(call.get("id"), str) and call.get("id") else f"call_{rt}_{i}"
         return {"id": cid, "name": name, "arguments": text, "args": args}
 
-    def _execute(self, c: dict, rt: int, out: TurnResult) -> str:
-        """Run one tool call (or take it from the cache) and record it; returns the result text."""
+    def _execute(self, c: dict, rt: int, out: TurnResult, loaded: dict | None = None) -> str:
+        """Run one tool call (or answer it from a context block or the cache) and record it; returns the text.
+
+        ``loaded``: {path: sha256} of the files fully in a context block of the
+        session (loaded_files()).  A whole-file ``read`` of one of them that is
+        unchanged on disk gets the toolbox's one-line pointer instead of the
+        content; it is recorded as cached and counted in context_pointer_hits.
+        """
         name, args = c["name"], c["args"]
         # unparsable arguments go to the toolbox as the raw text, which reports the JSON error
         call_args = args["_raw"] if set(args) == {"_raw"} else args
         t0 = self.clock()
         cached, saved, key = False, None, None
         text = None
+        pointer = False
+        # -- a read of a file already in the context block: a pointer, not the file again ------
+        if name == "read" and loaded and callable(getattr(self.toolbox, "context_pointer", None)):
+            try:
+                note = self.toolbox.context_pointer(call_args, loaded)
+            except Exception:
+                note = None
+            if isinstance(note, str) and note:
+                # The pointer is charged like any read result.  Only a pointer the model actually
+                # receives counts as a hit; a budget refusal is recorded as the plain error it is.
+                text = self.toolbox.charge(note)
+                if not is_error(text):
+                    cached = pointer = True
+                    out.context_pointer_hits += 1
         # -- a read tool may be answered from the speculative cache -----------------------
-        if self.tool_cache is not None and name in READ_TOOLS:
+        if text is None and self.tool_cache is not None and name in READ_TOOLS:
             key = self.toolbox.key(name, call_args)
             entry = None
             try:
@@ -339,7 +427,8 @@ class Agent:
             text = self.toolbox.call(name, call_args)
         t1 = self.clock()
         ms = (t1 - t0) * 1000.0
-        if cached:
+        if cached and not pointer:
+            # A cache hit saved the original execution time; a pointer has no execution to compare with.
             saved = hit[1] - ms if hit[1] is not None else None
             if saved is not None:
                 out.saved_ms += saved
@@ -347,7 +436,8 @@ class Agent:
             text = f"{ERROR_PREFIX}the tool returned no text"
         out.tool_calls.append({"tool": name, "args": args, "cached": cached, "ms": ms, "saved_ms": saved,
                                "key": key, "id": c["id"], "round_trip": rt, "t_start": t0, "t_end": t1,
-                               "result_bytes": len(text.encode("utf-8")), "error": is_error(text)})
+                               "result_bytes": len(text.encode("utf-8")), "error": is_error(text),
+                               "context_pointer": pointer})
         return text
 
     @staticmethod

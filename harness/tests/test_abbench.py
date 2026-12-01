@@ -283,6 +283,104 @@ class BudgetTests(unittest.TestCase):
 
 
 # ===========================================================================
+# Server profiles: the effective server config of each (hw, config)
+# ===========================================================================
+
+class ServerProfileTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tmp_dir("abbench-profile-")
+        self.base_path = self.tmp / "H1.json"
+        self.base = {"version": 2, "engine": {"max-context": 65536},
+                     "models": [{"model": str(self.tmp / "m.basalt"), "alias": "flash-next", "gpu": "1"}]}
+
+    def tearDown(self):
+        workloads.remove_tree(self.tmp)
+
+    def test_base_configs_start_from_the_hardware_file_itself(self):
+        for cfg in ("B0", "S1"):
+            path, eff, profile = abbench.write_profile_config("H1", cfg, self.base_path, self.base, self.tmp / "out")
+            self.assertEqual((path, eff, profile), (self.base_path, self.base, "base"))
+        self.assertFalse((self.tmp / "out").exists())
+
+    def test_cache_configs_share_one_written_copy(self):
+        out = self.tmp / "out"
+        paths = set()
+        for cfg in ("B0C", "S23", "S5", "S123", "FULL"):
+            path, eff, profile = abbench.write_profile_config("H1", cfg, self.base_path, self.base, out)
+            paths.add(path)
+            self.assertEqual(profile, "cache")
+            self.assertEqual(eff["engine"]["conversation-cache-mib"], 8192)
+        self.assertEqual(paths, {out / "H1-cache.json"})
+        with open(out / "H1-cache.json", "r", encoding="utf-8") as f:
+            self.assertEqual(json.load(f), results.effective_server_config(self.base, "FULL"))
+        self.assertNotIn("conversation-cache-mib", self.base["engine"])      # the hardware profile is untouched
+        # Written again with the same bytes (a resumed run) leaves the file alone.
+        before = (out / "H1-cache.json").stat().st_mtime_ns
+        abbench.write_profile_config("H1", "FULL", self.base_path, self.base, out)
+        self.assertEqual((out / "H1-cache.json").stat().st_mtime_ns, before)
+
+    def test_an_existing_copy_with_other_bytes_is_never_overwritten(self):
+        out = self.tmp / "out"
+        abbench.write_profile_config("H1", "FULL", self.base_path, self.base, out)
+        before = (out / "H1-cache.json").read_bytes()
+        # The hardware profile changed between two invocations of one run.
+        changed = json.loads(json.dumps(self.base))
+        changed["engine"]["max-context"] = 32768
+        with self.assertRaises(BenchError) as cm:
+            abbench.write_profile_config("H1", "FULL", self.base_path, changed, out)
+        self.assertIn(str(out / "H1-cache.json"), str(cm.exception))
+        self.assertEqual((out / "H1-cache.json").read_bytes(), before)
+
+    def test_a_relative_model_path_cannot_be_copied(self):
+        rel = dict(self.base, models=[{"model": "m.basalt"}])
+        with self.assertRaises(BenchError):
+            abbench.write_profile_config("H1", "FULL", self.base_path, rel, self.tmp / "out")
+        with self.assertRaises(BenchError):
+            abbench.write_profile_config("H1", "S9", self.base_path, self.base, self.tmp / "out")
+
+    def test_every_path_key_the_server_resolves_must_be_absolute(self):
+        # tokenizer and image-dir, in the engine section, a model entry or the server section, under any
+        # spelling the server accepts, are resolved against the copy's folder just as model is.
+        model = str(self.tmp / "m.basalt")
+        cases = [
+            dict(self.base, engine={"max-context": 65536, "tokenizer": "tok.json"}),
+            dict(self.base, engine={"max-context": 65536, "Image_Dir": "imgs"}),
+            dict(self.base, models=[{"model": model, "tokenizer": "tok.json"}]),
+            dict(self.base, models=[{"model": model, "--image-dir": ["imgs"]}]),
+            dict(self.base, server={"image-dir": "imgs"}),
+        ]
+        for cfg in cases:
+            with self.assertRaises(BenchError, msg=json.dumps(cfg)):
+                abbench.write_profile_config("H1", "FULL", self.base_path, cfg, self.tmp / "out")
+        self.assertFalse((self.tmp / "out").exists())                # nothing written for a refused copy
+        # Absolute ones are fine, and the base profile (no copy) never checks.
+        ok = dict(self.base, engine={"tokenizer": str(self.tmp / "tok.json")},
+                  models=[{"model": model, "image-dir": str(self.tmp / "imgs")}])
+        abbench.write_profile_config("H1", "FULL", self.base_path, ok, self.tmp / "out")
+        abbench.write_profile_config("H1", "B0", self.base_path, cases[0], self.tmp / "out")
+
+    def test_a_model_entry_that_overrides_the_overlay_is_refused(self):
+        # A model entry's settings win over the engine section, so the overlay would not apply to it.
+        model = str(self.tmp / "m.basalt")
+        for key in ("conversation-cache-mib", "conversation_cache_mib"):
+            cfg = dict(self.base, models=[{"model": model, key: 0}])
+            with self.assertRaises(BenchError) as cm:
+                abbench.write_profile_config("H1", "S23", self.base_path, cfg, self.tmp / "out")
+            self.assertIn("override", str(cm.exception))
+        # On the base profile there is no overlay to override.
+        abbench.write_profile_config("H1", "B0", self.base_path, cfg, self.tmp / "out")
+
+    def test_shipped_hardware_profiles_take_the_overlay(self):
+        for hw in ("H1", "H2"):
+            path, base = abbench.load_hw_config(hw, REPO_ROOT / "configs" / "hw")
+            out = self.tmp / "out"
+            cpath, eff, profile = abbench.write_profile_config(hw, "FULL", path, base, out)
+            self.assertEqual(cpath, out / f"{hw}-cache.json")
+            self.assertEqual({k: v for k, v in eff["engine"].items() if k != "conversation-cache-mib"},
+                             base["engine"])
+
+
+# ===========================================================================
 # Matrix files
 # ===========================================================================
 
@@ -293,7 +391,7 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(len(smoke["sessions"]), 1)
         h1 = abbench.load_matrix(MATRIX_DIR / "night-h1.json")
         self.assertEqual((h1["hw"], h1["configs"], h1["reps"], h1["sessions"], h1["budget_hours"]),
-                         (["H1"], ["B0", "S1", "S23", "S5", "S123", "FULL"], 3, "core", 3.5))
+                         (["H1"], ["B0", "B0C", "S1", "S23", "S5", "S123", "FULL"], 3, "core", 3.5))
         h2 = abbench.load_matrix(MATRIX_DIR / "night-h2.json")
         self.assertEqual((h2["hw"], h2["configs"], h2["reps"], h2["sessions"], h2["budget_hours"]),
                          (["H2"], ["B0", "FULL"], 3, "core", 1.0))
@@ -379,6 +477,89 @@ class ResumeTests(unittest.TestCase):
         with self.assertRaises(BenchError):
             Bench(SMOKE, ENGINE_DIR, first.run_dir, mock=True, time_scale=0.5).prepare()
 
+    # -- server profiles on resume ------------------------------------------------------------------
+
+    def _hw_copy(self) -> Path:
+        """A private configs/hw folder (H1 and H2 copied) the test may change between invocations."""
+        hw = self.tmp / "hw"
+        hw.mkdir(parents=True, exist_ok=True)
+        for name in ("H1.json", "H2.json"):
+            (hw / name).write_bytes((REPO_ROOT / "configs" / "hw" / name).read_bytes())
+        return hw
+
+    def _started_run(self, hw_dir: Path, with_profiles: bool = True) -> Bench:
+        """A run with its manifest written (server profiles recorded or not) and its first cell done."""
+        first = Bench(SMOKE, ENGINE_DIR, self.out, mock=True, time_scale=TIME_SCALE, hw_dir=hw_dir)
+        first.prepare()
+        first.manifest = first._base_manifest()
+        if with_profiles:
+            first.manifest["server_profiles"] = first._prepare_server_profiles()
+        first._save_manifest()
+        first._state("cell_done", hw="H1", config="B0", rep=1, status="ok", start_s=3.0, duration_s=5.0,
+                     turn_overheads_s=[0.2], session_overheads_s=[0.1])
+        return first
+
+    def _run_quiet(self, bench: Bench) -> tuple[int, str]:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = bench.run()
+        return code, out.getvalue()
+
+    def test_resume_with_the_same_server_profiles_goes_on(self):
+        hw = self._hw_copy()
+        first = self._started_run(hw)
+        copy_file = first.run_dir / "server-configs" / "H1-cache.json"
+        before = copy_file.stat().st_mtime_ns
+        again = Bench(SMOKE, ENGINE_DIR, self.out, mock=True, time_scale=TIME_SCALE, hw_dir=hw)
+        again.prepare()
+        self.assertTrue(again.resumed)
+        entry = again._prepare_server_profiles()
+        self.assertEqual(entry, first.manifest["server_profiles"])
+        self.assertEqual(copy_file.stat().st_mtime_ns, before)              # the copy is not rewritten
+
+    def test_resume_refuses_changed_server_profiles(self):
+        hw = self._hw_copy()
+        first = self._started_run(hw)
+        manifest_before = (first.run_dir / "manifest.json").read_bytes()
+        copy_before = (first.run_dir / "server-configs" / "H1-cache.json").read_bytes()
+        # The hardware profile changes between the two invocations of the run.
+        cfg = json.loads((hw / "H1.json").read_text(encoding="utf-8"))
+        cfg["engine"]["max-context"] = 32768
+        (hw / "H1.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+        code, text = self._run_quiet(Bench(SMOKE, ENGINE_DIR, self.out, mock=True, time_scale=TIME_SCALE,
+                                           hw_dir=hw))
+        self.assertEqual(code, 1, text)
+        self.assertIn("server profile of H1/B0, H1/FULL differs", text)
+        # Nothing of the run was touched: manifest and the profile copy keep their bytes.
+        self.assertEqual((first.run_dir / "manifest.json").read_bytes(), manifest_before)
+        self.assertEqual((first.run_dir / "server-configs" / "H1-cache.json").read_bytes(), copy_before)
+        # The profile table itself changing (a cache size of 4096 instead of 8192) is refused the same way.
+        (hw / "H1.json").write_bytes((REPO_ROOT / "configs" / "hw" / "H1.json").read_bytes())
+        saved = dict(results.SERVER_PROFILES["cache"])
+        results.SERVER_PROFILES["cache"]["conversation-cache-mib"] = 4096
+        try:
+            again = Bench(SMOKE, ENGINE_DIR, self.out, mock=True, time_scale=TIME_SCALE, hw_dir=hw)
+            again.prepare()
+            with self.assertRaises(BenchError) as cm:
+                again._prepare_server_profiles()
+            self.assertIn("H1/FULL", str(cm.exception))
+            self.assertNotIn("H1/B0,", str(cm.exception))
+        finally:
+            results.SERVER_PROFILES["cache"].clear()
+            results.SERVER_PROFILES["cache"].update(saved)
+
+    def test_resume_refuses_a_run_whose_cells_ran_without_profiles(self):
+        # A run started before server profiles existed: its finished cells ran on the unchanged hardware
+        # config, so its remaining cache-profile cells would run on another server.
+        hw = self._hw_copy()
+        first = self._started_run(hw, with_profiles=False)
+        code, text = self._run_quiet(Bench(SMOKE, ENGINE_DIR, self.out, mock=True, time_scale=TIME_SCALE,
+                                           hw_dir=hw))
+        self.assertEqual(code, 1, text)
+        self.assertIn("before server profiles were recorded", text)
+        self.assertFalse((first.run_dir / "server-configs").exists())
+        self.assertNotIn("server_profiles", results.load_manifest(first.run_dir))
+
     def test_interrupted_cell_runs_again(self):
         b = Bench(SMOKE, ENGINE_DIR, self.out, mock=True, time_scale=TIME_SCALE)
         b.prepare()
@@ -460,14 +641,17 @@ class FakeTurn:
 class FakeAgent:
     """Runs no model: returns a FakeTurn, optionally failed."""
 
-    def __init__(self, error: str | None = None):
+    def __init__(self, error: str | None = None, work_s: float = 0.0):
         self.error = error
+        self.work_s = work_s                             # how long the turn's requests take, in real seconds
         self.max_tokens = None
         self.t_enter = None
         self.context_block = None
 
     def run_turn(self, history, text, context_block, t_enter=None):
         self.t_enter, self.context_block = t_enter, context_block
+        if self.work_s > 0:
+            time.sleep(self.work_s)                      # past the fake request's end, as a real turn would be
         return FakeTurn(t_enter, self.error)
 
 
@@ -476,6 +660,8 @@ class FakeSpec:
 
     def __init__(self, stats: dict | None = None, timed_out: bool = False, block: str = ""):
         self._stats = stats or {}
+        self.turn_end_histories = []                     # the history passed to each on_turn_end
+        self.turn_end_times = []                         # perf_counter() at each on_turn_end
         self.state = types.SimpleNamespace(context_block=block, wait_timed_out=timed_out, waited_ms=1.0,
                                            cancelled=None, context_files=[])
 
@@ -485,7 +671,10 @@ class FakeSpec:
     def on_enter(self, history, text):
         return self.state
 
-    def on_turn_end(self, tr):
+    def on_turn_end(self, tr, history=None):
+        self.turn_end_histories.append(history)
+        # When the turn-end ahead read would be queued: the moment its GPU work starts.
+        self.turn_end_times.append(time.perf_counter())
         return dict(self._stats)
 
 
@@ -530,12 +719,15 @@ class TurnTests(unittest.TestCase):
     def tearDown(self):
         workloads.remove_tree(self.tmp)
 
-    def run_turn(self, agent, spec=None, client=None, config="S1"):
+    def run_turn(self, agent, spec=None, client=None, config="S1", ti=0, t_window=None):
+        """_run_turn's (record, detail, history, ok); its t_end is kept in self.t_end."""
         cell = {"hw": "H1", "config": config, "rep": 1}
         ref = {"workspace": "cpp", "session": "cpp-qa-1"}
         with contextlib.redirect_stdout(io.StringIO()):
-            return self.bench._run_turn(cell, ref, self.ws, self.session, 0, agent, spec, client or FakeClient(),
-                                        [], self.box, {"turn_overheads_s": []})
+            rec, detail, hist, ok, self.t_end = self.bench._run_turn(
+                cell, ref, self.ws, self.session, ti, agent, spec, client or FakeClient(), [], self.box,
+                {"turn_overheads_s": []}, t_window=t_window)
+        return rec, detail, hist, ok
 
     def test_a_good_turn_measures_energy_from_the_first_keystroke(self):
         agent = FakeAgent()
@@ -551,6 +743,37 @@ class TurnTests(unittest.TestCase):
         self.assertLess(t0, t_enter)
         self.assertAlmostEqual(rec["energy_j"], t_end - t0)
         self.assertAlmostEqual(detail["energy_enter_j"], t_end - t_enter)
+
+    def test_energy_windows_of_a_session_leave_no_gap_between_turns(self):
+        # The turn-end ahead read is queued after turn 0's last request; its energy must fall into turn 1,
+        # the turn whose ahead counters it lands in, so turn 1's window opens where turn 0's closed.
+        spec = FakeSpec()
+        t_open = time.perf_counter()                             # the session-open speculation
+        rec0, _d, _h, ok0 = self.run_turn(FakeAgent(work_s=0.02), spec, ti=0, t_window=t_open)
+        t_end0 = self.t_end
+        rec1, _d, _h, ok1 = self.run_turn(FakeAgent(work_s=0.02), spec, ti=1, t_window=t_end0)
+        self.assertTrue(ok0 and ok1)
+        (w0_from, w0_to), _enter0, (w1_from, w1_to), _enter1 = self.bench.sampler.windows
+        self.assertEqual(w0_from, t_open)                        # turn 0 from the session-open speculation
+        self.assertEqual(w0_to, t_end0)
+        self.assertEqual(w1_from, t_end0)                        # turn 1 from turn 0's end: no gap
+        self.assertLessEqual(w1_from, spec.turn_end_times[0])    # the turn-end read sits inside turn 1
+        self.assertLess(spec.turn_end_times[0], w1_to)
+        self.assertAlmostEqual(rec1["energy_j"], w1_to - t_end0)
+        # Without a window start (a failed session setup) the turn opens its own at its first key.
+        self.bench.sampler.windows.clear()
+        before = time.perf_counter()
+        self.run_turn(FakeAgent(), FakeSpec())
+        self.assertGreaterEqual(self.bench.sampler.windows[0][0], before)
+
+    def test_turn_end_gets_the_history_only_when_another_turn_follows(self):
+        spec = FakeSpec()
+        rec, _detail, hist, ok = self.run_turn(FakeAgent(), spec)
+        self.assertTrue(ok)
+        self.assertEqual(spec.turn_end_histories, [hist])           # turn 0 of 2: the next turn's history
+        last = len(self.session["turns"]) - 1
+        self.run_turn(FakeAgent(), spec, ti=last)
+        self.assertEqual(spec.turn_end_histories[-1], None)          # the session's last turn: none
 
     def test_a_failed_turn_has_no_latency_or_energy(self):
         rec, detail, _hist, ok = self.run_turn(FakeAgent(error="HTTP 500 from the server"), FakeSpec())
@@ -668,6 +891,13 @@ class MockRunTests(unittest.TestCase):
         self.assertTrue(all(e["status"] == "ok" and e["load_s"] > 0 for e in m["executed_order"]))
         self.assertIsNotNone(m["ended"])
         self.assertEqual(m["budget"]["dropped"], [])
+        profiles = m["server_profiles"]["H1"]
+        self.assertEqual({c: e["profile"] for c, e in profiles.items()}, {"B0": "base", "FULL": "cache"})
+        self.assertEqual(profiles["FULL"]["config"]["engine"]["conversation-cache-mib"], 8192)
+        self.assertEqual(Path(profiles["FULL"]["config_file"]), runs[0] / "server-configs" / "H1-cache.json")
+        hw_path, hw_cfg = abbench.load_hw_config("H1", REPO_ROOT / "configs" / "hw")
+        self.assertEqual((Path(profiles["B0"]["config_file"]), profiles["B0"]["config"]), (Path(hw_path), hw_cfg))
+        self.assertEqual([e["server_profile"] for e in m["executed_order"]], ["base", "cache"])
         # Side files: per-turn speculation detail, the ledger, no leftovers.
         with open(runs[0] / "speculation.jsonl", "r", encoding="utf-8") as f:
             self.assertEqual(len([line for line in f if line.strip()]), 4)

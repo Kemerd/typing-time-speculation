@@ -7,13 +7,23 @@ workspace sandbox).  The benchmark driver feeds it three kinds of events:
     on_draft(history, draft)      at every debounce fire point while typing
     on_enter(history, final)      when the user presses Enter
 
-and, after the agent has run the turn, ``on_turn_end()`` to score it.
+and, right after the turn's last request, ``on_turn_end(actual, history)`` to
+score it (and, with S1 on and ``history`` given, to read the finished turn
+ahead for the next one).
 
 Features (docs/PLAN.md), each switched on its own by ``SpecConfig``:
 
     S1 ahead      reads the typed draft into the main conversation's slot
                   (POST /v1/ahead/prefill), always the last step for a draft so
-                  the main conversation is what the slot read most recently
+                  the main conversation is what the slot read most recently.
+                  Idle-time reads too: at session open the system prompt and
+                  tools (build_messages([], "")), and at turn end the finished
+                  turn in the form the next request sends it
+                  (build_messages(history, "")).  After any side request
+                  (speculator, warm-up read, search) an ahead read of the main
+                  conversation always follows, even for an unchanged draft,
+                  so with one slot the main conversation is the one in the
+                  slot at Enter.
     S2 speculator a separate request on the main model, under the session id
                   "<main>-spec", told the draft is unfinished, answering with
                   JSON: likely request, intent, files, greps, web searches
@@ -43,6 +53,13 @@ not come, and a cancelled stream never connects.  (A session-open job, which
 only scans the workspace and runs git, is not waited for.)  Each job writes
 only to the turn it was taken in, so one that outlives Enter cannot reach the
 next turn's state.
+
+Job order, highest first: the session-open scan, the newest draft, a queued
+session-open warm-up read, then one idle-time ahead read (session open or turn
+end; a newer one replaces a queued one).  A draft drops a queued idle-time
+read and makes a running one the last thing it does, like any other step of a
+replaced job: its prompt is a prefix of every draft of the turn, so letting the
+read finish keeps its work.  Enter cancels it like any request in flight.
 
 Determinism
 -----------
@@ -110,6 +127,15 @@ FALLBACK_SESSION = "specbench"
 # The error text a cancelled speculative stream carries.
 CANCELLED_ERROR = "cancelled by the speculation layer"
 
+# Kinds of ahead read, as recorded in each ahead call's "kind": a draft's read, and the two idle-time reads.
+AHEAD_DRAFT = "draft"
+AHEAD_OPEN = "open"            # at session open: the system prompt and tools
+AHEAD_TURN_END = "turn_end"    # at turn end: the finished turn, as the next request will send it
+
+# Ahead replies after which the main conversation is back in the slot.  "skipped" means nothing was left
+# to read (the server says so when the prompt adds nothing readable), which the caller treats as success.
+_AHEAD_RESTORED = ("done", "skipped")
+
 # Directory names that are never read, at any depth (docs/CONTRACT.md deny list).
 _DENY_DIRS = frozenset({".ssh", ".aws", ".gnupg", ".git"})
 
@@ -125,9 +151,11 @@ _BUILD_NAMES = frozenset({
 # File suffixes that mark a configuration file.
 _CONFIG_SUFFIXES = frozenset({".toml", ".ini", ".cfg", ".yaml", ".yml", ".cmake"})
 
-# Contract feature table (docs/CONTRACT.md, "Configs").
+# Contract feature table (docs/CONTRACT.md, "Configs").  B0C has no feature on; it differs from B0
+# only in the server it runs on (results.CONFIG_SERVER_PROFILE), so the two measure the server change.
 NAMED_CONFIGS = {
     "B0": {},
+    "B0C": {},
     "S1": {"ahead": True},
     "S23": {"speculator": True, "tool_cache": True},
     "S5": {"warmup": True},
@@ -281,7 +309,7 @@ class SpecConfig:
 
     @classmethod
     def named(cls, name: str, **overrides) -> "SpecConfig":
-        """One of the contract's named configs (B0, S1, S23, S5, S123, FULL), with optional overrides."""
+        """One of the contract's named configs (B0, B0C, S1, S23, S5, S123, FULL), with optional overrides."""
         if name not in NAMED_CONFIGS:
             raise ValueError(f"unknown config {name!r} (one of {', '.join(NAMED_CONFIGS)})")
         return cls(**{**NAMED_CONFIGS[name], **overrides})
@@ -1250,9 +1278,16 @@ class _Turn:
         self.enter_files: list = []
         self.enter_wait_ms = 0.0
         self.enter_cancelled: str | None = None
+        # -- the main conversation in the slot ---------------------------------------
+        # True from the moment a side request (speculator, warm-up read, search) goes out until an
+        # ahead read of the main conversation is answered: with one slot the side conversation then
+        # holds the slot, and the next ahead read must go out even for an unchanged draft.
+        self.main_displaced = False
+        self.enter_parked = False       # main_displaced frozen at Enter
         self.score: dict | None = None  # set when the turn is finished and scored
         self.cache_hits = 0             # the cache's counters frozen at that point
         self.cache_misses = 0
+        self.context_pointer_hits = 0   # the agent's pointer answers (TurnResult), taken when the turn ends
 
 
 # ===========================================================================
@@ -1333,6 +1368,7 @@ class Speculation:
         self._seq = 0
         self._open_pending = False           # the session-open job is queued
         self._open_queue: list = []          # session-open warm requests not yet sent
+        self._idle_ahead = None              # (kind, history): the idle-time ahead read not yet taken
         self._drafts_seen = 0
         self._in_turn = False                # between on_enter and the next turn: issue nothing
 
@@ -1358,13 +1394,25 @@ class Speculation:
     # =======================================================================
 
     def on_session_open(self) -> None:
-        """Queue the session-open work (workspace facts and warm-up reads); returns at once."""
-        if not (self.cfg.speculator or self.cfg.warmup):
+        """Queue the session-open work; returns at once.
+
+        With S2 or S5 on: the workspace scan and the session-open warm-up reads.
+        With S1 on: an ahead read of ``agent.build_messages([], "")``, the system
+        prompt and tools, so they are in the slot before the first keystroke.
+        It is queued behind the warm-up reads, so with one slot it is the last
+        session-open request and leaves the main conversation in the slot.
+        """
+        scan = self.cfg.speculator or self.cfg.warmup
+        ahead = self.cfg.ahead and not self._ahead_unavailable
+        if not (scan or ahead):
             return                                             # nothing to prepare: stay inert
         with self._cond:
             if self._closing:
                 return
-            self._open_pending = True
+            if scan:
+                self._open_pending = True
+            if ahead:
+                self._idle_ahead = (AHEAD_OPEN, [])
             self._ensure_worker_locked()
             self._cond.notify_all()
 
@@ -1391,6 +1439,9 @@ class Speculation:
                 if self._busy and self._job_kind == "open_warm" and self._cancel is not None:
                     self._cancel.set()
             self._drafts_seen += 1
+            # A queued idle-time ahead read is superseded: the draft's own ahead read carries the same
+            # prefix.  One already running finishes (it is a prefix of this draft's prompt).
+            self._idle_ahead = None
             if self._pending is not None:
                 self._t.drafts_skipped += 1
             self._seq += 1
@@ -1419,6 +1470,7 @@ class Speculation:
                 self._pending = None
             self._drop_open_queue_locked()
             self._open_pending = False
+            self._idle_ahead = None
             self._in_turn = True
             # The session-open job only scans the workspace and runs git (no GPU request), and it
             # queues no warm read once _in_turn is set: Enter does not wait for it.
@@ -1442,27 +1494,46 @@ class Speculation:
             t.enter_files = files
             t.enter_wait_ms = round((time.perf_counter() - t0) * 1000.0, 3)
             t.enter_cancelled = cancelled
+            # The worker is idle (or gave up): whatever went out last decides what the slot holds now.
+            t.enter_parked = t.main_displaced
             if timed_out:
                 self._note("the worker did not go idle within enter_wait_s at enter")
             snapshot = self._stats_locked()
         return EnterState(context_block=block, context_files=[dict(f) for f in files], stats=snapshot,
                           cancelled=cancelled, waited_ms=t.enter_wait_ms, wait_timed_out=timed_out)
 
-    def on_turn_end(self, actual=None) -> dict:
+    def on_turn_end(self, actual=None, history=None) -> dict:
         """Score the finished turn and start the next; returns the turn's stats.
 
-        ``actual``: the agent's TurnResult (its ``read`` calls are the files
-        the turn read) or a list of paths.  A turn that never saw on_enter is
-        entered first (with an empty final text), so the worker is idle before
-        the turn state is replaced.  Calling this is optional: a draft after
-        enter starts the next turn by itself, unscored.
+        Call it right after the turn's last request finished.  ``actual``: the
+        agent's TurnResult (its ``read`` calls are the files the turn read, its
+        ``context_pointer_hits`` the reads answered with a pointer) or a list
+        of paths.  A turn that never saw on_enter is entered first (with an
+        empty final text), so the worker is idle before the turn state is
+        replaced.  Calling this is optional: a draft after enter starts the
+        next turn by itself, unscored.
+
+        ``history``: the conversation after this turn (TurnResult.history),
+        given when another turn follows.  With S1 on, an ahead read of
+        ``agent.build_messages(history, "")`` is then queued: the finished
+        turn goes into the slot in the form the next request sends it, while
+        the user reads the answer.  It is accounted in the next turn.
         """
         with self._cond:
             entered = self._t.entered
         if not entered:
             self.on_enter([], "")
         with self._cond:
-            return self._finish_turn_locked(actual)
+            stats = self._finish_turn_locked(actual)
+            # -- the next turn's idle-time read of the finished conversation ------------------
+            if history is not None and self.cfg.ahead and not self._ahead_unavailable and not self._closing:
+                if not isinstance(history, list) or not all(isinstance(m, dict) for m in history):
+                    self._note("on_turn_end: history is not a list of messages; no turn-end ahead read")
+                else:
+                    self._idle_ahead = (AHEAD_TURN_END, list(history))
+                    self._ensure_worker_locked()
+                    self._cond.notify_all()
+            return stats
 
     def stats(self) -> dict:
         """A snapshot of the current turn's statistics (see speculation_record() for the contract block)."""
@@ -1495,6 +1566,7 @@ class Speculation:
             self._closing = True
             self._pending = None
             self._open_queue = []
+            self._idle_ahead = None
             if self._cancel is not None:
                 self._cancel.set()
             self._cond.notify_all()
@@ -1522,17 +1594,22 @@ class Speculation:
         """True when the worker has something it may start now."""
         if self._closing or self._in_turn:
             return False
-        return self._pending is not None or self._open_pending or bool(self._open_queue)
+        return (self._pending is not None or self._open_pending or bool(self._open_queue)
+                or self._idle_ahead is not None)
 
     def _take_job_locked(self):
-        """The next job, in priority order: session-open facts, the newest draft, a session-open warm read."""
+        """The next job, in priority order: session-open facts, the newest draft, a session-open warm read,
+        then the idle-time ahead read (last, so with one slot it leaves the main conversation in the slot)."""
         if self._open_pending:
             self._open_pending = False
             return ("open", None)
         if self._pending is not None:
             job, self._pending = self._pending, None
             return ("draft", job)
-        return ("open_warm", self._open_queue.pop(0))
+        if self._open_queue:
+            return ("open_warm", self._open_queue.pop(0))
+        job, self._idle_ahead = self._idle_ahead, None
+        return ("idle_ahead", job)
 
     def _worker(self) -> None:
         """The one worker thread: take a job, run it, mark idle, repeat until closed."""
@@ -1554,8 +1631,10 @@ class Speculation:
                     self._job_open()
                 elif kind == "draft":
                     self._job_draft(payload, cancel, turn)
-                else:
+                elif kind == "open_warm":
                     self._job_open_warm(payload, cancel, turn)
+                else:
+                    self._job_idle_ahead(payload, cancel, turn)
             except Exception as e:                             # a bug must not kill the worker
                 with self._cond:
                     self._note(f"{kind} job failed: {type(e).__name__}: {e}")
@@ -1582,6 +1661,20 @@ class Speculation:
         with self._cond:
             return (cancel.is_set() or self._in_turn or self._closing or t is not self._t
                     or self._pending is not None)
+
+    def _entered(self, cancel: threading.Event, t: _Turn) -> bool:
+        """True once Enter has come for turn ``t`` (or the layer is closing): no request may start then.
+
+        Narrower than _stop(): a newer waiting draft does not count, so a step
+        that is due for this draft is not skipped for that reason alone.
+        """
+        with self._cond:
+            return cancel.is_set() or self._in_turn or self._closing or t is not self._t or t.entered
+
+    def _mark_side_request(self, t: _Turn) -> None:
+        """A side request (another session id, or a search) is going out: the main conversation leaves the slot."""
+        with self._cond:
+            t.main_displaced = True
 
     def _cut(self, cancel: threading.Event, t: _Turn) -> bool:
         """_stop(), counting a cut job when the reason is only a newer draft (Enter is not a cut)."""
@@ -1704,12 +1797,15 @@ class Speculation:
 
         Every step that sends a request is preceded by _stop()/_cut(), so once
         Enter has come (or a newer draft is waiting) nothing more goes out.
+        When a side request went out (in this job or an earlier one of the
+        turn), the closing ahead read goes out whatever its skip rules say: it
+        is what brings the main conversation back into the slot.
         """
         _seq, history, draft, paste = job
         cfg = self.cfg
         pred = None
-        # -- S2: the speculator (GPU) -----------------------------------------
-        if cfg.speculator and self._speculator_due(draft, t):
+        # -- S2: the speculator (GPU); never started once Enter has come ----------
+        if cfg.speculator and self._speculator_due(draft, t) and not self._entered(cancel, t):
             pred = self._run_speculator(history, draft, cancel, t)
             if cancel.is_set():
                 return
@@ -1731,9 +1827,11 @@ class Speculation:
             self._web_step(cancel, t)
         if self._cut(cancel, t):
             return
-        # -- S1: the ahead read, last ---------------------------------------------
+        # -- S1: the ahead read, last; forced after a side request ----------------
         if cfg.ahead and not self._ahead_unavailable:
-            self._ahead_step(history, draft, paste, cancel, t)
+            with self._cond:
+                force = t.main_displaced
+            self._ahead_step(history, draft, paste, cancel, t, force=force)
 
     # -- clients ---------------------------------------------------------------
 
@@ -1801,7 +1899,11 @@ class Speculation:
         messages = self.speculator_messages(history, draft)
         params = dict(self.cfg.speculator_params)
         params["response_format"] = SPECULATOR_RESPONSE_FORMAT
+        # -- the last look before the request: Enter may have come while the prompt was built ----
+        if self._entered(cancel, t):
+            return None
         run_id = self._next_run_id()
+        self._mark_side_request(t)
         t0 = time.perf_counter()
         try:
             res = _spec_chat(client, messages, self.cfg.speculator_max_tokens, cancel, params)
@@ -2116,8 +2218,12 @@ class Speculation:
     def _warm_send(self, kind: str, labels: list, prompt: str, cancel: threading.Event, t: _Turn) -> None:
         """One throwaway raw completion under the warm session; records its wall time and outcome in turn ``t``."""
         client = self._client(self.warm_session)
-        if client is None or not prompt or cancel.is_set():
+        if client is None or not prompt:
             return
+        # -- never started once Enter has come (a session-open read included) ------------------
+        if self._entered(cancel, t):
+            return
+        self._mark_side_request(t)
         t0 = time.perf_counter()
         try:
             res = _warm_raw(client, prompt, self.cfg.warm_max_tokens, cancel)
@@ -2172,6 +2278,8 @@ class Speculation:
                     continue
                 if done_this_turn >= self.cfg.web_max_per_turn:
                     return
+            # A search is a side request too: the ahead read after it brings the main conversation back.
+            self._mark_side_request(t)
             t0 = time.perf_counter()
             try:
                 result, status = self._search_fn(query), "ok"
@@ -2205,11 +2313,18 @@ class Speculation:
             params = dict(self.cfg.request_params)
         return tools, dict(params)
 
-    def _ahead_step(self, history, draft: str, paste: bool, cancel: threading.Event, t: _Turn) -> None:
-        """Read the draft (and turn ``t``'s block) into the main slot, unless it barely changed."""
+    def _ahead_step(self, history, draft: str, paste: bool, cancel: threading.Event, t: _Turn,
+                    force: bool = False) -> None:
+        """Read the draft (and turn ``t``'s block) into the main slot, unless it barely changed.
+
+        ``force``: a side request went out since the last ahead read, so the
+        read goes out even for an identical draft.  The server then has little
+        or nothing new to read; the call exists to bring the main conversation
+        back into the slot (it answers "skipped" when nothing is readable).
+        """
         block, files = self._current_block(t) if self.cfg.context else ("", [])
         # -- skip rules: identical, or too little new text (pastes excepted) --------
-        if t.last_ahead_draft is not None and block == t.last_ahead_block:
+        if not force and t.last_ahead_draft is not None and block == t.last_ahead_block:
             new_chars = len(draft) - common_prefix_len(draft, t.last_ahead_draft)
             if draft == t.last_ahead_draft or (not paste and new_chars < self.cfg.min_new_chars):
                 with self._cond:
@@ -2233,6 +2348,45 @@ class Speculation:
             t.last_ahead_draft = draft
             t.last_ahead_block = block
             t.last_ahead_files = files
+        self._send_ahead(client, messages, tools, params, cancel, t, kind=AHEAD_DRAFT, draft=draft, block=block,
+                         paste=paste, forced=force)
+
+    def _job_idle_ahead(self, job, cancel: threading.Event, t: _Turn) -> None:
+        """An idle-time ahead read (session open or turn end) of ``agent.build_messages(history, "")``.
+
+        The final user message is empty: the server renders the prompt as the
+        real request will and cuts it where that (empty) text ends, so what is
+        read is the system prompt, tools and history up to the user message's
+        header.  The engine holds back the whitespace before the cut, and
+        answers "skipped" when nothing is readable, which counts as success.
+        A draft waiting, Enter, or the end of the turn means nothing goes out.
+        """
+        kind, history = job if isinstance(job, tuple) and len(job) == 2 else (None, None)
+        if kind not in (AHEAD_OPEN, AHEAD_TURN_END) or not isinstance(history, list):
+            with self._cond:
+                self._note(f"idle ahead job malformed: {job!r}"[:200])
+            return
+        if self._ahead_unavailable or self._stop(cancel, t):
+            return
+        client = self._client(self.main_session)
+        if client is None:
+            return
+        try:
+            messages = self.agent.build_messages(history, "", "")
+        except Exception as e:
+            with self._cond:
+                self._note(f"agent.build_messages failed: {type(e).__name__}: {e}")
+            return
+        tools, params = self._ahead_body_parts()
+        # -- the last look before the request ------------------------------------------------
+        if self._stop(cancel, t):
+            return
+        self._send_ahead(client, messages, tools, params, cancel, t, kind=kind, draft="", block="", paste=False,
+                         forced=False)
+
+    def _send_ahead(self, client, messages: list, tools, params: dict, cancel: threading.Event, t: _Turn, *,
+                    kind: str, draft: str, block: str, paste: bool, forced: bool) -> None:
+        """Send one ahead read and record it in turn ``t`` (the one place an ahead request goes out)."""
         t0 = time.perf_counter()
         try:
             reply = client.ahead_prefill(messages, tools, cancel=cancel, **params)
@@ -2256,6 +2410,7 @@ class Speculation:
 
             server_ms = reply.get("ms")
             t.ahead_calls.append({
+                "kind": kind, "forced": bool(forced),
                 "draft": draft, "block": block, "status": status if isinstance(status, str) else "error",
                 "prompt_tokens": as_int(reply.get("prompt_tokens")),
                 "reused_tokens": as_int(reply.get("reused_tokens")),
@@ -2263,6 +2418,11 @@ class Speculation:
                 "server_ms": float(server_ms) if isinstance(server_ms, (int, float)) and not isinstance(server_ms, bool)
                 else None,
                 "ms": ms, "error": reply.get("error"), "paste": paste})
+            # -- an answered read of the main conversation puts it back in the slot ------------------
+            # A cancelled read (Enter came) or an error leaves the flag as it was: the slot may still
+            # hold the side conversation, and the record says so at Enter.
+            if status in _AHEAD_RESTORED:
+                t.main_displaced = False
 
     # =======================================================================
     # Accounting
@@ -2275,9 +2435,13 @@ class Speculation:
 
     def _ahead_used(self, t: _Turn, call: dict) -> bool:
         """An ahead read counts as used when it finished, its draft is a prefix of what was sent and its
-        block is the block the real request carried (its tokens then form part of the real prompt)."""
+        block is the block the real request carried (its tokens then form part of the real prompt).
+        An idle-time read (session open, turn end) read the turn's history up to the user message, which
+        every request of the turn starts with, so it is used whenever it finished."""
         if not t.entered or call["status"] != "done":
             return False
+        if call.get("kind") in (AHEAD_OPEN, AHEAD_TURN_END):
+            return True
         return (t.enter_final or "").startswith(call["draft"]) and call["block"] == t.enter_block
 
     def _used_runs(self, t: _Turn) -> set:
@@ -2334,6 +2498,9 @@ class Speculation:
             "context_block_tokens": int(round(len(block_text) / self.cfg.chars_per_token)),
             "warm_reads": len(t.warm),
             "wasted_ms": round(float(wasted), 3),
+            "context_pointer_hits": int(t.context_pointer_hits),
+            # Frozen at Enter; before Enter it is what the slot would hold if Enter came now.
+            "main_parked_at_enter": bool(t.enter_parked if t.entered else t.main_displaced),
         }
 
     def _stats_locked(self) -> dict:
@@ -2364,7 +2531,8 @@ class Speculation:
                      "ms": round(sum(w["ms"] for w in t.warm), 3), "open": dict(self.open_stats)},
             "web": {"searches": [dict(w) for w in t.web], "cached_queries": len(self.web_results)},
             "bytes_read": t.bytes_read,
-            "enter": {"entered": t.entered, "wait_ms": t.enter_wait_ms, "cancelled": t.enter_cancelled},
+            "enter": {"entered": t.entered, "wait_ms": t.enter_wait_ms, "cancelled": t.enter_cancelled,
+                      "main_displaced_now": t.main_displaced},
             "score": dict(t.score) if t.score else None,
             "notes": list(self.notes),
         }
@@ -2377,6 +2545,7 @@ class Speculation:
         """
         t = self._t
         cache = self.tool_cache
+        actual_turn = actual                     # the TurnResult itself, when one was given
         # -- the files the real turn read ---------------------------------------------
         if isinstance(actual, (list, tuple, set)):
             actual = [a for a in actual if isinstance(a, str)]
@@ -2389,6 +2558,9 @@ class Speculation:
         predicted = [f["path"] for f in latest if f["confidence"] >= self.cfg.cache_threshold]
         t.score = file_precision_recall(predicted, actual)
         t.score["actual_files"] = sorted({n for n in (normalize_rel(a) for a in actual) if n})
+        # -- the agent's pointer answers (Toolbox.context_pointer), when it reported them ------------
+        hits = getattr(actual_turn, "context_pointer_hits", 0)
+        t.context_pointer_hits = hits if isinstance(hits, int) and not isinstance(hits, bool) and hits >= 0 else 0
         t.cache_hits = cache.hits if cache is not None else 0
         t.cache_misses = cache.misses if cache is not None else 0
         stats = self._stats_locked()

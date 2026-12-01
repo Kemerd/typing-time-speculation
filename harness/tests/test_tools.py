@@ -1,6 +1,7 @@
 """Toolbox: sandbox rules (escapes, links, deny list, caps, read-only), tool output, schema stability, cache keys."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -390,6 +391,39 @@ class CacheKeyTests(ToolboxTestBase):
             cache.put("", "x", 1.0)
         cache.clear()
         self.assertEqual(cache.keys(), [])
+
+
+class ContextPointerTests(ToolboxTestBase):
+    """Toolbox.context_pointer: a whole-file read of an unchanged file already in a context block."""
+
+    def loaded(self, rel: str) -> dict:
+        return {rel: hashlib.sha256((self.root / rel).read_bytes()).hexdigest()}
+
+    def test_whole_file_read_of_a_loaded_file_is_a_pointer(self):
+        tb = Toolbox(self.root)
+        loaded = self.loaded("src/util.py")
+        sha = loaded["src/util.py"]
+        expected = (f"src/util.py is already loaded in <workspace_context> above (sha256 {sha[:12]}, unchanged). "
+                    f"Use that copy.")
+        self.assertEqual(tb.context_pointer({"path": "src/util.py"}, loaded), expected)
+        self.assertEqual(tb.context_pointer(json.dumps({"path": "src/util.py"}), loaded), expected)
+        self.assertEqual(tb.context_pointer({"path": "./src/../src/util.py"}, loaded), expected)   # same file
+
+    def test_partial_changed_unknown_and_refused_reads_get_none(self):
+        tb = Toolbox(self.root)
+        loaded = self.loaded("src/util.py")
+        self.assertIsNone(tb.context_pointer({"path": "src/util.py", "offset": 1}, loaded))
+        self.assertIsNone(tb.context_pointer({"path": "src/util.py", "limit": 2}, loaded))
+        self.assertIsNone(tb.context_pointer({"path": "src/main.py"}, loaded))
+        self.assertIsNone(tb.context_pointer({"path": ".env"}, {".env": "0" * 64}))
+        self.assertIsNone(tb.context_pointer({"path": "../outside/leak.txt"}, loaded))
+        self.assertIsNone(tb.context_pointer({"path": "src/util.py"}, {}))
+        self.assertIsNone(tb.context_pointer({"path": "src/util.py"}, "not a dict"))
+        self.assertIsNone(tb.context_pointer("{oops", loaded))
+        self.assertIsNone(tb.context_pointer(None, loaded))
+        # Changed on disk: the block's copy is stale, so the real read must run.
+        _write(self.root, "src/util.py", "def answer():\n    return 43\n")
+        self.assertIsNone(tb.context_pointer({"path": "src/util.py"}, loaded))
 
 
 if __name__ == "__main__":

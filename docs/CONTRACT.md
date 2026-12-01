@@ -121,14 +121,37 @@ the draft text at that moment.
     next chunk boundary.
   - A server without the feature answers 404; the harness then reports S1 as
     unavailable instead of failing.
+  - The idle-time reads (session open, turn end) send the conversation with an
+    empty final user message. The server cuts the prompt where that empty text
+    ends, so it reads up to and including the user message's header
+    (`<|im_start|>user`), holding back the newline after it. When nothing new is
+    readable it answers `"skipped"`, which the harness counts as success.
 
 ## Result files
 
 `results/<run_id>/manifest.json`: run id, start and end time, host facts (OS,
 CPU, RAM), per GPU (index, name, VRAM, power limit, driver, PCIe link), engine
 commit, harness commit, model file name and size, the full server config per
-hardware profile, the matrix, the executed order, the budget and everything the
-budget dropped, and the preflight report.
+hardware profile, the effective server config per hardware profile and feature
+config, the matrix, the executed order, the budget and everything the budget
+dropped, and the preflight report.
+
+`server_profiles` holds the effective server config of every (hardware profile,
+config) of the matrix:
+`{"H1": {"FULL": {"profile": "cache", "engine_overlay": {"conversation-cache-mib": 8192},
+"config_file": "<run>/server-configs/H1-cache.json", "config": {...}}}}`.
+A config on the `base` profile starts from `configs/hw/<hw>.json` itself; any
+other profile's engine keys are laid over a copy written to
+`results/<run_id>/server-configs/<hw>-<profile>.json` (never into `configs/`).
+Every `executed_order` entry of a cell carries its `server_profile` and
+`server_config_file`. A profile copy must keep the config's meaning: every key the
+server resolves against the config file's folder (`model`, `tokenizer`,
+`image-dir`, in the `server` or `engine` section or a model entry) must hold an
+absolute path, and no model entry may set a key of the profile's overlay (a
+model entry's settings win over the `engine` section). The copy is written once
+per run and never overwritten with different bytes. A resumed run must compute
+the same `server_profiles` as it recorded, and a run that has cells behind it
+but recorded no `server_profiles` is not resumed.
 
 `results/<run_id>/turns.jsonl`: one object per user turn:
 
@@ -145,7 +168,8 @@ budget dropped, and the preflight report.
                  "prefix_tokens_at_enter": 0, "speculator_runs": 0,
                  "speculator_ms": 0.0, "predicted": [{"path": "", "confidence": 0.0}],
                  "cache_hits": 0, "cache_misses": 0, "context_block_tokens": 0,
-                 "warm_reads": 0, "wasted_ms": 0.0},
+                 "warm_reads": 0, "wasted_ms": 0.0, "context_pointer_hits": 0,
+                 "main_parked_at_enter": false},
  "checks": {"passed": 0, "total": 0, "failed": []},
  "energy_j": 0.0, "answer_sha256": "", "answer": ""}
 ```
@@ -153,30 +177,61 @@ budget dropped, and the preflight report.
 - `ttft_ms`: from the `enter` event to the first streamed token of the first
   real request of the turn. `wall_ms`: from `enter` to the end of the last
   request of the turn, tool execution included.
+- `energy_j`: GPU energy from the end of the previous turn's last request (for
+  turn 0, from just before the session-open speculation) to the end of this
+  turn's last request. The windows of a session's turns meet without a gap, so
+  idle-time speculative work is paid for in the turn whose `ahead_*` counters
+  hold it, over the same window in every config.
 - `token_ms`: arrival time of each streamed chunk in ms since that request was
   sent. `p5_roll32_tok_s` is the 5th percentile of tokens per second over a
   32-token rolling window.
 - `wasted_ms`: GPU wall time of speculative work whose result was not used.
+- `ahead_calls`, `ahead_read_tokens`, `ahead_ms` include the idle-time ahead
+  reads: the session-open read counts in turn 0, the read after turn k counts in
+  turn k+1.
+- `context_pointer_hits`: `read` calls of the turn answered with a one-line
+  pointer because the whole file was already in a context block (see
+  `Toolbox.context_pointer`). Those calls are recorded with `cached: true`.
+- `main_parked_at_enter`: true when, at Enter, the last speculative request was
+  a side request (speculator, warm-up read or search) with no answered ahead
+  read of the main conversation after it, so the real request first has to bring
+  the main conversation back into the slot. With S1 on this is false unless
+  Enter cut off the read that would have restored it.
+- `context_pointer_hits` and `main_parked_at_enter` joined the schema after the
+  first runs were recorded. Writers always send both; readers fill in `0` and
+  `false` for a record written without them (`results.upgrade_turn`).
 
 `results/<run_id>/power.csv`: `t_ms,gpu,power_w,temp_c,util_pct,mem_mib`,
 sampled every 500 ms for the whole run.
 
 ## Configs
 
-`configs/hw/H1.json`, `configs/hw/H2.json`: complete server config files.
+`configs/hw/H1.json`, `configs/hw/H2.json`: complete server config files. Each
+feature config runs on a server profile laid over them when its cells start
+(see `server_profiles` above).
 `configs/matrix/*.json`: `{"hw": [...], "configs": [...], "reps": N,
 "sessions": "core" | "all", "budget_hours": X}`.
 
 Named feature configs:
 
-| Name | S1 ahead | S2 speculator | S3 cache | S4 context | S5 warm-up |
-|---|---|---|---|---|---|
-| `B0` | | | | | |
-| `S1` | x | | | | |
-| `S23` | | x | x | | |
-| `S5` | | | | | x |
-| `S123` | x | x | x | | |
-| `FULL` | x | x | x | x | x |
+| Name | S1 ahead | S2 speculator | S3 cache | S4 context | S5 warm-up | Server profile |
+|---|---|---|---|---|---|---|
+| `B0` | | | | | | base |
+| `B0C` | | | | | | cache |
+| `S1` | x | | | | | base |
+| `S23` | | x | x | | | cache |
+| `S5` | | | | | x | cache |
+| `S123` | x | x | x | | | cache |
+| `FULL` | x | x | x | x | x | cache |
+
+Server profiles (`results.SERVER_PROFILES`):
+
+- `base`: the hardware profile's config unchanged.
+- `cache`: the same with `"conversation-cache-mib": 8192` in the `engine`
+  section. Configs that send requests under a second session id (speculator,
+  warm-up reads) run on it, so the main conversation is parked in system RAM
+  rather than wiped when a side request takes the one slot. `B0C` is the
+  baseline on this server.
 
 ## Module interfaces (`harness/specbench/`)
 
@@ -209,6 +264,11 @@ class Toolbox:
     def schema(self) -> list             # OpenAI tool definitions, stable order
     def call(self, name, args) -> str    # never raises; errors come back as text
     def key(self, name, args) -> str     # normalised cache key incl. content hash
+    def context_pointer(self, args, loaded) -> str | None
+        # loaded: {path: sha256} of files whole in a context block. A read without
+        # offset/limit of such a file, unchanged on disk, gets
+        # "<path> is already loaded in <workspace_context> above (sha256 <12 hex>,
+        # unchanged). Use that copy."; otherwise None and the real read runs
 
 # agent.py
 class Agent:
@@ -216,14 +276,20 @@ class Agent:
                  tool_cache=None): ...
     def build_messages(self, history, user_text, context_block="") -> list
     def run_turn(self, history, user_text, context_block="") -> "TurnResult"
+        # TurnResult.context_pointer_hits: reads answered with the pointer
+def context_block_files(text) -> dict   # {path: sha256} of files whole in a block
+def loaded_files(messages) -> dict      # the same over every user message
 
 # speculate.py
 class SpecConfig: ...   # ahead, speculator, tool_cache, context, warmup + limits
 class Speculation:      # one per session
     def __init__(self, cfg, client_factory, agent, workspace_root): ...
-    def on_session_open(self) -> None
+    def on_session_open(self) -> None   # S1: ahead read of build_messages([], "")
     def on_draft(self, history, draft_text) -> None   # returns at once
     def on_enter(self, history, final_text) -> "EnterState"  # .context_block
+    def on_turn_end(self, actual=None, history=None) -> dict
+        # right after the turn's last request; scores the turn. With history
+        # (another turn follows) and S1 on: ahead read of build_messages(history, "")
     def stats(self) -> dict
 
 # abbench.py     python -m specbench.abbench --matrix F --engine DIR --out DIR
@@ -235,6 +301,11 @@ class Speculation:      # one per session
 call and the real request use it, so the prefix is byte-identical. The context
 block, when present, is the first thing in the final user message, wrapped in
 `<workspace_context>` tags, and is append-only within a turn.
+
+All speculative requests go out from one worker thread. With S1 on, an ahead
+read of the main conversation follows every side request of a draft before the
+worker goes idle (forced past the skip rules if need be), and no speculator or
+warm-up request starts after Enter.
 
 ## Rules for speculative reads
 

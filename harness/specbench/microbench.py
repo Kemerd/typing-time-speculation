@@ -566,7 +566,11 @@ def cmd_ttft(run: MicroRun) -> None:
 
     The "ahead" arm runs the speculation layer with S1 alone
     (SpecConfig.named("S1")): exactly the feature the benchmark measures,
-    with its skip rules, its single worker and its cancel at Enter.  The
+    with its skip rules, its single worker and its cancel at Enter.  Its
+    idle-time reads run too: the session-open read (system prompt and tools)
+    in the first-turn case, and in the cases with a warm-up conversation the
+    turn-end read of that conversation, queued right after its request
+    finished (Speculation.on_turn_end with the history).  The
     other arm sends nothing while the user types.  Both arms build every
     prompt with Agent.build_messages and send Agent.request_params(), so the
     ahead body is the real request's body.
@@ -613,7 +617,14 @@ def cmd_ttft(run: MicroRun) -> None:
                 if ahead:
                     spec = mods["speculate"].Speculation(mods["speculate"].SpecConfig.named("S1"), factory, agent,
                                                          str(ws.tree))
-                    spec.on_session_open()
+                    if history:
+                        # The warm-up conversation is the session's previous turn and its last request has
+                        # just finished: the turn-end ahead read puts it in the slot as the next request
+                        # sends it, as abbench does after every turn that another one follows.
+                        spec.on_turn_end(None, history=list(history))
+                    else:
+                        # A fresh session: the session-open ahead read takes the system prompt and tools.
+                        spec.on_session_open()
                 last = [None]
                 enter_at: dict = {}
 

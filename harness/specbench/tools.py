@@ -399,6 +399,73 @@ class Toolbox:
         return (f"{ERROR_PREFIX}the per-turn read budget of {cap // 1024} KiB is used up ({used} bytes "
                 f"returned so far, this result is {n} bytes); answer with what you have or ask for less")
 
+    def context_pointer(self, args, loaded) -> str | None:
+        """The one-line answer to a full ``read`` of a file already loaded in a context block; else None.
+
+        ``args``: the read call's arguments (a dict or JSON object text, as
+        the model sent them).  ``loaded``: {block path: sha256 hex} of the
+        files whose full content sits in a ``<workspace_context>`` block of
+        this turn or an earlier turn of the session (see
+        agent.context_block_files()).
+
+        The pointer is returned only when all of these hold; otherwise None,
+        and the caller runs the real read:
+
+          * the call is a whole-file read: neither ``offset`` nor ``limit`` is
+            given (a partial read still returns the lines asked for)
+          * the path passes the sandbox rules (resolution, deny list) and is a
+            regular file under the scan cap
+          * it resolves to the same file as one of the block paths
+          * the file's sha256 on disk now equals the one in the block, so the
+            copy in the block is the current content
+
+        Never raises; the result is not charged to the turn budget (the
+        caller charges it like any read result).
+        """
+        try:
+            # -- only a whole-file read of a known file can be answered from the block ------
+            if not isinstance(loaded, dict) or not loaded:
+                return None
+            if isinstance(args, str):
+                try:
+                    args = json.loads(args) if args.strip() else {}
+                except ValueError:
+                    return None
+            if not isinstance(args, dict):
+                return None
+            if args.get("offset") is not None or args.get("limit") is not None:
+                return None
+            a = self._parse_args("read", args)
+            real = self._resolve(a["path"])
+            if not os.path.isfile(real) or os.path.getsize(real) > self.caps["scan_bytes"]:
+                return None
+            # -- the block entry for the same file (compared by real path, case as the OS does) --
+            target = os.path.normcase(real)
+            block_path, block_sha = None, None
+            for p, sha in loaded.items():
+                if not isinstance(p, str) or not isinstance(sha, str):
+                    continue
+                try:
+                    other = self._resolve(self._norm_path(p, "path"))
+                except _Refusal:
+                    continue
+                if os.path.normcase(other) == target:
+                    block_path, block_sha = p, sha.lower()
+                    break
+            if block_path is None:
+                return None
+            # -- the content on disk now must be the content in the block -----------------------
+            with open(real, "rb") as f:
+                now = _sha256(f.read())
+            if now != block_sha:
+                return None
+            return (f"{block_path} is already loaded in <workspace_context> above (sha256 {now[:12]}, unchanged). "
+                    f"Use that copy.")
+        except _Refusal:
+            return None
+        except Exception:                               # never take the agent down; the real read runs instead
+            return None
+
     # =======================================================================
     # Tool definitions
     # =======================================================================

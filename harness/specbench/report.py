@@ -73,7 +73,7 @@ from specbench.speculate import SpecConfig
 # ---------------------------------------------------------------------------
 HW_DEFAULT = ("H1", "H2")                 # profiles always present in the output
 BASELINE = "B0"
-CONFIG_ORDER = ("B0", "S1", "S23", "S5", "S123", "FULL")
+CONFIG_ORDER = ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL")
 BOOT_N = 4000                             # bootstrap resamples
 BOOT_SEED = 20261201                      # fixed so a table is reproducible
 # The speculation layer's own defaults, so the report judges the run by the
@@ -91,9 +91,10 @@ NOT_MEASURED = "not measured"
 PCT = "\\%"                          # a literal percent sign inside generated LaTeX
 
 # Okabe-Ito palette: distinguishable under the common colour-vision deficiencies.
+# B0C comes last so the indices of the feature configs (1..5) stay where figure_prefill takes them.
 PALETTE = {"B0": "#7f7f7f", "S1": "#0072B2", "S23": "#E69F00", "S5": "#009E73",
-           "S123": "#D55E00", "FULL": "#CC79A7"}
-EXTRA_COLOURS = ["#56B4E9", "#F0E442", "#000000"]
+           "S123": "#D55E00", "FULL": "#CC79A7", "B0C": "#000000"}
+EXTRA_COLOURS = ["#56B4E9", "#F0E442", "#999999"]
 
 
 # ===========================================================================
@@ -461,6 +462,27 @@ def paired_ci(a_turns: dict, b_turns: dict, key: str, where=None):
     return paired_diff_ci(b, a, clusters=cl) if a else None
 
 
+def paired_did_ci(a0: dict, a1: dict, b0: dict, b1: dict, key: str):
+    """Cluster-bootstrap CI of the median per-turn difference in differences (b1 - b0) - (a1 - a0).
+
+    Each dict maps pair_key to turn.  Only turns present and measured in all
+    four configs count, so every value compares one turn with itself.  Used
+    when two configs ran on different server profiles: with a0/a1 a baseline
+    and a feature config on one profile and b0/b1 the same on the other, the
+    profile's own effect cancels.  None without a turn in all four.
+    """
+    diffs: list[float] = []
+    cl: list[tuple] = []
+    for k in sorted(set(a0) & set(a1) & set(b0) & set(b1)):
+        vals = [metric_value(d[k], key) for d in (a0, a1, b0, b1)]
+        if any(v is None for v in vals):
+            continue
+        va0, va1, vb0, vb1 = vals
+        diffs.append((vb1 - vb0) - (va1 - va0))
+        cl.append(cluster_of(k))
+    return bootstrap_ci(diffs, clusters=cl) if diffs else None
+
+
 # ===========================================================================
 # Provenance
 # ===========================================================================
@@ -613,6 +635,43 @@ def _rule(rows: list) -> None:
         rows.append(["@rule"])
 
 
+def server_profiles_of(ds: dict, hw: str, cfg: str) -> list[str]:
+    """The server profile(s) ``cfg`` ran on for profile ``hw``: what the runs' manifests recorded.
+
+    abbench records it per (hw, config) under manifest.server_profiles; a run
+    without that record falls back to the definition in results.py.  More
+    than one name means runs disagree, and the label shows all of them.
+    """
+    found = set()
+    ids = {t["run_id"] for t in ds.get("turns", []) if t.get("hw") == hw and t.get("config") == cfg}
+    for m in ds.get("runs", []):
+        if ids and m.get("run_id") not in ids:
+            continue
+        entry = ((m.get("server_profiles") or {}).get(hw) or {}).get(cfg)
+        if isinstance(entry, dict) and isinstance(entry.get("profile"), str):
+            found.add(entry["profile"])
+    if not found and cfg in R.CONFIG_SERVER_PROFILE:
+        found.add(R.CONFIG_SERVER_PROFILE[cfg])
+    return sorted(found)
+
+
+def config_label(ds: dict, hw: str, cfg: str) -> str:
+    """A config's table label with its server profile: "S23 (cache)"; the bare name when none is known."""
+    profiles = server_profiles_of(ds, hw, cfg)
+    return f"{cfg} ({'/'.join(profiles)})" if profiles else cfg
+
+
+def profiles_sentence() -> str:
+    """One caption sentence saying what each server profile is (from results.SERVER_PROFILES)."""
+    parts = []
+    for name, overlay in R.SERVER_PROFILES.items():
+        keys = ", ".join(f"{k} {v}" for k, v in overlay.items())
+        parts.append(f"{name} is the hardware profile's server config" + (f" with {keys}" if keys else " unchanged"))
+    return ("The server profile each config ran on is in parentheses: " + "; ".join(parts)
+            + ". Configs that send requests under a second session id run on the cache profile, "
+              "and B0C is the baseline on that server.")
+
+
 def configs_for(idx_hw: dict) -> list[str]:
     """All configs to show: the named ones in contract order, plus any other config found."""
     extra = sorted(c for c in idx_hw if c not in CONFIG_ORDER)
@@ -649,7 +708,7 @@ def table_main(ds: dict, idx: dict, hw: str) -> str:
             turns = shared_with_base(hw_idx, cfg)
             vals = [v for v in (metric_value(t, key) for t in turns.values()) if v is not None]
             if not vals:
-                rows.append([tex(label), tex(cfg), "0", NOT_MEASURED, "", "", ""])
+                rows.append([tex(label), tex(config_label(ds, hw, cfg)), "0", NOT_MEASURED, "", "", ""])
                 continue
             s = R.summarize(vals)
             if cfg == BASELINE:
@@ -657,7 +716,7 @@ def table_main(ds: dict, idx: dict, hw: str) -> str:
             else:
                 ci = paired_ci(base, turns, key)
                 delta = fci(ci, dec, scale) if ci is not None else NOT_MEASURED
-            rows.append([tex(label), tex(cfg), str(s["n"]), fnum(s["median"], dec, scale),
+            rows.append([tex(label), tex(config_label(ds, hw, cfg)), str(s["n"]), fnum(s["median"], dec, scale),
                          fnum(s["p5"], dec, scale), fnum(s["p95"], dec, scale), delta])
     if not rows:
         rows = [["@span", NOT_MEASURED]]
@@ -665,7 +724,7 @@ def table_main(ds: dict, idx: dict, hw: str) -> str:
            f"(for configs other than {BASELINE}, over the turns {BASELINE} also ran; failed turns carry no latency "
            f"or energy); the last column is the median paired difference (config minus {BASELINE}, percentage "
            f"points for rates) with a 95 percent interval from a cluster bootstrap that resamples whole sessions, "
-           f"pairs matched on workspace, session, turn and repetition within one run.")
+           f"pairs matched on workspace, session, turn and repetition within one run. " + profiles_sentence())
     prov = provenance(ds, hw)
     return longtable(f"tab:main-{hw}", caption_with_prov(cap, prov), "llrrrrl",
                      ["Metric", "Config", "n", "Median", "p5", "p95", "Difference vs " + BASELINE], rows)
@@ -693,14 +752,15 @@ def table_category(ds: dict, idx: dict, hw: str) -> str:
                 b_ws = {k: t for k, t in base.items() if k[0] == ws}
                 ci = paired_ci(b_ws, turns, "wall")
                 delta = fci(ci, 0, 1.0) if ci is not None else NOT_MEASURED
-            rows.append([tex(ws), tex(cfg), str(len(turns)), fnum(ttft, 1), fnum(wall, 0), delta,
+            rows.append([tex(ws), tex(config_label(ds, hw, cfg)), str(len(turns)), fnum(ttft, 1), fnum(wall, 0),
+                         delta,
                          fnum(sum(ok) / len(ok), 1, 100.0) if ok else NOT_MEASURED])
     if not rows:
         rows = [["@span", NOT_MEASURED]]
     cap = (f"Hardware profile {hw}, split by workspace category. Median TTFT and wall time in ms (for configs "
            f"other than {BASELINE}, over the turns {BASELINE} also ran), the median paired wall-time difference "
            f"against {BASELINE} with a cluster-bootstrap 95 percent interval (whole sessions resampled), and the "
-           f"mean check pass rate in percent.")
+           f"mean check pass rate in percent. " + profiles_sentence())
     return longtable(f"tab:category-{hw}", caption_with_prov(cap, provenance(ds, hw)), "llrrrlr",
                      ["Workspace", "Config", "n", "TTFT", "Wall", "Wall diff vs " + BASELINE, "Pass (\\%)"], rows)
 
@@ -808,7 +868,13 @@ def waste_stats(turns: list[dict]) -> dict:
     hits = sum(s["cache_hits"] for s in sp)
     miss = sum(s["cache_misses"] for s in sp)
     pr = speculator_pr(turns)
+    # Turns whose main conversation was left parked by a side request at Enter (it must be brought back
+    # on the critical path), and reads answered with a pointer to a file already in the context block.
+    parked = [bool(s.get("main_parked_at_enter")) for s in sp]
+    pointers = sum(int(s.get("context_pointer_hits") or 0) for s in sp)
     return {"n": len(turns), "spec_ms_per_turn": spec_ms / len(turns) if turns else None,
+            "parked_share": sum(parked) / len(parked) if parked else None,
+            "pointers_per_turn": pointers / len(turns) if turns else None,
             "wasted_ms_per_turn": wasted / len(turns) if turns else None,
             "share_unused": wasted / spec_ms if spec_ms > 0 else None,
             "precision": pr["precision"], "recall": pr["recall"],
@@ -823,22 +889,28 @@ def table_waste(ds: dict, idx: dict, hw: str) -> str:
     for cfg in [c for c in configs_for(hw_idx) if c != BASELINE]:
         turns = list(hw_idx.get(cfg, {}).values())
         if not turns:
-            rows.append([tex(cfg), "0", NOT_MEASURED, "", "", "", "", "", ""])
+            rows.append([tex(config_label(ds, hw, cfg)), "0", NOT_MEASURED, "", "", "", "", "", "", "", ""])
             continue
         w = waste_stats(turns)
-        rows.append([tex(cfg), str(w["n"]), fnum(w["spec_ms_per_turn"], 0), fnum(w["wasted_ms_per_turn"], 0),
+        rows.append([tex(config_label(ds, hw, cfg)), str(w["n"]), fnum(w["spec_ms_per_turn"], 0),
+                     fnum(w["wasted_ms_per_turn"], 0),
                      fnum(w["share_unused"], 1, 100.0), fnum(w["precision"], 1, 100.0),
                      fnum(w["recall"], 1, 100.0), fnum(w["cache_hit_rate"], 1, 100.0),
-                     fnum(w["prefix_median"], 0)])
+                     fnum(w["prefix_median"], 0), fnum(w["parked_share"], 1, 100.0),
+                     fnum(w["pointers_per_turn"], 2)])
     cap = (f"Hardware profile {hw}: cost of speculative work per turn. Speculative time is ahead-prefill plus "
            f"speculator time; wasted time is the GPU time of unused ahead reads and speculator runs plus every "
            f"warm-up read (its KV is discarded by design, so all of it is cost); unused share is wasted over "
            f"speculative time, and since warm-up reads count only in wasted time the share can exceed 100 "
            f"percent. Precision and recall are over predicted files with "
-           f"confidence of at least {CONFIDENCE_CUTOFF} against files the real turn read. Cache is the tool-cache hit rate; Prefix is the median prefix tokens already in the slot at enter.")
-    return longtable(f"tab:waste-{hw}", caption_with_prov(cap, provenance(ds, hw)), "lrrrrrrrr",
+           f"confidence of at least {CONFIDENCE_CUTOFF} against files the real turn read. Cache is the tool-cache hit rate; Prefix is the median prefix tokens already in the slot at enter. "
+           f"Parked is the share of turns whose last speculative request before enter was a side request "
+           f"(speculator, warm-up read, search) with no ahead read of the main conversation after it, so the "
+           f"real request first has to bring the main conversation back; Ptr is read calls per turn answered "
+           f"with a pointer to a file already in the context block. " + profiles_sentence())
+    return longtable(f"tab:waste-{hw}", caption_with_prov(cap, provenance(ds, hw)), "lrrrrrrrrrr",
                      ["Config", "n", "Spec. ms", "Waste ms", "Unused \\%", "Prec. \\%", "Recall \\%",
-                      "Cache \\%", "Prefix"], rows)
+                      "Cache \\%", "Prefix", "Parked \\%", "Ptr"], rows)
 
 
 # ===========================================================================
@@ -873,21 +945,27 @@ def evaluate_kill(idx: dict, hw: str, context_budget: int = DEFAULT_CONTEXT_BUDG
         measured).  Config S1 against B0.
     S2+S3  file recall >= 50 percent at precision >= 60 percent (S23 and S123
         turns pooled), and wall time of S123 below S1's (the stack without
-        them), median paired difference negative.
+        them).  S123 runs on the cache server profile and S1 on base, so the
+        test is the median per-turn difference in differences
+        (S123 - B0C) - (S1 - B0) below zero, which removes the profile's own
+        effect; without B0C or B0 it is the plain S123 - S1 median paired
+        difference, marked cross-profile in the part's value.
     S4+S5  FULL against S123.  No named config isolates S4 (FULL turns on S4
         and S5 together), so this row judges both and is labelled so:
         median wall gain >= 10 percent, mean check pass rate not lower, and
         the largest context block within ``context_budget`` tokens.
-    S5  S5 against B0 on the first turn of each session (the turn right after
-        the warm-up): either the miss rate or the p5 rolling decode rate
-        improves with the whole bootstrap interval on the improving side.
+    S5  S5 against B0C, the no-warm-up baseline on the same (cache) server,
+        on the first turn of each session (the turn right after the warm-up):
+        either the miss rate or the p5 rolling decode rate improves with the
+        whole bootstrap interval on the improving side.  Without B0C it falls
+        back to B0 and marks the part's value cross-profile.
 
     S1 is not measured at all when no S1 turn made an ahead call (a server
     without the endpoint, or S1 never ran).  Intervals come from a cluster
     bootstrap over sessions (see bootstrap_ci).
     """
     h = idx.get(hw, {})
-    base, s1, s23, s5, s123, full = (h.get(c, {}) for c in ("B0", "S1", "S23", "S5", "S123", "FULL"))
+    base, b0c, s1, s23, s5, s123, full = (h.get(c, {}) for c in ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL"))
     feats: list[dict] = []
 
     # ---- S1 ---------------------------------------------------------------
@@ -937,7 +1015,20 @@ def evaluate_kill(idx: dict, hw: str, context_budget: int = DEFAULT_CONTEXT_BUDG
     both = None if rec_ok is None or prec_ok is None else (rec_ok and prec_ok)
     if (rec_ok is False) or (prec_ok is False):
         both = False
-    d = paired_ci(s1, s123, "wall")
+    # S123 runs on the cache server profile and S1 on base, so a plain S123 - S1 difference would
+    # credit the conversation cache itself to S2+S3.  With both baselines measured the criterion is
+    # the difference in differences (S123 - B0C) - (S1 - B0), in which the profile's effect cancels;
+    # without B0C (or B0) it falls back to the plain difference and says that it crosses profiles.
+    d = paired_did_ci(base, s1, b0c, s123, "wall") if base and b0c else None
+    if d is not None:
+        wall_name = ("wall time of S123 below S1, the stack without them, net of the server profile: median "
+                     "paired (S123 - B0C) - (S1 - B0) below zero")
+        wall_note = ""
+    else:
+        d = paired_ci(s1, s123, "wall")
+        wall_name = ("wall time of S123 below S1, the stack without them (median paired difference below zero)")
+        wall_note = (f" (cross-profile: S123 on {R.CONFIG_SERVER_PROFILE['S123']}, S1 on "
+                     f"{R.CONFIG_SERVER_PROFILE['S1']}; B0C or B0 not measured)")
     s2_parts = [
         {"name": f"file recall (needs at least {S2_MIN_RECALL * 100:.0f}%) at precision (needs at least "
                  f"{S2_MIN_PRECISION * 100:.0f}%)",
@@ -945,9 +1036,9 @@ def evaluate_kill(idx: dict, hw: str, context_budget: int = DEFAULT_CONTEXT_BUDG
          if pr["recall"] is not None and pr["precision"] is not None
          else f"recall {fnum(pr['recall'], 1, 100.0)}, precision {fnum(pr['precision'], 1, 100.0)}",
          "ok": both},
-        {"name": "wall time of S123 below S1, the stack without them (median paired difference below zero)",
-         "value": NOT_MEASURED if d is None else fnum(d[0], 0, 1.0, True) + " ms", "ok": None if d is None
-         else d[0] < 0}]
+        {"name": wall_name,
+         "value": NOT_MEASURED if d is None else fnum(d[0], 0, 1.0, True) + " ms" + wall_note,
+         "ok": None if d is None else d[0] < 0}]
     feats.append({"feature": "S2+S3", "parts": s2_parts})
 
     # ---- S4 (with S5: FULL is the only config with S4 on, and it has S5 on too) ----
@@ -971,10 +1062,15 @@ def evaluate_kill(idx: dict, hw: str, context_budget: int = DEFAULT_CONTEXT_BUDG
     feats.append({"feature": "S4+S5", "parts": s4_parts})
 
     # ---- S5 ---------------------------------------------------------------
+    # "No warm-up" on the same server: S5 runs on the cache profile, so its baseline is B0C.  Only
+    # when B0C was not run does it fall back to B0 (base profile), and the part then says so.
+    s5_base, s5_base_name = (b0c, "B0C") if b0c else (base, "B0")
+    s5_note = "" if b0c else (f" (cross-profile: S5 on {R.CONFIG_SERVER_PROFILE['S5']}, B0 on "
+                              f"{R.CONFIG_SERVER_PROFILE['B0']}; B0C not measured)")
     first = lambda t: t["turn"] == 0
-    ma, mb, mcl = paired_clusters(base, s5, "hit", first)
+    ma, mb, mcl = paired_clusters(s5_base, s5, "hit", first)
     miss_ci = paired_diff_ci([1 - y for y in mb], [1 - x for x in ma], clusters=mcl) if ma else None
-    p5_ci = paired_ci(base, s5, "p5roll", first)
+    p5_ci = paired_ci(s5_base, s5, "p5roll", first)
     # An interval needs two sessions at least (cluster bootstrap); without one the part is not measured.
     miss_ok = None if miss_ci is None or miss_ci[2] is None else miss_ci[2] < 0
     p5_ok = None if p5_ci is None or p5_ci[1] is None else p5_ci[1] > 0
@@ -985,8 +1081,9 @@ def evaluate_kill(idx: dict, hw: str, context_budget: int = DEFAULT_CONTEXT_BUDG
     else:
         s5_ok = False if (miss_ok is not None and p5_ok is not None) else None
     s5_parts = [
-        {"name": "miss rate or p5 rolling tok/s on the first turn improves, bootstrap interval clear of zero",
-         "value": f"miss rate change {fci(miss_ci, 1, 100.0)} pp; p5 change {fci(p5_ci, 1, 1.0)} tok/s",
+        {"name": f"miss rate or p5 rolling tok/s on the first turn improves over {s5_base_name} (no warm-up), "
+                 f"bootstrap interval clear of zero",
+         "value": f"miss rate change {fci(miss_ci, 1, 100.0)} pp; p5 change {fci(p5_ci, 1, 1.0)} tok/s" + s5_note,
          "ok": s5_ok}]
     feats.append({"feature": "S5", "parts": s5_parts})
 
@@ -1011,7 +1108,10 @@ def table_kill(ds: dict, idx: dict, budget: int) -> str:
                              _status(p["ok"])])
             rows.append(["", "", r"\textit{overall}", "", rf"\textbf{{{f['verdict']}}}"])
     cap = ("Kill criteria of the plan, evaluated per hardware profile. A feature is kept only if every part is "
-           "met; a part without data reads not measured.")
+           "met; a part without data reads not measured. Each comparison stays on one server profile: S1 is "
+           "judged against B0 (both base), S5 against B0C (both cache), FULL against S123 (both cache), and the "
+           "S2+S3 wall time as (S123 - B0C) - (S1 - B0), so the cache profile's own effect is never credited to "
+           "a feature; a part that has to compare across profiles says cross-profile. " + profiles_sentence())
     ids = {t["run_id"] for t in ds["turns"]}
     return longtable("tab:kill", caption_with_prov(cap, provenance(ds, None, ids)), r"ll>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{4.4cm}l",
                      ["Profile", "Feature", "Criterion", "Measured", "Verdict"], rows)

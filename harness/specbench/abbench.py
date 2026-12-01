@@ -34,7 +34,10 @@ What one run does (docs/PLAN.md "Benchmark rules", docs/CONTRACT.md):
     preflight that keeps failing later stops it too (the run is resumable).
   * Resume: re-running with the same --out continues the newest unfinished run
     of the same matrix there (or --out may name the run folder itself) and
-    skips the cells already complete.
+    skips the cells already complete.  It is refused when a config's server
+    profile no longer matches the one the run recorded, or when the run has
+    cells behind it but recorded no server profiles, so every cell of one run
+    ran on the same servers.
 
 Files in the run folder (results/<run_id>/):
 
@@ -191,6 +194,136 @@ def load_hw_config(name: str, hw_dir: Path | None = None) -> tuple[Path, dict]:
     if not isinstance(cfg, dict) or not isinstance(cfg.get("models"), list) or not cfg["models"]:
         raise BenchError(f"hardware profile {name}: {path} has no models list")
     return path, cfg
+
+
+def profile_config_name(hw: str, profile: str) -> str:
+    """The file name of an effective server config written for a run: <hw>-<profile>.json."""
+    return f"{hw}-{profile}.json"
+
+
+# ---------------------------------------------------------------------------
+# Config keys the engine's server resolves against the config file's own
+# folder (serve/config.py CONFIG_PATHS in the engine tree), in any section that
+# takes them: "server", "engine" and every model entry.  A copy of the config
+# in another folder must therefore hold none of them as a relative path.
+# ---------------------------------------------------------------------------
+CONFIG_PATH_KEYS = ("model", "tokenizer", "image-dir")
+
+
+def config_key_name(key) -> str:
+    """A config key as the engine's server compares it: trimmed, lower case, "_" as "-", no leading "--".
+
+    The same normalisation as serve/config.py config_name, so "Image_Dir"
+    and "image-dir" are one key here as they are there.
+    """
+    name = str(key).strip().lower().replace("_", "-")
+    return name[2:] if name.startswith("--") else name
+
+
+def check_relocatable(hw: str, profile: str, effective: dict) -> None:
+    """Refuse (BenchError) a profile copy of a config whose meaning would change in another folder.
+
+    Two things change when the file moves or the overlay is laid on it:
+
+      * a relative path under a CONFIG_PATH_KEYS key (server section, engine
+        section or a model entry) would be resolved against the run's
+        server-configs folder instead of configs/hw/, so the copy's configs
+        would read different files than the base profile's;
+      * a model entry that sets one of the profile's overlay keys wins over
+        the engine section (model entry settings win), so the overlay would
+        silently not apply to that model.
+    """
+    overlay = {config_key_name(k): k for k in results.SERVER_PROFILES.get(profile, {})}
+    sections = [("server", effective.get("server")), ("engine", effective.get("engine"))]
+    sections += [(f"models[{i}]", e) for i, e in enumerate(effective.get("models") or [])]
+    for where, section in sections:
+        if section is None:
+            continue
+        if not isinstance(section, dict):
+            raise BenchError(f"hardware profile {hw}: {where} must be an object")
+        for key, value in section.items():
+            name = config_key_name(key)
+            # -- a path the engine resolves next to the config file: must be absolute -------------
+            if name in CONFIG_PATH_KEYS:
+                for item in value if isinstance(value, list) else [value]:
+                    path_ok = isinstance(item, str) and bool(item.strip()) \
+                        and Path(os.path.expanduser(item)).is_absolute()
+                    if not path_ok:
+                        raise BenchError(f"hardware profile {hw}: {where}.{key} must be an absolute path for the "
+                                         f"{profile} server profile's copy of the config (the server resolves a "
+                                         f"relative one against the copy's folder), not {item!r}")
+            # -- a model entry overriding the profile's own engine key ------------------------------
+            if where.startswith("models[") and name in overlay:
+                raise BenchError(f"hardware profile {hw}: {where}.{key} would override the {profile} server "
+                                 f"profile's engine key {overlay[name]!r} (a model entry's settings win over the "
+                                 f"engine section); remove it from the hardware profile")
+
+
+def profile_server_config(hw: str, config: str, base_path: Path, base: dict,
+                          out_dir: Path) -> tuple[Path, dict, str]:
+    """(config file to start the server with, its JSON, profile name) for feature ``config`` on ``hw``; writes nothing.
+
+    A config on the "base" server profile starts from configs/hw/<hw>.json
+    itself.  Any other profile's engine keys (results.SERVER_PROFILES) are laid
+    over a copy that lives in ``out_dir`` (the run's folder, never configs/),
+    one file per (hw, profile) shared by every config on it; that copy is
+    checked by check_relocatable() first.
+    """
+    try:
+        profile = results.server_profile(config)
+        effective = results.effective_server_config(base, config)
+    except results.ResultsError as e:
+        raise BenchError(f"server config of {hw}/{config}: {e}") from None
+    if not results.SERVER_PROFILES[profile]:
+        return Path(base_path), effective, profile
+    # -- a copy moves the file and adds the overlay: both must leave the config's meaning alone ------
+    check_relocatable(hw, profile, effective)
+    return Path(out_dir) / profile_config_name(hw, profile), effective, profile
+
+
+def profile_config_text(effective: dict) -> str:
+    """The exact bytes (as text) a profile copy of a server config is written with."""
+    return json.dumps(effective, indent=2, ensure_ascii=True, allow_nan=False) + "\n"
+
+
+def write_profile_config(hw: str, config: str, base_path: Path, base: dict, out_dir: Path) -> tuple[Path, dict, str]:
+    """profile_server_config(), and the profile copy written to ``out_dir`` when the config needs one.
+
+    The copy is written once per run.  A file already there with the same
+    bytes (a resumed run) is left alone; one with different bytes is never
+    overwritten (BenchError naming the path), since cells that already ran
+    started from it.
+    """
+    path, effective, profile = profile_server_config(hw, config, base_path, base, out_dir)
+    if not results.SERVER_PROFILES[profile]:
+        return path, effective, profile
+    text = profile_config_text(effective)
+    # -- an existing copy: the same bytes, or a refusal -----------------------------------------
+    if path.exists():
+        try:
+            current = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as e:
+            raise BenchError(f"cannot read the existing server config {path} ({e}); it is left as it is") from None
+        if current != text:
+            raise BenchError(f"{path} already holds a different {profile} server config for {hw} (the hardware "
+                             f"profile or results.SERVER_PROFILES changed since it was written); it is not "
+                             f"overwritten: finish this run with the old config or start a new one with --new")
+        return path, effective, profile
+    # -- a new copy, written atomically -----------------------------------------------------------
+    out_dir.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    os.replace(tmp, path)
+    return path, effective, profile
+
+
+def profile_text(config: str) -> str:
+    """A config's server profile for the console: "base", or "cache (conversation-cache-mib 8192)"."""
+    profile = results.server_profile(config)
+    overlay = results.SERVER_PROFILES[profile]
+    keys = ", ".join(f"{k} {v}" for k, v in overlay.items())
+    return f"{profile} ({keys})" if keys else profile
 
 
 def config_alias(cfg: dict) -> str:
@@ -665,6 +798,11 @@ def speculation_block(stats) -> tuple[dict, list[str]]:
                 out[key] = float(v)
             else:
                 problems.append(f"{key}={v!r} is not a non-negative number")
+        elif kind == "bool":
+            if isinstance(v, bool):
+                out[key] = v
+            else:
+                problems.append(f"{key}={v!r} is not true or false")
         elif key == "predicted":
             preds = []
             for item in v if isinstance(v, list) else []:
@@ -806,6 +944,8 @@ class Bench:
         # -- hardware profiles -------------------------------------------------------
         self.hw_configs: dict[str, tuple[Path, dict]] = {h: load_hw_config(h, self.hw_dir)
                                                           for h in self.matrix["hw"]}
+        # (hw, config) -> (config file, effective server config, profile name); filled by run()
+        self.server_cfgs: dict[tuple[str, str], tuple[Path, dict, str]] = {}
         self.port_override = port
         if port is not None and (isinstance(port, bool) or not isinstance(port, int) or not 1 <= port <= 65535):
             raise BenchError(f"--port must be 1..65535, not {port!r}")
@@ -1044,6 +1184,99 @@ class Bench:
             "invocations": [{"started": utc_now(), "resumed": False}], "power_files": [],
         }
 
+    def _server_profiles_entry(self) -> dict:
+        """The effective server config of every (hw, config) of the matrix, as the manifest records it; writes nothing.
+
+        {hw: {config: {"profile", "engine_overlay", "config_file", "config"}}}.
+        Configs on the "base" profile start from configs/hw/<hw>.json itself;
+        the others from <run>/server-configs/<hw>-<profile>.json.
+        """
+        out: dict = {}
+        for hw in self.matrix["hw"]:
+            base_path, base = self.hw_configs[hw]
+            for cfg_name in self.matrix["configs"]:
+                path, effective, profile = profile_server_config(hw, cfg_name, base_path, base,
+                                                                 self._p("server-configs"))
+                out.setdefault(hw, {})[cfg_name] = {
+                    "profile": profile, "engine_overlay": dict(results.SERVER_PROFILES[profile]),
+                    "config_file": str(path), "config": effective}
+        return out
+
+    def _cells_already_run(self) -> bool:
+        """True when any cell of this run has measured something: a done cell, an executed one, or a turn on disk."""
+        if self.done:
+            return True
+        if self.manifest is not None and self.manifest.get("executed_order"):
+            return True
+        turns = self._p("turns.jsonl")
+        try:
+            return turns.is_file() and turns.stat().st_size > 0
+        except OSError:
+            return True                                    # unknown: assume the worst and protect the run
+
+    def _check_resumed_profiles(self, entry: dict) -> None:
+        """On a resumed run, refuse (BenchError) server profiles that differ from those the finished cells ran on.
+
+        A run whose manifest records ``server_profiles`` resumes only when
+        every newly computed entry equals the recorded one (paths compared as
+        the OS does), so the remaining cells run on the same servers as the
+        finished ones.  A run that recorded none but has cells behind it ran
+        them before server profiles existed, on the unchanged hardware config;
+        it is refused, since its remaining cells would run on other servers.
+        """
+        if not self.resumed or self.manifest is None:
+            return
+        recorded = self.manifest.get("server_profiles")
+        if recorded is None:
+            if self._cells_already_run():
+                raise BenchError(f"{self.run_dir} ran cells before server profiles were recorded; its remaining "
+                                 f"cells would run on different servers. Report it as it is and start a new run "
+                                 f"with --new")
+            return
+
+        def norm(e) -> object:
+            # One entry with its config file path in the OS's own form, so "L:\\x" equals "l:/x" on Windows.
+            if not isinstance(e, dict):
+                return e
+            out = dict(e)
+            if isinstance(out.get("config_file"), str):
+                out["config_file"] = os.path.normcase(os.path.abspath(out["config_file"]))
+            return out
+
+        # -- every (hw, config) of the matrix, compared with what the manifest recorded -------------
+        diffs = []
+        for hw, per_cfg in entry.items():
+            for cfg_name, e in per_cfg.items():
+                old = (recorded.get(hw) or {}).get(cfg_name) if isinstance(recorded, dict) else None
+                if norm(old) != norm(e):
+                    diffs.append(f"{hw}/{cfg_name}")
+        if diffs:
+            raise BenchError(f"{self.run_dir}: the server profile of {', '.join(diffs)} differs from the one its "
+                             f"run recorded (configs/hw or results.SERVER_PROFILES changed); finish the run with the "
+                             f"old config or start a new one with --new")
+
+    def _prepare_server_profiles(self) -> dict:
+        """Compute, check and write the effective server config of every (hw, config); returns the manifest entry.
+
+        A resumed run is checked against its recorded profiles before any file
+        is touched (_check_resumed_profiles); the profile copies are then
+        written, or found with the same bytes (write_profile_config).
+        """
+        entry = self._server_profiles_entry()
+        self._check_resumed_profiles(entry)
+        for hw in self.matrix["hw"]:
+            base_path, base = self.hw_configs[hw]
+            for cfg_name in self.matrix["configs"]:
+                self.server_cfgs[(hw, cfg_name)] = write_profile_config(hw, cfg_name, base_path, base,
+                                                                        self._p("server-configs"))
+        return entry
+
+    def server_config_for(self, hw: str, cfg_name: str) -> tuple[Path, dict, str]:
+        """(config file, effective config, profile) a cell's server starts with (see _prepare_server_profiles)."""
+        if (hw, cfg_name) not in self.server_cfgs:
+            raise BenchError(f"no server config prepared for {hw}/{cfg_name}")
+        return self.server_cfgs[(hw, cfg_name)]
+
     def _save_manifest(self) -> None:
         results.write_manifest(self.run_dir, self.manifest)
 
@@ -1063,6 +1296,8 @@ class Bench:
             + (f", mock at time scale {self.time_scale:g}" if self.mock else ""))
         say(f"run {self.run_id}" + (" (resumed)" if self.resumed else " (new)") +
             (f" in {self.run_dir}" if self.run_dir else " (dry run: nothing written)"))
+        # -- which server each config runs on (results.CONFIG_SERVER_PROFILE) -------------------
+        say("server profiles: " + ", ".join(f"{c} {profile_text(c)}" for c in self.matrix["configs"]))
         for d in self.plan["dropped"]:
             say("  budget: " + describe_drop(d))
         if self.plan.get("over_budget"):
@@ -1095,6 +1330,13 @@ class Bench:
         else:
             self.manifest.setdefault("invocations", []).append({"started": utc_now(), "resumed": True})
             self.manifest["ended"] = None
+        # -- the server each (hw, config) runs on: checked against a resumed run's record, written once,
+        # recorded beside the hw configs.  A refusal leaves the manifest on disk as it was ---------------
+        try:
+            self.manifest["server_profiles"] = self._prepare_server_profiles()
+        except (BenchError, OSError) as e:
+            say(f"cannot run: {e}")
+            return 1
         self._save_manifest()
         self._recover_torn_cells()
         self.describe_plan()
@@ -1240,13 +1482,14 @@ class Bench:
     def _run_cell(self, cell: dict) -> str:
         """Lock, preflight, cold server, every session, stop; record the cell.  Returns an outcome tag."""
         hw, cfg_name, rep = cell_key(cell)
-        cfg_path, cfg = self.hw_configs[hw]
+        # The cell's server: the hardware profile with its config's server-profile keys laid over it.
+        cfg_path, cfg, profile = self.server_config_for(hw, cfg_name)
         gpus = config_gpus(cfg)
         name = cell_name(cell)
         lock_path = self._p("mock-gpu.lock") if self.mock else None
         t_cell = time.perf_counter()
         started = utc_now()
-        say(f"--- cell {name} ({len(cell['sessions'])} sessions) ---")
+        say(f"--- cell {name} ({len(cell['sessions'])} sessions, server profile {profile}) ---")
         try:
             lock = hygiene.GpuLock(lock_path, label=f"abbench {self.run_id} {name}").acquire()
         except hygiene.GpuLockError as e:
@@ -1318,6 +1561,7 @@ class Bench:
             partial.unlink()
         self.cells_run_now += 1
         self.manifest["executed_order"].append({"cell": name, "hw": hw, "config": cfg_name, "rep": rep,
+                                                "server_profile": profile, "server_config_file": str(cfg_path),
                                                 "status": info["status"], "load_s": info["load_s"],
                                                 "stop_s": info["stop_s"], "duration_s": round(duration, 3),
                                                 "sessions": [s["session"] for s in cell["sessions"]],
@@ -1356,6 +1600,9 @@ class Bench:
         spec = None
         agent = None
         alive = True
+        # Where the next turn's energy window opens: just before the session-open speculation for turn 0,
+        # then the end of the previous turn's last request.  None (setup failed) opens it at the turn start.
+        t_window = None
         try:
             # -- a fresh sandbox: a failure here (a file held open, a bad fixture) fails this
             # session's turns and the run goes on, like any other setup failure ------------------
@@ -1367,6 +1614,9 @@ class Bench:
             agent = mods["agent"].Agent(client, toolbox, self.system_prompt)
             spec_cfg = mods["speculate"].SpecConfig.named(cfg_name)
             spec = mods["speculate"].Speculation(spec_cfg, client_factory, agent, str(box))
+            # Turn 0's energy window opens here, so the session-open ahead read (S1) is paid for in the
+            # turn its counters are recorded in; configs without it open the same window and spend nothing.
+            t_window = time.perf_counter()
             spec.on_session_open()
         except Exception as e:                            # a module bug: every turn of the session fails
             self._event("session_setup_failed", cell=cell_name(cell), session=ref["session"],
@@ -1379,8 +1629,8 @@ class Bench:
         history: list = []
         try:
             for ti in range(len(session["turns"])):
-                rec, detail, history, ok = self._run_turn(cell, ref, ws, session, ti, agent, live_spec, client,
-                                                          history, box, info)
+                rec, detail, history, ok, t_window = self._run_turn(cell, ref, ws, session, ti, agent, live_spec,
+                                                                    client, history, box, info, t_window=t_window)
                 results.validate_turn(rec)
                 # The partial line carries the speculation detail too, so a crash after the cell's
                 # turns reached turns.jsonl can still restore every line of both files.
@@ -1438,8 +1688,9 @@ class Bench:
     # =======================================================================
 
     def _run_turn(self, cell: dict, ref: dict, ws, session: dict, ti: int, agent, spec, client: ChatClient,
-                  history: list, box: Path, info: dict) -> tuple[dict, dict, list, bool]:
-        """Replay one turn's typing, run it, evaluate it; returns (record, detail, new history, ok).
+                  history: list, box: Path, info: dict,
+                  t_window: float | None = None) -> tuple[dict, dict, list, bool, float]:
+        """Replay one turn's typing, run it, evaluate it; returns (record, detail, new history, ok, t_end).
 
         ``detail`` is the speculation layer's full per-turn statistics (file
         prediction score, ahead calls, cache entries, warm reads) and the
@@ -1449,9 +1700,16 @@ class Bench:
         A failed turn (any error, including speculative work still running at
         Enter or an S1 config whose server has no ahead endpoint) is recorded
         with its checks but with ttft_ms, wall_ms and energy_j null, so it
-        drops out of every latency and energy figure.  energy_j covers the
-        whole turn from the first keystroke, so the energy speculation spends
-        while the user types is counted.
+        drops out of every latency and energy figure.
+
+        energy_j covers the turn's whole window: from ``t_window`` (the end of
+        the previous turn's last request, or just before the session-open
+        speculation for turn 0; the turn's first keystroke when None) to the
+        end of this turn's last request.  The windows of one session therefore
+        tile it without gaps, and idle-time speculative work (the session-open
+        and turn-end ahead reads) is paid for in the turn whose ahead_calls and
+        ahead_ms count it, the same window for every config.  ``t_end`` is
+        returned so the session can open the next turn's window there.
         """
         hw, cfg_name, rep = cell_key(cell)
         turn = session["turns"][ti]
@@ -1505,6 +1763,22 @@ class Bench:
                 except Exception as e:
                     errors.append(f"turn: {type(e).__name__}: {e}")
             t_done = time.perf_counter()
+        # -- the history the next turn builds on (the agent's: the user message as sent, replies, tools) --
+        new_history = getattr(tr, "history", None)
+        if not isinstance(new_history, list):
+            new_history = list(history)
+
+        # -- speculation: score the turn right after its last request; when another turn follows,
+        # this also queues the turn-end ahead read (S1), which then runs while the turn is counted,
+        # checked and the next one is typed --------------------------------------------------------
+        stats = None
+        if spec is not None:
+            more = ti + 1 < len(session["turns"])
+            try:
+                stats = (spec.on_turn_end(tr, history=list(new_history) if more else None) if tr is not None
+                         else spec.stats())
+            except Exception as e:
+                errors.append(f"speculation stats: {type(e).__name__}: {e}")
         if summary["max_late_ms"] > LATE_CALLBACK_MS:
             self._event("late_callback", cell=cell_name(cell), session=ref["session"], turn=ti,
                         max_late_ms=round(summary["max_late_ms"], 1))
@@ -1528,13 +1802,7 @@ class Bench:
         if getattr(enter_state, "wait_timed_out", False):
             errors.append("speculation still running at enter (the worker did not go idle in time)")
 
-        # -- speculation: score the turn and take its counters -----------------------------------------
-        stats = None
-        if spec is not None:
-            try:
-                stats = spec.on_turn_end(tr) if tr is not None else spec.stats()
-            except Exception as e:
-                errors.append(f"speculation stats: {type(e).__name__}: {e}")
+        # -- speculation: the turn's counters (scored above) ---------------------------------------------
         spec_block, spec_problems = speculation_block(stats)
         if spec_problems:
             self._event("speculation_stats_problem", cell=cell_name(cell), session=ref["session"], turn=ti,
@@ -1562,12 +1830,15 @@ class Bench:
             errors.append(f"checks: {e}")
             n = len(turn.get("checks") or [])
             checks = {"passed": 0, "total": n, "failed": [f"check {i}: not evaluated" for i in range(n)]}
-        # Energy is integrated from the first keystroke, not from Enter: speculative configs spend GPU
-        # energy while the user types and B0 does not, and both arms must pay for the same window.
+        # Energy is integrated over the turn's whole window, not from Enter: speculative configs spend GPU
+        # energy while the user types and between turns (the idle-time ahead reads) and B0 does not, and
+        # both arms must pay for the same window.  It opens where the previous turn's window closed (or
+        # before the session-open speculation), so nothing between two turns falls outside every turn.
         # The Enter-to-end figure goes to speculation.jsonl beside it.
+        t_from = t_window if is_num(t_window) and t_window <= t_turn0 else t_turn0
         energy = energy_enter = None
         if self.sampler is not None:
-            energy = self.sampler.energy_between(t_turn0, t_end)
+            energy = self.sampler.energy_between(t_from, t_end)
             energy_enter = self.sampler.energy_between(t_enter, t_end)
 
         # -- a failed turn keeps its checks (they count as failures) but measures no latency or energy:
@@ -1575,11 +1846,6 @@ class Bench:
         ok = not errors and tr is not None
         if not ok:
             ttft_ms = wall_ms = energy = None
-
-        # -- the history the next turn builds on (the agent's: the user message as sent, replies, tools) --
-        new_history = getattr(tr, "history", None)
-        if not isinstance(new_history, list):
-            new_history = list(history)
 
         rec = {"run_id": self.run_id, "hw": hw, "config": cfg_name, "rep": rep, "workspace": ref["workspace"],
                "session": ref["session"], "turn": ti, "typing": turn["typing"], "typing_ms": typing_ms,
@@ -1609,7 +1875,7 @@ class Bench:
                 f"wall {wall_ms:.0f} ms, {round_trips} requests, checks {checks['passed']}/{checks['total']}")
         # The turn's own work time: everything after typing (Enter handling, the agent, counting, checks).
         info["turn_overheads_s"].append(round(time.perf_counter() - t_turn0 - typing_ms * self.time_scale / 1000.0, 3))
-        return rec, detail, new_history, ok
+        return rec, detail, new_history, ok, t_end
 
 
 # ===========================================================================
