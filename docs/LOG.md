@@ -326,3 +326,16 @@ most).
 - FULL's median first-token time is worse than the baseline's here (495 against
   219 ms), the opposite of the core sessions. Not yet examined.
 - The two B0 cells of the extended set (154.0 s and 168.5 s) differ by 9%.
+
+## 2026-12-01 15:30 PST: the failed checks are turns that ran out of requests
+
+Every failed check in the core set (night and pair runs) belongs to a turn that
+used all 8 requests the harness allows and ended with no answer; no turn with
+an answer failed a check. Turns that hit the cap, of 56 per config: B0 4, B0C 4,
+S1 1, S5 2, S15 4, S123 1, FULL 5. In the extended rerun, of 28: B0 6, S1 3,
+FULL 3, and one turn each in S1 and FULL failed a check with an answer.
+
+So the three checks FULL failed and the baseline passed are not wrong answers
+from injected context (those turns had no context block and no cache hit): the
+model took a longer tool path and was cut off. The counts are too small to rank
+the configs. The cap also shortens the longest turns, in every config.
