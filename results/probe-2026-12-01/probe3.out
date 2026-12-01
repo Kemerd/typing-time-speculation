@@ -1,0 +1,15 @@
+load wait s: 18.1
+[baseline rep0] http=200 wall_s=3.995 row={"prompt_tokens": 11745, "reused": 0, "output_tokens": 48, "prompt_ms": 3631.7, "ttft_s": 3.68, "decode_tok_s": 138.6, "hit_rate": 0.82, "pcie_share": 0.0}
+   answer: 'Based on the provided text, here are the three settings that most affect memory use:\n\n*   `max-context`: Sets the longest context length, which directly determines the size of the KV cache (shared by '
+[ahead read rep0] http=200 wall_s=3.245 row={"prompt_tokens": 11730, "reused": 0, "output_tokens": 0, "prompt_ms": 3223.7, "ttft_s": null, "decode_tok_s": null, "hit_rate": 0.917, "pcie_share": 0.0}
+[ahead real rep0] http=200 wall_s=0.262 row={"prompt_tokens": 11745, "reused": 11730, "output_tokens": 48, "prompt_ms": 23.8, "ttft_s": 0.05, "decode_tok_s": 225.1, "hit_rate": 0.911, "pcie_share": 0.0}
+[edited real rep0] http=200 wall_s=2.112 row={"prompt_tokens": 11748, "reused": 5564, "output_tokens": 48, "prompt_ms": 1944.2, "ttft_s": 1.97, "decode_tok_s": 310.5, "hit_rate": 0.952, "pcie_share": 0.0}
+[baseline rep1] http=200 wall_s=3.437 row={"prompt_tokens": 11745, "reused": 0, "output_tokens": 48, "prompt_ms": 3259.5, "ttft_s": 3.28, "decode_tok_s": 316.2, "hit_rate": 0.959, "pcie_share": 0.0}
+[ahead read rep1] http=200 wall_s=3.272 row={"prompt_tokens": 11730, "reused": 0, "output_tokens": 0, "prompt_ms": 3251.6, "ttft_s": null, "decode_tok_s": null, "hit_rate": 0.969, "pcie_share": 0.0}
+[ahead real rep1] http=200 wall_s=0.182 row={"prompt_tokens": 11745, "reused": 11730, "output_tokens": 48, "prompt_ms": 17.1, "ttft_s": 0.04, "decode_tok_s": 343.1, "hit_rate": 0.966, "pcie_share": 0.0}
+[edited real rep1] http=200 wall_s=2.134 row={"prompt_tokens": 11748, "reused": 5564, "output_tokens": 48, "prompt_ms": 1939.8, "ttft_s": 1.96, "decode_tok_s": 283.0, "hit_rate": 0.944, "pcie_share": 0.0}
+[baseline rep2] http=200 wall_s=3.409 row={"prompt_tokens": 11745, "reused": 0, "output_tokens": 48, "prompt_ms": 3240.4, "ttft_s": 3.25, "decode_tok_s": 313.5, "hit_rate": 0.959, "pcie_share": 0.0}
+[ahead read rep2] http=200 wall_s=3.266 row={"prompt_tokens": 11730, "reused": 0, "output_tokens": 0, "prompt_ms": 3238.6, "ttft_s": null, "decode_tok_s": null, "hit_rate": 0.948, "pcie_share": 0.0}
+[ahead real rep2] http=200 wall_s=0.208 row={"prompt_tokens": 11745, "reused": 11730, "output_tokens": 48, "prompt_ms": 18.2, "ttft_s": 0.04, "decode_tok_s": 283.5, "hit_rate": 0.948, "pcie_share": 0.0}
+[edited real rep2] http=200 wall_s=2.094 row={"prompt_tokens": 11748, "reused": 5564, "output_tokens": 48, "prompt_ms": 1938.0, "ttft_s": 1.95, "decode_tok_s": 321.7, "hit_rate": 0.962, "pcie_share": 0.0}
+{"baseline": [3.68, 3.28, 3.25], "ahead_read": [null, null, null], "ahead_real": [0.05, 0.04, 0.04], "edited_real": [1.97, 1.96, 1.95]}

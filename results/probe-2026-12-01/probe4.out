@@ -1,0 +1,44 @@
+=== variant p1
+   loaded in 36.8s
+   [server] warning: only 561 MiB free once the slots are written (reserve 768 MiB); shrinking the expert cache
+   [server] placed   ram 40.2GiB 18.2s
+   [server] placed   cuda1 28.2GiB 18.4s
+   [server] kv       0.7/1.1GiB cuda1 elastic
+   [warmup main turn 1] http=200 wall_s=4.047 row={"slot": 0, "prompt_tokens": 11740, "reused": 0, "output_tokens": 48, "prompt_ms": 3660.2, "ttft_s": 3.7, "decode_tok_s": 131.2, "hit_rate": 0.826}
+   [warmup main turn 2] http=200 wall_s=0.351 row={"slot": 0, "prompt_tokens": 11811, "reused": 11787, "output_tokens": 48, "prompt_ms": 57.7, "ttft_s": 0.08, "decode_tok_s": 177.4, "hit_rate": 0.938}
+   [ctl0 main turn 1] http=200 wall_s=3.501 row={"slot": 0, "prompt_tokens": 11740, "reused": 0, "output_tokens": 48, "prompt_ms": 3333.6, "ttft_s": 3.35, "decode_tok_s": 320.4, "hit_rate": 0.972}
+   [ctl0 main turn 2] http=200 wall_s=0.220 row={"slot": 0, "prompt_tokens": 11811, "reused": 11787, "output_tokens": 48, "prompt_ms": 36.4, "ttft_s": 0.06, "decode_tok_s": 278.6, "hit_rate": 0.976}
+   [ctl1 main turn 1] http=200 wall_s=3.503 row={"slot": 0, "prompt_tokens": 11740, "reused": 0, "output_tokens": 48, "prompt_ms": 3333.2, "ttft_s": 3.35, "decode_tok_s": 327.4, "hit_rate": 0.974}
+   [ctl1 main turn 2] http=200 wall_s=0.254 row={"slot": 0, "prompt_tokens": 11811, "reused": 11787, "output_tokens": 48, "prompt_ms": 35.4, "ttft_s": 0.06, "decode_tok_s": 246.3, "hit_rate": 0.963}
+   [side0 main turn 1] http=200 wall_s=3.458 row={"slot": 0, "prompt_tokens": 11740, "reused": 0, "output_tokens": 48, "prompt_ms": 3294.0, "ttft_s": 3.32, "decode_tok_s": 345.6, "hit_rate": 0.975}
+   [side0 side request] http=200 wall_s=1.502 row={"slot": 0, "prompt_tokens": 1055, "reused": 0, "output_tokens": 96, "prompt_ms": 869.7, "ttft_s": 0.89, "decode_tok_s": 156.7, "hit_rate": 0.824}
+   [side0 main turn 2] http=200 wall_s=3.576 row={"slot": 0, "prompt_tokens": 11811, "reused": 0, "output_tokens": 48, "prompt_ms": 3306.8, "ttft_s": 3.33, "decode_tok_s": 191.9, "hit_rate": 0.913}
+   [side1 main turn 1] http=200 wall_s=3.528 row={"slot": 0, "prompt_tokens": 11740, "reused": 0, "output_tokens": 48, "prompt_ms": 3277.2, "ttft_s": 3.3, "decode_tok_s": 212.1, "hit_rate": 0.922}
+   [side1 side request] http=200 wall_s=1.192 row={"slot": 0, "prompt_tokens": 1055, "reused": 0, "output_tokens": 96, "prompt_ms": 812.5, "ttft_s": 0.83, "decode_tok_s": 264.1, "hit_rate": 0.913}
+   [side1 main turn 2] http=200 wall_s=3.551 row={"slot": 0, "prompt_tokens": 11811, "reused": 0, "output_tokens": 48, "prompt_ms": 3297.0, "ttft_s": 3.31, "decode_tok_s": 201.5, "hit_rate": 0.9}
+=== variant p1cache
+   loaded in 38.3s
+   [server] warning: only 561 MiB free once the slots are written (reserve 768 MiB); shrinking the expert cache
+   [server] placed   ram 40.2GiB 18.7s
+   [server] placed   cuda1 28.2GiB 18.8s
+   [server] kv       0.7/1.1GiB cuda1 elastic
+   [warmup main turn 1] http=200 wall_s=4.061 row={"slot": 0, "prompt_tokens": 11741, "reused": 0, "output_tokens": 48, "prompt_ms": 3685.0, "ttft_s": 3.73, "decode_tok_s": 135.9, "hit_rate": 0.827}
+   [warmup main turn 2] http=200 wall_s=0.344 row={"slot": 0, "prompt_tokens": 11812, "reused": 11788, "output_tokens": 48, "prompt_ms": 58.1, "ttft_s": 0.08, "decode_tok_s": 178.0, "hit_rate": 0.931}
+   [ctl0 main turn 1] http=200 wall_s=3.531 row={"slot": 0, "prompt_tokens": 11741, "reused": 0, "output_tokens": 48, "prompt_ms": 3378.0, "ttft_s": 3.39, "decode_tok_s": 355.6, "hit_rate": 0.967}
+   [ctl0 main turn 2] http=200 wall_s=0.219 row={"slot": 0, "prompt_tokens": 11812, "reused": 11788, "output_tokens": 48, "prompt_ms": 36.9, "ttft_s": 0.06, "decode_tok_s": 279.9, "hit_rate": 0.975}
+   [ctl1 main turn 1] http=200 wall_s=3.635 row={"slot": 0, "prompt_tokens": 11741, "reused": 0, "output_tokens": 48, "prompt_ms": 3466.6, "ttft_s": 3.49, "decode_tok_s": 331.3, "hit_rate": 0.965}
+   [ctl1 main turn 2] http=200 wall_s=0.226 row={"slot": 0, "prompt_tokens": 11812, "reused": 11788, "output_tokens": 48, "prompt_ms": 37.2, "ttft_s": 0.06, "decode_tok_s": 285.0, "hit_rate": 0.979}
+   [side0 main turn 1] http=200 wall_s=3.620 row={"slot": 0, "prompt_tokens": 11741, "reused": 0, "output_tokens": 48, "prompt_ms": 3462.9, "ttft_s": 3.48, "decode_tok_s": 343.6, "hit_rate": 0.978}
+   [side0 side request] http=200 wall_s=1.648 row={"slot": 0, "prompt_tokens": 1056, "reused": 0, "output_tokens": 96, "prompt_ms": 973.2, "ttft_s": 0.99, "decode_tok_s": 145.8, "hit_rate": 0.833}
+   [side0 main turn 2] http=200 wall_s=0.452 row={"slot": 0, "prompt_tokens": 11812, "reused": 11788, "output_tokens": 48, "prompt_ms": 119.5, "ttft_s": 0.15, "decode_tok_s": 150.4, "hit_rate": 0.886}
+   [side1 main turn 1] http=200 wall_s=3.607 row={"slot": 0, "prompt_tokens": 11741, "reused": 0, "output_tokens": 48, "prompt_ms": 3398.6, "ttft_s": 3.41, "decode_tok_s": 250.8, "hit_rate": 0.921}
+   [side1 side request] http=200 wall_s=1.235 row={"slot": 0, "prompt_tokens": 1056, "reused": 0, "output_tokens": 96, "prompt_ms": 924.9, "ttft_s": 0.94, "decode_tok_s": 313.3, "hit_rate": 0.946}
+   [side1 main turn 2] http=200 wall_s=0.368 row={"slot": 0, "prompt_tokens": 11812, "reused": 11788, "output_tokens": 48, "prompt_ms": 94.6, "ttft_s": 0.11, "decode_tok_s": 186.4, "hit_rate": 0.906}
+=== variant p2
+   loaded in 40.9s
+Traceback (most recent call last):
+  File "L:\models\basalt-spec-decode\work\probe\probe4.py", line 126, in <module>
+    print("   " + "   ".join(lines[-6:]).rstrip())
+  File "C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+UnicodeEncodeError: 'charmap' codec can't encode character '\ufffd' in position 279: character maps to <undefined>

@@ -1,0 +1,20 @@
+local render tail: ' in this file does.<|im_end|>\n<|im_start|>assistant\n<think>\n'
+local tokens (with generation prompt): 10314
+[server render of same messages] http=200 wall_s=2.882 usage={"prompt_tokens": 10318, "completion_tokens": 1, "total_tokens": 10319, "prompt_tokens_details": {"cached_tokens": 0}}
+    row={"id": "r_0008", "path": "/v1/chat/completions", "prompt_tokens": 10318, "reused": 0, "output_tokens": 1, "prompt_ms": 2852.8, "ttft_s": 2.87, "decode_tok_s": 84.7, "hit_rate": 0.953, "finish": "length"}
+--- raw0: prefix tokens (local count) = 10304
+[raw0 raw draft max_tokens=0] http=200 wall_s=2.853 usage={"prompt_tokens": 10304, "completion_tokens": 0, "total_tokens": 10304}
+    row={"id": "r_0009", "path": "/v1/completions", "prompt_tokens": 10304, "reused": 0, "output_tokens": 0, "prompt_ms": 2828.9, "ttft_s": null, "decode_tok_s": null, "hit_rate": 0.944, "finish": "stop"}
+    raw text: '' finish: stop
+[raw0 real] http=200 wall_s=1.621 usage={"prompt_tokens": 10318, "completion_tokens": 24, "total_tokens": 10342, "prompt_tokens_details": {"cached_tokens": 5564}}
+    row={"id": "r_0010", "path": "/v1/chat/completions", "prompt_tokens": 10318, "reused": 5564, "output_tokens": 24, "prompt_ms": 1511.3, "ttft_s": 1.53, "decode_tok_s": 269.7, "hit_rate": 0.973, "finish": "length"}
+--- raw1: prefix tokens (local count) = 10304
+[raw1 raw draft max_tokens=1] http=200 wall_s=2.856 usage={"prompt_tokens": 10304, "completion_tokens": 0, "total_tokens": 10304}
+    row={"id": "r_0011", "path": "/v1/completions", "prompt_tokens": 10304, "reused": 0, "output_tokens": 0, "prompt_ms": 2834.0, "ttft_s": null, "decode_tok_s": null, "hit_rate": 0.956, "finish": "stop"}
+    raw text: '' finish: stop
+[raw1 real] http=200 wall_s=1.600 usage={"prompt_tokens": 10318, "completion_tokens": 24, "total_tokens": 10342, "prompt_tokens_details": {"cached_tokens": 5564}}
+    row={"id": "r_0012", "path": "/v1/chat/completions", "prompt_tokens": 10318, "reused": 5564, "output_tokens": 24, "prompt_ms": 1496.4, "ttft_s": 1.52, "decode_tok_s": 294.5, "hit_rate": 0.979, "finish": "length"}
+[twice raw #1] http=200 wall_s=2.879 usage={"prompt_tokens": 10303, "completion_tokens": 0, "total_tokens": 10303}
+    row={"id": "r_0013", "path": "/v1/completions", "prompt_tokens": 10303, "reused": 0, "output_tokens": 0, "prompt_ms": 2850.5, "ttft_s": null, "decode_tok_s": null, "hit_rate": 0.956, "finish": "stop"}
+[twice raw #2] http=200 wall_s=1.526 usage={"prompt_tokens": 10303, "completion_tokens": 0, "total_tokens": 10303}
+    row={"id": "r_0014", "path": "/v1/completions", "prompt_tokens": 10303, "reused": 5563, "output_tokens": 0, "prompt_ms": 1499.1, "ttft_s": null, "decode_tok_s": null, "hit_rate": 0.958, "finish": "stop"}

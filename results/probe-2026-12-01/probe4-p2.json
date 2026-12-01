@@ -1,0 +1,49 @@
+{
+ "p2": {
+  "load_s": 38.8,
+  "control_turn2": [
+   {
+    "slot": 0,
+    "prompt_tokens": 11811,
+    "reused": 11787,
+    "output_tokens": 48,
+    "prompt_ms": 48.0,
+    "ttft_s": 0.09,
+    "decode_tok_s": 252.8,
+    "hit_rate": 0.97
+   },
+   {
+    "slot": 0,
+    "prompt_tokens": 11811,
+    "reused": 11787,
+    "output_tokens": 48,
+    "prompt_ms": 35.2,
+    "ttft_s": 0.07,
+    "decode_tok_s": 261.2,
+    "hit_rate": 0.965
+   }
+  ],
+  "after_side_turn2": [
+   {
+    "slot": 1,
+    "prompt_tokens": 11810,
+    "reused": 11787,
+    "output_tokens": 48,
+    "prompt_ms": 46.1,
+    "ttft_s": 0.09,
+    "decode_tok_s": 152.5,
+    "hit_rate": 0.886
+   },
+   {
+    "slot": 0,
+    "prompt_tokens": 11811,
+    "reused": 11787,
+    "output_tokens": 48,
+    "prompt_ms": 49.4,
+    "ttft_s": 0.09,
+    "decode_tok_s": 167.2,
+    "hit_rate": 0.887
+   }
+  ]
+ }
+}
