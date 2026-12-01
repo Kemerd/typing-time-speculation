@@ -120,3 +120,39 @@ between (3 reps, interleaved order):
 - The measured turn's first token came about 70 to 80 ms later after a throwaway
   read (0.41 to 0.46 s against 0.33 to 0.37 s), the cost of switching
   conversations.
+
+## 2026-12-01 04:50 PST: what one tool round trip costs, and a file already in context
+
+Raw: `probe6.out`, `probe6.json`. One slot, default config, fresh session per
+case, a 2.7K-token system prompt with two tools, one question that needs a
+1.85K-token file. Three reps.
+
+| Case | Requests in turn 1 | Turn 1 wall (s) |
+|---|---|---|
+| Model calls `read`, then answers (thinking off) | 2, 2, 2 | 2.83, 3.03, 3.04 |
+| Same with thinking on | 2, 2, 2 | 3.71, 3.87, 3.52 |
+| File placed in the user message up front, read at enter | 1, 2, 2 | 2.53, 3.93, 4.01 |
+
+- The round trip itself: the tool call is 32 tokens (about 0.15 s), then the
+  second request reads the 1,855-token result in 1.06 to 1.08 s. The reply so
+  far is reused in full (2,708 of 4,563 tokens), so nothing is read twice.
+- A fresh session reads the 2.7K-token system prompt and tools in 1.42 to 1.52 s
+  before the first token. That is idle-time work a session-open read removes.
+- Turn 2 reuses all but about 27 tokens, with thinking on or off. The reply is
+  not re-read on the next turn in these cases.
+- Putting the file in context is not enough on its own. In two of three reps the
+  model called `read` for the file it already had, and the turn got slower
+  (3.9 to 4.0 s against 3.0 s) because the file was then read twice. Two fixes
+  follow: the agent prompt must say that files in the context block are current,
+  and a `read` of a file that is already in the block with the same hash should
+  return a one-line pointer, not the content again.
+- In this probe the injected file was read at enter, on the critical path. With
+  the block read ahead of time the first request has about 15 tokens left to
+  read, so the comparison that matters is about 0.25 s against 1.5 s for a turn
+  in a warm session. That is an estimate from the pieces above, not a
+  measurement yet.
+- Odd-number check: the three reps differ only in a tag in the system prompt,
+  yet the model's choice to call the tool flipped between them. Outcomes on
+  tasks like this are sensitive to tiny prompt changes, so the benchmark needs
+  several sessions per category and must report tool-call counts, not just
+  times.
