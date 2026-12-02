@@ -888,7 +888,7 @@ class SpeculatorPromptTests(SpecTestBase):
         # The agent's request parameters, a small cap, and the schema forced.
         self.assertEqual(p1["max_tokens"], spec.cfg.speculator_max_tokens)
         self.assertEqual({k: v for k, v in p1["params"].items() if k != "response_format"},
-                         {"temperature": 0, "seed": 1})
+                         {"temperature": 0, "seed": 1, "fork": True})   # fork: the conversation is left as found
         rf = p1["params"]["response_format"]
         self.assertEqual(rf["type"], "json_schema")
         self.assertTrue(rf["json_schema"]["strict"])

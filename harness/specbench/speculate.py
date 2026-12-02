@@ -2202,7 +2202,7 @@ class Speculation:
         """Send one speculator request riding the draft and parse its reply; records the run in turn ``t``.
 
         Sent in the main session with the agent's tools and request parameters
-        (only max_tokens and response_format differ, neither of which changes
+        (only max_tokens, response_format and fork differ, none of which changes
         the rendered prompt), so its prompt extends the ahead read's.  Not
         started once Enter has come or while a newer draft waits; a newer draft
         that arrives while it still reads the suffix drops it (status
@@ -2220,6 +2220,10 @@ class Speculation:
         tools, params = self._ahead_body_parts()
         params.pop("max_tokens", None)
         params["response_format"] = SPECULATOR_RESPONSE_FORMAT
+        # The run continues the draft and must leave the conversation where the ahead read left it: the engine
+        # mounts the state the run started from when it ends, so the next draft and the real request read on from
+        # the draft instead of falling back to the last turn (a server that does not know the field ignores it).
+        params["fork"] = True
         # -- what the ahead read before this run left in the slot: the prefix the run should reuse ----
         with self._cond:
             last = t.ahead_calls[-1] if t.ahead_calls else None

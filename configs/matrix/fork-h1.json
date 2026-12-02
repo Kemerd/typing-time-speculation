@@ -1,0 +1,1 @@
+{"hw": ["H1"], "configs": ["B0", "S123"], "reps": 2, "sessions": "core", "max_round_trips": 16, "budget_hours": 2.0}
