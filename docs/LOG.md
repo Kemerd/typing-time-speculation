@@ -536,8 +536,9 @@ it.
   expert at a time, and their experts are computed from their RAM copies until
   they land at a fixed window (`ca7417d2`). Queuing all the copies at once did
   not work: the window's own small uploads waited behind them in the card's
-  copy queue and the first token came later, not sooner (first row of the
-  third block below against the fourth).
+  copy queue and the first token came later, not sooner (52 to 198 ms against
+  31 to 70 ms with the thread; that run's file was overwritten by the thread's,
+  so only these two ranges are kept).
 - A stop is also seen while a layer waits for the card, and the expert kernels
   still queued read a flag on the card and return at once (`a64de6ee`).
 - The server passes a hang-up to the engine the moment the socket reports it
