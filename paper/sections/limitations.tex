@@ -25,6 +25,20 @@ count only files read by the real turn; searches and commands the speculator
 predicts are not scored. Warm-up reads are accounted only in wasted time, not in a
 separate speculative-time column.
 
+\paragraph{Repetitions are not independent paths.}
+With greedy decoding the model's sequence of tool calls is nearly the same from one
+repetition to the next when nothing disturbs the machine: in the run of
+Section~\ref{sec:cancel-sessions} two of the baseline's three repetitions gave the
+same answer in every turn. The spread between repetitions is then timing noise on
+one or two paths per configuration, not a sample of the paths the model could
+take, and a difference that rests on one turn taking a longer path (a failed check
+at the request cap, for instance) cannot be attributed to a feature.
+
+\paragraph{Short sessions.}
+The sessions are two turns long. Effects that need a longer conversation are
+under-counted, the checkpoint eviction of Section~\ref{sec:cancel-rider} among
+them.
+
 \paragraph{Budget.}
 A wall-clock budget bounds the matrix, and the manifest lists whatever it dropped;
 a smaller repetition count widens the bootstrap intervals, which the tables show.

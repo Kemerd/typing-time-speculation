@@ -1,0 +1,68 @@
+\section{An expert index}
+\label{sec:index}
+
+The engine reacts. An expert that is not in VRAM when a token routes to it is
+computed from its copy in system memory, and the adaptive placement moves it onto
+the card afterwards if it keeps being used. A request therefore pays for what the
+previous requests did not need. The idea examined here is to stop reacting: keep
+a record of which experts work on a project routes to, and move them onto the
+card before the request that needs them, in time nobody is waiting for.
+
+\subsection{What was built}
+
+The engine gained three small things. A request can report its routing as a
+vector, one count per expert, separately for reading its prompt and for
+decoding its reply. A read can be a throwaway that leaves no conversation. And a
+\code{PLACE} command moves a wanted set of experts into VRAM while the engine is
+idle, in steps that the next request interrupts. On top of these the server keeps
+one index per project folder: a vector for each file from reading it, a vector
+for each file and for the project from the replies of real requests that had it
+in play, and folder entries as means of their files, so that a new file has an
+entry before it has a history. The index is built as the project is used, or
+ahead of time by an indexer that reads the project's files while the engine is
+idle; it is a few sparse vectors per file on disk.
+
+\subsection{Reads}
+
+Table~\ref{tab:index-read} gives the best case for the read side: a file is read
+after the experts its own earlier read routed to have been placed.
+\guardedinput{tables/index_read}
+The gain is small, and a folder entry gets most of it. The reason is in the
+fourth column. Reading a file of a few thousand tokens routes to most of the
+model's experts, far more than fit on the card, so whichever experts are placed,
+the read streams the larger part of what it uses across the link, and that
+transfer is most of its time. Placement cannot remove a cost that comes from the
+read being wider than the card.
+
+\subsection{Decode}
+
+For the reply the engine's own placement is already good: with no index at all,
+most of a reply's routing is served from VRAM. Table~\ref{tab:index-decode} gives
+what an entry placed before the request adds, for entries built in the ways an
+index could build them and, as a ceiling, for the request's own routing recorded
+in an earlier run of the same request.
+\guardedinput{tables/index_decode}
+The ceiling is real and modest, and most of it is at the start of the reply,
+before the adaptive placement has caught up. The entries keyed by file, by folder
+or by project, built from a \emph{different} kind of request, recover none of it.
+Entries built from the same kind of request recover part of it for code.
+
+Table~\ref{tab:index-overlap} shows why.
+\guardedinput{tables/index_overlap}
+Where a reply routes follows what is being written much more than which file was
+read. The same kind of request on a project in another programming language
+predicts a reply's routing better than a different request on the same file, and
+a file's own read predicts it worst of all the related candidates. An index
+keyed by file is keyed by the wrong thing for the decode; the useful key is the
+kind of work, with the project a distant second.
+
+\subsection{What this leaves}
+
+A placement before the request can at best give back what the first windows of a
+reply lose, which on this machine is a few percent of a short reply. It does not
+turn a reactive engine into one that knows: the routing of a reply is decided by
+its own text as it is written, and the part of it that is predictable from
+outside is the part the adaptive placement already holds. Two things are not
+covered by these tests and remain open: steering the adaptive placement during a
+long decode from an entry for the kind of work under way, and placement across a
+second card.

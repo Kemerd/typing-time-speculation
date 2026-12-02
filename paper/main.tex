@@ -40,6 +40,15 @@
   \IfFileExists{#1}{\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{#1}\caption{#2}\end{figure}\FloatBarrier}%
   {\par\noindent\emph{Generated figure #1 is missing; run the report.}\par}}
 
+% Numbers the prose quotes are macros generated with the tables (tables/headline.tex);
+% each reads "not measured" until that file exists.
+\IfFileExists{tables/headline.tex}{\input{tables/headline}}{}
+\providecommand{\hlBaseTtft}{\notmeasured}
+\providecommand{\hlAheadTtft}{\notmeasured}
+\providecommand{\hlFullTtft}{\notmeasured}
+\providecommand{\hlFullTokenChange}{\notmeasured}
+\providecommand{\hlFullEnergyRatio}{\notmeasured}
+
 \title{Speculation Above the Token Level:\\Using Typing Time on a Local Inference Box}
 \author{}
 \date{}
@@ -55,6 +64,7 @@
 \input{sections/methodology}
 \input{sections/results}
 \input{sections/cancellation}
+\input{sections/index}
 \input{sections/limitations}
 \input{sections/related}
 \input{sections/conclusion}

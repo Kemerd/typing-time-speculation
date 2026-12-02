@@ -10,3 +10,20 @@ turn by turn, and evaluates kill criteria that were fixed before the runs. The
 verdict for each feature, with the number behind it, is in the kill-criteria table of
 Section~\ref{sec:res-kill}, generated from the raw files; features that fail their
 criterion are reported as plainly as those that pass.
+
+What held up is the simplest part. Reading the draft while it is typed removes most
+of the wait for the first token (Table~\ref{tab:faststop-main}: \hlBaseTtft{} to
+\hlAheadTtft{}~ms at the median), costs little, and has no failure mode we found.
+Prediction and the tool cache add to it (\hlFullTtft{}~ms, and \hlFullTokenChange{}\%
+less wall time per generated token) for about \hlFullEnergyRatio{} times the energy,
+and only once a speculative request can be stopped in tens of milliseconds
+(Section~\ref{sec:cancel}); before that the combination had slow turns of its own.
+The expert index (Section~\ref{sec:index}) did not earn its place on this machine:
+the engine's reactive placement already serves most of a reply from VRAM, and
+what a placement before the request can add is a few percent at the start of the
+reply, for entries keyed by the kind of work and not by the file.
+
+Two things are left open by the measurements and are the next work: a request
+that rides a draft must leave the conversation as it found it
+(Section~\ref{sec:cancel-rider}), and the placement during a long decode could be
+steered from an entry for the kind of work under way.

@@ -105,3 +105,51 @@ changes includes the old stop latency. The copy-back change also shortens the
 first token of every configuration, the baseline included. Results from before and
 after are therefore reported separately and are not compared with each other on
 first-token time.
+
+\subsection{Whole sessions after the change}
+\label{sec:cancel-sessions}
+
+The baseline, read-ahead alone, and read-ahead with prediction and the tool cache
+were run again on the changed engine, three repetitions of the same sessions.
+Table~\ref{tab:faststop-main} gives the result and Table~\ref{tab:faststop-typing}
+splits the first-token time by how the message was entered.
+\guardedinput{tables/faststop_main}
+\guardedinput{tables/faststop_typing}
+Read-ahead removes most of the wait for the first token, and no turn with it takes
+longer than half a second. Prediction and the tool cache on top of it shorten the
+first token further and are the only configuration that also decodes faster: the
+speculator's own decode, in the same conversation, has moved the experts the
+reply needs into VRAM before the real request arrives. That costs energy, because
+the card now works through the typing time. Nothing is gained on a message sent
+at once, which has no typing time to use.
+
+Table~\ref{tab:faststop-before} sets the slow turns beside those of the same
+sessions on the engine before the change.
+\guardedinput{tables/faststop_before}
+Before, the configuration with prediction had a slow tail of its own: turns whose
+own read took tens of milliseconds and whose first token still came most of a
+second later, because the real request waited in the server for the speculator's
+request to end. The client's wait at Enter was a few milliseconds throughout; the
+wait was behind it. Those turns are gone. Read-ahead alone, which never has a
+decode to cancel, did not change, and neither did the baseline.
+
+\subsection{A draft's checkpoint and the request that rides it}
+\label{sec:cancel-rider}
+
+One slow turn remains with prediction, and it is not a cancellation problem. The
+model's running state cannot be cut back to an arbitrary token, so a request
+continues either from the live state or from a saved checkpoint. A speculator run
+continues the draft and moves the live state past it; the next draft, and the real
+request, then need the checkpoint the read-ahead took at the draft's end. The
+engine keeps a fixed number of checkpoints per conversation and lets a draft's
+checkpoint leave first, so that typing never costs a finished turn its place. In a
+conversation with four or more earlier requests there is no free place, the
+draft's checkpoint is gone once a speculator run has passed, and the next request
+falls back to the end of the history and reads the whole current message again.
+For a typed sentence that is nothing. For a pasted message it is the baseline's
+whole read, repeated for every draft that follows a speculator run, and paid at
+Enter when no draft followed the last one. It happened in four of the turns of
+Table~\ref{tab:faststop-main}, once at Enter. The sessions here are two turns
+long; in longer conversations every turn meets the condition, so the advantage of
+prediction on large messages is smaller in real use than these tables show until
+a request that rides a draft leaves the conversation as it found it.

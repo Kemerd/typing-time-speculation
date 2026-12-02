@@ -11,7 +11,20 @@ token level: classic draft-and-verify speculative decoding stays enabled and
 is the layer these features stack on. We describe the design, the engine
 primitive it requires, a benchmark harness that replays human typing in real
 time against a real server, and a set of kill criteria, fixed in advance, that
-decide which features survive. The measured outcomes are reported in the results
-section, generated from the raw result files; negative results are reported as
-plainly as positive ones.
+decide which features survive.
+
+On one GPU, reading the draft ahead takes the median time to first token from
+\hlBaseTtft{} to \hlAheadTtft{}~ms and leaves no turn above half a second;
+adding prediction and the tool cache takes it to \hlFullTtft{}~ms and the wall
+time per generated token down by \hlFullTokenChange{}\%, at
+\hlFullEnergyRatio{} times the energy per turn. Three findings were not planned.
+Speculative work is only free if it can be thrown away at once, and it could
+not: stopping a speculative request took up to seconds, for three separate
+reasons, and is now tens of milliseconds. An index of the experts each file and
+project routes to, placed in VRAM before the request that needs them, gains
+little: a read uses more experts than the card holds, and where a reply routes
+follows the kind of work far more than the file. And a prediction that rides
+the draft can push the draft's own checkpoint out of the engine's cache, which
+undoes the read-ahead for large messages. Every number is generated from the raw
+result files; negative results are reported as plainly as positive ones.
 \end{abstract}
