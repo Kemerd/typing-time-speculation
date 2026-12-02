@@ -902,3 +902,104 @@ and 727 MiB after).
 
 Read: read-ahead + prediction + tool cache now has no slow turn of its own in
 these sessions, with a pasted message or without.
+
+## 2026-12-02 15:00 PST: the per-file index again: edits, how much to place, and the kind of work
+
+Raw: `results/per-file-2026-12-02/` (`editplace*.json`, `workplace-top192.json`,
+`workplace-top128.json`, `kindsig.json`, each with its log, its engine logs and
+its `*-cpu-other-processes.csv`; `workplace.py` gained `--set`, `--tag`,
+`--routes`, `--base-again` and `--extra`). Engine `160ffb57`, the engine's pipe,
+one card, adaptive tier on. The user asked for these: an edit after an edit was
+never tested, and the 04:45 entry's "ceiling" placed 32 experts a layer of the
+192 the card holds.
+
+**The 04:45 conclusion was too strong.** "A perfect entry adds .02 and 12% over
+the first 64 tokens" is what a 32-a-layer placement can do, not what knowing
+ahead can do. A request's own top 32 a layer hold 51% of its decode rows.
+
+**Set 2: an edit after a different edit of the same file** (`--set edit`; code:
+"add input validation ..." then "split the longest function ..."; prose:
+"tighten the first three paragraphs" then "edit the weakest three paragraphs").
+The baseline hit rate of a code edit is .78, against .86 for writing tests: an
+edit has more to gain.
+
+**How much to place.** The request's own routing, placed before it, by size.
+Whole-reply tok/s, mean of 18 requests (6 files, 3 runs), base of the same run:
+
+| Placed first | Code, set 1 | Code, set 2 | Prose, set 1 | Prose, set 2 |
+| --- | --- | --- | --- | --- |
+| nothing | 182 | 169 | 153 | 148 |
+| own, 32 a layer | 198 | 172 | 164 | 151 |
+| own, 64 | 195 | 189 | 165 | 157 |
+| own, 128 | 226 | 197 | 169 | 153 |
+| own, 192 (every slot) | 220 | 179 | 180 | 136 |
+
+128 a layer is the best size in three of four columns; filling the card costs
+in two. Hit rate at 128: code .860 to .906 and .781 to .851.
+
+**Entries an index can hold, at 128 a layer** (a run of their own, 13:50 to
+14:31, with its own base; whole-reply tok/s, mean of 18; in brackets the mean
+paired difference and its standard error):
+
+| Placed first | Code, set 1 | Code, set 2 | Prose, set 1 | Prose, set 2 |
+| --- | --- | --- | --- | --- |
+| nothing | 171 | 166 | 152 | 154 |
+| project: request A on the project's other files | 193 (+22 ± 8) | 187 (+20 ± 4) | 152 (+1 ± 3) | 161 (+7 ± 3) |
+| folder: the same, same folder | 191 (+21 ± 7) | 187 (+21 ± 5) | 145 (-7 ± 8) | 157 (+3 ± 3) |
+| file: request A on this file | 180 (+10 ± 10) | 180 (+14 ± 5) | 144 (-7 ± 8) | 152 (-2 ± 6) |
+| task: request B on the project's other files | 193 (+22 ± 8) | 195 (+29 ± 7) | 155 (+3 ± 4) | 163 (+9 ± 2) |
+
+At 192 a layer (12:17 to 13:46): task 210 / 188 / 173 / 153 against a base of
+182 / 169 / 153 / 148; kind (request B in the other project of the same kind)
+212 / 178 / 171 / 152; project 200 / 156 / 154 / 145; folder 205 / 176 / 155 /
+148; file 189 / 167 / 163 / 130; the file's read 178 / 164 / 162 / 149.
+
+Reading:
+
+- Knowing ahead is worth 28 to 44 tok/s on a 256-token code reply (17 to 24%)
+  with a perfect entry at 128 a layer, and 20 to 29 with an entry an index can
+  hold. Prose gains 5 to 17 with a perfect entry and little with a real one.
+- The entry that works is keyed by the kind of work. Same kind of request on
+  other files, or in another project, beats this file's own entry from a
+  different request at both sizes. For code the project's and the folder's
+  entries do as well as the same-kind one in set 1 and a little less in set 2.
+- The file's own entry is not better than the folder's or the project's in any
+  column. The file's read entry does nothing for decode.
+- A wrong entry costs more the more is placed: at 192 the project's entry lost
+  13 tok/s on code edits and the file's 18 on prose edits; at 128 neither did.
+
+Noise, and what is odd:
+
+- These runs are noisier than the 04:45 one. The user was at the machine for
+  the first of them, and a Backblaze upload worker (`bztransmit`) kept running
+  after its service was stopped; other processes used a median 2.3 to 2.8 cores
+  (1.2 overnight). Base repetitions wrote the same text for 0 to 3 of 12
+  requests (12 of 12 at 04:45), and a base request's whole-reply tok/s varied by
+  3.5 to 15 (sd) between repetitions. A difference under about 10 tok/s is not
+  one. `bztransmit` was stopped at 14:35.
+- The own entry at 192 is slower than at 128 with a higher or equal hit rate in
+  two columns, and the 12:00 run at 32 a layer has own below the file's entry on
+  tok/s with the best hit rate. Placement changes the text and with it the draft
+  acceptance; tok/s is not a pure function of the hit rate.
+- Prose set 2, own at 192: 136 against 148 with nothing placed (sd of the
+  difference 48 over 18 requests): a few very slow requests. Not examined.
+
+**Can the kind be told from the draft?** (`kindsig.py`.) The seven asks above
+and four rewordings of each, read as drafts with no file (17 to 28 tokens). A
+reworded ask's nearest original, by the cosine of the two reads' routing, was
+the ask it rewords in 28 of 28 (mean likeness to its own kind .868, to another
+kind .694; with the mean over all asks taken out .527 against -.110). By word
+and word-pair counts: 27 of 28. Seven kinds and wordings written by the
+experimenter: the signal is there; whether real messages fall into kinds is not
+shown by this.
+
+Done on this evidence:
+
+- Engine `c1177955`: the index keeps and places 128 a layer (was 64), and a
+  `fork` request teaches it nothing (the speculator's reply is a prediction, not
+  the project's work).
+- Harness: `S16F` (read-ahead, the index with its per-file lookup) and `S123F`
+  (the same under prediction and the tool cache). `index-files-h1.json`: B0, S1,
+  S16, S16F, S123, S123F on the 28 sessions, 2 reps, started 14:41.
+- Next: signatures of the benchmark's own messages read inside a conversation
+  (`sigstudy.py`), then kinds of work in the server's index.
