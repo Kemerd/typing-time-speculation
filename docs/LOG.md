@@ -339,3 +339,76 @@ So the three checks FULL failed and the baseline passed are not wrong answers
 from injected context (those turns had no context block and no cache hit): the
 model took a longer tool path and was cut off. The counts are too small to rank
 the configs. The cap also shortens the longest turns, in every config.
+
+## 2026-12-01 18:50 PST: the expert index (built, validated, wired into the harness)
+
+Engine branch `basalt-speculative`, c5303244 to a3f64642 (not pushed). Raw data,
+scripts and logs: `results/expert-index-2026-12-01/` (`engine/`, `index/`); the
+harness smoke is in `work/index-smoke/20261202T023009Z-index-smoke`.
+
+What exists:
+
+- Engine (`--expert-index DIR`, off by default): a request can report its routing
+  as a usage vector (`route=NAME`, prompt part and decode part), a read can be
+  throwaway (`keep=0`), and `PLACE` moves a wanted set into VRAM in steps of
+  `adapt-swaps` experts that a request stops.
+- Server (`"expert-index": true`): one index per project folder, named by the
+  `x-basalt-project` header. It holds per-file read vectors and a project vector
+  learned from real requests, places the project vector at
+  `POST /v1/project/open` and when a draft names another project, and has an
+  indexer (`python -m serve.index FOLDER`, or `POST /v1/project/index`).
+- Harness: `S16` (read-ahead + an index that starts empty and learns) and `S16I`
+  (the same, with the workspaces indexed before the cell; indexing time is kept
+  out of the turn times).
+
+Measured (one card, no saved profile, 256-token greedy requests):
+
+| Question | Result |
+| --- | --- |
+| Ceiling: place a request's own recorded routing first | book: hit .908 to .933, 184 to 223 tok/s. cpp: .870 to .871, 175 to 181 tok/s |
+| What predicts a request's decode routing (top 32 per layer) | same project's decodes 42%, other projects' decodes 30%, the file's own read 23%, stock profile 21%, the request itself 51% |
+| First request after a project switch, project vector | book +.025 hit, +25 tok/s; cpp +.007 hit, +9 tok/s (within noise) |
+| The same, per-file blend | book +.031 hit, +31 tok/s; cpp -.009 hit, -8 tok/s |
+| Session open with an announce | book +.028 hit, +32 tok/s; cpp +.013 hit, +13 tok/s |
+| Cost of a placement | about 1,250 experts in about 200 ms of idle time, about 21 GB/s each way |
+| A request that interrupts a placement | first token 75.5 ms against 56.3 ms (mean of 20 each), 94.9 ms at worst |
+| Indexing | cpp 41 files in 34.4 s, book 22 files in 17.2 s; an unchanged project re-runs in 1 s |
+
+Reading:
+
+- The per-project vector is the part that works, and it has to be built from
+  decode routing. A file's read vector predicts decode routing no better than
+  the stock profile, so the per-file level stays off (`expert-index-files`,
+  hidden) and the index's default lookup is the project.
+- The gain is on prose and at the start of a request after a switch. Code gains
+  little: its decode routing is wider than the top 64 per layer, and the stock
+  resident set already covers .757 of decode routing.
+- Whole-request time moved about 6% in the switch test, because reading a
+  1,900-token prompt was about half of each request.
+
+Things to keep in mind when quoting these:
+
+- The sample is 4 prose and 5 code requests, each run twice; the two runs are
+  not independent (greedy decoding repeats the history).
+- Placement changes which experts run on the GPU and so the rounding: every
+  placed request wrote a different greedy text from the unplaced one. Draft
+  acceptance moves with the text (cpp .734 to .751), which confounds tok/s for
+  code. With the index off and `adapt-swaps 0`, output matched the upstream
+  build on 3 requests.
+- Index reads run at 1.1 to 1.6k tok/s, far below the card's prompt speed.
+  Not examined.
+- The server suite has 12 failing tests before and after this work; none is in
+  the index code.
+- The smoke (one rep, 4 sessions): on the second visit to a workspace the first
+  request's hit rate was .35 to .46 with read-ahead alone and .72 to .80 with
+  either index config; first token and turn time barely moved.
+
+## 2026-12-01 18:50 PST: overnight runs started
+
+`index-h1.json` (B0, S1, S16, S16I; 28 sessions in listed order so each
+workspace is visited twice; 2 reps; estimate 4.4 h), then `clean-h1.json` (B0,
+B0C, S1, S5, S15, S123, FULL on the core sessions; 2 reps; estimate 4.2 h). Both
+set `max_round_trips` 16, up from 8, for every config, so their check counts and
+turn times are not comparable with the earlier runs. CPU use is logged every
+10 s to `work/cpu-overnight.csv` (`scripts/cpu-watch.ps1`); no agent or other job
+of ours runs meanwhile.
