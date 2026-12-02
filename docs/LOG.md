@@ -833,3 +833,72 @@ Read: read-ahead removes most of the wait for the first token (median 518 to
 cache takes it to 122 ms and 19% less wall time per generated token, at twice
 the energy. With the fast stop the combination no longer has slow turns of its
 own, except the paste case above.
+
+## 2026-12-02 07:55 PST: a request that rides a draft leaves the conversation as it found it
+
+The defect of the entry above, fixed in the engine (`160ffb57`,
+`serve: fork=1 leaves the conversation as the request found it`) and the
+harness (`de41ad7`: the speculator's request sends `"fork": true`).
+
+What a fork does: it takes no checkpoint of its own; before its prompt is read
+the engine saves the running state where it starts (unless the chain already
+holds a checkpoint there), and when it ends or is stopped the engine mounts
+that state again and drops whatever the request added past it. The live
+conversation is then the draft's end once more, so the next draft and the real
+request read on from it whatever the cache holds. The speculator's decode still
+teaches the adaptive tier. It is a hint, not a condition: a model without it, or
+an engine that batches, runs the request as before. Other designs considered and
+not taken: letting a draft's checkpoint push out a turn's (it breaks the rule
+that typing never costs a finished turn its place, and at a small cache it costs
+the only turn checkpoint), and extra places for draft checkpoints outside the
+count (page-locked RAM for every user, also those who never send a draft).
+
+Checks: `draft_checkpoint_test` has a new case with a full chain (two turns,
+`--prompt-cache 2`): a fork reuses the draft's end, the same fork asked again
+reuses the same and writes the same tokens (the state it returns to is the one
+it started from), a fork stopped at once also returns, the next draft and the
+message read on from the draft, and the turn boundaries are still there. It
+passes, with `prompt_stop_test`, `conv_cache_test`, the server's 219 unit tests
+and the harness's 76. `prompt_read_test` failed once in three runs at "first
+token after a read differs from the prompt alone" (token 5 against 198 on its
+synthetic prompt) and passed twice; that check has no fork in it and compares
+one greedy token whose experts run on the CPU or the GPU depending on timing.
+Flaky since the kept loan, not looked at further.
+
+Whole sessions: `results/20261202T145719Z-fork-h1` (06:57 to 07:47, B0 and S123,
+2 reps, same sessions and cap; 4 cells, 112 turns, none failed; other processes
+a median 0.89 cores, at most 3.21; the card 15.7 W and 727 MiB before, 20.3 W
+and 727 MiB after).
+
+| S123's speculator request | Turns | Turns that read a paste again | Turns over 500 ms | Slowest paste | TTFT median | p90 | Wall per generated token | vs B0 of the same run | Checks |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Moves the conversation on (run before) | 84 | 4 | 1 | 2,286 ms | 122 ms | 271 ms | 9.97 ms | -18.9% | 175/177 |
+| A fork | 56 | 0 | 0 | 341 ms | 116 ms | 237 ms | 9.50 ms | -16.3% | 118/118 |
+
+- The two sessions that met the condition (first turn of 5 and of 4 requests)
+  now read their pasted message once: drafts after a speculator run reuse
+  19,558 of 19,570 tokens where they reused 5,616, and the real request reads
+  15 tokens. S123's slowest turn is 450 ms (a message edited in the middle).
+- Paired with the baseline's same turn: first token -426 ms (-79.0%) at the
+  median, wall per generated token -14.5%, a faster first token in 53 of 56.
+- The whole second run is faster than the first, baseline included: B0 11.36
+  against 12.30 ms per generated token, 210.7 against 202.5 tok/s, and the same
+  13,659-token read at 6,252 to 6,377 tok/s against 5,750 to 5,950. The
+  baseline has no fork in it. Cause not found (same card temperature, the
+  engine's CPU use a little higher, 3.1 against 2.8 cores). So the rows above
+  are each against their own run's baseline, and the two runs are not compared
+  on absolute time.
+- In this run the two reps differ in every turn's answer (0 of 28 identical,
+  both configs), unlike the run before. Whether reps repeat is itself not
+  stable.
+- cpp-edit-1 turn 0, which hit the request cap in S1 and S123 in the run
+  before, passed in both S123 reps here: that failure was the path, not the
+  feature. The 2 failed checks are one baseline turn (general-edit-1 turn 1,
+  rep 2) that wrote the wrong date.
+- A quarter of the speculator's runs are wasted for a plain reason: 32 of 134
+  (49 of 201 in the run before) end "malformed", and every one of them stopped
+  at the cap of 256 tokens with its JSON unfinished. Raising the cap or
+  shortening the reply would recover them. Not done.
+
+Read: read-ahead + prediction + tool cache now has no slow turn of its own in
+these sessions, with a pasted message or without.

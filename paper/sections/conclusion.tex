@@ -23,7 +23,11 @@ the engine's reactive placement already serves most of a reply from VRAM, and
 what a placement before the request can add is a few percent at the start of the
 reply, for entries keyed by the kind of work and not by the file.
 
-Two things are left open by the measurements and are the next work: a request
-that rides a draft must leave the conversation as it found it
-(Section~\ref{sec:cancel-rider}), and the placement during a long decode could be
-steered from an entry for the kind of work under way.
+Speculative work has to be cheap to abandon in two senses, and both had to be
+built: a speculative request must stop at once (Section~\ref{sec:cancel}), and one
+that rides the user's draft must leave the conversation as it found it
+(Section~\ref{sec:cancel-rider}). Left open by the measurements: the placement
+during a long decode could be steered from an entry for the kind of work under
+way, a quarter of the speculator's runs are cut off by their token cap and
+wasted, and everything here is one machine, one model and sessions two turns
+long.

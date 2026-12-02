@@ -150,6 +150,19 @@ For a typed sentence that is nothing. For a pasted message it is the baseline's
 whole read, repeated for every draft that follows a speculator run, and paid at
 Enter when no draft followed the last one. It happened in four of the turns of
 Table~\ref{tab:faststop-main}, once at Enter. The sessions here are two turns
-long; in longer conversations every turn meets the condition, so the advantage of
-prediction on large messages is smaller in real use than these tables show until
-a request that rides a draft leaves the conversation as it found it.
+long; in longer conversations every turn meets the condition.
+
+The repair is to make the rider leave the conversation as it found it. A request
+marked as a fork takes no checkpoint of its own; the engine saves the running
+state where the request starts, unless a checkpoint is already there, and mounts
+it again when the request ends or is stopped. After a speculator run the live
+state is the draft's end once more, so the next draft and the real request read
+on from it, whatever the cache holds. The speculator's decode still moves experts
+into VRAM, which is the part of it the real request benefits from.
+Table~\ref{tab:fork-after} gives the same sessions before and after.
+\guardedinput{tables/fork_after}
+No pasted message is read twice and no turn is slow. The two runs did not run at
+the same speed (the baseline of the second is faster for a reason we did not
+find), so each row is set against the baseline of its own run; the relative gain
+is the same within the spread, as it should be for a change that only removes a
+tail.

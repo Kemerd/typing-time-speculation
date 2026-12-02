@@ -24,7 +24,8 @@ reasons, and is now tens of milliseconds. An index of the experts each file and
 project routes to, placed in VRAM before the request that needs them, gains
 little: a read uses more experts than the card holds, and where a reply routes
 follows the kind of work far more than the file. And a prediction that rides
-the draft can push the draft's own checkpoint out of the engine's cache, which
-undoes the read-ahead for large messages. Every number is generated from the raw
-result files; negative results are reported as plainly as positive ones.
+the draft pushed the draft's own checkpoint out of the engine's cache, which
+undid the read-ahead for large messages until such a request was made to leave
+the conversation as it found it. Every number is generated from the raw result
+files; negative results are reported as plainly as positive ones.
 \end{abstract}
