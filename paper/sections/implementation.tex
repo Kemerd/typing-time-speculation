@@ -12,8 +12,9 @@ end of the draft with no end-of-turn marker and no assistant header, holds back 
 trailing partial word, and reads the rest into the session's slot without
 generating. It reports whether the read finished, was cancelled or was skipped,
 and how many tokens were reused and read. A newer ahead call, a real request for
-the same session, or the client closing the connection ends the read at its next
-chunk boundary. A server without the feature answers that the endpoint does not
+the same session, or the client closing the connection ends the read. In the first
+version that took effect at the next chunk boundary; Section~\ref{sec:cancel}
+describes why that was too late and what replaced it. A server without the feature answers that the endpoint does not
 exist, and the harness then reports \feat{S1} as unavailable rather than failing.
 
 \paragraph{Layering.}

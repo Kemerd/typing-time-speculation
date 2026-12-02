@@ -78,7 +78,9 @@ def server_table() -> str:
     sizes = sorted({r["extra_target"] for _, rows in loaded for r in rows if r["kind"] == "stopped"})
     lines = [HEADER,
              tex("begingroup") + tex("footnotesize") + tex("setlength") + "{" + tex("tabcolsep") + "}{4pt}",
-             tex("begin") + "{longtable}{l" + "r" * len(loaded) + "}",
+             # the build names are long: fixed-width columns let the header wrap inside the text width
+             tex("begin") + "{longtable}{>{" + tex("raggedright") + tex("arraybackslash") + "}p{4.2cm}" +
+             (">{" + tex("raggedleft") + tex("arraybackslash") + "}p{3.3cm}") * len(loaded) + "}",
              tex("caption") + "{The same through the server: a client hangs up on a request that is reading its "
              "prompt and sends the real request at once. Median time in ms from the hang-up to the real request's "
              "first token, for a hang-up 40 ms and 300 ms after the stopped request was sent.}" + tex("label") +

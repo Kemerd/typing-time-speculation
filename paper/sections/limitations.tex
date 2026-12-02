@@ -32,5 +32,6 @@ a smaller repetition count widens the bootstrap intervals, which the tables show
 
 \paragraph{Single user, single slot.}
 The engine handles one request at a time with no priority scheduling. Speculative
-work that overlaps a real request is cancelled at a chunk boundary, so a request
-can still wait for the rest of a chunk. Multi-user serving is out of scope.
+work that overlaps a real request is cancelled, and the real request waits for
+that (Section~\ref{sec:cancel}): tens of milliseconds after the changes described
+there, not zero. Multi-user serving is out of scope.

@@ -22,8 +22,9 @@ anyway, and it must never make the real turn slower.
 \subsection{Triggering}
 
 Draft changes are debounced: speculative work fires after a pause in typing and
-immediately after a paste. A newer draft cancels an in-flight read of an older one
-at its next chunk boundary, and so does the real request. Typing is replayed from
+immediately after a paste. A newer draft cancels an in-flight read of an older one,
+and so does the real request; how quickly the engine lets go of the cancelled
+work turned out to matter and is the subject of Section~\ref{sec:cancel}. Typing is replayed from
 seeded traces with per-key jitter, word-boundary pauses and thinking pauses, so
 speculation receives the time a real user would have given it and no more.
 

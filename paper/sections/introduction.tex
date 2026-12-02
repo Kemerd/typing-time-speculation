@@ -33,7 +33,7 @@ the token-level layer; no result here is a claim about draft-and-verify itself.
 \paragraph{Contributions.}
 \begin{itemize}
   \item A design for five features, \feat{S1} to \feat{S5}, that spend idle time on prompt reads, speculator runs, read-only tool calls, predicted context and expert warm-up (Section~\ref{sec:design}).
-  \item The one engine primitive they need, a prefill-only request that can be cancelled at a chunk boundary (Section~\ref{sec:impl}).
+  \item The one engine primitive they need, a prefill-only request (Section~\ref{sec:impl}), and what it takes to cancel one within tens of milliseconds instead of seconds once the user presses enter (Section~\ref{sec:cancel}).
   \item A benchmark harness that replays typing in real time, pairs every configuration against a baseline turn by turn, and records power and energy (Section~\ref{sec:method}).
   \item Kill criteria fixed before the runs, evaluated automatically from the raw files, with every table and figure generated rather than typed (Section~\ref{sec:results}).
 \end{itemize}
