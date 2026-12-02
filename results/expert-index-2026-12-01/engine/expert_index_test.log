@@ -1,0 +1,3 @@
+expert_index_test: PLACE w1 {'wanted': 1536, 'kept': 883, 'planned': 653, 'moved': 653, 'noplace': 0, 'steps': 7, 'bytes': 3610849696, 'ms': 168.9, 'stopped': 0}, again {'wanted': 1536, 'kept': 1536, 'planned': 0, 'moved': 0, 'noplace': 0, 'steps': 0, 'bytes': 0, 'ms': 0.9, 'stopped': 0}
+expert_index_test: ended by a request {'wanted': 3072, 'kept': 1181, 'planned': 1891, 'moved': 0, 'noplace': 0, 'steps': 0, 'bytes': 0, 'ms': 1.0, 'stopped': 1}, by a STOP {'wanted': 6144, 'kept': 2324, 'planned': 3820, 'moved': 22, 'noplace': 0, 'steps': 22, 'bytes': 121651904, 'ms': 10.5, 'stopped': 1}
+expert_index_test: PASS

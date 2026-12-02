@@ -1,0 +1,33 @@
+server up in 37 s (config-preempt.json, basalt-speculative), {'vram_used_mib': 31158.0, 'power_limit_w': 575.0}
+warm-up {'ttft_ms': 161.58639999775914, 'server_ttft_s': 0.16, 'completion_tokens': 16}
+[1 quiet] ttft 57 ms | prep {'status': 'placed', 'moved': 260, 'kept': 2519, 'ms': 33.2}
+[2 placing] ttft 69 ms | delay 10 open {'status': 'stopped', 'moved': 192, 'kept': 2026, 'wanted': 3072, 'ms': 25.3, 'stopped': 1} | prep {'status': 'placed', 'moved': 16, 'kept': 2806, 'ms': 3.1}
+[3 placing] ttft 69 ms | delay 20 open {'status': 'stopped', 'moved': 192, 'kept': 2153, 'wanted': 3072, 'ms': 25.2, 'stopped': 1} | prep {'status': 'placed', 'moved': 2, 'kept': 2826, 'ms': 1.2}
+[4 quiet] ttft 57 ms | prep {'status': 'placed', 'moved': 1, 'kept': 2831, 'ms': 1.2}
+[5 quiet] ttft 64 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[6 placing] ttft 79 ms | delay 30 open {'status': 'stopped', 'moved': 384, 'kept': 2287, 'wanted': 3072, 'ms': 50.7, 'stopped': 1} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.7}
+[7 placing] ttft 67 ms | delay 40 open {'status': 'stopped', 'moved': 384, 'kept': 2671, 'wanted': 3072, 'ms': 50.6, 'stopped': 1} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[8 quiet] ttft 43 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[9 quiet] ttft 66 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[10 placing] ttft 59 ms | delay 50 open {'status': 'placed', 'moved': 17, 'kept': 3055, 'wanted': 3072, 'ms': 3.2, 'stopped': 0} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[11 placing] ttft 47 ms | delay 10 open {'status': 'placed', 'moved': 0, 'kept': 3072, 'wanted': 3072, 'ms': 0.7, 'stopped': 0} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[12 quiet] ttft 63 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[13 quiet] ttft 42 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[14 placing] ttft 57 ms | delay 20 open {'status': 'placed', 'moved': 0, 'kept': 3072, 'wanted': 3072, 'ms': 0.7, 'stopped': 0} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[15 placing] ttft 63 ms | delay 30 open {'status': 'placed', 'moved': 0, 'kept': 3072, 'wanted': 3072, 'ms': 0.7, 'stopped': 0} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[16 quiet] ttft 64 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[17 quiet] ttft 62 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[18 placing] ttft 57 ms | delay 40 open {'status': 'placed', 'moved': 0, 'kept': 3072, 'wanted': 3072, 'ms': 0.7, 'stopped': 0} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[19 placing] ttft 65 ms | delay 50 open {'status': 'placed', 'moved': 0, 'kept': 3072, 'wanted': 3072, 'ms': 0.7, 'stopped': 0} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[20 quiet] ttft 51 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[21 quiet] ttft 46 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[22 placing] ttft 61 ms | delay 10 open {'status': 'placed', 'moved': 0, 'kept': 3072, 'wanted': 3072, 'ms': 0.7, 'stopped': 0} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[23 placing] ttft 64 ms | delay 20 open {'status': 'placed', 'moved': 0, 'kept': 3072, 'wanted': 3072, 'ms': 0.7, 'stopped': 0} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[24 quiet] ttft 60 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+server stopped, {'vram_used_mib': 657.0, 'power_limit_w': 575.0}
+quiet              {'n': 12, 'mean': 56.1, 'min': 42.2, 'p50': 59.7, 'p90': 64.0, 'max': 65.6, 'sd': 8.3}
+placing            {'n': 12, 'mean': 63.2, 'min': 47.4, 'p50': 64.5, 'p90': 69.0, 'max': 78.9, 'sd': 7.5}
+placing_stopped    {'n': 4, 'mean': 71.0, 'min': 67.2, 'p50': 69.0, 'p90': 78.9, 'max': 78.9, 'sd': 4.6}
+open_status        {'placed': 8, 'stopped': 4}
+moved_before_stop  {'n': 4, 'mean': 288.0, 'min': 192, 'p50': 384, 'p90': 384, 'max': 384, 'sd': 96.0}
+rc=0

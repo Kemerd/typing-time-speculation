@@ -1,0 +1,9 @@
+base tokens same across the two launches: 9 of 9
+top32 cpp base accept 0.748 tok/window 3.01 ms/window 17.25 hit 0.870
+top32 cpp place accept 0.753 tok/window 3.02 ms/window 17.35 hit 0.866
+top32 book base accept 0.668 tok/window 1.88 ms/window 10.31 hit 0.908
+top32 book place accept 0.685 tok/window 1.86 ms/window 9.41 hit 0.921
+top64 cpp base accept 0.748 tok/window 3.01 ms/window 17.16 hit 0.870
+top64 cpp place accept 0.741 tok/window 2.92 ms/window 16.28 hit 0.871
+top64 book base accept 0.668 tok/window 1.88 ms/window 10.26 hit 0.908
+top64 book place accept 0.723 tok/window 1.92 ms/window 8.61 hit 0.933

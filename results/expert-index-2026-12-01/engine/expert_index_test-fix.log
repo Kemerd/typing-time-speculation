@@ -1,0 +1,4 @@
+expert_index_test: PLACE w1 {'wanted': 1536, 'kept': 811, 'planned': 725, 'moved': 725, 'noplace': 0, 'steps': 8, 'bytes': 4008983200, 'ms': 186.3, 'stopped': 0}, again {'wanted': 1536, 'kept': 1536, 'planned': 0, 'moved': 0, 'noplace': 0, 'steps': 0, 'bytes': 0, 'ms': 1.0, 'stopped': 0}
+expert_index_test: ended by a waiting request {'wanted': 3072, 'kept': 1174, 'planned': 1898, 'moved': 0, 'noplace': 0, 'steps': 0, 'bytes': 0, 'ms': 1.0, 'stopped': 1}, by a request after PLACING {'wanted': 9216, 'kept': 3475, 'planned': 4624, 'moved': 18, 'noplace': 0, 'steps': 18, 'bytes': 99533376, 'ms': 8.2, 'stopped': 1}, by a STOP {'wanted': 12288, 'kept': 4626, 'planned': 3712, 'moved': 24, 'noplace': 0, 'steps': 24, 'bytes': 132711168, 'ms': 10.3, 'stopped': 1}
+expert_index_test: keep=0 left the plan as it was: {'wanted': 864, 'kept': 784, 'planned': 0, 'moved': 0, 'noplace': 0, 'steps': 0, 'bytes': 0, 'ms': 0.8, 'stopped': 0}
+expert_index_test: PASS

@@ -1,0 +1,13 @@
+coverage project_decodes@32       {'n': 56, 'mean': 0.4166, 'min': 0.2556, 'p10': 0.3676, 'median': 0.425, 'p90': 0.4697, 'max': 0.4973}
+coverage project_decodes@64       {'n': 56, 'mean': 0.6003, 'min': 0.4154, 'p10': 0.5503, 'median': 0.6114, 'p90': 0.6573, 'max': 0.6801}
+coverage other_decodes_7@32       {'n': 56, 'mean': 0.3002, 'min': 0.2009, 'p10': 0.2499, 'median': 0.3006, 'p90': 0.3421, 'max': 0.4171}
+coverage other_decodes_7@64       {'n': 56, 'mean': 0.4705, 'min': 0.335, 'p10': 0.4048, 'median': 0.4742, 'p90': 0.5194, 'max': 0.605}
+coverage other_decodes_all@32     {'n': 56, 'mean': 0.3175, 'min': 0.2082, 'p10': 0.2616, 'median': 0.3168, 'p90': 0.3672, 'max': 0.4465}
+coverage other_decodes_all@64     {'n': 56, 'mean': 0.4903, 'min': 0.3427, 'p10': 0.4116, 'median': 0.4927, 'p90': 0.5491, 'max': 0.6404}
+book       project_decodes@32 0.428  other_decodes_7@32 0.287  other_decodes_all@32 0.297  project_decodes@64 0.611  other_decodes_7@64 0.452  other_decodes_all@64 0.471
+cpp        project_decodes@32 0.427  other_decodes_7@32 0.322  other_decodes_all@32 0.342  project_decodes@64 0.616  other_decodes_7@64 0.501  other_decodes_all@64 0.528
+general    project_decodes@32 0.345  other_decodes_7@32 0.284  other_decodes_all@32 0.300  project_decodes@64 0.523  other_decodes_7@64 0.450  other_decodes_all@64 0.462
+planning   project_decodes@32 0.412  other_decodes_7@32 0.298  other_decodes_all@32 0.313  project_decodes@64 0.596  other_decodes_7@64 0.467  other_decodes_all@64 0.478
+prose      project_decodes@32 0.438  other_decodes_7@32 0.303  other_decodes_all@32 0.324  project_decodes@64 0.618  other_decodes_7@64 0.478  other_decodes_all@64 0.500
+pyml       project_decodes@32 0.411  other_decodes_7@32 0.284  other_decodes_all@32 0.304  project_decodes@64 0.598  other_decodes_7@64 0.443  other_decodes_all@64 0.459
+rust       project_decodes@32 0.456  other_decodes_7@32 0.323  other_decodes_all@32 0.343  project_decodes@64 0.641  other_decodes_7@64 0.503  other_decodes_all@64 0.535

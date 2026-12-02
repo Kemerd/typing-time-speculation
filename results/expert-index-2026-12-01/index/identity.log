@@ -1,0 +1,11 @@
+server up in 38 s (config-identity.json, basalt-baseline), {'vram_used_mib': 31158.0, 'power_limit_w': 575.0}
+[upstream] c1 hit 0.755 tok/s64 199.3 tok/s 163.7 ttft 1311 ms gen 256 sha 06c39b7ec979d131
+[upstream] b1 hit 0.769 tok/s64 144.4 tok/s 152.1 ttft 1149 ms gen 256 sha 3ea0048dfe4871b1
+[upstream] c2 hit 0.692 tok/s64 140.1 tok/s 156.4 ttft 1245 ms gen 256 sha 7bd4b3462a8f00c3
+server stopped, {'vram_used_mib': 657.0, 'power_limit_w': 575.0}
+server up in 38 s (config-identity.json, basalt-speculative), {'vram_used_mib': 31158.0, 'power_limit_w': 575.0}
+[new] c1 hit 0.755 tok/s64 198.0 tok/s 163.5 ttft 1315 ms gen 256 sha 06c39b7ec979d131
+[new] b1 hit 0.769 tok/s64 147.3 tok/s 153.5 ttft 1149 ms gen 256 sha 3ea0048dfe4871b1
+[new] c2 hit 0.692 tok/s64 139.7 tok/s 156.6 ttft 1247 ms gen 256 sha 7bd4b3462a8f00c3
+server stopped, {'vram_used_mib': 657.0, 'power_limit_w': 575.0}
+identical: {'c1': True, 'b1': True, 'c2': True}

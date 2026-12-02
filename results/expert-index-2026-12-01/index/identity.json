@@ -1,0 +1,132 @@
+{
+ "phase": "identity",
+ "args": {
+  "phase": "identity",
+  "out": "identity.json",
+  "reps": 2
+ },
+ "sequence": [
+  [
+   "c1",
+   "cpp",
+   "src/watcher.cpp"
+  ],
+  [
+   "b1",
+   "book",
+   "chapters/ch01.md"
+  ],
+  [
+   "c2",
+   "cpp",
+   "src/glob.cpp"
+  ],
+  [
+   "b2",
+   "book",
+   "chapters/ch03.md"
+  ],
+  [
+   "c3",
+   "cpp",
+   "src/debouncer.cpp"
+  ],
+  [
+   "b3",
+   "book",
+   "chapters/ch05.md"
+  ],
+  [
+   "c4",
+   "cpp",
+   "src/platform/win32_backend.cpp"
+  ],
+  [
+   "b4",
+   "book",
+   "chapters/ch07.md"
+  ],
+  [
+   "c5",
+   "cpp",
+   "src/event.cpp"
+  ]
+ ],
+ "type_s": 2.0,
+ "open_wait_s": 3.0,
+ "runs": [
+  {
+   "tree": "upstream",
+   "name": "c1",
+   "completion_tokens": 256,
+   "text_sha": "06c39b7ec979d131",
+   "hit_rate": 0.755,
+   "decode_tok_s": 163.7
+  },
+  {
+   "tree": "upstream",
+   "name": "b1",
+   "completion_tokens": 256,
+   "text_sha": "3ea0048dfe4871b1",
+   "hit_rate": 0.769,
+   "decode_tok_s": 152.1
+  },
+  {
+   "tree": "upstream",
+   "name": "c2",
+   "completion_tokens": 256,
+   "text_sha": "7bd4b3462a8f00c3",
+   "hit_rate": 0.692,
+   "decode_tok_s": 156.4
+  },
+  {
+   "tree": "new",
+   "name": "c1",
+   "completion_tokens": 256,
+   "text_sha": "06c39b7ec979d131",
+   "hit_rate": 0.755,
+   "decode_tok_s": 163.5
+  },
+  {
+   "tree": "new",
+   "name": "b1",
+   "completion_tokens": 256,
+   "text_sha": "3ea0048dfe4871b1",
+   "hit_rate": 0.769,
+   "decode_tok_s": 153.5
+  },
+  {
+   "tree": "new",
+   "name": "c2",
+   "completion_tokens": 256,
+   "text_sha": "7bd4b3462a8f00c3",
+   "hit_rate": 0.692,
+   "decode_tok_s": 156.6
+  }
+ ],
+ "started": "2026-12-01 17:05:47",
+ "gpu": {
+  "vram_used_mib": 31158.0,
+  "power_limit_w": 575.0
+ },
+ "identical": {
+  "c1": true,
+  "b1": true,
+  "c2": true
+ },
+ "texts": {
+  "c1": {
+   "upstream": "### Explanation of `src/watcher.cpp`\n\nThis file implements the core orchestration logic for the `tidewatch` library, acting as the \"glue\" between the low-level OS file system backend and the high-level user-facing API. It manages the lifecycle of a file watcher and processes events through a specific pipeline.\n\n**Key Responsibilities:**\n\n1.  **Lifecycle Management (`start`/`stop`):**\n    *   Validates input options (e.g., ensuring `quiet_window` is non-negative, `max_wait` >= `quiet_window`).\n    *   Resolves the root directory to an absolute path and verifies it exists and is a directory.\n    *   Initializes the `PathFilter` (glob matching), `Debouncer`, `EventQueue`, and platform-specific `Backend`.\n    *   Starts the backend (which runs on its own thread) and the main `pump` thread.\n    *   Ensures clean shutdown by stopping the backend, closing the queue, and joining the pump thread.\n\n2.  **Event Pipeline (`pump` thread):**\n    *   Runs in a dedicated thread (`s.thread`).\n    *   **Wait:** Sleeps efficiently, waking up either when new events arrive",
+   "new": "### Explanation of `src/watcher.cpp`\n\nThis file implements the core orchestration logic for the `tidewatch` library, acting as the \"glue\" between the low-level OS file system backend and the high-level user-facing API. It manages the lifecycle of a file watcher and processes events through a specific pipeline.\n\n**Key Responsibilities:**\n\n1.  **Lifecycle Management (`start`/`stop`):**\n    *   Validates input options (e.g., ensuring `quiet_window` is non-negative, `max_wait` >= `quiet_window`).\n    *   Resolves the root directory to an absolute path and verifies it exists and is a directory.\n    *   Initializes the `PathFilter` (glob matching), `Debouncer`, `EventQueue`, and platform-specific `Backend`.\n    *   Starts the backend (which runs on its own thread) and the main `pump` thread.\n    *   Ensures clean shutdown by stopping the backend, closing the queue, and joining the pump thread.\n\n2.  **Event Pipeline (`pump` thread):**\n    *   Runs in a dedicated thread (`s.thread`).\n    *   **Wait:** Sleeps efficiently, waking up either when new events arrive"
+  },
+  "b1": {
+   "upstream": "The evening tide turned at half-past six, and the walk was colder than the morning had been. Ilsa stood at the edge of the sealed length, the lantern\u2019s flame guttering in a draft that smelled of brine and old iron. The darkness east of the Eighth was not merely an absence of light; it was a physical weight, a void where the phosphor lamps had once burned, leaving only the black water and the sound of it slapping against the stone. She held the gauge board steady, her knuckles white against the wood, and watched the waterline creep up the markings. It moved with a sluggish, deliberate certainty, indifferent to the posted table, indifferent to Pell\u2019s lavender coat, indifferent to the thirty-minute lie that had taken root in the logs.\n\nShe marked the height. Six hands and four inches. The table, pinned to the gear-house wall three hundred yards back, would say six hands and ten. The discrepancy was not a drift; it was a chasm. She thought of the spring tides, the generous margin that had allowed the error to hide, and felt a cold prickle at the base of her neck. Someone had not just made a mistake. Someone had chosen a time when the mistake would be invisible,",
+   "new": "The evening tide turned at half-past six, and the walk was colder than the morning had been. Ilsa stood at the edge of the sealed length, the lantern\u2019s flame guttering in a draft that smelled of brine and old iron. The darkness east of the Eighth was not merely an absence of light; it was a physical weight, a void where the phosphor lamps had once burned, leaving only the black water and the sound of it slapping against the stone. She held the gauge board steady, her knuckles white against the wood, and watched the waterline creep up the markings. It moved with a sluggish, deliberate certainty, indifferent to the posted table, indifferent to Pell\u2019s lavender coat, indifferent to the thirty-minute lie that had taken root in the logs.\n\nShe marked the height. Six hands and four inches. The table, pinned to the gear-house wall three hundred yards back, would say six hands and ten. The discrepancy was not a drift; it was a chasm. She thought of the spring tides, the generous margin that had allowed the error to hide, and felt a cold prickle at the base of her neck. Someone had not just made a mistake. Someone had chosen a time when the mistake would be invisible,"
+  },
+  "c2": {
+   "upstream": "### Explanation of `src/glob.cpp`\n\nThis file implements a **glob pattern matching engine** for the `tidewatch` project. It provides functionality to compile glob patterns (like `*.txt`, `src/**/*.cpp`, `[a-z]*.log`) and match them against file paths.\n\nKey components:\n1.  **`Glob::compile`**: Parses a glob pattern string into an internal representation (`Glob` object). It normalizes the path, splits it into segments, and validates syntax (e.g., balanced brackets). It distinguishes between standard segments and `**` (double-star) segments.\n2.  **`match_segment`**: Implements the classic iterative wildcard matching algorithm for a single path segment against a single pattern segment. It handles `*` (zero or more characters), `?` (single character), and `[...]` (character classes).\n3.  **`match_class`**: Helper function to parse and match character classes (e.g., `[a-z]`, `[!0-9]`).\n4.  **`Glob::matches`**: The main entry point for matching. It normalizes the input path, splits it into segments, and uses a recursive backtracking algorithm (`match_from`)",
+   "new": "### Explanation of `src/glob.cpp`\n\nThis file implements a **glob pattern matching engine** for the `tidewatch` project. It provides functionality to compile glob patterns (like `*.txt`, `src/**/*.cpp`, `[a-z]*.log`) and match them against file paths.\n\nKey components:\n1.  **`Glob::compile`**: Parses a glob pattern string into an internal representation (`Glob` object). It normalizes the path, splits it into segments, and validates syntax (e.g., balanced brackets). It distinguishes between standard segments and `**` (double-star) segments.\n2.  **`match_segment`**: Implements the classic iterative wildcard matching algorithm for a single path segment against a single pattern segment. It handles `*` (zero or more characters), `?` (single character), and `[...]` (character classes).\n3.  **`match_class`**: Helper function to parse and match character classes (e.g., `[a-z]`, `[!0-9]`).\n4.  **`Glob::matches`**: The main entry point for matching. It normalizes the input path, splits it into segments, and uses a recursive backtracking algorithm (`match_from`)"
+  }
+ },
+ "ended": "2026-12-01 17:07:53"
+}

@@ -1,0 +1,173 @@
+{
+ "phase": "index",
+ "args": {
+  "phase": "index",
+  "out": "index.json",
+  "reps": 2
+ },
+ "sequence": [
+  [
+   "c1",
+   "cpp",
+   "src/watcher.cpp"
+  ],
+  [
+   "b1",
+   "book",
+   "chapters/ch01.md"
+  ],
+  [
+   "c2",
+   "cpp",
+   "src/glob.cpp"
+  ],
+  [
+   "b2",
+   "book",
+   "chapters/ch03.md"
+  ],
+  [
+   "c3",
+   "cpp",
+   "src/debouncer.cpp"
+  ],
+  [
+   "b3",
+   "book",
+   "chapters/ch05.md"
+  ],
+  [
+   "c4",
+   "cpp",
+   "src/platform/win32_backend.cpp"
+  ],
+  [
+   "b4",
+   "book",
+   "chapters/ch07.md"
+  ],
+  [
+   "c5",
+   "cpp",
+   "src/event.cpp"
+  ]
+ ],
+ "type_s": 2.0,
+ "open_wait_s": 3.0,
+ "runs": [
+  {
+   "ws": "cpp",
+   "pass": "first",
+   "wall_s": 34.41417799999908,
+   "rc": 0,
+   "cli": "indexing L:\\models\\basalt-spec-decode\\fixtures\\workspaces\\cpp\\tree: 41 files\nreading: 1/41 files (0 unchanged, 0 skipped), 102 tokens read, 1.0 s, about 21 s left\nreading: 3/41 files (0 unchanged, 0 skipped), 916 tokens read, 2.0 s, about 22 s left\nreading: 4/41 files (0 unchanged, 0 skipped), 1515 tokens read, 3.1 s, about 24 s left\nreading: 5/41 files (0 unchanged, 0 skipped), 2321 tokens read, 4.1 s, about 25 s left\nreading: 6/41 files (0 unchanged, 0 skipped), 3245 tokens read, 5.1 s, about 25 s left\nreading: 8/41 files (0 unchanged, 0 skipped), 4955 tokens read, 6.1 s, about 24 s left\nreading: 9/41 files (0 unchanged, 0 skipped), 5520 tokens read, 7.1 s, about 24 s left\nreading: 11/41 files (0 unchanged, 0 skipped), 6535 tokens read, 8.1 s, about 22 s left\nreading: 12/41 files (0 unchanged, 0 skipped), 7139 tokens read, 9.1 s, about 21 s left\nreading: 15/41 files (0 unchanged, 0 skipped), 7729 tokens read, 10.1 s, about 18 s left\nreading: 16/41 files (0 unchanged, 0 skipped), 8166 tokens read, 11.1 s, about 17 s left\nreading: 17/41 files (0 unchanged, 0 skipped), 8446 tokens read, 12.1 s, about 16 s left\nreading: 18/41 files (0 unchanged, 0 skipped), 9637 tokens read, 13.2 s, about 16 s left\nreading: 19/41 files (0 unchanged, 0 skipped), 10573 tokens read, 14.2 s, about 15 s left\nreading: 20/41 files (0 unchanged, 0 skipped), 12395 tokens read, 15.2 s, about 15 s left\nreading: 22/41 files (0 unchanged, 0 skipped), 13689 tokens read, 16.2 s, about 14 s left\nreading: 24/41 files (0 unchanged, 0 skipped), 14464 tokens read, 17.2 s, about 12 s left\nreading: 25/41 files (0 unchanged, 0 skipped), 14995 tokens read, 18.2 s, about 11 s left\nreading: 26/41 files (0 unchanged, 0 skipped), 15624 tokens read, 19.2 s, about 11 s left\nreading: 27/41 files (0 unchanged, 0 skipped), 17111 tokens read, 20.2 s, about 10 s left\nreading: 28/41 files (0 unchanged, 0 skipped), 19817 tokens read, 21.2 s, about 10 s left\nreading: 29/41 files (0 unchanged, 0 skipped), 21579 tokens read, 22.2 s, about 9 s left\nreading: 29/41 files (0 unchanged, 0 skipped), 21579 tokens read, 23.3 s, about 9 s left\nreading: 30/41 files (0 unchanged, 0 skipped), 23712 tokens read, 24.3 s, about 8 s left\nreading: 32/41 files (0 unchanged, 0 skipped), 25792 tokens read, 25.3 s, about 7 s left\nreading: 32/41 files (0 unchanged, 0 skipped), 25792 tokens read, 26.3 s, about 7 s left\nreading: 33/41 files (0 unchanged, 0 skipped), 29915 tokens read, 27.3 s, about 6 s left\nreading: 34/41 files (0 unchanged, 0 skipped), 30728 tokens read, 28.3 s, about 6 s left\nreading: 35/41 files (0 unchanged, 0 skipped), 32876 tokens read, 29.3 s, about 5 s left\nreading: 36/41 files (0 unchanged, 0 skipped), 33728 tokens read, 30.3 s, about 4 s left\nreading: 38/41 files (0 unchanged, 0 skipped), 34979 tokens read, 31.3 s, about 2 s left\nreading: 40/41 files (0 unchanged, 0 skipped), 35785 tokens read, 32.3 s, about 1 s left\nreading: 40/41 files (0 unchanged, 0 skipped), 35785 tokens read, 33.4 s, about 1 s left\ndone: 41/41 files (0 unchanged, 0 skipped), 37528 tokens read, 34.4 s\nindex: 41 files, 512151 bytes\n",
+   "status": {
+    "object": "project.index",
+    "root": "L:\\models\\basalt-spec-decode\\fixtures\\workspaces\\cpp\\tree",
+    "state": "done",
+    "done": 41,
+    "total": 41,
+    "skipped": 0,
+    "unchanged": 0,
+    "removed": 0,
+    "tokens": 37528,
+    "gen": 0,
+    "elapsed_s": 34.4,
+    "eta_s": null,
+    "files": 41,
+    "bytes": 512151
+   }
+  },
+  {
+   "ws": "book",
+   "pass": "first",
+   "wall_s": 17.24814239999978,
+   "rc": 0,
+   "cli": "indexing L:\\models\\basalt-spec-decode\\fixtures\\workspaces\\book\\tree: 22 files\nreading: 0/22 files (0 unchanged, 0 skipped), 0 tokens read, 1.0 s\nreading: 1/22 files (0 unchanged, 0 skipped), 2329 tokens read, 2.0 s, about 23 s left\nreading: 2/22 files (0 unchanged, 0 skipped), 4306 tokens read, 3.1 s, about 21 s left\nreading: 3/22 files (0 unchanged, 0 skipped), 6409 tokens read, 4.1 s, about 20 s left\nreading: 4/22 files (0 unchanged, 0 skipped), 8584 tokens read, 5.1 s, about 19 s left\nreading: 5/22 files (0 unchanged, 0 skipped), 10516 tokens read, 6.1 s, about 18 s left\nreading: 6/22 files (0 unchanged, 0 skipped), 12650 tokens read, 7.1 s, about 16 s left\nreading: 7/22 files (0 unchanged, 0 skipped), 14748 tokens read, 8.1 s, about 15 s left\nreading: 9/22 files (0 unchanged, 0 skipped), 17260 tokens read, 9.1 s, about 12 s left\nreading: 12/22 files (0 unchanged, 0 skipped), 17898 tokens read, 10.1 s, about 8 s left\nreading: 14/22 files (0 unchanged, 0 skipped), 18389 tokens read, 11.1 s, about 6 s left\nreading: 15/22 files (0 unchanged, 0 skipped), 19280 tokens read, 12.1 s, about 6 s left\nreading: 16/22 files (0 unchanged, 0 skipped), 20056 tokens read, 13.2 s, about 5 s left\nreading: 18/22 files (0 unchanged, 0 skipped), 20988 tokens read, 14.2 s, about 3 s left\nreading: 20/22 files (0 unchanged, 0 skipped), 21932 tokens read, 15.2 s, about 2 s left\nreading: 20/22 files (0 unchanged, 0 skipped), 21932 tokens read, 16.2 s, about 2 s left\ndone: 22/22 files (0 unchanged, 0 skipped), 26651 tokens read, 17.2 s\nindex: 22 files, 274849 bytes\n",
+   "status": {
+    "object": "project.index",
+    "root": "L:\\models\\basalt-spec-decode\\fixtures\\workspaces\\book\\tree",
+    "state": "done",
+    "done": 22,
+    "total": 22,
+    "skipped": 0,
+    "unchanged": 0,
+    "removed": 0,
+    "tokens": 26651,
+    "gen": 0,
+    "elapsed_s": 17.2,
+    "eta_s": null,
+    "files": 22,
+    "bytes": 274849
+   }
+  },
+  {
+   "ws": "cpp",
+   "pass": "again",
+   "wall_s": 1.100209399999585,
+   "rc": 0,
+   "cli": "indexing L:\\models\\basalt-spec-decode\\fixtures\\workspaces\\cpp\\tree: 41 files\ndone: 41/41 files (41 unchanged, 0 skipped), 0 tokens read, 1.0 s\nindex: 41 files, 512151 bytes\n",
+   "status": {
+    "object": "project.index",
+    "root": "L:\\models\\basalt-spec-decode\\fixtures\\workspaces\\cpp\\tree",
+    "state": "done",
+    "done": 41,
+    "total": 41,
+    "skipped": 0,
+    "unchanged": 41,
+    "removed": 0,
+    "tokens": 0,
+    "gen": 0,
+    "elapsed_s": 1.0,
+    "eta_s": null,
+    "files": 41,
+    "bytes": 512151
+   }
+  },
+  {
+   "ws": "book",
+   "pass": "again",
+   "wall_s": 1.0896382999999332,
+   "rc": 0,
+   "cli": "indexing L:\\models\\basalt-spec-decode\\fixtures\\workspaces\\book\\tree: 22 files\ndone: 22/22 files (22 unchanged, 0 skipped), 0 tokens read, 1.0 s\nindex: 22 files, 274849 bytes\n",
+   "status": {
+    "object": "project.index",
+    "root": "L:\\models\\basalt-spec-decode\\fixtures\\workspaces\\book\\tree",
+    "state": "done",
+    "done": 22,
+    "total": 22,
+    "skipped": 0,
+    "unchanged": 22,
+    "removed": 0,
+    "tokens": 0,
+    "gen": 0,
+    "elapsed_s": 1.0,
+    "eta_s": null,
+    "files": 22,
+    "bytes": 274849
+   }
+  }
+ ],
+ "started": "2026-12-01 16:44:41",
+ "gpu": {
+  "vram_used_mib": 31184.0,
+  "power_limit_w": 575.0
+ },
+ "v1_status": {
+  "placements": 0,
+  "moved": 0,
+  "place_s": 0.0,
+  "stopped": 0,
+  "learned": 0,
+  "current": null,
+  "files_lookup": false,
+  "last_placement": null
+ },
+ "files_on_disk": {
+  "projects\\6fc308261fc1a703\\index.bin": 512151,
+  "projects\\6fc308261fc1a703\\meta.json": 216,
+  "projects\\914cd6356bf53a2d\\index.bin": 274849,
+  "projects\\914cd6356bf53a2d\\meta.json": 216
+ },
+ "ended": "2026-12-01 16:46:23"
+}

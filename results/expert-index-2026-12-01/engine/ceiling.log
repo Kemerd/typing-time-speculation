@@ -1,0 +1,44 @@
+[base 1] loaded in 32 s, VRAM 30.5 GiB
+[base 1] c1 cpp/src/watcher.cpp: prompt 1877 gen 256 hit 0.891 tok/s64 161.9 tok/s 192.8
+[base 1] b1 book/chapters/ch01.md: prompt 2357 gen 256 hit 0.895 tok/s64 110.1 tok/s 172.2
+[base 1] c2 cpp/src/glob.cpp: prompt 1851 gen 256 hit 0.856 tok/s64 95.3 tok/s 164.9
+[base 1] b2 book/chapters/ch03.md: prompt 2131 gen 256 hit 0.907 tok/s64 104.4 tok/s 171.6
+[base 1] c3 cpp/src/debouncer.cpp: prompt 1220 gen 256 hit 0.862 tok/s64 110.7 tok/s 168.4
+[base 1] b3 book/chapters/ch05.md: prompt 1960 gen 256 hit 0.912 tok/s64 112.1 tok/s 194.4
+[base 1] c4 cpp/src/platform/win32_backend.cpp: prompt 2162 gen 256 hit 0.868 tok/s64 134.8 tok/s 177.1
+[base 1] b4 book/chapters/ch07.md: prompt 2126 gen 256 hit 0.918 tok/s64 130.3 tok/s 193.6
+[base 1] c5 cpp/src/event.cpp: prompt 965 gen 256 hit 0.871 tok/s64 156.4 tok/s 169.5
+[base 1] stopped, VRAM 0.7 GiB
+[place 1] loaded in 32 s, VRAM 30.5 GiB
+[place 1] c1 cpp/src/watcher.cpp: prompt 1877 gen 256 hit 0.907 tok/s64 174.7 tok/s 213.4 | PLACE moved 961 kept 575/1536 157 ms
+[place 1] b1 book/chapters/ch01.md: prompt 2357 gen 256 hit 0.914 tok/s64 133.3 tok/s 181.8 | PLACE moved 962 kept 574/1536 162 ms
+[place 1] c2 cpp/src/glob.cpp: prompt 1851 gen 256 hit 0.846 tok/s64 97.4 tok/s 161.8 | PLACE moved 1124 kept 412/1536 193 ms
+[place 1] b2 book/chapters/ch03.md: prompt 2131 gen 256 hit 0.920 tok/s64 144.7 tok/s 185.8 | PLACE moved 1001 kept 535/1536 169 ms
+[place 1] c3 cpp/src/debouncer.cpp: prompt 1220 gen 256 hit 0.863 tok/s64 100.0 tok/s 172.1 | PLACE moved 943 kept 593/1536 159 ms
+[place 1] b3 book/chapters/ch05.md: prompt 1960 gen 256 hit 0.924 tok/s64 161.2 tok/s 209.2 | PLACE moved 843 kept 693/1536 140 ms
+[place 1] c4 cpp/src/platform/win32_backend.cpp: prompt 2162 gen 256 hit 0.856 tok/s64 109.2 tok/s 176.8 | PLACE moved 1091 kept 445/1536 182 ms
+[place 1] b4 book/chapters/ch07.md: prompt 2126 gen 256 hit 0.935 tok/s64 171.7 tok/s 221.7 | PLACE moved 796 kept 740/1536 130 ms
+[place 1] c5 cpp/src/event.cpp: prompt 965 gen 256 hit 0.864 tok/s64 135.3 tok/s 172.9 | PLACE moved 786 kept 750/1536 132 ms
+[place 1] stopped, VRAM 0.7 GiB
+[base 2] loaded in 32 s, VRAM 30.5 GiB
+[base 2] c1 cpp/src/watcher.cpp: prompt 1877 gen 256 hit 0.891 tok/s64 161.7 tok/s 194.3
+[base 2] b1 book/chapters/ch01.md: prompt 2357 gen 256 hit 0.895 tok/s64 110.8 tok/s 170.3
+[base 2] c2 cpp/src/glob.cpp: prompt 1851 gen 256 hit 0.856 tok/s64 94.5 tok/s 164.6
+[base 2] b2 book/chapters/ch03.md: prompt 2131 gen 256 hit 0.907 tok/s64 108.4 tok/s 177.0
+[base 2] c3 cpp/src/debouncer.cpp: prompt 1220 gen 256 hit 0.862 tok/s64 113.5 tok/s 170.8
+[base 2] b3 book/chapters/ch05.md: prompt 1960 gen 256 hit 0.912 tok/s64 112.0 tok/s 194.1
+[base 2] c4 cpp/src/platform/win32_backend.cpp: prompt 2162 gen 256 hit 0.868 tok/s64 133.5 tok/s 176.6
+[base 2] b4 book/chapters/ch07.md: prompt 2126 gen 256 hit 0.918 tok/s64 129.6 tok/s 193.2
+[base 2] c5 cpp/src/event.cpp: prompt 965 gen 256 hit 0.871 tok/s64 155.6 tok/s 169.5
+[base 2] stopped, VRAM 0.7 GiB
+[place 2] loaded in 32 s, VRAM 30.5 GiB
+[place 2] c1 cpp/src/watcher.cpp: prompt 1877 gen 256 hit 0.904 tok/s64 171.8 tok/s 202.0 | PLACE moved 961 kept 575/1536 157 ms
+[place 2] b1 book/chapters/ch01.md: prompt 2357 gen 256 hit 0.905 tok/s64 138.3 tok/s 180.4 | PLACE moved 956 kept 580/1536 160 ms
+[place 2] c2 cpp/src/glob.cpp: prompt 1851 gen 256 hit 0.840 tok/s64 95.8 tok/s 160.6 | PLACE moved 1170 kept 366/1536 197 ms
+[place 2] b2 book/chapters/ch03.md: prompt 2131 gen 256 hit 0.919 tok/s64 130.6 tok/s 191.0 | PLACE moved 976 kept 560/1536 165 ms
+[place 2] c3 cpp/src/debouncer.cpp: prompt 1220 gen 256 hit 0.860 tok/s64 101.6 tok/s 169.2 | PLACE moved 942 kept 594/1536 162 ms
+[place 2] b3 book/chapters/ch05.md: prompt 1960 gen 256 hit 0.922 tok/s64 163.0 tok/s 200.5 | PLACE moved 846 kept 690/1536 140 ms
+[place 2] c4 cpp/src/platform/win32_backend.cpp: prompt 2162 gen 256 hit 0.863 tok/s64 114.8 tok/s 168.5 | PLACE moved 1053 kept 483/1536 179 ms
+[place 2] b4 book/chapters/ch07.md: prompt 2126 gen 256 hit 0.929 tok/s64 169.6 tok/s 212.7 | PLACE moved 849 kept 687/1536 142 ms
+[place 2] c5 cpp/src/event.cpp: prompt 965 gen 256 hit 0.853 tok/s64 135.1 tok/s 159.0 | PLACE moved 846 kept 690/1536 142 ms
+[place 2] stopped, VRAM 0.7 GiB

@@ -1,0 +1,44 @@
+server up in 37 s (config-open.json, basalt-speculative), {'vram_used_mib': 31160.0, 'power_limit_w': 575.0}
+[announce 1] c1 hit 0.898 tok/s64 155.5 tok/s 192.2 ttft 1452 ms gen 256 | placed moved 1804 230 ms
+[announce 1] b1 hit 0.928 tok/s64 160.8 tok/s 206.3 ttft 1292 ms gen 256 | placed moved 1878 303 ms
+[announce 1] c2 hit 0.864 tok/s64 110.4 tok/s 175.2 ttft 1356 ms gen 256 | placed moved 741 119 ms
+[announce 1] b2 hit 0.914 tok/s64 143.0 tok/s 193.5 ttft 1234 ms gen 256 | placed moved 1561 249 ms
+[announce 1] c3 hit 0.877 tok/s64 117.9 tok/s 182.8 ttft 1153 ms gen 256 | placed moved 800 134 ms
+[announce 1] b3 hit 0.941 tok/s64 188.8 tok/s 225.9 ttft 1134 ms gen 256 | placed moved 1275 209 ms
+[announce 1] c4 hit 0.887 tok/s64 144.2 tok/s 194.5 ttft 1436 ms gen 256 | placed moved 822 136 ms
+[announce 1] b4 hit 0.928 tok/s64 190.2 tok/s 216.2 ttft 1170 ms gen 256 | placed moved 1231 206 ms
+[announce 1] c5 hit 0.873 tok/s64 174.5 tok/s 174.9 ttft 1167 ms gen 256 | placed moved 755 122 ms
+server stopped, {'vram_used_mib': 659.0, 'power_limit_w': 575.0}
+server up in 37 s (config-open.json, basalt-speculative), {'vram_used_mib': 31157.0, 'power_limit_w': 575.0}
+[none 1] c1 hit 0.894 tok/s64 157.4 tok/s 186.9 ttft 1489 ms gen 256
+[none 1] b1 hit 0.892 tok/s64 109.1 tok/s 166.1 ttft 1339 ms gen 256
+[none 1] c2 hit 0.854 tok/s64 100.8 tok/s 160.0 ttft 1598 ms gen 256
+[none 1] b2 hit 0.886 tok/s64 110.9 tok/s 166.6 ttft 1281 ms gen 256
+[none 1] c3 hit 0.866 tok/s64 110.5 tok/s 179.3 ttft 1166 ms gen 256
+[none 1] b3 hit 0.909 tok/s64 129.9 tok/s 184.5 ttft 1166 ms gen 256
+[none 1] c4 hit 0.859 tok/s64 116.6 tok/s 176.6 ttft 1639 ms gen 256
+[none 1] b4 hit 0.911 tok/s64 129.5 tok/s 200.8 ttft 1180 ms gen 256
+[none 1] c5 hit 0.860 tok/s64 117.4 tok/s 155.3 ttft 1323 ms gen 256
+server stopped, {'vram_used_mib': 656.0, 'power_limit_w': 575.0}
+server up in 37 s (config-open.json, basalt-speculative), {'vram_used_mib': 31157.0, 'power_limit_w': 575.0}
+[none 2] c1 hit 0.894 tok/s64 155.7 tok/s 186.3 ttft 1508 ms gen 256
+[none 2] b1 hit 0.892 tok/s64 109.1 tok/s 165.9 ttft 1338 ms gen 256
+[none 2] c2 hit 0.854 tok/s64 99.9 tok/s 158.7 ttft 1374 ms gen 256
+[none 2] b2 hit 0.886 tok/s64 111.2 tok/s 166.6 ttft 1291 ms gen 256
+[none 2] c3 hit 0.866 tok/s64 104.7 tok/s 175.7 ttft 1200 ms gen 256
+[none 2] b3 hit 0.909 tok/s64 128.6 tok/s 183.7 ttft 1171 ms gen 256
+[none 2] c4 hit 0.859 tok/s64 116.8 tok/s 176.8 ttft 1450 ms gen 256
+[none 2] b4 hit 0.911 tok/s64 129.8 tok/s 201.0 ttft 1175 ms gen 256
+[none 2] c5 hit 0.860 tok/s64 117.1 tok/s 155.0 ttft 1178 ms gen 256
+server stopped, {'vram_used_mib': 657.0, 'power_limit_w': 575.0}
+server up in 38 s (config-open.json, basalt-speculative), {'vram_used_mib': 31158.0, 'power_limit_w': 575.0}
+[announce 2] c1 hit 0.898 tok/s64 155.5 tok/s 192.0 ttft 1542 ms gen 256 | placed moved 1804 230 ms
+[announce 2] b1 hit 0.928 tok/s64 166.9 tok/s 213.7 ttft 1266 ms gen 256 | placed moved 1878 304 ms
+[announce 2] c2 hit 0.864 tok/s64 110.6 tok/s 175.5 ttft 1341 ms gen 256 | placed moved 741 119 ms
+[announce 2] b2 hit 0.914 tok/s64 142.9 tok/s 193.5 ttft 1231 ms gen 256 | placed moved 1561 249 ms
+[announce 2] c3 hit 0.877 tok/s64 119.4 tok/s 183.6 ttft 1155 ms gen 256 | placed moved 800 133 ms
+[announce 2] b3 hit 0.941 tok/s64 189.2 tok/s 225.5 ttft 1135 ms gen 256 | placed moved 1275 211 ms
+[announce 2] c4 hit 0.887 tok/s64 143.5 tok/s 194.3 ttft 1542 ms gen 256 | placed moved 822 137 ms
+[announce 2] b4 hit 0.928 tok/s64 188.3 tok/s 215.4 ttft 1156 ms gen 256 | placed moved 1231 208 ms
+[announce 2] c5 hit 0.873 tok/s64 174.4 tok/s 174.5 ttft 1156 ms gen 256 | placed moved 755 123 ms
+server stopped, {'vram_used_mib': 657.0, 'power_limit_w': 575.0}

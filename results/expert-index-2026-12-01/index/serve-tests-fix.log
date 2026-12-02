@@ -1,0 +1,25 @@
+
+    def test_each_model_gets_a_lowercase_file_without_spaces(self):
+        base = totals_path_of("", "/m/basalt_config.json")
+>       self.assertEqual(totals_path_for_model(base, "Qwen 3.8 FN"), "/m/basalt_config.totals.qwen3.8fn.json")
+E       AssertionError: '\\m\\basalt_config.totals.qwen3.8fn.json' != '/m/basalt_config.totals.qwen3.8fn.json'
+E       - \m\basalt_config.totals.qwen3.8fn.json
+E       ? ^ ^
+E       + /m/basalt_config.totals.qwen3.8fn.json
+E       ? ^ ^
+
+serve\tests\test_totals_paths.py:10: AssertionError
+=========================== short test summary info ===========================
+FAILED serve/tests/test_console_page.py::LoadControls::test_the_steps - Asser...
+FAILED serve/tests/test_death_note.py::DeathNote::test_no_error_line_says_so_and_does_not_guess
+FAILED serve/tests/test_death_note.py::DeathNote::test_signal_and_last_error_line
+SUBFAILED(url='http://[images.example]/') serve/tests/test_image_sources.py::AllowedHosts::test_more_url_spellings
+SUBFAILED(stream=False) serve/tests/test_lifecycle.py::Lifecycle::test_a_missing_engine_binary_is_a_503_with_the_reason
+SUBFAILED(stream=True) serve/tests/test_lifecycle.py::Lifecycle::test_a_missing_engine_binary_is_a_503_with_the_reason
+FAILED serve/tests/test_lifeline.py::Flags::test_a_parent_that_already_died_kills_the_child
+FAILED serve/tests/test_lifeline.py::Flags::test_the_child_setup_makes_a_group_sets_the_death_signal_and_chains
+FAILED serve/tests/test_protocol_facts.py::RequestLines::test_a_request_cancelled_in_its_prompt_read_says_how_far_it_got
+FAILED serve/tests/test_protocol_facts.py::RequestLines::test_off_by_default
+FAILED serve/tests/test_protocol_facts.py::RequestLines::test_the_done_line_makes_the_request_line_without_a_log
+FAILED serve/tests/test_totals_paths.py::TotalsPaths::test_each_model_gets_a_lowercase_file_without_spaces
+12 failed, 1746 passed, 46 skipped, 2232 subtests passed in 690.42s (0:11:30)

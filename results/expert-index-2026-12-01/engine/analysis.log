@@ -1,0 +1,20 @@
+file_vs_decode                           overlap@32 {'n': 56, 'mean': 0.2527, 'min': 0.1257, 'p10': 0.1715, 'median': 0.252, 'p90': 0.3346, 'max': 0.4355}  spearman {'n': 56, 'mean': 0.4873, 'min': 0.0694, 'p10': 0.3253, 'median': 0.5014, 'p90': 0.6106, 'max': 0.6352}
+within_folder                            overlap@32 {'n': 14, 'mean': 0.5995, 'min': 0.3099, 'p10': 0.3698, 'median': 0.6367, 'p90': 0.7376, 'max': 0.7975}  spearman {'n': 14, 'mean': 0.7964, 'min': 0.662, 'p10': 0.6951, 'median': 0.8036, 'p90': 0.864, 'max': 0.9165}
+across_folders                           overlap@32 {'n': 182, 'mean': 0.4156, 'min': 0.1048, 'p10': 0.1995, 'median': 0.418, 'p90': 0.639, 'max': 0.8301}  spearman {'n': 182, 'mean': 0.6168, 'min': 0.0453, 'p10': 0.3062, 'median': 0.6757, 'p90': 0.7991, 'max': 0.9082}
+across_projects                          overlap@32 {'n': 1344, 'mean': 0.1683, 'min': 0.0169, 'p10': 0.0371, 'median': 0.1208, 'p90': 0.3681, 'max': 0.7786}  spearman {'n': 1344, 'mean': 0.3227, 'min': -0.0868, 'p10': 0.0541, 'median': 0.3001, 'p90': 0.6458, 'max': 0.844}
+read_vs_stock                            overlap@32 {'n': 56, 'mean': 0.1078, 'min': 0.0508, 'p10': 0.0684, 'median': 0.0915, 'p90': 0.1673, 'max': 0.2142}  spearman {'n': 56, 'mean': 0.3584, 'min': -0.0366, 'p10': 0.2085, 'median': 0.3518, 'p90': 0.5541, 'max': 0.6053}
+decode_vs_stock                          overlap@32 {'n': 56, 'mean': 0.3059, 'min': 0.2513, 'p10': 0.2699, 'median': 0.3079, 'p90': 0.335, 'max': 0.36}  spearman {'n': 56, 'mean': 0.5233, 'min': 0.4568, 'p10': 0.4752, 'median': 0.5248, 'p90': 0.564, 'max': 0.5981}
+decode_vs_other_decode_same_project      overlap@32 {'n': 196, 'mean': 0.5463, 'min': 0.3359, 'p10': 0.445, 'median': 0.5492, 'p90': 0.6488, 'max': 0.7201}  spearman {'n': 196, 'mean': 0.701, 'min': 0.5608, 'p10': 0.6297, 'median': 0.707, 'p90': 0.7625, 'max': 0.81}
+decode_vs_decode_across_projects         overlap@32 {'n': 1344, 'mean': 0.3915, 'min': 0.1719, 'p10': 0.2669, 'median': 0.374, 'p90': 0.5371, 'max': 0.7891}  spearman {'n': 1344, 'mean': 0.5585, 'min': 0.3454, 'p10': 0.439, 'median': 0.559, 'p90': 0.6736, 'max': 0.8535}
+coverage own_read@32                  {'n': 56, 'mean': 0.2264, 'min': 0.137, 'p10': 0.1729, 'median': 0.2303, 'p90': 0.2768, 'max': 0.3364}
+coverage own_read@64                  {'n': 56, 'mean': 0.3535, 'min': 0.2329, 'p10': 0.2819, 'median': 0.3648, 'p90': 0.4132, 'max': 0.4616}
+coverage project_reads@32             {'n': 56, 'mean': 0.1958, 'min': 0.0796, 'p10': 0.1173, 'median': 0.2104, 'p90': 0.2533, 'max': 0.3239}
+coverage project_reads@64             {'n': 56, 'mean': 0.3143, 'min': 0.1449, 'p10': 0.2119, 'median': 0.3347, 'p90': 0.3997, 'max': 0.4365}
+coverage project_decodes@32           {'n': 56, 'mean': 0.4166, 'min': 0.2556, 'p10': 0.3676, 'median': 0.425, 'p90': 0.4697, 'max': 0.4973}
+coverage project_decodes@64           {'n': 56, 'mean': 0.6003, 'min': 0.4154, 'p10': 0.5503, 'median': 0.6114, 'p90': 0.6573, 'max': 0.6801}
+coverage stock@32                     {'n': 56, 'mean': 0.2067, 'min': 0.157, 'p10': 0.1774, 'median': 0.2141, 'p90': 0.2299, 'max': 0.2484}
+coverage stock@64                     {'n': 56, 'mean': 0.3582, 'min': 0.2802, 'p10': 0.3138, 'median': 0.362, 'p90': 0.3923, 'max': 0.4128}
+coverage own_decode@32                {'n': 56, 'mean': 0.5097, 'min': 0.4409, 'p10': 0.4744, 'median': 0.5084, 'p90': 0.5439, 'max': 0.5578}
+coverage own_decode@64                {'n': 56, 'mean': 0.7038, 'min': 0.6394, 'p10': 0.671, 'median': 0.702, 'p90': 0.7349, 'max': 0.7469}
+coverage stock_resident               {'n': 56, 'mean': 0.7567, 'min': 0.6516, 'p10': 0.7001, 'median': 0.7644, 'p90': 0.7974, 'max': 0.8241}
+coverage stock_resident_read          {'n': 56, 'mean': 0.5431, 'min': 0.3805, 'p10': 0.3963, 'median': 0.5486, 'p90': 0.694, 'max': 0.7177}

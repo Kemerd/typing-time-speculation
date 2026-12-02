@@ -1,0 +1,54 @@
+server up in 37 s (config-preempt.json, basalt-speculative), {'vram_used_mib': 31158.0, 'power_limit_w': 575.0}
+indexed general: rc 0 9.2 s ['index: 16 files, 200030 bytes']
+indexed planning: rc 0 11.2 s ['index: 17 files, 212522 bytes']
+indexed prose: rc 0 12.2 s ['index: 15 files, 187605 bytes']
+indexed pyml: rc 0 30.4 s ['index: 38 files, 474640 bytes']
+indexed rust: rc 0 37.5 s ['index: 38 files, 475011 bytes']
+warm-up {'ttft_ms': 166.7877999934717, 'server_ttft_s': 0.15, 'completion_tokens': 16}
+[1 quiet] ttft 65 ms | prep {'status': 'placed', 'moved': 260, 'kept': 2519, 'ms': 33.0}
+[2 placing] ttft 68 ms | delay 10 book {'status': 'stopped', 'moved': 96, 'kept': 2026, 'wanted': 3072, 'ms': 13.0, 'stopped': 1} | prep {'status': 'placed', 'moved': 16, 'kept': 2806, 'ms': 3.0}
+[3 placing] ttft 67 ms | delay 20 general {'status': 'stopped', 'moved': 288, 'kept': 1675, 'wanted': 3072, 'ms': 37.4, 'stopped': 1} | prep {'status': 'placed', 'moved': 2, 'kept': 2826, 'ms': 1.2}
+[4 quiet] ttft 50 ms | prep {'status': 'placed', 'moved': 1, 'kept': 2831, 'ms': 1.1}
+[5 quiet] ttft 61 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.7}
+[6 placing] ttft 65 ms | delay 30 planning {'status': 'stopped', 'moved': 384, 'kept': 1651, 'wanted': 3072, 'ms': 49.5, 'stopped': 1} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[7 placing] ttft 63 ms | delay 40 prose {'status': 'stopped', 'moved': 288, 'kept': 2184, 'wanted': 3072, 'ms': 37.6, 'stopped': 1} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.7}
+[8 quiet] ttft 58 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[9 quiet] ttft 57 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[10 placing] ttft 70 ms | delay 50 pyml {'status': 'stopped', 'moved': 480, 'kept': 1165, 'wanted': 3072, 'ms': 62.2, 'stopped': 1} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[11 placing] ttft 71 ms | delay 10 rust {'status': 'stopped', 'moved': 192, 'kept': 1533, 'wanted': 3072, 'ms': 25.7, 'stopped': 1} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[12 quiet] ttft 63 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[13 quiet] ttft 61 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[14 placing] ttft 74 ms | delay 20 book {'status': 'stopped', 'moved': 288, 'kept': 1929, 'wanted': 3072, 'ms': 40.5, 'stopped': 1} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[15 placing] ttft 73 ms | delay 30 general {'status': 'stopped', 'moved': 192, 'kept': 1943, 'wanted': 3072, 'ms': 37.1, 'stopped': 1} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[16 quiet] ttft 50 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[17 quiet] ttft 44 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[18 placing] ttft 95 ms | delay 40 planning {'status': 'stopped', 'moved': 288, 'kept': 1976, 'wanted': 3072, 'ms': 73.8, 'stopped': 1} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[19 placing] ttft 90 ms | delay 50 prose {'status': 'stopped', 'moved': 288, 'kept': 2230, 'wanted': 3072, 'ms': 72.6, 'stopped': 1} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[20 quiet] ttft 61 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[21 quiet] ttft 62 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[22 placing] ttft 75 ms | delay 10 pyml {'status': 'stopped', 'moved': 96, 'kept': 1768, 'wanted': 3072, 'ms': 24.1, 'stopped': 1} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[23 placing] ttft 75 ms | delay 20 rust {'status': 'stopped', 'moved': 96, 'kept': 1728, 'wanted': 3072, 'ms': 25.3, 'stopped': 1} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[24 quiet] ttft 62 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[25 quiet] ttft 41 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[26 placing] ttft 86 ms | delay 30 book {'status': 'stopped', 'moved': 192, 'kept': 2065, 'wanted': 3072, 'ms': 49.6, 'stopped': 1} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[27 placing] ttft 88 ms | delay 40 general {'status': 'stopped', 'moved': 288, 'kept': 2189, 'wanted': 3072, 'ms': 73.9, 'stopped': 1} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[28 quiet] ttft 46 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[29 quiet] ttft 61 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[30 placing] ttft 82 ms | delay 50 planning {'status': 'stopped', 'moved': 384, 'kept': 2294, 'wanted': 3072, 'ms': 75.2, 'stopped': 1} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[31 placing] ttft 71 ms | delay 10 prose {'status': 'stopped', 'moved': 192, 'kept': 2320, 'wanted': 3072, 'ms': 30.6, 'stopped': 1} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[32 quiet] ttft 57 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[33 quiet] ttft 65 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[34 placing] ttft 82 ms | delay 20 pyml {'status': 'stopped', 'moved': 192, 'kept': 1935, 'wanted': 3072, 'ms': 41.7, 'stopped': 1} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[35 placing] ttft 75 ms | delay 30 rust {'status': 'stopped', 'moved': 288, 'kept': 1926, 'wanted': 3072, 'ms': 50.0, 'stopped': 1} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[36 quiet] ttft 46 ms | prep {'status': 'placed', 'moved': 3, 'kept': 2830, 'ms': 1.4}
+[37 quiet] ttft 58 ms | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[38 placing] ttft 70 ms | delay 40 book {'status': 'stopped', 'moved': 288, 'kept': 2026, 'wanted': 3072, 'ms': 45.9, 'stopped': 1} | prep {'status': 'placed', 'moved': 0, 'kept': 2833, 'ms': 0.8}
+[39 placing] ttft 72 ms | delay 50 general {'status': 'stopped', 'moved': 384, 'kept': 2421, 'wanted': 3072, 'ms': 58.4, 'stopped': 1} | prep {'status': 'placed', 'moved': 14, 'kept': 2819, 'ms': 3.6}
+[40 quiet] ttft 60 ms | prep {'status': 'placed', 'moved': 54, 'kept': 2779, 'ms': 9.5}
+server stopped, {'vram_used_mib': 657.0, 'power_limit_w': 575.0}
+quiet              {'n': 20, 'mean': 56.3, 'min': 40.9, 'p50': 59.6, 'p90': 62.8, 'max': 65.2, 'sd': 7.2}
+placing            {'n': 20, 'mean': 75.5, 'min': 63.4, 'p50': 73.6, 'p90': 87.6, 'max': 94.9, 'sd': 8.5}
+placing_stopped    {'n': 20, 'mean': 75.5, 'min': 63.4, 'p50': 73.6, 'p90': 87.6, 'max': 94.9, 'sd': 8.5}
+open_status        {'stopped': 20}
+moved_before_stop  {'n': 20, 'mean': 259.2, 'min': 96, 'p50': 288, 'p90': 384, 'max': 480, 'sd': 101.1}
+rc=0

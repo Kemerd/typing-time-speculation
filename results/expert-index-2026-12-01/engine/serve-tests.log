@@ -1,0 +1,565 @@
+..........................sss........s............................................................................................................. [  8%]
+............................................s...... [ 11%]
+..................................F.....................F..F.............................. [ 16%]
+..............................ss........................................ [ 20%]
+.................................. [ 22%]
+........................................... [ 24%]
+........................................................................ [ 28%]
+........................s............s..........................................................................s.....s...................sss...sssssssss [ 37%]
+ssssssssssssssssssss.....................s............... [ 40%]
+..s...............................................................................F. [ 45%]
+.Fs.ss........................................................................................................... [ 52%]
+................................................................................................ [ 57%]
+..................................................................... [ 61%]
+..........................FFF..................................................................................................................................................................................... [ 73%]
+............................................................................... [ 77%]
+................................................... [ 80%]
+........................................................................F.................................... [ 86%]
+..................................................................s [ 90%]
+...................................................................................................................F................................................                                     [100%]
+================================== FAILURES ===================================
+_________________________ LoadControls.test_the_steps _________________________
+
+self = <serve.tests.test_console_page.LoadControls testMethod=test_the_steps>
+
+    def test_the_steps(self):
+        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
+            f.write(CONTROLS)
+        self.addCleanup(os.unlink, f.name)
+        r = subprocess.run([NODE, f.name, str(ROOT / "serve" / "web" / "app.js")], capture_output=True, text=True, timeout=30)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        o = json.loads(r.stdout)
+        self.assertEqual(o["unloadPosts"], 1)                            # repeated clicks and a load meanwhile post nothing
+>       self.assertEqual((o["during"]["disabled"], o["during"]["label"]), (True, "Unloading…"))
+E       AssertionError: Tuples differ: (True, 'Unloadingâ€¦') != (True, 'Unloading…')
+E       
+E       First differing element 1:
+E       'Unloadingâ€¦'
+E       'Unloading…'
+E       
+E       - (True, 'Unloadingâ€¦')
+E       ?                  ^^^
+E       
+E       + (True, 'Unloading…')
+E       ?                  ^
+
+serve\tests\test_console_page.py:228: AssertionError
+___________ DeathNote.test_no_error_line_says_so_and_does_not_guess ___________
+
+self = <serve.tests.test_death_note.DeathNote testMethod=test_no_error_line_says_so_and_does_not_guess>
+
+    def test_no_error_line_says_so_and_does_not_guess(self):
+>       got = note("basalt serve: ready\n", -int(signal.SIGKILL))
+E       AttributeError: module 'signal' has no attribute 'SIGKILL'. Did you mean: 'SIGILL'?
+
+serve\tests\test_death_note.py:43: AttributeError
+__________________ DeathNote.test_signal_and_last_error_line __________________
+
+self = <serve.tests.test_death_note.DeathNote testMethod=test_signal_and_last_error_line>
+
+    def test_signal_and_last_error_line(self):
+>       got = note("basalt load: ready\nbasalt serve: error: GPU watchdog fired\nbasalt serve: bye\n", -int(signal.SIGKILL))
+E       AttributeError: module 'signal' has no attribute 'SIGKILL'. Did you mean: 'SIGILL'?
+
+serve\tests\test_death_note.py:29: AttributeError
+____ AllowedHosts.test_more_url_spellings (url='http://[images.example]/') ____
+
+self = <serve.tests.test_image_sources.AllowedHosts testMethod=test_more_url_spellings>
+
+    def test_more_url_spellings(self):
+        for url in ("http://@images.example/", "http://:@images.example/", "http:///images.example/", "http://",
+                    "http:// images.example/", "http://images.example%2f.evil.test/", "http://images%2eexample/",
+                    "http://[images.example]/", "http://[::1", "http://images.example:80:80/",
+                    "http://images.example:-1/", "http://images.example:0x50/", "http://%69mages.example/"):
+            with self.subTest(url=url):
+>               self.refused_before_any_lookup(url, ("images.example",))
+
+serve\tests\test_image_sources.py:818: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+serve\tests\test_image_sources.py:783: in refused_before_any_lookup
+    load_image(url, remote(hosts))
+serve\engine\image_source.py:584: in load_image
+    return _bounded(lambda watch: fetch(source, allowed, watch, kind=kind), allowed, source, kind)
+serve\engine\image_source.py:569: in _bounded
+    raise error
+serve\engine\image_source.py:554: in run
+    done.put((read(watch), None))
+serve\engine\image_source.py:584: in <lambda>
+    return _bounded(lambda watch: fetch(source, allowed, watch, kind=kind), allowed, source, kind)
+serve\engine\image_source.py:513: in _read_allowed_url
+    addresses = _resolve(host, port)
+serve\engine\image_source.py:418: in _resolve
+    infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\unittest\mock.py:1114: in __call__
+    return self._mock_call(*args, **kwargs)
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\unittest\mock.py:1118: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _execute_mock_call(self, /, *args, **kwargs):
+        # separate from _increment_mock_call so that awaited functions are
+        # executed separately from their call, also AsyncMock overrides this method
+    
+        effect = self.side_effect
+        if effect is not None:
+            if _is_exception(effect):
+>               raise effect
+E               AssertionError: looked up
+
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\unittest\mock.py:1173: AssertionError
+_ Lifecycle.test_a_missing_engine_binary_is_a_503_with_the_reason (stream=False) _
+
+self = <serve.tests.test_lifecycle.Lifecycle testMethod=test_a_missing_engine_binary_is_a_503_with_the_reason>
+
+    def test_a_missing_engine_binary_is_a_503_with_the_reason(self):
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "engine.log"
+            engine = ProcessEngine(str(Path(d) / "no-such-engine"), [], log=str(log), lazy=True)
+            self.svc.engine = engine
+            chat = {"model": "basalt", "messages": [{"role": "user", "content": "Hello"}], "max_tokens": 32, "reasoning_effort": "none"}
+            with mock.patch("serve.engine.process.narrate_start", lambda *a, **k: None):
+                for stream in (False, True):
+                    with self.subTest(stream=stream):
+                        code, body = self.request("/v1/chat/completions", {**chat, "stream": stream})
+                        self.assertEqual(code, 503, body)
+                        self.assertIn("the engine could not be started", body["error"]["message"])
+>                       self.assertIn("no-such-engine", body["error"]["message"])
+E                       AssertionError: 'no-such-engine' not found in 'the engine could not be started: [WinError 2] The system cannot find the file specified; the next request restarts it'
+
+serve\tests\test_lifecycle.py:151: AssertionError
+_ Lifecycle.test_a_missing_engine_binary_is_a_503_with_the_reason (stream=True) _
+
+self = <serve.tests.test_lifecycle.Lifecycle testMethod=test_a_missing_engine_binary_is_a_503_with_the_reason>
+
+    def test_a_missing_engine_binary_is_a_503_with_the_reason(self):
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "engine.log"
+            engine = ProcessEngine(str(Path(d) / "no-such-engine"), [], log=str(log), lazy=True)
+            self.svc.engine = engine
+            chat = {"model": "basalt", "messages": [{"role": "user", "content": "Hello"}], "max_tokens": 32, "reasoning_effort": "none"}
+            with mock.patch("serve.engine.process.narrate_start", lambda *a, **k: None):
+                for stream in (False, True):
+                    with self.subTest(stream=stream):
+                        code, body = self.request("/v1/chat/completions", {**chat, "stream": stream})
+                        self.assertEqual(code, 503, body)
+                        self.assertIn("the engine could not be started", body["error"]["message"])
+>                       self.assertIn("no-such-engine", body["error"]["message"])
+E                       AssertionError: 'no-such-engine' not found in 'the engine could not be started: [WinError 2] The system cannot find the file specified; the next request restarts it'
+
+serve\tests\test_lifecycle.py:151: AssertionError
+____________ Flags.test_a_parent_that_already_died_kills_the_child ____________
+
+self = <serve.tests.test_lifeline.Flags testMethod=test_a_parent_that_already_died_kills_the_child>
+
+    def test_a_parent_that_already_died_kills_the_child(self):
+>       with mock.patch.object(os, "setpgid"), mock.patch.object(lifeline, "_prctl"), \
+                mock.patch.object(os, "getppid", return_value=1), mock.patch.object(os, "kill") as kill:
+
+serve\tests\test_lifeline.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\unittest\mock.py:1447: in __enter__
+    original, local = self.get_original()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unittest.mock._patch object at 0x000001DD62DAB6A0>
+
+    def get_original(self):
+        target = self.getter()
+        name = self.attribute
+    
+        original = DEFAULT
+        local = False
+    
+        try:
+            original = target.__dict__[name]
+        except (AttributeError, KeyError):
+            original = getattr(target, name, DEFAULT)
+        else:
+            local = True
+    
+        if name in _builtins and isinstance(target, ModuleType):
+            self.create = True
+    
+        if not self.create and original is DEFAULT:
+>           raise AttributeError(
+                "%s does not have the attribute %r" % (target, name)
+            )
+E           AttributeError: <module 'os' from 'C:\\Users\\Donny\\AppData\\Local\\Programs\\Python\\Python310\\lib\\os.py'> does not have the attribute 'setpgid'
+
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\unittest\mock.py:1420: AttributeError
+__ Flags.test_the_child_setup_makes_a_group_sets_the_death_signal_and_chains __
+
+self = <serve.tests.test_lifeline.Flags testMethod=test_the_child_setup_makes_a_group_sets_the_death_signal_and_chains>
+
+    def test_the_child_setup_makes_a_group_sets_the_death_signal_and_chains(self):
+        calls = []
+        then = mock.Mock()
+>       with mock.patch.object(os, "setpgid", lambda *a: calls.append(("setpgid", a))), \
+                mock.patch.object(lifeline, "_prctl", lambda *a: calls.append(("prctl", a))), \
+                mock.patch.object(os, "getppid", return_value=77):
+
+serve\tests\test_lifeline.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\unittest\mock.py:1447: in __enter__
+    original, local = self.get_original()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unittest.mock._patch object at 0x000001DD62E8C070>
+
+    def get_original(self):
+        target = self.getter()
+        name = self.attribute
+    
+        original = DEFAULT
+        local = False
+    
+        try:
+            original = target.__dict__[name]
+        except (AttributeError, KeyError):
+            original = getattr(target, name, DEFAULT)
+        else:
+            local = True
+    
+        if name in _builtins and isinstance(target, ModuleType):
+            self.create = True
+    
+        if not self.create and original is DEFAULT:
+>           raise AttributeError(
+                "%s does not have the attribute %r" % (target, name)
+            )
+E           AttributeError: <module 'os' from 'C:\\Users\\Donny\\AppData\\Local\\Programs\\Python\\Python310\\lib\\os.py'> does not have the attribute 'setpgid'
+
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\unittest\mock.py:1420: AttributeError
+_ RequestLines.test_a_request_cancelled_in_its_prompt_read_says_how_far_it_got _
+
+path = 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmpmki54zdn'
+onerror = <function TemporaryDirectory._rmtree.<locals>.onerror at 0x000001DD63309F30>
+
+    def _rmtree_unsafe(path, onerror):
+        try:
+            with os.scandir(path) as scandir_it:
+                entries = list(scandir_it)
+        except OSError:
+            onerror(os.scandir, path, sys.exc_info())
+            entries = []
+        for entry in entries:
+            fullname = entry.path
+            if _rmtree_isdir(entry):
+                try:
+                    if entry.is_symlink():
+                        # This can only happen if someone replaces
+                        # a directory with a symlink after the call to
+                        # os.scandir or entry.is_dir above.
+                        raise OSError("Cannot call rmtree on a symbolic link")
+                except OSError:
+                    onerror(os.path.islink, fullname, sys.exc_info())
+                    continue
+                _rmtree_unsafe(fullname, onerror)
+            else:
+                try:
+>                   os.unlink(fullname)
+E                   PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmpmki54zdn\\engine.log'
+
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\shutil.py:618: PermissionError
+
+During handling of the above exception, another exception occurred:
+
+func = <built-in function unlink>
+path = 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmpmki54zdn\\engine.log'
+exc_info = (<class 'PermissionError'>, PermissionError(13, 'The process cannot access the file because it is being used by another process'), <traceback object at 0x000001DD6332AD40>)
+
+    def onerror(func, path, exc_info):
+        if issubclass(exc_info[0], PermissionError):
+            def resetperms(path):
+                try:
+                    _os.chflags(path, 0)
+                except AttributeError:
+                    pass
+                _os.chmod(path, 0o700)
+    
+            try:
+                if path != name:
+                    resetperms(_os.path.dirname(path))
+                resetperms(path)
+    
+                try:
+>                   _os.unlink(path)
+E                   PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmpmki54zdn\\engine.log'
+
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\tempfile.py:843: PermissionError
+
+During handling of the above exception, another exception occurred:
+
+self = <serve.tests.test_protocol_facts.RequestLines testMethod=test_a_request_cancelled_in_its_prompt_read_says_how_far_it_got>
+
+    def test_a_request_cancelled_in_its_prompt_read_says_how_far_it_got(self):
+>       text = self.run_one(True, "DONE 0 98179 17565.0 0.0 cancel 0 0 0 0 0 0 0 0.0 12288 0")
+
+serve\tests\test_protocol_facts.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+serve\tests\test_protocol_facts.py:76: in run_one
+    with tempfile.TemporaryDirectory() as d, mock.patch.object(process, "REQUEST_LINES", on):
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\tempfile.py:869: in __exit__
+    self.cleanup()
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\tempfile.py:873: in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\tempfile.py:855: in _rmtree
+    _shutil.rmtree(name, onerror=onerror)
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\shutil.py:750: in rmtree
+    return _rmtree_unsafe(path, onerror)
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\shutil.py:620: in _rmtree_unsafe
+    onerror(os.unlink, fullname, sys.exc_info())
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\tempfile.py:846: in onerror
+    cls._rmtree(path, ignore_errors=ignore_errors)
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\tempfile.py:855: in _rmtree
+    _shutil.rmtree(name, onerror=onerror)
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\shutil.py:750: in rmtree
+    return _rmtree_unsafe(path, onerror)
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\shutil.py:601: in _rmtree_unsafe
+    onerror(os.scandir, path, sys.exc_info())
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmpmki54zdn\\engine.log'
+onerror = <function TemporaryDirectory._rmtree.<locals>.onerror at 0x000001DD63348700>
+
+    def _rmtree_unsafe(path, onerror):
+        try:
+>           with os.scandir(path) as scandir_it:
+E           NotADirectoryError: [WinError 267] The directory name is invalid: 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmpmki54zdn\\engine.log'
+
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\shutil.py:598: NotADirectoryError
+______________________ RequestLines.test_off_by_default _______________________
+
+path = 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmpu3c18t6i'
+onerror = <function TemporaryDirectory._rmtree.<locals>.onerror at 0x000001DD6337CE50>
+
+    def _rmtree_unsafe(path, onerror):
+        try:
+            with os.scandir(path) as scandir_it:
+                entries = list(scandir_it)
+        except OSError:
+            onerror(os.scandir, path, sys.exc_info())
+            entries = []
+        for entry in entries:
+            fullname = entry.path
+            if _rmtree_isdir(entry):
+                try:
+                    if entry.is_symlink():
+                        # This can only happen if someone replaces
+                        # a directory with a symlink after the call to
+                        # os.scandir or entry.is_dir above.
+                        raise OSError("Cannot call rmtree on a symbolic link")
+                except OSError:
+                    onerror(os.path.islink, fullname, sys.exc_info())
+                    continue
+                _rmtree_unsafe(fullname, onerror)
+            else:
+                try:
+>                   os.unlink(fullname)
+E                   PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmpu3c18t6i\\engine.log'
+
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\shutil.py:618: PermissionError
+
+During handling of the above exception, another exception occurred:
+
+func = <built-in function unlink>
+path = 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmpu3c18t6i\\engine.log'
+exc_info = (<class 'PermissionError'>, PermissionError(13, 'The process cannot access the file because it is being used by another process'), <traceback object at 0x000001DD634012C0>)
+
+    def onerror(func, path, exc_info):
+        if issubclass(exc_info[0], PermissionError):
+            def resetperms(path):
+                try:
+                    _os.chflags(path, 0)
+                except AttributeError:
+                    pass
+                _os.chmod(path, 0o700)
+    
+            try:
+                if path != name:
+                    resetperms(_os.path.dirname(path))
+                resetperms(path)
+    
+                try:
+>                   _os.unlink(path)
+E                   PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmpu3c18t6i\\engine.log'
+
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\tempfile.py:843: PermissionError
+
+During handling of the above exception, another exception occurred:
+
+self = <serve.tests.test_protocol_facts.RequestLines testMethod=test_off_by_default>
+
+    def test_off_by_default(self):
+>       self.assertNotIn("[server] request", self.run_one(False))
+
+serve\tests\test_protocol_facts.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+serve\tests\test_protocol_facts.py:76: in run_one
+    with tempfile.TemporaryDirectory() as d, mock.patch.object(process, "REQUEST_LINES", on):
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\tempfile.py:869: in __exit__
+    self.cleanup()
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\tempfile.py:873: in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\tempfile.py:855: in _rmtree
+    _shutil.rmtree(name, onerror=onerror)
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\shutil.py:750: in rmtree
+    return _rmtree_unsafe(path, onerror)
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\shutil.py:620: in _rmtree_unsafe
+    onerror(os.unlink, fullname, sys.exc_info())
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\tempfile.py:846: in onerror
+    cls._rmtree(path, ignore_errors=ignore_errors)
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\tempfile.py:855: in _rmtree
+    _shutil.rmtree(name, onerror=onerror)
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\shutil.py:750: in rmtree
+    return _rmtree_unsafe(path, onerror)
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\shutil.py:601: in _rmtree_unsafe
+    onerror(os.scandir, path, sys.exc_info())
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmpu3c18t6i\\engine.log'
+onerror = <function TemporaryDirectory._rmtree.<locals>.onerror at 0x000001DD6337D7E0>
+
+    def _rmtree_unsafe(path, onerror):
+        try:
+>           with os.scandir(path) as scandir_it:
+E           NotADirectoryError: [WinError 267] The directory name is invalid: 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmpu3c18t6i\\engine.log'
+
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\shutil.py:598: NotADirectoryError
+____ RequestLines.test_the_done_line_makes_the_request_line_without_a_log _____
+
+path = 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmpfnd6b79h'
+onerror = <function TemporaryDirectory._rmtree.<locals>.onerror at 0x000001DD6337DF30>
+
+    def _rmtree_unsafe(path, onerror):
+        try:
+            with os.scandir(path) as scandir_it:
+                entries = list(scandir_it)
+        except OSError:
+            onerror(os.scandir, path, sys.exc_info())
+            entries = []
+        for entry in entries:
+            fullname = entry.path
+            if _rmtree_isdir(entry):
+                try:
+                    if entry.is_symlink():
+                        # This can only happen if someone replaces
+                        # a directory with a symlink after the call to
+                        # os.scandir or entry.is_dir above.
+                        raise OSError("Cannot call rmtree on a symbolic link")
+                except OSError:
+                    onerror(os.path.islink, fullname, sys.exc_info())
+                    continue
+                _rmtree_unsafe(fullname, onerror)
+            else:
+                try:
+>                   os.unlink(fullname)
+E                   PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmpfnd6b79h\\engine.log'
+
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\shutil.py:618: PermissionError
+
+During handling of the above exception, another exception occurred:
+
+func = <built-in function unlink>
+path = 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmpfnd6b79h\\engine.log'
+exc_info = (<class 'PermissionError'>, PermissionError(13, 'The process cannot access the file because it is being used by another process'), <traceback object at 0x000001DD633B1380>)
+
+    def onerror(func, path, exc_info):
+        if issubclass(exc_info[0], PermissionError):
+            def resetperms(path):
+                try:
+                    _os.chflags(path, 0)
+                except AttributeError:
+                    pass
+                _os.chmod(path, 0o700)
+    
+            try:
+                if path != name:
+                    resetperms(_os.path.dirname(path))
+                resetperms(path)
+    
+                try:
+>                   _os.unlink(path)
+E                   PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmpfnd6b79h\\engine.log'
+
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\tempfile.py:843: PermissionError
+
+During handling of the above exception, another exception occurred:
+
+self = <serve.tests.test_protocol_facts.RequestLines testMethod=test_the_done_line_makes_the_request_line_without_a_log>
+
+    def test_the_done_line_makes_the_request_line_without_a_log(self):
+>       text = self.run_one(True)
+
+serve\tests\test_protocol_facts.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+serve\tests\test_protocol_facts.py:76: in run_one
+    with tempfile.TemporaryDirectory() as d, mock.patch.object(process, "REQUEST_LINES", on):
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\tempfile.py:869: in __exit__
+    self.cleanup()
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\tempfile.py:873: in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\tempfile.py:855: in _rmtree
+    _shutil.rmtree(name, onerror=onerror)
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\shutil.py:750: in rmtree
+    return _rmtree_unsafe(path, onerror)
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\shutil.py:620: in _rmtree_unsafe
+    onerror(os.unlink, fullname, sys.exc_info())
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\tempfile.py:846: in onerror
+    cls._rmtree(path, ignore_errors=ignore_errors)
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\tempfile.py:855: in _rmtree
+    _shutil.rmtree(name, onerror=onerror)
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\shutil.py:750: in rmtree
+    return _rmtree_unsafe(path, onerror)
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\shutil.py:601: in _rmtree_unsafe
+    onerror(os.scandir, path, sys.exc_info())
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmpfnd6b79h\\engine.log'
+onerror = <function TemporaryDirectory._rmtree.<locals>.onerror at 0x000001DD6337E3B0>
+
+    def _rmtree_unsafe(path, onerror):
+        try:
+>           with os.scandir(path) as scandir_it:
+E           NotADirectoryError: [WinError 267] The directory name is invalid: 'C:\\Users\\Donny\\AppData\\Local\\Temp\\tmpfnd6b79h\\engine.log'
+
+C:\Users\Donny\AppData\Local\Programs\Python\Python310\lib\shutil.py:598: NotADirectoryError
+______________ UsageAndStatus.test_v1_status_elastic_kv_ceiling _______________
+
+self = <serve.tests.test_server.UsageAndStatus testMethod=test_v1_status_elastic_kv_ceiling>
+
+    def test_v1_status_elastic_kv_ceiling(self):
+        """The ceiling is the engine's latest INFO elastic_kv_ceiling, as it moves."""
+>       self.assertFalse(hasattr(self.engine, "info"))                    # the mock reports no facts
+E       AssertionError: True is not false
+
+serve\tests\test_server.py:2821: AssertionError
+______ TotalsPaths.test_each_model_gets_a_lowercase_file_without_spaces _______
+
+self = <serve.tests.test_totals_paths.TotalsPaths testMethod=test_each_model_gets_a_lowercase_file_without_spaces>
+
+    def test_each_model_gets_a_lowercase_file_without_spaces(self):
+        base = totals_path_of("", "/m/basalt_config.json")
+>       self.assertEqual(totals_path_for_model(base, "Qwen 3.8 FN"), "/m/basalt_config.totals.qwen3.8fn.json")
+E       AssertionError: '\\m\\basalt_config.totals.qwen3.8fn.json' != '/m/basalt_config.totals.qwen3.8fn.json'
+E       - \m\basalt_config.totals.qwen3.8fn.json
+E       ? ^ ^
+E       + /m/basalt_config.totals.qwen3.8fn.json
+E       ? ^ ^
+
+serve\tests\test_totals_paths.py:10: AssertionError
+=========================== short test summary info ===========================
+FAILED serve/tests/test_console_page.py::LoadControls::test_the_steps - Asser...
+FAILED serve/tests/test_death_note.py::DeathNote::test_no_error_line_says_so_and_does_not_guess
+FAILED serve/tests/test_death_note.py::DeathNote::test_signal_and_last_error_line
+SUBFAILED(url='http://[images.example]/') serve/tests/test_image_sources.py::AllowedHosts::test_more_url_spellings
+SUBFAILED(stream=False) serve/tests/test_lifecycle.py::Lifecycle::test_a_missing_engine_binary_is_a_503_with_the_reason
+SUBFAILED(stream=True) serve/tests/test_lifecycle.py::Lifecycle::test_a_missing_engine_binary_is_a_503_with_the_reason
+FAILED serve/tests/test_lifeline.py::Flags::test_a_parent_that_already_died_kills_the_child
+FAILED serve/tests/test_lifeline.py::Flags::test_the_child_setup_makes_a_group_sets_the_death_signal_and_chains
+FAILED serve/tests/test_protocol_facts.py::RequestLines::test_a_request_cancelled_in_its_prompt_read_says_how_far_it_got
+FAILED serve/tests/test_protocol_facts.py::RequestLines::test_off_by_default
+FAILED serve/tests/test_protocol_facts.py::RequestLines::test_the_done_line_makes_the_request_line_without_a_log
+FAILED serve/tests/test_server.py::UsageAndStatus::test_v1_status_elastic_kv_ceiling
+FAILED serve/tests/test_totals_paths.py::TotalsPaths::test_each_model_gets_a_lowercase_file_without_spaces
+13 failed, 1702 passed, 49 skipped, 2232 subtests passed in 677.11s (0:11:17)

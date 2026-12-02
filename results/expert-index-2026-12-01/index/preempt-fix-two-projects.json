@@ -1,0 +1,539 @@
+{
+ "args": {
+  "out": "preempt-fix.json",
+  "trials": 24
+ },
+ "plan": [
+  "quiet",
+  "placing",
+  "placing",
+  "quiet",
+  "quiet",
+  "placing",
+  "placing",
+  "quiet",
+  "quiet",
+  "placing",
+  "placing",
+  "quiet",
+  "quiet",
+  "placing",
+  "placing",
+  "quiet",
+  "quiet",
+  "placing",
+  "placing",
+  "quiet",
+  "quiet",
+  "placing",
+  "placing",
+  "quiet"
+ ],
+ "message": "Name one standard C++ container and say in one sentence when to use it.",
+ "runs": [
+  {
+   "trial": 1,
+   "arm": "quiet",
+   "prep": {
+    "status": "placed",
+    "moved": 260,
+    "kept": 2519,
+    "ms": 33.2
+   },
+   "ttft_ms": 56.662400005734526,
+   "server_ttft_s": 0.06,
+   "completion_tokens": 16
+  },
+  {
+   "trial": 2,
+   "arm": "placing",
+   "prep": {
+    "status": "placed",
+    "moved": 16,
+    "kept": 2806,
+    "ms": 3.1
+   },
+   "ttft_ms": 68.88650000473717,
+   "server_ttft_s": 0.05,
+   "completion_tokens": 16,
+   "delay_ms": 10,
+   "open_status": 200,
+   "open_ms": 32.98510000604438,
+   "open": {
+    "status": "stopped",
+    "moved": 192,
+    "kept": 2026,
+    "wanted": 3072,
+    "ms": 25.3,
+    "stopped": 1
+   }
+  },
+  {
+   "trial": 3,
+   "arm": "placing",
+   "prep": {
+    "status": "placed",
+    "moved": 2,
+    "kept": 2826,
+    "ms": 1.2
+   },
+   "ttft_ms": 68.99980000162032,
+   "server_ttft_s": 0.04,
+   "completion_tokens": 16,
+   "delay_ms": 20,
+   "open_status": 200,
+   "open_ms": 45.469900003809016,
+   "open": {
+    "status": "stopped",
+    "moved": 192,
+    "kept": 2153,
+    "wanted": 3072,
+    "ms": 25.2,
+    "stopped": 1
+   }
+  },
+  {
+   "trial": 4,
+   "arm": "quiet",
+   "prep": {
+    "status": "placed",
+    "moved": 1,
+    "kept": 2831,
+    "ms": 1.2
+   },
+   "ttft_ms": 57.314199999382254,
+   "server_ttft_s": 0.05,
+   "completion_tokens": 16
+  },
+  {
+   "trial": 5,
+   "arm": "quiet",
+   "prep": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 2833,
+    "ms": 0.8
+   },
+   "ttft_ms": 64.02299999899697,
+   "server_ttft_s": 0.05,
+   "completion_tokens": 16
+  },
+  {
+   "trial": 6,
+   "arm": "placing",
+   "prep": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 2833,
+    "ms": 0.7
+   },
+   "ttft_ms": 78.89730000169948,
+   "server_ttft_s": 0.05,
+   "completion_tokens": 16,
+   "delay_ms": 30,
+   "open_status": 200,
+   "open_ms": 59.64339999627555,
+   "open": {
+    "status": "stopped",
+    "moved": 384,
+    "kept": 2287,
+    "wanted": 3072,
+    "ms": 50.7,
+    "stopped": 1
+   }
+  },
+  {
+   "trial": 7,
+   "arm": "placing",
+   "prep": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 2833,
+    "ms": 0.8
+   },
+   "ttft_ms": 67.19370000064373,
+   "server_ttft_s": 0.05,
+   "completion_tokens": 16,
+   "delay_ms": 40,
+   "open_status": 200,
+   "open_ms": 58.58029999944847,
+   "open": {
+    "status": "stopped",
+    "moved": 384,
+    "kept": 2671,
+    "wanted": 3072,
+    "ms": 50.6,
+    "stopped": 1
+   }
+  },
+  {
+   "trial": 8,
+   "arm": "quiet",
+   "prep": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 2833,
+    "ms": 0.8
+   },
+   "ttft_ms": 42.501800002355594,
+   "server_ttft_s": 0.04,
+   "completion_tokens": 16
+  },
+  {
+   "trial": 9,
+   "arm": "quiet",
+   "prep": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 2833,
+    "ms": 0.8
+   },
+   "ttft_ms": 65.60329999774694,
+   "server_ttft_s": 0.05,
+   "completion_tokens": 16
+  },
+  {
+   "trial": 10,
+   "arm": "placing",
+   "prep": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 2833,
+    "ms": 0.8
+   },
+   "ttft_ms": 59.07429999933811,
+   "server_ttft_s": 0.05,
+   "completion_tokens": 16,
+   "delay_ms": 50,
+   "open_status": 200,
+   "open_ms": 26.76420000352664,
+   "open": {
+    "status": "placed",
+    "moved": 17,
+    "kept": 3055,
+    "wanted": 3072,
+    "ms": 3.2,
+    "stopped": 0
+   }
+  },
+  {
+   "trial": 11,
+   "arm": "placing",
+   "prep": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 2833,
+    "ms": 0.8
+   },
+   "ttft_ms": 47.40070000116248,
+   "server_ttft_s": 0.05,
+   "completion_tokens": 16,
+   "delay_ms": 10,
+   "open_status": 200,
+   "open_ms": 5.357900001399685,
+   "open": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 3072,
+    "wanted": 3072,
+    "ms": 0.7,
+    "stopped": 0
+   }
+  },
+  {
+   "trial": 12,
+   "arm": "quiet",
+   "prep": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 2833,
+    "ms": 0.8
+   },
+   "ttft_ms": 63.25479999941308,
+   "server_ttft_s": 0.05,
+   "completion_tokens": 16
+  },
+  {
+   "trial": 13,
+   "arm": "quiet",
+   "prep": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 2833,
+    "ms": 0.8
+   },
+   "ttft_ms": 42.153299997153226,
+   "server_ttft_s": 0.04,
+   "completion_tokens": 16
+  },
+  {
+   "trial": 14,
+   "arm": "placing",
+   "prep": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 2833,
+    "ms": 0.8
+   },
+   "ttft_ms": 56.665500000235625,
+   "server_ttft_s": 0.04,
+   "completion_tokens": 16,
+   "delay_ms": 20,
+   "open_status": 200,
+   "open_ms": 24.20259999780683,
+   "open": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 3072,
+    "wanted": 3072,
+    "ms": 0.7,
+    "stopped": 0
+   }
+  },
+  {
+   "trial": 15,
+   "arm": "placing",
+   "prep": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 2833,
+    "ms": 0.8
+   },
+   "ttft_ms": 63.39210000442108,
+   "server_ttft_s": 0.05,
+   "completion_tokens": 16,
+   "delay_ms": 30,
+   "open_status": 200,
+   "open_ms": 9.36599999840837,
+   "open": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 3072,
+    "wanted": 3072,
+    "ms": 0.7,
+    "stopped": 0
+   }
+  },
+  {
+   "trial": 16,
+   "arm": "quiet",
+   "prep": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 2833,
+    "ms": 0.8
+   },
+   "ttft_ms": 63.609199998609256,
+   "server_ttft_s": 0.05,
+   "completion_tokens": 16
+  },
+  {
+   "trial": 17,
+   "arm": "quiet",
+   "prep": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 2833,
+    "ms": 0.8
+   },
+   "ttft_ms": 62.22929999785265,
+   "server_ttft_s": 0.05,
+   "completion_tokens": 16
+  },
+  {
+   "trial": 18,
+   "arm": "placing",
+   "prep": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 2833,
+    "ms": 0.8
+   },
+   "ttft_ms": 57.30540000513429,
+   "server_ttft_s": 0.05,
+   "completion_tokens": 16,
+   "delay_ms": 40,
+   "open_status": 200,
+   "open_ms": 7.448700001987163,
+   "open": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 3072,
+    "wanted": 3072,
+    "ms": 0.7,
+    "stopped": 0
+   }
+  },
+  {
+   "trial": 19,
+   "arm": "placing",
+   "prep": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 2833,
+    "ms": 0.8
+   },
+   "ttft_ms": 65.14000000606757,
+   "server_ttft_s": 0.05,
+   "completion_tokens": 16,
+   "delay_ms": 50,
+   "open_status": 200,
+   "open_ms": 20.61160000448581,
+   "open": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 3072,
+    "wanted": 3072,
+    "ms": 0.7,
+    "stopped": 0
+   }
+  },
+  {
+   "trial": 20,
+   "arm": "quiet",
+   "prep": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 2833,
+    "ms": 0.8
+   },
+   "ttft_ms": 51.124700003128964,
+   "server_ttft_s": 0.04,
+   "completion_tokens": 16
+  },
+  {
+   "trial": 21,
+   "arm": "quiet",
+   "prep": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 2833,
+    "ms": 0.8
+   },
+   "ttft_ms": 45.57280000153696,
+   "server_ttft_s": 0.04,
+   "completion_tokens": 16
+  },
+  {
+   "trial": 22,
+   "arm": "placing",
+   "prep": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 2833,
+    "ms": 0.8
+   },
+   "ttft_ms": 60.771500000555534,
+   "server_ttft_s": 0.05,
+   "completion_tokens": 16,
+   "delay_ms": 10,
+   "open_status": 200,
+   "open_ms": 7.272199996805284,
+   "open": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 3072,
+    "wanted": 3072,
+    "ms": 0.7,
+    "stopped": 0
+   }
+  },
+  {
+   "trial": 23,
+   "arm": "placing",
+   "prep": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 2833,
+    "ms": 0.8
+   },
+   "ttft_ms": 64.46999999752734,
+   "server_ttft_s": 0.05,
+   "completion_tokens": 16,
+   "delay_ms": 20,
+   "open_status": 200,
+   "open_ms": 21.947900000668596,
+   "open": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 3072,
+    "wanted": 3072,
+    "ms": 0.7,
+    "stopped": 0
+   }
+  },
+  {
+   "trial": 24,
+   "arm": "quiet",
+   "prep": {
+    "status": "placed",
+    "moved": 0,
+    "kept": 2833,
+    "ms": 0.8
+   },
+   "ttft_ms": 59.689900001103524,
+   "server_ttft_s": 0.05,
+   "completion_tokens": 16
+  }
+ ],
+ "started": "2026-12-01 17:43:45",
+ "v1_status": {
+  "placements": 36,
+  "moved": 1448,
+  "place_s": 0.2145,
+  "stopped": 4,
+  "learned": 25,
+  "current": "l:/models/basalt-spec-decode/fixtures/workspaces/cpp/tree",
+  "files_lookup": false,
+  "last_placement": {
+   "root": "L:\\models\\basalt-spec-decode\\fixtures\\workspaces\\cpp\\tree",
+   "moved": 0,
+   "ms": 0.8,
+   "stopped": 0,
+   "paths": []
+  }
+ },
+ "summary": {
+  "quiet": {
+   "n": 12,
+   "mean": 56.1,
+   "min": 42.2,
+   "p50": 59.7,
+   "p90": 64.0,
+   "max": 65.6,
+   "sd": 8.3
+  },
+  "placing": {
+   "n": 12,
+   "mean": 63.2,
+   "min": 47.4,
+   "p50": 64.5,
+   "p90": 69.0,
+   "max": 78.9,
+   "sd": 7.5
+  },
+  "placing_stopped": {
+   "n": 4,
+   "mean": 71.0,
+   "min": 67.2,
+   "p50": 69.0,
+   "p90": 78.9,
+   "max": 78.9,
+   "sd": 4.6
+  },
+  "open_status": {
+   "placed": 8,
+   "stopped": 4
+  },
+  "moved_before_stop": {
+   "n": 4,
+   "mean": 288.0,
+   "min": 192,
+   "p50": 384,
+   "p90": 384,
+   "max": 384,
+   "sd": 96.0
+  }
+ },
+ "ended": "2026-12-01 17:45:01"
+}

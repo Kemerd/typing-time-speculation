@@ -1,0 +1,22 @@
+[base 1] loaded in 33 s, VRAM 30.5 GiB
+[base 1] c1 cpp/src/watcher.cpp: prompt 1877 gen 256 hit 0.891 tok/s64 162.9 tok/s 194.3
+[base 1] b1 book/chapters/ch01.md: prompt 2357 gen 256 hit 0.895 tok/s64 109.9 tok/s 171.7
+[base 1] c2 cpp/src/glob.cpp: prompt 1851 gen 256 hit 0.856 tok/s64 97.5 tok/s 167.1
+[base 1] b2 book/chapters/ch03.md: prompt 2131 gen 256 hit 0.907 tok/s64 108.4 tok/s 176.3
+[base 1] c3 cpp/src/debouncer.cpp: prompt 1220 gen 256 hit 0.862 tok/s64 113.5 tok/s 170.7
+[base 1] b3 book/chapters/ch05.md: prompt 1960 gen 256 hit 0.912 tok/s64 112.5 tok/s 194.6
+[base 1] c4 cpp/src/platform/win32_backend.cpp: prompt 2162 gen 256 hit 0.868 tok/s64 134.7 tok/s 176.9
+[base 1] b4 book/chapters/ch07.md: prompt 2126 gen 256 hit 0.918 tok/s64 131.1 tok/s 194.3
+[base 1] c5 cpp/src/event.cpp: prompt 965 gen 256 hit 0.871 tok/s64 154.7 tok/s 169.2
+[base 1] stopped, VRAM 0.7 GiB
+[place 1] loaded in 32 s, VRAM 30.5 GiB
+[place 1] c1 cpp/src/watcher.cpp: prompt 1877 gen 256 hit 0.908 tok/s64 187.1 tok/s 213.5 | PLACE moved 1709 kept 1363/3072 279 ms
+[place 1] b1 book/chapters/ch01.md: prompt 2357 gen 256 hit 0.933 tok/s64 157.4 tok/s 215.9 | PLACE moved 1731 kept 1341/3072 286 ms
+[place 1] c2 cpp/src/glob.cpp: prompt 1851 gen 256 hit 0.859 tok/s64 106.1 tok/s 168.6 | PLACE moved 2080 kept 992/3072 354 ms
+[place 1] b2 book/chapters/ch03.md: prompt 2131 gen 256 hit 0.925 tok/s64 162.6 tok/s 224.5 | PLACE moved 1863 kept 1209/3072 307 ms
+[place 1] c3 cpp/src/debouncer.cpp: prompt 1220 gen 256 hit 0.853 tok/s64 106.2 tok/s 171.3 | PLACE moved 1725 kept 1347/3072 284 ms
+[place 1] b3 book/chapters/ch05.md: prompt 1960 gen 256 hit 0.939 tok/s64 191.5 tok/s 225.1 | PLACE moved 1512 kept 1560/3072 249 ms
+[place 1] c4 cpp/src/platform/win32_backend.cpp: prompt 2162 gen 256 hit 0.879 tok/s64 121.9 tok/s 189.9 | PLACE moved 2001 kept 1071/3072 333 ms
+[place 1] b4 book/chapters/ch07.md: prompt 2126 gen 256 hit 0.937 tok/s64 186.0 tok/s 224.4 | PLACE moved 1548 kept 1524/3072 262 ms
+[place 1] c5 cpp/src/event.cpp: prompt 965 gen 256 hit 0.858 tok/s64 137.2 tok/s 159.2 | PLACE moved 1832 kept 1240/3072 306 ms
+[place 1] stopped, VRAM 0.7 GiB

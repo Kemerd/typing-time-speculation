@@ -1,0 +1,32 @@
+loaded in 32 s, VRAM 30.5 GiB
+cap 8: moved 8 in 2.8 ms (25 MB, 1 steps); back 1791 in 307.4 ms
+cap 8: moved 8 in 3.0 ms (36 MB, 1 steps); back 8 in 2.4 ms
+cap 8: moved 8 in 2.6 ms (33 MB, 1 steps); back 8 in 2.4 ms
+cap 24: moved 24 in 5.6 ms (100 MB, 1 steps); back 24 in 5.3 ms
+cap 24: moved 24 in 5.3 ms (97 MB, 1 steps); back 24 in 5.3 ms
+cap 24: moved 24 in 5.5 ms (97 MB, 1 steps); back 24 in 5.2 ms
+cap 48: moved 48 in 9.2 ms (180 MB, 1 steps); back 48 in 9.0 ms
+cap 48: moved 48 in 8.9 ms (174 MB, 1 steps); back 48 in 8.8 ms
+cap 48: moved 48 in 8.8 ms (174 MB, 1 steps); back 48 in 8.7 ms
+cap 96: moved 96 in 16.6 ms (351 MB, 1 steps); back 96 in 16.6 ms
+cap 96: moved 96 in 16.4 ms (348 MB, 1 steps); back 96 in 16.3 ms
+cap 96: moved 96 in 16.6 ms (348 MB, 1 steps); back 96 in 16.4 ms
+cap 192: moved 192 in 33.5 ms (733 MB, 2 steps); back 192 in 34.4 ms
+cap 192: moved 192 in 34.1 ms (738 MB, 2 steps); back 192 in 34.6 ms
+cap 192: moved 192 in 34.0 ms (738 MB, 2 steps); back 192 in 34.3 ms
+cap 384: moved 339 in 59.2 ms (1297 MB, 4 steps); back 339 in 59.1 ms
+cap 384: moved 309 in 54.0 ms (1183 MB, 4 steps); back 309 in 54.5 ms
+cap 384: moved 309 in 54.9 ms (1183 MB, 4 steps); back 309 in 54.2 ms
+cap 768: moved 309 in 55.1 ms (1183 MB, 4 steps); back 309 in 54.8 ms
+cap 768: moved 309 in 55.5 ms (1183 MB, 4 steps); back 309 in 54.8 ms
+cap 768: moved 309 in 54.6 ms (1183 MB, 4 steps); back 309 in 54.3 ms
+cap 1536: moved 309 in 54.5 ms (1183 MB, 4 steps); back 309 in 54.1 ms
+cap 1536: moved 309 in 54.9 ms (1183 MB, 4 steps); back 309 in 54.3 ms
+cap 1536: moved 309 in 54.3 ms (1183 MB, 4 steps); back 309 in 54.3 ms
+ttft rep 0: idle 43.6 ms, mid 58.5 ms (placement stopped=1 after 1 steps, 96 moved)
+ttft rep 1: idle 30.9 ms, mid 31.3 ms (placement stopped=1 after 0 steps, 0 moved)
+ttft rep 2: idle 29.2 ms, mid 22.6 ms (placement stopped=1 after 0 steps, 0 moved)
+ttft rep 3: idle 19.9 ms, mid 30.5 ms (placement stopped=1 after 1 steps, 96 moved)
+ttft rep 4: idle 22.4 ms, mid 27.6 ms (placement stopped=1 after 1 steps, 96 moved)
+ttft rep 5: idle 18.1 ms, mid 27.1 ms (placement stopped=1 after 1 steps, 96 moved)
+stopped, VRAM 0.7 GiB

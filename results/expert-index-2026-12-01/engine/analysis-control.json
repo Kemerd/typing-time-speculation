@@ -1,0 +1,119 @@
+{
+ "k": 32,
+ "draws": 200,
+ "n_files": 56,
+ "coverage": {
+  "project_decodes@32": {
+   "n": 56,
+   "mean": 0.4166,
+   "min": 0.2556,
+   "p10": 0.3676,
+   "median": 0.425,
+   "p90": 0.4697,
+   "max": 0.4973
+  },
+  "project_decodes@64": {
+   "n": 56,
+   "mean": 0.6003,
+   "min": 0.4154,
+   "p10": 0.5503,
+   "median": 0.6114,
+   "p90": 0.6573,
+   "max": 0.6801
+  },
+  "other_decodes_7@32": {
+   "n": 56,
+   "mean": 0.3002,
+   "min": 0.2009,
+   "p10": 0.2499,
+   "median": 0.3006,
+   "p90": 0.3421,
+   "max": 0.4171
+  },
+  "other_decodes_7@64": {
+   "n": 56,
+   "mean": 0.4705,
+   "min": 0.335,
+   "p10": 0.4048,
+   "median": 0.4742,
+   "p90": 0.5194,
+   "max": 0.605
+  },
+  "other_decodes_all@32": {
+   "n": 56,
+   "mean": 0.3175,
+   "min": 0.2082,
+   "p10": 0.2616,
+   "median": 0.3168,
+   "p90": 0.3672,
+   "max": 0.4465
+  },
+  "other_decodes_all@64": {
+   "n": 56,
+   "mean": 0.4903,
+   "min": 0.3427,
+   "p10": 0.4116,
+   "median": 0.4927,
+   "p90": 0.5491,
+   "max": 0.6404
+  }
+ },
+ "coverage_by_ws": {
+  "book": {
+   "project_decodes@32": 0.4281,
+   "other_decodes_7@32": 0.2875,
+   "other_decodes_all@32": 0.2973,
+   "project_decodes@64": 0.6112,
+   "other_decodes_7@64": 0.4522,
+   "other_decodes_all@64": 0.4706
+  },
+  "cpp": {
+   "project_decodes@32": 0.4266,
+   "other_decodes_7@32": 0.3218,
+   "other_decodes_all@32": 0.3423,
+   "project_decodes@64": 0.6159,
+   "other_decodes_7@64": 0.5006,
+   "other_decodes_all@64": 0.5276
+  },
+  "general": {
+   "project_decodes@32": 0.3446,
+   "other_decodes_7@32": 0.2841,
+   "other_decodes_all@32": 0.2996,
+   "project_decodes@64": 0.5227,
+   "other_decodes_7@64": 0.4497,
+   "other_decodes_all@64": 0.4624
+  },
+  "planning": {
+   "project_decodes@32": 0.412,
+   "other_decodes_7@32": 0.2977,
+   "other_decodes_all@32": 0.3127,
+   "project_decodes@64": 0.5955,
+   "other_decodes_7@64": 0.4674,
+   "other_decodes_all@64": 0.4782
+  },
+  "prose": {
+   "project_decodes@32": 0.4378,
+   "other_decodes_7@32": 0.3032,
+   "other_decodes_all@32": 0.3236,
+   "project_decodes@64": 0.6175,
+   "other_decodes_7@64": 0.4778,
+   "other_decodes_all@64": 0.4999
+  },
+  "pyml": {
+   "project_decodes@32": 0.411,
+   "other_decodes_7@32": 0.284,
+   "other_decodes_all@32": 0.3036,
+   "project_decodes@64": 0.5982,
+   "other_decodes_7@64": 0.4431,
+   "other_decodes_all@64": 0.4589
+  },
+  "rust": {
+   "project_decodes@32": 0.4562,
+   "other_decodes_7@32": 0.3229,
+   "other_decodes_all@32": 0.3432,
+   "project_decodes@64": 0.6408,
+   "other_decodes_7@64": 0.5029,
+   "other_decodes_all@64": 0.5347
+  }
+ }
+}

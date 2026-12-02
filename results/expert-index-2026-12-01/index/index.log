@@ -1,0 +1,6 @@
+server up in 37 s (config-index.json, basalt-speculative), {'vram_used_mib': 31184.0, 'power_limit_w': 575.0}
+[index first] cpp: rc 0 34.4 s | ['done: 41/41 files (0 unchanged, 0 skipped), 37528 tokens read, 34.4 s', 'index: 41 files, 512151 bytes']
+[index first] book: rc 0 17.2 s | ['done: 22/22 files (0 unchanged, 0 skipped), 26651 tokens read, 17.2 s', 'index: 22 files, 274849 bytes']
+[index again] cpp: rc 0 1.1 s | ['done: 41/41 files (41 unchanged, 0 skipped), 0 tokens read, 1.0 s', 'index: 41 files, 512151 bytes']
+[index again] book: rc 0 1.1 s | ['done: 22/22 files (22 unchanged, 0 skipped), 0 tokens read, 1.0 s', 'index: 22 files, 274849 bytes']
+server stopped, {'vram_used_mib': 683.0, 'power_limit_w': 575.0}

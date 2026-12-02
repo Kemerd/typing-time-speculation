@@ -1,0 +1,20 @@
+==== switch.json (switch, 54 requests, GPU {'vram_used_mib': 31183.0, 'power_limit_w': 575.0})
+arm       ws      n       hit_rate  first64_tok_s   decode_tok_s          whole        ttft_ms            acc   place ms  moved
+file      all    18    0.898 ±0.034    146.3 ± 26.6    190.0 ± 23.5    103.0 ±  9.4   1169.6 ±115.5    0.706 ±0.029        300   1840
+off       all    18    0.889 ±0.018    122.5 ± 22.4    180.6 ± 13.7     98.4 ±  5.6   1215.1 ±110.6    0.720 ±0.027  
+root      all    18    0.904 ±0.023    162.8 ± 24.2    196.7 ± 14.5    104.4 ±  7.7   1186.7 ±118.1    0.728 ±0.044        198   1250
+file      book    8    0.933 ±0.005    170.2 ± 12.1    213.9 ±  9.6    112.1 ±  4.9   1121.5 ± 50.4    0.682 ±0.018        280   1686
+off       book    8    0.903 ±0.007    113.6 ± 11.2    183.2 ±  8.4    101.0 ±  4.8   1174.7 ± 58.5    0.702 ±0.016  
+root      book    8    0.928 ±0.006    170.1 ± 20.5    208.6 ± 10.0    110.5 ±  5.6   1125.1 ± 58.1    0.699 ±0.013        243   1486
+file      cpp    10    0.869 ±0.013    127.1 ± 18.3    170.9 ± 10.0     95.7 ±  4.4   1208.1 ±136.6    0.725 ±0.022        316   1964
+off       cpp    10    0.878 ±0.017    129.6 ± 26.2    178.5 ± 16.5     96.4 ±  5.3   1247.4 ±130.2    0.734 ±0.026  
+root      cpp    10    0.885 ±0.010    157.0 ± 25.3    187.2 ±  9.8     99.5 ±  5.4   1235.9 ±130.1    0.751 ±0.047        162   1061
+
+paired against off: mean delta per request (same position, same rep)
+  file      cpp   n 10  hit -0.009  tok/s64   -2.5  tok/s   -7.6  ttft    -39 ms  same text 0/10
+  file      book  n  8  hit +0.031  tok/s64  +56.6  tok/s  +30.7  ttft    -53 ms  same text 0/8
+  root      cpp   n 10  hit +0.007  tok/s64  +27.4  tok/s   +8.8  ttft    -12 ms  same text 0/10
+  root      book  n  8  hit +0.025  tok/s64  +56.5  tok/s  +25.4  ttft    -50 ms  same text 0/8
+
+rep-to-rep |delta| of tok/s: mean 0.50%  max 4.09%
+
