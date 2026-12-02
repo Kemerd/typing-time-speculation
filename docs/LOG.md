@@ -412,3 +412,89 @@ set `max_round_trips` 16, up from 8, for every config, so their check counts and
 turn times are not comparable with the earlier runs. CPU use is logged every
 10 s to `work/cpu-overnight.csv` (`scripts/cpu-watch.ps1`); no agent or other job
 of ours runs meanwhile.
+
+## 2026-12-02 01:30 PST: the expert-index matrix and the clean main matrix
+
+Raw: `results/20261202T024958Z-index-h1` (18:50 to 22:05) and
+`results/20261202T060454Z-clean-h1` (22:05 to 01:18), each with
+`cpu-other-processes.csv` (2,328 samples over both: everything but the engine
+used a median 1.2 of 32 cores, 4.85 at most). Both ran with `max_round_trips` 16.
+
+### Expert-index matrix (28 sessions, each workspace visited twice, 2 reps, 112 turns per config)
+
+| Config | TTFT median | TTFT p90 | Wall sum | vs B0 | Requests | Checks | Decode tok/s | Hit | J/turn |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| B0 | 428 ms | 1,911 ms | 551.3 s | | 469 | 194/198 | 197.5 | 0.843 | 1,398 |
+| S1 | 212 ms | 346 ms | 508.2 s | -7.8% | 480 | 193/198 | 199.3 | 0.844 | 1,756 |
+| S16 (index learned) | 197 ms | 314 ms | 511.2 s | -7.3% | 484 | 196/198 | 200.0 | 0.851 | 1,763 |
+| S16I (index pre-built) | 195 ms | 337 ms | 477.0 s | -13.5% | 442 | 196/198 | 196.6 | 0.846 | 1,713 |
+
+First request of the first turn after a workspace switch (mean; 14 sessions per row):
+
+| Config | First visit: hit | tok/s | Second visit: hit | tok/s |
+| --- | --- | --- | --- | --- |
+| B0 | 0.688 | 128.8 | 0.676 | 114.5 |
+| S1 | 0.674 | 120.2 | 0.667 | 119.7 |
+| S16 | 0.694 | 129.1 | 0.787 | 140.0 |
+| S16I | 0.705 | 131.2 | 0.786 | 139.6 |
+
+- The project-level index does what it was aimed at: on coming back to a
+  workspace the first request starts at 0.79 instead of 0.67 hit rate and 140
+  instead of 120 tok/s. A learned index does as well as a pre-built one there.
+- On a first visit the pre-built index is within noise of none (S16 has an
+  empty index on a first visit and reads 0.694 against S1's 0.674, which sizes
+  the noise).
+- Nothing shows over whole turns: decode speed is 197 to 200 tok/s in all four.
+  S16I's -13.5% of wall time is 8% fewer requests (442 against 480), not faster
+  requests, and is not credited to the index.
+- S1 is -17.0% on the first 14 sessions (212.9 s against 256.6 s) and +0.2% on
+  the second 14 (295.3 s against 294.7 s, with 263 requests against 242).
+- One turn of 448 failed (S1 r2, rust-edit-2 turn 1). Not examined.
+- This matrix had no index-without-read-ahead cell, and the index it tested is
+  the project-level lookup only. The per-file and per-folder lookup for reads
+  and edits, which was the user's plan from the start, was built into the store
+  but tested for the wrong job (the answer after a switch, from read vectors)
+  and then left off. It is untested for what it was meant for.
+
+### Clean main matrix (14 core sessions, 2 reps, 28 turns per config per rep)
+
+| Config | Wall vs B0, r1 | r2 | Wall per generated token vs B0, r1 | r2 | TTFT median (both) | Checks (both) | 1st-request hit | tok/s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| B0 | 126.4 s | 126.0 s | 12.0 ms | 12.1 ms | 409 ms | 116/118 | 0.744 | 148.5 |
+| B0C | +4.2% | +10.9% | +4% | +2% | 627 ms | 118/118 | 0.740 | 147.4 |
+| S1 | -17.8% | +0.7% | -15% | -9% | 183 ms | 118/118 | 0.736 | 141.9 |
+| S5 | +16.5% | +12.8% | +8% | +6% | 494 ms | 118/118 | 0.745 | 147.4 |
+| S15 | -9.3% | -4.7% | -15% | -13% | 162 ms | 118/118 | 0.749 | 146.4 |
+| S123 | -15.4% | +23.5% | -15% | -14% (one turn left out) | 126 ms | 118/118 | 0.858 | 207.1 |
+| FULL | -6.7% | -6.8% | -8% | -9% | 194 ms | 116/118 | 0.859 | 201.4 |
+
+- The two reps disagree on wall time because the model's tool path differs
+  from run to run: S1 r2 sent 117 requests and generated 11,526 tokens where
+  B0 r2 sent 103 and generated 10,439; B0 r2 answered rust-qa-1 turn 0 in one
+  request (0.4 s) that took three in r1 (4.8 s). Over 28 turns this moves the
+  wall sum by 10 to 15%, the size of the effects. Wall time per generated
+  token agrees between the reps to a few points and is the steadier measure;
+  the report should lead with per-request and per-token figures.
+- With the cap at 16 no turn of B0, B0C, S1, S5, S15 or S123 ran out of
+  requests, and every check passed in all but B0 (116/118) and FULL (116/118,
+  2 turns at the cap).
+- S123 r2 has one turn of 47.8 s (planning-qa-1 turn 0, normally about 3 s). The
+  speculator's run ended with the engine reporting "verify: a device wait timed
+  out (mid chain: kind 2, line 80, block 143)"; the server restarted the engine
+  and the real request waited 44 s for the model to load. That code is
+  upstream's and untouched by this branch. It happened at about 00:04, when the
+  desktop on the same card woke (next point). Without that turn S123 r2 is
+  -11.8%.
+- Rep 2 from about 00:01 is not clean. The 5090 also drives the desktop: its
+  idle draw went from 18 W to about 55 W and the memory in use outside the
+  engine from 668 MiB to 1,083 to 1,355 MiB when the user came back to the
+  machine. Cells after that (S123, S15, S5, S1, B0C, B0 of r2) decoded about 7%
+  slower than their r1 (B0 190.5 against 204.2 tok/s) and used about 50% more
+  energy per turn; FULL r2, which ran before, matches its r1. CPU use stayed
+  low throughout, so the CPU log alone does not catch this. A run should also
+  watch the card's idle draw and the memory other processes hold.
+- FULL's two reps generated exactly the same number of tokens (10,695) from
+  the same prompt tokens (1,445,037); no other config repeated itself. Not
+  examined.
+- B0C raises the median first-token time again (627 against 409 ms), as in
+  both earlier runs. Not examined.
