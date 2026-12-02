@@ -8,17 +8,7 @@ limit it came from. Where a quantity was not measured, the cell says so. Until t
 report has been run on real result files, this section shows only those
 ``not measured'' tables.
 
-% Guarded inputs: a missing generated file produces a visible note instead of a
-% compile error, so the paper builds before any result exists.
-% Every generated table is a longtable, which cannot share a page with a pending
-% float: a figure still waiting to be placed overfills the page by its height.
-% So each table starts after a \FloatBarrier, and each figure is placed before
-% the next part of the section begins.
-\newcommand{\guardedinput}[1]{%
-  \IfFileExists{#1.tex}{\FloatBarrier\input{#1}}{\par\noindent\emph{Generated table #1 is missing; run the report.}\par}}
-\newcommand{\guardedfigure}[2]{%
-  \IfFileExists{#1}{\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{#1}\caption{#2}\end{figure}\FloatBarrier}%
-  {\par\noindent\emph{Generated figure #1 is missing; run the report.}\par}}
+% \guardedinput and \guardedfigure are defined in main.tex.
 
 \subsection{Provenance}
 \label{sec:res-prov}

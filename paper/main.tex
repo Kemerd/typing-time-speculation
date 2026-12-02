@@ -28,6 +28,18 @@
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\notmeasured}{\emph{not measured}}
 
+% Guarded inputs: a missing generated file produces a visible note instead of a
+% compile error, so the paper builds before any result exists.
+% Every generated table is a longtable, which cannot share a page with a pending
+% float: a figure still waiting to be placed overfills the page by its height.
+% So each table starts after a \FloatBarrier, and each figure is placed before
+% the next part of its section begins.
+\newcommand{\guardedinput}[1]{%
+  \IfFileExists{#1.tex}{\FloatBarrier\input{#1}}{\par\noindent\emph{Generated table #1 is missing; run the report.}\par}}
+\newcommand{\guardedfigure}[2]{%
+  \IfFileExists{#1}{\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{#1}\caption{#2}\end{figure}\FloatBarrier}%
+  {\par\noindent\emph{Generated figure #1 is missing; run the report.}\par}}
+
 \title{Speculation Above the Token Level:\\Using Typing Time on a Local Inference Box}
 \author{}
 \date{}
@@ -42,6 +54,7 @@
 \input{sections/implementation}
 \input{sections/methodology}
 \input{sections/results}
+\input{sections/cancellation}
 \input{sections/limitations}
 \input{sections/related}
 \input{sections/conclusion}

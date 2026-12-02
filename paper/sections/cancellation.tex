@@ -1,0 +1,105 @@
+\section{Cancelling speculative work}
+\label{sec:cancel}
+
+Every feature in this paper starts work that the user may make useless a moment
+later. A read of the draft is wrong as soon as the draft is edited; a speculator
+run is wrong, or simply late, as soon as the user presses enter. The engine serves
+one request at a time on the main card, so whatever speculative request is running
+at that moment stands between the user and the first token of the real one. The
+time the engine needs to let go of it is paid in full on the critical path. We did
+not treat this as a design question at first, and the first complete benchmark
+showed why it is one: the configuration with the speculator had the best median
+first-token time and the best decode rate of all, and also a slow tail, made of the
+turns in which a speculator request was still running when the user pressed enter.
+In those turns the prompt read of the real request took tens of milliseconds and
+the wait for the engine took most of a second.
+
+\subsection{What was slow}
+
+Three independent delays added up, and each hid the next.
+
+\paragraph{The engine stopped only between chunks.}
+The engine reads a prompt in chunks of up to several thousand tokens and looked
+for a stop request between two chunks. A stopped read therefore ran its chunk to
+the end. For the suffixes a speculator reads this is a few hundred milliseconds;
+for a pasted file it is seconds.
+
+\paragraph{The engine cleaned up before answering.}
+The model's experts fill the card, so the batched prompt path borrows expert slots
+at the end of the cache as scratch memory and copies their experts back from
+system memory afterwards. A stopped read did that copy before it reported that it
+had stopped. The copy moves at the speed of the link and grows with the chunk the
+read was laid out for.
+
+\paragraph{The server looked for a hang-up twice a second.}
+A client cancels a request by closing its connection. The server polled the socket
+every half second, and the loop that reads the engine's output looked at the
+resulting flag every half second while the engine was silent, which it is during a
+chunk.
+
+\subsection{What was changed}
+
+\paragraph{Stop inside the chunk.}
+The read now looks for a stop before every layer of a chunk and while a layer waits
+for the card, and abandons the chunk: nothing of it is reported, and the
+conversation is as its last checkpoint left it. A cancelled speculative read needs
+no careful wind-down, because its only product was the state it is now discarding.
+
+\paragraph{A flag the queued kernels read.}
+When the host decides to abandon a chunk, up to a layer's worth of expert kernels
+is already queued on the card and cannot be taken back. The host raises a flag in
+device memory, through a stream of its own so that the write passes the queue, and
+the expert kernels read that flag as their first instruction and return. The flag
+is raised only by the thread that has already given the chunk up, and lowered
+before the next read can queue anything, so a kernel never skips work whose result
+is used.
+
+\paragraph{Answer first, give the memory back later.}
+A stopped read now answers without copying the borrowed experts back. If another
+request follows at once, its read continues in the same borrowed slots. If nothing
+follows, the idle engine restores them. If a reply follows, the experts are copied
+back beside the decode, one at a time, and the first decode windows compute them
+from their copies in system memory, which is what the engine does anyway for every
+expert that is not on the card. They become resident again at a fixed window of
+the reply rather than whenever the copies happen to finish, so that the same
+request rounds the same way on every run. The same change applies to every reply
+that follows a batched prompt read, cancelled or not, so it shortens the first
+token of ordinary requests too.
+
+A first version queued all the copies at once and was slower than doing nothing:
+the card has one queue for host-to-device copies, and the small uploads each decode
+window makes waited behind the whole loan. Copying one expert at a time lets them
+through.
+
+\paragraph{Tell the engine at once.}
+The server's socket watcher now waits on the socket instead of sleeping between
+looks, and hands the hang-up to the engine process, which writes the stop while
+the output loop is still waiting. A stop that would reach the engine before it has
+begun the request is held until it has, because the engine discards stops that
+arrive early as leftovers of the previous request.
+
+\subsection{Measured}
+
+Table~\ref{tab:stop-engine} gives the time from a stop to the engine's answer and
+to the first token of the next request, for each change in turn, and
+Table~\ref{tab:stop-server} the same end to end through the server.
+\guardedinput{tables/stop_engine}
+\guardedinput{tables/stop_server}
+
+Two things in these tables are worth stating in words. Keeping the borrowed
+memory out past the answer did not shorten the wait by itself: the copy moved
+from the stop into the next request, and the sum stayed the same. Only copying it
+back beside the reply removed it. And the engine-side changes alone were invisible
+through the server, whose half-second polls dominated what was left; the
+end-to-end measurement, not the engine's, showed that.
+
+What remains at the largest size is the attention kernels already running, which do
+not read the flag, and the last copies on the copy stream. We did not pursue them.
+
+\subsection{Consequence for the earlier results}
+
+Every result for the speculator and the full stack that was measured before these
+changes includes the old stop latency. The copy-back change also shortens the
+first token of every configuration, the baseline included. Results from before and
+after are therefore reported separately and are not compared with each other on
+first-token time.
