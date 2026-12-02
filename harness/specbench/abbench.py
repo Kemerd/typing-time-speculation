@@ -309,7 +309,8 @@ def profile_server_config(hw: str, config: str, base_path: Path, base: dict,
         return Path(base_path), effective, profile
     # -- a copy moves the file and adds the overlay: both must leave the config's meaning alone ------
     check_relocatable(hw, profile, effective, overlay)
-    variant = "index" if results.index_mode(config) else ""
+    # the per-file lookup is a server key of its own, so its configs get a config file of their own
+    variant = ("index-files" if results.server_overlay(config) else "index") if results.index_mode(config) else ""
     return Path(out_dir) / profile_config_name(hw, profile, variant), effective, profile
 
 
@@ -378,6 +379,8 @@ def profile_text(config: str) -> str:
     keys = ", ".join(f"{k} {v}" for k, v in overlay.items())
     text = f"{profile} ({keys})" if keys else profile
     mode = results.index_mode(config)
+    if mode and results.server_overlay(config):
+        mode += ", per file"
     return f"{text} + {results.INDEX_KEY} ({mode})" if mode else text
 
 

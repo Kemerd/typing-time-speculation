@@ -233,10 +233,11 @@ class CommittedRunTests(unittest.TestCase):
 class ServerProfileTests(unittest.TestCase):
     def test_profiles_of_the_named_configs(self):
         self.assertEqual(results.FEATURE_CONFIGS,
-                         ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL", "S15", "S16", "S16I"))
+                         ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL", "S15", "S16", "S16I", "S16F", "S123F"))
         self.assertEqual({c: results.server_profile(c) for c in results.FEATURE_CONFIGS},
                          {"B0": "base", "B0C": "cache", "S1": "base", "S23": "base", "S5": "cache",
-                          "S123": "base", "FULL": "cache", "S15": "cache", "S16": "base", "S16I": "base"})
+                          "S123": "base", "FULL": "cache", "S15": "cache", "S16": "base", "S16I": "base",
+                          "S16F": "base", "S123F": "base"})
         self.assertEqual(results.SERVER_PROFILES, {"base": {}, "cache": {"conversation-cache-mib": 8192}})
         with self.assertRaises(results.ResultsError):
             results.server_profile("S9")
@@ -244,7 +245,7 @@ class ServerProfileTests(unittest.TestCase):
     def test_expert_index_overlay(self):
         # Only the two index configs carry the index key, and only with an absolute folder.
         self.assertEqual({c: results.index_mode(c) for c in results.FEATURE_CONFIGS if results.index_mode(c)},
-                         {"S16": "learned", "S16I": "indexed"})
+                         {"S16": "learned", "S16I": "indexed", "S16F": "learned", "S123F": "learned"})
         folder = str(Path(tempfile.gettempdir()).resolve() / "idx")
         self.assertEqual(results.engine_overlay("S16", folder), {"expert-index": folder})
         self.assertEqual(results.engine_overlay("FULL", folder), {"conversation-cache-mib": 8192})
@@ -262,6 +263,19 @@ class ServerProfileTests(unittest.TestCase):
         self.assertEqual(base["engine"], {"max-context": 65536})
         with self.assertRaises(results.ResultsError):
             results.effective_server_config(base, "S16")             # no folder given
+        # The per-file lookup is a server key: only its two configs get it, beside the index folder.
+        self.assertEqual({c: results.server_overlay(c) for c in results.FEATURE_CONFIGS if results.server_overlay(c)},
+                         {"S16F": {"expert-index-files": True}, "S123F": {"expert-index-files": True}})
+        self.assertNotIn("server", eff)
+        base["server"] = {"port": 8090}
+        eff = results.effective_server_config(base, "S123F", folder)
+        self.assertEqual(eff["server"], {"port": 8090, "expert-index-files": True})
+        self.assertEqual(eff["engine"], {"max-context": 65536, "expert-index": folder})
+        self.assertEqual(base["server"], {"port": 8090})
+        with self.assertRaises(results.ResultsError):
+            results.effective_server_config(dict(base, server=[]), "S16F", folder)
+        with self.assertRaises(results.ResultsError):
+            results.server_overlay("S9")
 
     def test_index_keys_validate(self):
         t = good_turn()

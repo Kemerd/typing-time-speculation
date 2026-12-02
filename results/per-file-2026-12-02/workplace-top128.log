@@ -1,0 +1,195 @@
+[base 1] loaded in 34 s, VRAM 31.1 GiB
+[base 1] cpp/inotify_backend.cpp: read 1435 ms, hit 0.885, tok/s64 126.0, tok/s 178.0, drafts 155/223
+[base 1] rust/version.rs: read 1481 ms, hit 0.873, tok/s64 220.0, tok/s 203.4, drafts 170/188
+[base 1] book/ch01.md: read 1284 ms, hit 0.784, tok/s64 129.9, tok/s 135.8, drafts 169/203
+[base 1] prose/the-last-repair-bench.md: read 948 ms, hit 0.869, tok/s64 174.3, tok/s 178.3, drafts 167/216
+[base 1] cpp/win32_backend.cpp: read 1329 ms, hit 0.821, tok/s64 85.2, tok/s 146.5, drafts 159/229
+[base 1] rust/block.rs: read 1426 ms, hit 0.896, tok/s64 217.3, tok/s 210.0, drafts 172/221
+[base 1] book/ch03.md: read 1183 ms, hit 0.749, tok/s64 131.5, tok/s 141.7, drafts 202/223
+[base 1] prose/seed-libraries.md: read 972 ms, hit 0.865, tok/s64 174.9, tok/s 173.5, drafts 168/210
+[base 1] cpp/kqueue_backend.cpp: read 1227 ms, hit 0.784, tok/s64 90.5, tok/s 135.3, drafts 194/261
+[base 1] rust/compaction.rs: read 1460 ms, hit 0.867, tok/s64 101.1, tok/s 162.1, drafts 162/227
+[base 1] book/ch04.md: read 1188 ms, hit 0.826, tok/s64 116.8, tok/s 150.6, drafts 179/209
+[base 1] prose/the-quiet-hour.md: read 928 ms, hit 0.845, tok/s64 167.1, tok/s 166.6, drafts 176/228
+[project 1] loaded in 33 s, VRAM 31.0 GiB
+[project 1] cpp/inotify_backend.cpp: read 1388 ms, hit 0.932, tok/s64 183.6, tok/s 217.9, drafts 147/203 | placed: wanted 6144 kept 4526 moved 1618 in 252 ms
+[project 1] rust/version.rs: read 1473 ms, hit 0.834, tok/s64 200.0, tok/s 178.8, drafts 177/215 | placed: wanted 6144 kept 5164 moved 980 in 166 ms
+[project 1] book/ch01.md: read 1191 ms, hit 0.813, tok/s64 116.8, tok/s 147.8, drafts 171/209 | placed: wanted 6144 kept 3077 moved 2009 in 335 ms
+[project 1] prose/the-last-repair-bench.md: read 904 ms, hit 0.865, tok/s64 169.0, tok/s 178.2, drafts 177/222 | placed: wanted 6144 kept 4699 moved 1445 in 246 ms
+[project 1] cpp/win32_backend.cpp: read 1282 ms, hit 0.905, tok/s64 161.8, tok/s 197.9, drafts 148/197 | placed: wanted 6144 kept 3529 moved 2328 in 395 ms
+[project 1] rust/block.rs: read 1422 ms, hit 0.889, tok/s64 224.0, tok/s 202.3, drafts 170/213 | placed: wanted 6144 kept 5059 moved 1085 in 181 ms
+[project 1] book/ch03.md: read 1081 ms, hit 0.788, tok/s64 110.6, tok/s 151.6, drafts 192/213 | placed: wanted 6144 kept 3003 moved 2987 in 506 ms
+[project 1] prose/seed-libraries.md: read 951 ms, hit 0.854, tok/s64 130.2, tok/s 157.0, drafts 164/206 | placed: wanted 6144 kept 4702 moved 1442 in 244 ms
+[project 1] cpp/kqueue_backend.cpp: read 1162 ms, hit 0.844, tok/s64 142.9, tok/s 170.3, drafts 194/244 | placed: wanted 6144 kept 3465 moved 2679 in 464 ms
+[project 1] rust/compaction.rs: read 1410 ms, hit 0.877, tok/s64 142.5, tok/s 193.1, drafts 189/234 | placed: wanted 6144 kept 3848 moved 2296 in 390 ms
+[project 1] book/ch04.md: read 1167 ms, hit 0.817, tok/s64 110.5, tok/s 144.5, drafts 177/220 | placed: wanted 6144 kept 2419 moved 3088 in 527 ms
+[project 1] prose/the-quiet-hour.md: read 897 ms, hit 0.844, tok/s64 130.4, tok/s 153.3, drafts 169/224 | placed: wanted 6144 kept 4448 moved 1696 in 288 ms
+[folder 1] loaded in 33 s, VRAM 31.0 GiB
+[folder 1] cpp/inotify_backend.cpp: read 1402 ms, hit 0.932, tok/s64 182.5, tok/s 211.5, drafts 147/203 | placed: wanted 6144 kept 4526 moved 1618 in 250 ms
+[folder 1] rust/version.rs: read 1489 ms, hit 0.834, tok/s64 192.4, tok/s 169.1, drafts 177/215 | placed: wanted 6144 kept 5164 moved 980 in 166 ms
+[folder 1] book/ch01.md: read 1241 ms, hit 0.813, tok/s64 114.3, tok/s 150.0, drafts 171/209 | placed: wanted 6144 kept 3077 moved 2009 in 348 ms
+[folder 1] prose/the-last-repair-bench.md: read 900 ms, hit 0.865, tok/s64 168.2, tok/s 180.4, drafts 177/222 | placed: wanted 6144 kept 4699 moved 1445 in 248 ms
+[folder 1] cpp/win32_backend.cpp: read 1272 ms, hit 0.905, tok/s64 166.3, tok/s 200.5, drafts 148/197 | placed: wanted 6144 kept 3529 moved 2328 in 391 ms
+[folder 1] rust/block.rs: read 1423 ms, hit 0.889, tok/s64 220.8, tok/s 202.4, drafts 170/213 | placed: wanted 6144 kept 5059 moved 1085 in 181 ms
+[folder 1] book/ch03.md: read 1095 ms, hit 0.788, tok/s64 110.0, tok/s 151.6, drafts 192/213 | placed: wanted 6144 kept 3003 moved 2987 in 510 ms
+[folder 1] prose/seed-libraries.md: read 928 ms, hit 0.854, tok/s64 134.1, tok/s 163.1, drafts 164/206 | placed: wanted 6144 kept 4702 moved 1442 in 243 ms
+[folder 1] cpp/kqueue_backend.cpp: read 1146 ms, hit 0.844, tok/s64 143.1, tok/s 171.5, drafts 194/244 | placed: wanted 6144 kept 3465 moved 2679 in 455 ms
+[folder 1] rust/compaction.rs: read 1406 ms, hit 0.877, tok/s64 138.0, tok/s 174.6, drafts 189/234 | placed: wanted 6144 kept 3848 moved 2296 in 389 ms
+[folder 1] book/ch04.md: read 1168 ms, hit 0.817, tok/s64 103.0, tok/s 136.3, drafts 177/220 | placed: wanted 6144 kept 2419 moved 3088 in 541 ms
+[folder 1] prose/the-quiet-hour.md: read 950 ms, hit 0.844, tok/s64 120.1, tok/s 139.3, drafts 169/224 | placed: wanted 6144 kept 4448 moved 1696 in 296 ms
+[work 1] loaded in 34 s, VRAM 31.2 GiB
+[work 1] cpp/inotify_backend.cpp: read 1494 ms, hit 0.929, tok/s64 146.3, tok/s 198.5, drafts 144/193 | placed: wanted 6144 kept 4287 moved 1857 in 240 ms
+[work 1] rust/version.rs: read 1532 ms, hit 0.889, tok/s64 211.1, tok/s 199.7, drafts 162/204 | placed: wanted 6144 kept 5178 moved 966 in 166 ms
+[work 1] book/ch01.md: read 1169 ms, hit 0.820, tok/s64 107.7, tok/s 133.2, drafts 162/209 | placed: wanted 6144 kept 3181 moved 2872 in 479 ms
+[work 1] prose/the-last-repair-bench.md: read 1052 ms, hit 0.861, tok/s64 134.5, tok/s 156.2, drafts 169/216 | placed: wanted 6144 kept 4846 moved 1298 in 228 ms
+[work 1] cpp/win32_backend.cpp: read 1397 ms, hit 0.916, tok/s64 141.4, tok/s 160.6, drafts 139/191 | placed: wanted 6144 kept 3520 moved 2624 in 450 ms
+[work 1] rust/block.rs: read 1488 ms, hit 0.874, tok/s64 193.9, tok/s 214.9, drafts 182/220 | placed: wanted 6144 kept 5148 moved 996 in 166 ms
+[work 1] book/ch03.md: read 1102 ms, hit 0.802, tok/s64 133.2, tok/s 161.5, drafts 201/224 | placed: wanted 6144 kept 3151 moved 2193 in 376 ms
+[work 1] prose/seed-libraries.md: read 895 ms, hit 0.865, tok/s64 164.0, tok/s 179.0, drafts 172/201 | placed: wanted 6144 kept 4203 moved 1941 in 322 ms
+[work 1] cpp/kqueue_backend.cpp: read 1154 ms, hit 0.820, tok/s64 124.9, tok/s 160.0, drafts 196/250 | placed: wanted 6144 kept 3596 moved 2548 in 429 ms
+[work 1] rust/compaction.rs: read 1428 ms, hit 0.866, tok/s64 141.5, tok/s 196.2, drafts 190/223 | placed: wanted 6144 kept 3590 moved 2554 in 434 ms
+[work 1] book/ch04.md: read 1200 ms, hit 0.851, tok/s64 103.7, tok/s 149.9, drafts 150/208 | placed: wanted 6144 kept 2543 moved 2927 in 501 ms
+[work 1] prose/the-quiet-hour.md: read 898 ms, hit 0.835, tok/s64 158.8, tok/s 177.8, drafts 183/217 | placed: wanted 6144 kept 4646 moved 1498 in 260 ms
+[task 1] loaded in 34 s, VRAM 30.7 GiB
+[task 1] cpp/inotify_backend.cpp: read 1450 ms, hit 0.888, tok/s64 165.0, tok/s 170.5, drafts 182/241 | placed: wanted 6144 kept 4235 moved 1909 in 291 ms
+[task 1] rust/version.rs: read 1523 ms, hit 0.851, tok/s64 145.2, tok/s 182.3, drafts 190/218 | placed: wanted 6144 kept 4537 moved 1607 in 277 ms
+[task 1] book/ch01.md: read 1316 ms, hit 0.840, tok/s64 138.5, tok/s 141.7, drafts 172/218 | placed: wanted 6144 kept 3490 moved 2059 in 352 ms
+[task 1] prose/the-last-repair-bench.md: read 1018 ms, hit 0.835, tok/s64 166.7, tok/s 151.6, drafts 181/232 | placed: wanted 6144 kept 5086 moved 1058 in 193 ms
+[task 1] cpp/win32_backend.cpp: read 1359 ms, hit 0.910, tok/s64 153.2, tok/s 184.4, drafts 163/197 | placed: wanted 6144 kept 3565 moved 2579 in 459 ms
+[task 1] rust/block.rs: read 1522 ms, hit 0.858, tok/s64 195.1, tok/s 178.6, drafts 188/207 | placed: wanted 6144 kept 5290 moved 854 in 153 ms
+[task 1] book/ch03.md: read 1255 ms, hit 0.818, tok/s64 130.7, tok/s 138.5, drafts 197/234 | placed: wanted 6144 kept 3600 moved 1718 in 337 ms
+[task 1] prose/seed-libraries.md: read 1005 ms, hit 0.861, tok/s64 150.9, tok/s 145.7, drafts 170/218 | placed: wanted 6144 kept 4873 moved 1271 in 228 ms
+[task 1] cpp/kqueue_backend.cpp: read 1238 ms, hit 0.862, tok/s64 165.2, tok/s 171.7, drafts 199/247 | placed: wanted 6144 kept 3597 moved 2547 in 453 ms
+[task 1] rust/compaction.rs: read 1440 ms, hit 0.889, tok/s64 144.4, tok/s 200.5, drafts 188/230 | placed: wanted 6144 kept 4233 moved 1911 in 355 ms
+[task 1] book/ch04.md: read 1224 ms, hit 0.836, tok/s64 120.1, tok/s 153.8, drafts 179/218 | placed: wanted 6144 kept 3226 moved 2688 in 471 ms
+[task 1] prose/the-quiet-hour.md: read 960 ms, hit 0.862, tok/s64 171.1, tok/s 184.9, drafts 179/213 | placed: wanted 6144 kept 5132 moved 1012 in 174 ms
+[base 2] loaded in 33 s, VRAM 30.8 GiB
+[base 2] cpp/inotify_backend.cpp: read 1453 ms, hit 0.902, tok/s64 121.4, tok/s 181.3, drafts 148/198
+[base 2] rust/version.rs: read 1504 ms, hit 0.873, tok/s64 238.3, tok/s 225.5, drafts 190/219
+[base 2] book/ch01.md: read 1248 ms, hit 0.793, tok/s64 121.3, tok/s 139.3, drafts 169/206
+[base 2] prose/the-last-repair-bench.md: read 956 ms, hit 0.869, tok/s64 177.6, tok/s 167.1, drafts 169/220
+[base 2] cpp/win32_backend.cpp: read 1375 ms, hit 0.827, tok/s64 88.3, tok/s 137.5, drafts 159/209
+[base 2] rust/block.rs: read 1472 ms, hit 0.852, tok/s64 220.9, tok/s 200.4, drafts 190/211
+[base 2] book/ch03.md: read 1188 ms, hit 0.764, tok/s64 105.7, tok/s 136.8, drafts 199/214
+[base 2] prose/seed-libraries.md: read 978 ms, hit 0.843, tok/s64 151.1, tok/s 163.9, drafts 185/227
+[base 2] cpp/kqueue_backend.cpp: read 1246 ms, hit 0.777, tok/s64 97.1, tok/s 137.7, drafts 196/257
+[base 2] rust/compaction.rs: read 1458 ms, hit 0.855, tok/s64 111.4, tok/s 178.1, drafts 190/226
+[base 2] book/ch04.md: read 1306 ms, hit 0.801, tok/s64 93.5, tok/s 132.5, drafts 159/212
+[base 2] prose/the-quiet-hour.md: read 927 ms, hit 0.845, tok/s64 137.0, tok/s 161.2, drafts 170/218
+[project 2] loaded in 33 s, VRAM 30.8 GiB
+[project 2] cpp/inotify_backend.cpp: read 1434 ms, hit 0.926, tok/s64 167.3, tok/s 215.1, drafts 156/195 | placed: wanted 6144 kept 4505 moved 1639 in 264 ms
+[project 2] rust/version.rs: read 1501 ms, hit 0.832, tok/s64 183.2, tok/s 169.3, drafts 176/214 | placed: wanted 6144 kept 5139 moved 1005 in 168 ms
+[project 2] book/ch01.md: read 1206 ms, hit 0.808, tok/s64 111.5, tok/s 138.2, drafts 164/208 | placed: wanted 6144 kept 2990 moved 2053 in 342 ms
+[project 2] prose/the-last-repair-bench.md: read 918 ms, hit 0.858, tok/s64 154.6, tok/s 173.4, drafts 175/218 | placed: wanted 6144 kept 4681 moved 1463 in 246 ms
+[project 2] cpp/win32_backend.cpp: read 1297 ms, hit 0.903, tok/s64 175.2, tok/s 203.2, drafts 151/194 | placed: wanted 6144 kept 3700 moved 2444 in 412 ms
+[project 2] rust/block.rs: read 1446 ms, hit 0.863, tok/s64 220.9, tok/s 210.9, drafts 184/205 | placed: wanted 6144 kept 5007 moved 1137 in 191 ms
+[project 2] book/ch03.md: read 1107 ms, hit 0.805, tok/s64 129.6, tok/s 157.7, drafts 200/221 | placed: wanted 6144 kept 3099 moved 2053 in 350 ms
+[project 2] prose/seed-libraries.md: read 918 ms, hit 0.837, tok/s64 136.5, tok/s 161.8, drafts 180/226 | placed: wanted 6144 kept 4316 moved 1828 in 322 ms
+[project 2] cpp/kqueue_backend.cpp: read 1167 ms, hit 0.829, tok/s64 127.8, tok/s 160.7, drafts 197/248 | placed: wanted 6144 kept 3483 moved 2356 in 397 ms
+[project 2] rust/compaction.rs: read 1434 ms, hit 0.875, tok/s64 143.4, tok/s 186.0, drafts 187/238 | placed: wanted 6144 kept 3873 moved 2271 in 389 ms
+[project 2] book/ch04.md: read 1198 ms, hit 0.796, tok/s64 102.0, tok/s 132.9, drafts 167/207 | placed: wanted 6144 kept 2427 moved 2806 in 484 ms
+[project 2] prose/the-quiet-hour.md: read 896 ms, hit 0.835, tok/s64 136.6, tok/s 162.3, drafts 184/227 | placed: wanted 6144 kept 4488 moved 1656 in 284 ms
+[folder 2] loaded in 33 s, VRAM 30.8 GiB
+[folder 2] cpp/inotify_backend.cpp: read 1412 ms, hit 0.931, tok/s64 164.5, tok/s 213.3, drafts 147/199 | placed: wanted 6144 kept 4498 moved 1646 in 261 ms
+[folder 2] rust/version.rs: read 1520 ms, hit 0.893, tok/s64 224.5, tok/s 192.7, drafts 170/234 | placed: wanted 6144 kept 5199 moved 945 in 157 ms
+[folder 2] book/ch01.md: read 1162 ms, hit 0.810, tok/s64 111.3, tok/s 142.0, drafts 171/214 | placed: wanted 6144 kept 2973 moved 3124 in 525 ms
+[folder 2] prose/the-last-repair-bench.md: read 917 ms, hit 0.829, tok/s64 149.7, tok/s 158.8, drafts 195/229 | placed: wanted 6144 kept 4681 moved 1463 in 255 ms
+[folder 2] cpp/win32_backend.cpp: read 1332 ms, hit 0.877, tok/s64 127.8, tok/s 176.8, drafts 150/191 | placed: wanted 6144 kept 3345 moved 1347 in 236 ms
+[folder 2] rust/block.rs: read 1445 ms, hit 0.886, tok/s64 217.9, tok/s 206.7, drafts 171/219 | placed: wanted 6144 kept 4943 moved 1201 in 203 ms
+[folder 2] book/ch03.md: read 1088 ms, hit 0.785, tok/s64 107.1, tok/s 148.6, drafts 197/222 | placed: wanted 6144 kept 3011 moved 2841 in 483 ms
+[folder 2] prose/seed-libraries.md: read 913 ms, hit 0.860, tok/s64 164.0, tok/s 170.8, drafts 171/213 | placed: wanted 6144 kept 4293 moved 1851 in 312 ms
+[folder 2] cpp/kqueue_backend.cpp: read 1174 ms, hit 0.827, tok/s64 125.4, tok/s 162.2, drafts 197/240 | placed: wanted 6144 kept 3456 moved 2688 in 462 ms
+[folder 2] rust/compaction.rs: read 1427 ms, hit 0.875, tok/s64 136.0, tok/s 178.5, drafts 188/227 | placed: wanted 6144 kept 3853 moved 2291 in 391 ms
+[folder 2] book/ch04.md: read 1300 ms, hit 0.847, tok/s64 85.3, tok/s 123.1, drafts 149/208 | placed: wanted 6144 kept 2468 moved 2904 in 514 ms
+[folder 2] prose/the-quiet-hour.md: read 1324 ms, hit 0.843, tok/s64 15.3, tok/s 32.5, drafts 167/223 | placed: wanted 6144 kept 4665 moved 1479 in 279 ms
+[work 2] loaded in 35 s, VRAM 31.0 GiB
+[work 2] cpp/inotify_backend.cpp: read 1496 ms, hit 0.926, tok/s64 147.0, tok/s 178.1, drafts 146/197 | placed: wanted 6144 kept 4254 moved 1890 in 252 ms
+[work 2] rust/version.rs: read 1577 ms, hit 0.869, tok/s64 202.2, tok/s 190.8, drafts 189/221 | placed: wanted 6144 kept 5195 moved 949 in 163 ms
+[work 2] book/ch01.md: read 1211 ms, hit 0.826, tok/s64 115.2, tok/s 134.1, drafts 173/208 | placed: wanted 6144 kept 3199 moved 2093 in 360 ms
+[work 2] prose/the-last-repair-bench.md: read 946 ms, hit 0.853, tok/s64 122.2, tok/s 144.7, drafts 170/212 | placed: wanted 6144 kept 4827 moved 1317 in 228 ms
+[work 2] cpp/win32_backend.cpp: read 1330 ms, hit 0.871, tok/s64 108.0, tok/s 141.3, drafts 158/228 | placed: wanted 6144 kept 3481 moved 2439 in 422 ms
+[work 2] rust/block.rs: read 1699 ms, hit 0.839, tok/s64 77.0, tok/s 85.3, drafts 196/214 | placed: wanted 6144 kept 4837 moved 1307 in 254 ms
+[work 2] book/ch03.md: read 1188 ms, hit 0.792, tok/s64 89.3, tok/s 129.6, drafts 195/226 | placed: wanted 6144 kept 2774 moved 1818 in 326 ms
+[work 2] prose/seed-libraries.md: read 937 ms, hit 0.865, tok/s64 145.6, tok/s 165.2, drafts 178/205 | placed: wanted 6144 kept 4146 moved 1998 in 347 ms
+[work 2] cpp/kqueue_backend.cpp: read 1204 ms, hit 0.828, tok/s64 119.1, tok/s 147.7, drafts 201/245 | placed: wanted 6144 kept 3716 moved 2428 in 418 ms
+[work 2] rust/compaction.rs: read 1517 ms, hit 0.873, tok/s64 119.2, tok/s 167.5, drafts 186/232 | placed: wanted 6144 kept 3537 moved 2607 in 458 ms
+[work 2] book/ch04.md: read 1354 ms, hit 0.813, tok/s64 30.7, tok/s 43.0, drafts 177/225 | placed: wanted 6144 kept 2486 moved 3121 in 551 ms
+[work 2] prose/the-quiet-hour.md: read 1004 ms, hit 0.851, tok/s64 71.5, tok/s 62.1, drafts 184/222 | placed: wanted 6144 kept 4382 moved 1567 in 276 ms
+[task 2] loaded in 36 s, VRAM 30.9 GiB
+[task 2] cpp/inotify_backend.cpp: read 1504 ms, hit 0.934, tok/s64 142.1, tok/s 187.0, drafts 146/196 | placed: wanted 6144 kept 4223 moved 1921 in 294 ms
+[task 2] rust/version.rs: read 1592 ms, hit 0.907, tok/s64 175.1, tok/s 197.5, drafts 182/215 | placed: wanted 6144 kept 5044 moved 1100 in 194 ms
+[task 2] book/ch01.md: read 1280 ms, hit 0.837, tok/s64 143.6, tok/s 138.6, drafts 172/211 | placed: wanted 6144 kept 3514 moved 2621 in 454 ms
+[task 2] prose/the-last-repair-bench.md: read 968 ms, hit 0.873, tok/s64 172.2, tok/s 152.6, drafts 168/226 | placed: wanted 6144 kept 5017 moved 1127 in 191 ms
+[task 2] cpp/win32_backend.cpp: read 1348 ms, hit 0.912, tok/s64 155.1, tok/s 179.4, drafts 150/203 | placed: wanted 6144 kept 3764 moved 2380 in 402 ms
+[task 2] rust/block.rs: read 1526 ms, hit 0.900, tok/s64 203.1, tok/s 192.9, drafts 178/220 | placed: wanted 6144 kept 5176 moved 968 in 167 ms
+[task 2] book/ch03.md: read 1171 ms, hit 0.803, tok/s64 128.4, tok/s 142.9, drafts 197/223 | placed: wanted 6144 kept 3533 moved 2510 in 431 ms
+[task 2] prose/seed-libraries.md: read 1020 ms, hit 0.865, tok/s64 145.2, tok/s 150.9, drafts 172/211 | placed: wanted 6144 kept 4858 moved 1286 in 221 ms
+[task 2] cpp/kqueue_backend.cpp: read 1243 ms, hit 0.845, tok/s64 134.7, tok/s 153.4, drafts 200/237 | placed: wanted 6144 kept 3638 moved 2506 in 442 ms
+[task 2] rust/compaction.rs: read 1546 ms, hit 0.895, tok/s64 132.5, tok/s 167.8, drafts 181/237 | placed: wanted 6144 kept 4256 moved 1888 in 335 ms
+[task 2] book/ch04.md: read 1312 ms, hit 0.870, tok/s64 116.0, tok/s 138.6, drafts 151/207 | placed: wanted 6144 kept 3129 moved 2686 in 476 ms
+[task 2] prose/the-quiet-hour.md: read 956 ms, hit 0.839, tok/s64 136.8, tok/s 145.4, drafts 181/229 | placed: wanted 6144 kept 4965 moved 1179 in 208 ms
+[base 3] loaded in 34 s, VRAM 31.1 GiB
+[base 3] cpp/inotify_backend.cpp: read 1502 ms, hit 0.901, tok/s64 112.0, tok/s 162.9, drafts 142/192
+[base 3] rust/version.rs: read 1586 ms, hit 0.871, tok/s64 228.7, tok/s 200.0, drafts 188/213
+[base 3] book/ch01.md: read 1292 ms, hit 0.787, tok/s64 110.0, tok/s 130.9, drafts 169/195
+[base 3] prose/the-last-repair-bench.md: read 953 ms, hit 0.844, tok/s64 171.2, tok/s 162.7, drafts 188/212
+[base 3] cpp/win32_backend.cpp: read 1387 ms, hit 0.820, tok/s64 82.7, tok/s 130.3, drafts 155/220
+[base 3] rust/block.rs: read 1465 ms, hit 0.899, tok/s64 207.5, tok/s 193.7, drafts 168/227
+[base 3] book/ch03.md: read 1204 ms, hit 0.742, tok/s64 108.2, tok/s 128.9, drafts 199/223
+[base 3] prose/seed-libraries.md: read 990 ms, hit 0.863, tok/s64 168.7, tok/s 174.0, drafts 173/209
+[base 3] cpp/kqueue_backend.cpp: read 1270 ms, hit 0.776, tok/s64 87.2, tok/s 127.8, drafts 197/239
+[base 3] rust/compaction.rs: read 1506 ms, hit 0.862, tok/s64 99.9, tok/s 161.8, drafts 190/235
+[base 3] book/ch04.md: read 1316 ms, hit 0.809, tok/s64 92.7, tok/s 119.3, drafts 145/203
+[base 3] prose/the-quiet-hour.md: read 939 ms, hit 0.832, tok/s64 147.6, tok/s 164.5, drafts 182/216
+[project 3] loaded in 34 s, VRAM 30.7 GiB
+[project 3] cpp/inotify_backend.cpp: read 1433 ms, hit 0.933, tok/s64 163.7, tok/s 203.9, drafts 152/216 | placed: wanted 6144 kept 4506 moved 1638 in 260 ms
+[project 3] rust/version.rs: read 1518 ms, hit 0.897, tok/s64 218.2, tok/s 206.7, drafts 181/231 | placed: wanted 6144 kept 5204 moved 940 in 158 ms
+[project 3] book/ch01.md: read 1189 ms, hit 0.809, tok/s64 109.2, tok/s 126.9, drafts 163/200 | placed: wanted 6144 kept 2975 moved 2690 in 449 ms
+[project 3] prose/the-last-repair-bench.md: read 947 ms, hit 0.858, tok/s64 157.6, tok/s 149.8, drafts 165/218 | placed: wanted 6144 kept 4667 moved 1477 in 256 ms
+[project 3] cpp/win32_backend.cpp: read 1302 ms, hit 0.924, tok/s64 175.2, tok/s 202.7, drafts 144/192 | placed: wanted 6144 kept 3695 moved 2449 in 420 ms
+[project 3] rust/block.rs: read 1460 ms, hit 0.828, tok/s64 215.9, tok/s 187.8, drafts 193/206 | placed: wanted 6144 kept 5064 moved 1080 in 185 ms
+[project 3] book/ch03.md: read 1141 ms, hit 0.796, tok/s64 116.6, tok/s 150.9, drafts 200/225 | placed: wanted 6144 kept 2892 moved 1771 in 301 ms
+[project 3] prose/seed-libraries.md: read 920 ms, hit 0.858, tok/s64 146.4, tok/s 161.0, drafts 166/217 | placed: wanted 6144 kept 4324 moved 1820 in 306 ms
+[project 3] cpp/kqueue_backend.cpp: read 1179 ms, hit 0.838, tok/s64 137.8, tok/s 174.4, drafts 201/233 | placed: wanted 6144 kept 3490 moved 2654 in 452 ms
+[project 3] rust/compaction.rs: read 1426 ms, hit 0.865, tok/s64 152.4, tok/s 194.4, drafts 192/222 | placed: wanted 6144 kept 3808 moved 2336 in 398 ms
+[project 3] book/ch04.md: read 1237 ms, hit 0.850, tok/s64 88.0, tok/s 145.0, drafts 154/211 | placed: wanted 6144 kept 2457 moved 2467 in 432 ms
+[project 3] prose/the-quiet-hour.md: read 908 ms, hit 0.814, tok/s64 138.6, tok/s 151.1, drafts 187/208 | placed: wanted 6144 kept 4630 moved 1514 in 261 ms
+[folder 3] loaded in 34 s, VRAM 30.6 GiB
+[folder 3] cpp/inotify_backend.cpp: read 1419 ms, hit 0.933, tok/s64 162.5, tok/s 201.0, drafts 152/216 | placed: wanted 6144 kept 4506 moved 1638 in 258 ms
+[folder 3] rust/version.rs: read 1517 ms, hit 0.897, tok/s64 222.6, tok/s 206.0, drafts 181/231 | placed: wanted 6144 kept 5204 moved 940 in 157 ms
+[folder 3] book/ch01.md: read 1186 ms, hit 0.809, tok/s64 115.5, tok/s 133.7, drafts 163/200 | placed: wanted 6144 kept 2975 moved 2690 in 448 ms
+[folder 3] prose/the-last-repair-bench.md: read 926 ms, hit 0.858, tok/s64 159.8, tok/s 150.9, drafts 165/218 | placed: wanted 6144 kept 4667 moved 1477 in 250 ms
+[folder 3] cpp/win32_backend.cpp: read 1301 ms, hit 0.924, tok/s64 182.8, tok/s 210.4, drafts 144/192 | placed: wanted 6144 kept 3695 moved 2449 in 414 ms
+[folder 3] rust/block.rs: read 1445 ms, hit 0.828, tok/s64 218.6, tok/s 193.1, drafts 193/206 | placed: wanted 6144 kept 5064 moved 1080 in 195 ms
+[folder 3] book/ch03.md: read 1170 ms, hit 0.796, tok/s64 117.1, tok/s 148.2, drafts 200/225 | placed: wanted 6144 kept 2892 moved 1771 in 306 ms
+[folder 3] prose/seed-libraries.md: read 944 ms, hit 0.858, tok/s64 141.3, tok/s 161.4, drafts 166/217 | placed: wanted 6144 kept 4324 moved 1820 in 327 ms
+[folder 3] cpp/kqueue_backend.cpp: read 1150 ms, hit 0.838, tok/s64 143.3, tok/s 173.7, drafts 201/233 | placed: wanted 6144 kept 3490 moved 2654 in 446 ms
+[folder 3] rust/compaction.rs: read 1422 ms, hit 0.865, tok/s64 159.0, tok/s 198.1, drafts 192/222 | placed: wanted 6144 kept 3808 moved 2336 in 400 ms
+[folder 3] book/ch04.md: read 1196 ms, hit 0.850, tok/s64 98.6, tok/s 146.7, drafts 154/211 | placed: wanted 6144 kept 2457 moved 2467 in 423 ms
+[folder 3] prose/the-quiet-hour.md: read 887 ms, hit 0.814, tok/s64 149.9, tok/s 163.6, drafts 187/208 | placed: wanted 6144 kept 4630 moved 1514 in 262 ms
+[work 3] loaded in 32 s, VRAM 30.9 GiB
+[work 3] cpp/inotify_backend.cpp: read 1402 ms, hit 0.930, tok/s64 167.8, tok/s 221.0, drafts 150/190 | placed: wanted 6144 kept 4288 moved 1856 in 238 ms
+[work 3] rust/version.rs: read 1468 ms, hit 0.854, tok/s64 212.3, tok/s 189.0, drafts 180/222 | placed: wanted 6144 kept 5208 moved 936 in 162 ms
+[work 3] book/ch01.md: read 1170 ms, hit 0.834, tok/s64 119.7, tok/s 153.0, drafts 170/217 | placed: wanted 6144 kept 3185 moved 2082 in 348 ms
+[work 3] prose/the-last-repair-bench.md: read 888 ms, hit 0.864, tok/s64 159.2, tok/s 171.2, drafts 167/224 | placed: wanted 6144 kept 4864 moved 1280 in 215 ms
+[work 3] cpp/win32_backend.cpp: read 1261 ms, hit 0.922, tok/s64 170.2, tok/s 227.8, drafts 154/192 | placed: wanted 6144 kept 3648 moved 2496 in 424 ms
+[work 3] rust/block.rs: read 1418 ms, hit 0.894, tok/s64 220.7, tok/s 208.8, drafts 168/223 | placed: wanted 6144 kept 5188 moved 956 in 162 ms
+[work 3] book/ch03.md: read 1096 ms, hit 0.784, tok/s64 106.3, tok/s 150.0, drafts 196/223 | placed: wanted 6144 kept 2865 moved 2895 in 489 ms
+[work 3] prose/seed-libraries.md: read 888 ms, hit 0.864, tok/s64 162.6, tok/s 174.0, drafts 170/213 | placed: wanted 6144 kept 4205 moved 1939 in 327 ms
+[work 3] cpp/kqueue_backend.cpp: read 1143 ms, hit 0.827, tok/s64 119.7, tok/s 159.1, drafts 194/251 | placed: wanted 6144 kept 3615 moved 2529 in 427 ms
+[work 3] rust/compaction.rs: read 1396 ms, hit 0.878, tok/s64 142.2, tok/s 196.4, drafts 183/231 | placed: wanted 6144 kept 3580 moved 2564 in 436 ms
+[work 3] book/ch04.md: read 1158 ms, hit 0.851, tok/s64 110.0, tok/s 155.5, drafts 154/206 | placed: wanted 6144 kept 2506 moved 3002 in 511 ms
+[work 3] prose/the-quiet-hour.md: read 874 ms, hit 0.839, tok/s64 158.6, tok/s 158.2, drafts 174/222 | placed: wanted 6144 kept 4703 moved 1441 in 243 ms
+[task 3] loaded in 33 s, VRAM 30.7 GiB
+[task 3] cpp/inotify_backend.cpp: read 1402 ms, hit 0.939, tok/s64 189.2, tok/s 224.1, drafts 144/204 | placed: wanted 6144 kept 4241 moved 1903 in 281 ms
+[task 3] rust/version.rs: read 1472 ms, hit 0.888, tok/s64 221.6, tok/s 238.1, drafts 181/200 | placed: wanted 6144 kept 5076 moved 1068 in 180 ms
+[task 3] book/ch01.md: read 1180 ms, hit 0.840, tok/s64 159.7, tok/s 165.1, drafts 171/215 | placed: wanted 6144 kept 3597 moved 2380 in 393 ms
+[task 3] prose/the-last-repair-bench.md: read 916 ms, hit 0.832, tok/s64 192.3, tok/s 171.8, drafts 181/214 | placed: wanted 6144 kept 5072 moved 1072 in 175 ms
+[task 3] cpp/win32_backend.cpp: read 1274 ms, hit 0.931, tok/s64 202.0, tok/s 230.7, drafts 146/187 | placed: wanted 6144 kept 3595 moved 2549 in 422 ms
+[task 3] rust/block.rs: read 1429 ms, hit 0.904, tok/s64 190.8, tok/s 216.8, drafts 176/229 | placed: wanted 6144 kept 5112 moved 1032 in 168 ms
+[task 3] book/ch03.md: read 1100 ms, hit 0.810, tok/s64 136.7, tok/s 145.6, drafts 193/236 | placed: wanted 6144 kept 3622 moved 2522 in 414 ms
+[task 3] prose/seed-libraries.md: read 946 ms, hit 0.866, tok/s64 189.4, tok/s 186.5, drafts 175/216 | placed: wanted 6144 kept 4859 moved 1285 in 221 ms
+[task 3] cpp/kqueue_backend.cpp: read 1162 ms, hit 0.854, tok/s64 165.1, tok/s 176.3, drafts 201/251 | placed: wanted 6144 kept 3834 moved 2310 in 383 ms
+[task 3] rust/compaction.rs: read 1406 ms, hit 0.889, tok/s64 159.2, tok/s 215.4, drafts 186/226 | placed: wanted 6144 kept 4234 moved 1910 in 324 ms
+[task 3] book/ch04.md: read 1177 ms, hit 0.833, tok/s64 123.5, tok/s 156.8, drafts 183/215 | placed: wanted 6144 kept 3262 moved 2751 in 461 ms
+[task 3] prose/the-quiet-hour.md: read 943 ms, hit 0.854, tok/s64 162.2, tok/s 174.6, drafts 179/224 | placed: wanted 6144 kept 5075 moved 1069 in 181 ms

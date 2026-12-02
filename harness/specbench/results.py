@@ -183,7 +183,7 @@ CHECKS_KEYS = {"passed": ("int", False), "total": ("int", False), "failed": ("li
 
 TYPING_VARIANTS = ("typed", "paste_then_instruct", "instant", "backspace", "mid_edit")
 
-FEATURE_CONFIGS = ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL", "S15", "S16", "S16I")
+FEATURE_CONFIGS = ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL", "S15", "S16", "S16I", "S16F", "S123F")
 
 # ---------------------------------------------------------------------------
 # Server profiles.  A cell's server runs the hardware profile's config
@@ -205,7 +205,7 @@ SERVER_PROFILES = {
 
 CONFIG_SERVER_PROFILE = {
     "B0": "base", "B0C": "cache", "S1": "base", "S23": "base", "S5": "cache", "S123": "base", "FULL": "cache",
-    "S15": "cache", "S16": "base", "S16I": "base",
+    "S15": "cache", "S16": "base", "S16I": "base", "S16F": "base", "S123F": "base",
 }
 
 # ---------------------------------------------------------------------------
@@ -221,8 +221,13 @@ CONFIG_SERVER_PROFILE = {
 # INDEXER_OVERLAY.  The cell's server then loads the index from the folder,
 # and both index configs measure on the same server.
 # ---------------------------------------------------------------------------
-EXPERT_INDEX_CONFIGS = {"S16": "learned", "S16I": "indexed"}
+EXPERT_INDEX_CONFIGS = {"S16": "learned", "S16I": "indexed", "S16F": "learned", "S123F": "learned"}
 INDEX_KEY = "expert-index"
+# The configs whose index also places the entries of the files a draft or a reply's tool calls name (else the
+# project's entry alone), and the server switch that turns that on.  It is a server option, not an engine key, so
+# it goes into the "server" section of the cell's config (server_overlay).
+INDEX_FILES_CONFIGS = ("S16F", "S123F")
+INDEX_FILES_KEY = "expert-index-files"
 INDEXER_OVERLAY = dict(SERVER_PROFILES["cache"])          # the cache profile's conversation cache
 
 
@@ -254,6 +259,13 @@ def engine_overlay(config: str, index_dir=None) -> dict:
                                f"not {index_dir!r}")
         overlay[INDEX_KEY] = str(index_dir)
     return overlay
+
+
+def server_overlay(config: str) -> dict:
+    """The keys laid over the "server" section of the hardware profile for ``config``: the per-file lookup of the
+    expert index for the configs that run with it, nothing for any other."""
+    server_profile(config)                               # an unknown config is an error, not {}
+    return {INDEX_FILES_KEY: True} if config in INDEX_FILES_CONFIGS else {}
 
 
 def indexer_overlay(config: str, index_dir=None) -> dict | None:
@@ -288,10 +300,18 @@ def lay_overlay(base: dict, overlay: dict) -> dict:
 
 
 def effective_server_config(base: dict, config: str, index_dir=None) -> dict:
-    """A deep copy of hardware config ``base`` with ``config``'s engine overlay (engine_overlay) laid over it."""
+    """A deep copy of hardware config ``base`` with ``config``'s engine overlay (engine_overlay) laid over its
+    "engine" section and its server overlay (server_overlay) over its "server" section."""
     if not isinstance(base, dict):
         raise ResultsError(f"server config: expected an object, not {type(base).__name__}")
-    return lay_overlay(base, engine_overlay(config, index_dir))
+    out = lay_overlay(base, engine_overlay(config, index_dir))
+    more = server_overlay(config)
+    if more:
+        server = out.setdefault("server", {})
+        if not isinstance(server, dict):
+            raise ResultsError("server config: \"server\" must be an object to take the config's keys")
+        server.update(more)
+    return out
 
 
 def _check_keys(errors: list, where: str, obj, table: dict) -> bool:

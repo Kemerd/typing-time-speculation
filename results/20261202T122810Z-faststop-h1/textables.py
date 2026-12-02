@@ -163,6 +163,7 @@ def headline(turns: list[dict], fig: dict) -> str:
         macro(f"hl{w}MsToken", f"{f['ms_token']:.2f}")
         macro(f"hl{w}Slow", str(slow(turns, c)))
         macro(f"hl{w}Joules", num(f["j_turn"]))
+        macro(f"hl{w}TokS", num(f["tok_s"]))
         if c != BASELINE:
             macro(f"hl{w}TokenChange", f"{abs(100.0 * (f['ms_token'] - base['ms_token']) / base['ms_token']):.0f}")
             macro(f"hl{w}EnergyRatio", f"{f['j_turn'] / base['j_turn']:.1f}")

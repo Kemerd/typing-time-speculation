@@ -1,15 +1,40 @@
 \section{Introduction}
 \label{sec:intro}
 
-Local inference engines are tuned for two numbers: how fast they read a prompt
-and how fast they emit tokens. Both are measured from the moment a request
-arrives. For one person at one machine, that framing misses most of the clock.
+People are slow language models. The average typist, in a study of 168,000
+volunteers, produces 52 words per minute \citep{dhakal2018typing}; at the usual
+four tokens for every three words of English, that is a decode rate of a little
+over one token per second. Speaking helps: dictation runs at about 150 words per
+minute \citep{ruan2017speech}, some three and a half tokens per second. Practice
+helps too. The fastest typists in that study reached 120 words per minute, and
+the author of this paper has been timed at 164, a personal best of 3.6 tokens
+per second. The engine studied here decodes about \hlBaseTokS{} tokens per
+second and reads a prompt faster still. Whatever the human does, the machine
+spends the typing part of every turn waiting for the slowest model in the loop
+to finish its output.
+
+That is a great deal of time, and much of what the next request needs is on the
+screen long before Enter is pressed. So why does everything wait for Enter?
+Mostly because of who pays. On a hosted service the accelerator is not idle
+between one user's keystrokes; it is serving someone else. A guess that is
+thrown away there costs what a real request costs, and the unsent draft would
+have to leave the user's machine keystroke by keystroke. On a single-user box
+none of this holds. The card is idle while its one user types, the draft never
+leaves the machine, and a wrong guess costs electricity and nothing else: the
+most speculative configuration in this paper uses \hlFullEnergyRatio{} times the
+baseline's energy per turn, \hlFullJoules{} joules, and a kilowatt-hour covers
+more than a thousand such turns.
+
+Local inference engines are nevertheless tuned for two numbers measured from
+the moment a request arrives: how fast they read a prompt and how fast they emit
+tokens. For one person at one machine, that framing misses most of the clock.
 A turn begins when the user starts to type, not when they press enter, and an
 agent's turn is a chain of model calls separated by tool execution. In both
 cases the accelerator is idle for long stretches while the next piece of work is
 already partly determined.
 
-This paper studies \emph{speculation above the token level}: using that idle
+This paper studies \emph{typing time speculation}, speculation above the token
+level: using that idle
 time to remove work from the critical path of the next request. The target is a
 local box with one Blackwell-class GPU, optionally a second card as a peer
 expert tier, and a large mixture-of-experts model whose experts mostly live in

@@ -400,6 +400,11 @@ class SpecConfigTests(unittest.TestCase):
         for name in ("S16", "S16I"):
             c = SpecConfig.named(name)
             self.assertEqual((c.ahead, c.expert_index, c.speculator, c.warmup), (True, True, False, False))
+        # the per-file index configs: the same client side as S16, and S123's with the index
+        c = SpecConfig.named("S16F")
+        self.assertEqual((c.ahead, c.expert_index, c.speculator, c.tool_cache), (True, True, False, False))
+        c = SpecConfig.named("S123F")
+        self.assertEqual((c.ahead, c.expert_index, c.speculator, c.tool_cache, c.warmup), (True, True, True, True, False))
         with self.assertRaises(ValueError):
             SpecConfig(expert_index=1)
 

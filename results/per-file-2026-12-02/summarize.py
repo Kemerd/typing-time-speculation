@@ -43,19 +43,19 @@ def reads(name: str) -> None:
     print()
 
 
-def decodes(name: str) -> None:
+def decodes(name: str, more: str = "") -> None:
     path = HERE / name
     if not path.is_file():
         return
     runs = [r for r in json.loads(path.read_text())["runs"] if r["mode"] != "record"]
-    more = HERE / "workplace-task.json"   # modes added later with --reuse, against the same base runs
-    if more.is_file():
-        runs += json.loads(more.read_text())["runs"]
+    if more and (HERE / more).is_file():   # modes added later with --reuse, against the same base runs
+        runs += json.loads((HERE / more).read_text())["runs"]
     base = {(r["rep"], r["ws"], r["file"]): r for r in runs if r["mode"] == "base"}
     print(f"{name}: request B per file, medians; changes are means of per-request differences against base")
     print(f"{'mode':8s} {'kind':5s} {'n':>3s} {'hit':>6s} {'d hit':>7s} {'tok/s64':>8s} {'d %':>6s} {'tok/s':>6s} "
           f"{'d %':>6s} {'read ms':>8s} {'accept':>7s} {'moved':>6s} {'place ms':>8s}")
-    for mode in ("base", "project", "folder", "work", "read", "task", "kind", "own"):
+    named = ("base", "project", "folder", "work", "read", "task", "kind", "own")
+    for mode in named + tuple(sorted({r["mode"] for r in runs} - set(named))):
         for kind in ("code", "text"):
             rows = [r for r in runs if r["mode"] == mode and KIND[r["ws"]] == kind]
             if not rows:
@@ -76,7 +76,12 @@ def decodes(name: str) -> None:
 def main() -> int:
     reads("readplace.json")
     reads("readplace-top192.json")
-    decodes("workplace.json")
+    decodes("workplace.json", "workplace-task.json")
+    # the same with two different edits of each file as requests A and B
+    decodes("editplace.json")
+    # every entry again with the whole card asked for, and the request's own entry at smaller sizes beside it
+    for name in ("workplace-top192.json", "editplace-top192.json"):
+        decodes(name)
     return 0
 
 

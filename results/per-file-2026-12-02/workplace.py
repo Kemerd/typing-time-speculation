@@ -26,8 +26,16 @@ Measured runs, one fresh engine per mode and repetition, each running request B 
     kind      PLACE the decode routing of request B on the files of the other workspace of the same kind
               (code or prose): the same kind of request in a project the index has never seen
 
+`--set edit` asks two different edits of the file instead (A an earlier edit, B the edit measured): the case of a
+file that is edited again. `--tag` names the run's work folders and engine logs, so a second set does not write over
+the first.
+
 `--reuse` skips the record run and the base runs and takes their route files from an earlier run's work folder,
-so later modes can be added to a finished run; its --out then holds only the new modes.
+so later modes can be added to a finished run; its --out then holds only the new modes. `--routes TAG` names the
+run those route files come from when this run has a tag of its own (a second pass with another --top, for
+instance), and `--base-again` runs the base requests again in that pass, so its modes are set against a base of
+the same sitting. `--extra own:64,own:128` adds modes at other sizes to every repetition; their rows are named
+by mode and size (`own64`).
 
 Per request: VRAM hit rate of the decode, tokens per second over the first 64 tokens and over the whole reply, the
 prompt's read time, draft acceptance, and what the PLACE moved. Every engine starts with the stock placement and an
@@ -65,6 +73,17 @@ CODE_B = "Write unit tests for the two most error-prone functions in this file. 
 TEXT_A = "Continue this piece with the next section, about four paragraphs, in the same voice and tense."
 TEXT_B = "Edit the weakest three paragraphs of this piece: quote each one, then give your rewrite of it."
 ASKS = {"cpp": (CODE_A, CODE_B), "rust": (CODE_A, CODE_B), "book": (TEXT_A, TEXT_B), "prose": (TEXT_A, TEXT_B)}
+# the edit set: both requests change the file, in different ways
+CODE_EDIT_A = ("Add input validation and clear error messages to the function in this file that needs them most. "
+               "Give the complete revised function.")
+CODE_EDIT_B = ("Split the longest function in this file into smaller helpers without changing what it does. "
+               "Give the complete new code.")
+TEXT_EDIT_A = "Tighten the first three paragraphs of this piece: give each one rewritten in full, shorter and plainer."
+ASK_SETS = {
+    "work": ASKS,
+    "edit": {"cpp": (CODE_EDIT_A, CODE_EDIT_B), "rust": (CODE_EDIT_A, CODE_EDIT_B),
+             "book": (TEXT_EDIT_A, TEXT_B), "prose": (TEXT_EDIT_A, TEXT_B)},
+}
 MODES = ("base", "project", "folder", "work", "read", "own", "task", "kind")
 KIND = {"cpp": "code", "rust": "code", "book": "text", "prose": "text"}
 
@@ -105,16 +124,16 @@ def request(eng: Engine, ws: str, folder: str, name: str, ask: str, max_new: int
 
 def record(args, files) -> dict:
     """Request A on every file: its prompt and decode routing, by file key."""
-    index = HERE / "work" / "workplace-record"
+    index = HERE / "work" / f"{args.tag}-record"
     shutil.rmtree(index, ignore_errors=True)
     wait_gpu_free()
-    eng = Engine(index, HERE / "workplace-record-engine.log", engine=args.engine)
+    eng = Engine(index, HERE / f"{args.tag}-record-engine.log", engine=args.engine)
     say(f"[record] loaded in {eng.load_s:.0f} s")
     routes, rows = {}, []
     try:
         for ws, folder, name in files:
             k = key(ws, name)
-            r = request(eng, ws, folder, name, ASKS[ws][0], args.max_new, f"route={k}")
+            r = request(eng, ws, folder, name, args.asks[ws][0], args.max_new, f"route={k}")
             routes[k] = read_route(index / f"{k}.route")
             if routes[k] is None or len(routes[k]["parts"]) < 2:
                 raise RuntimeError(f"no decode routing recorded for {k}")
@@ -146,31 +165,34 @@ def entry(mode: str, files, routes: dict, own: dict, ws: str, folder: str, name:
     return None
 
 
-def measure(mode: str, rep: int, args, files, routes: dict, own: dict | None) -> list[dict]:
-    index = HERE / "work" / f"workplace-{mode}-{rep}"
+def measure(mode: str, rep: int, args, files, routes: dict, own: dict | None, top: int = 0) -> list[dict]:
+    # a mode at a size other than the run's own is a row of its own name, so the two are never pooled
+    label = f"{mode}{top}" if top else mode
+    top = top or args.top
+    index = HERE / "work" / f"{args.tag}-{label}-{rep}"
     shutil.rmtree(index, ignore_errors=True)
     wait_gpu_free()
-    eng = Engine(index, HERE / f"workplace-{mode}-{rep}-engine.log", engine=args.engine)
-    say(f"[{mode} {rep}] loaded in {eng.load_s:.0f} s, VRAM {vram_used_gib():.1f} GiB")
+    eng = Engine(index, HERE / f"{args.tag}-{label}-{rep}-engine.log", engine=args.engine)
+    say(f"[{label} {rep}] loaded in {eng.load_s:.0f} s, VRAM {vram_used_gib():.1f} GiB")
     rows = []
     try:
         for ws, folder, name in files:
             k = key(ws, name)
-            row = {"mode": mode, "rep": rep, "ws": ws, "dir": folder, "file": name}
+            row = {"mode": label, "top": top, "rep": rep, "ws": ws, "dir": folder, "file": name}
             want = entry(mode, files, routes, own or {}, ws, folder, name)
             if want:
                 shape = routes[k]
                 write_want(index / f"{k}.want", shape["layers"], shape["experts"], want)
-                row["place"] = eng.place(k, f"top={args.top}")
+                row["place"] = eng.place(k, f"top={top}")
             # the base run of the first repetition records request B's own routing for the ceiling
             keys = f"route={k}-b" if mode == "base" and rep == 1 else ""
-            row.update(request(eng, ws, folder, name, ASKS[ws][1], args.max_new, keys))
+            row.update(request(eng, ws, folder, name, args.asks[ws][1], args.max_new, keys))
             if keys:
                 row["route"] = str(index / f"{k}-b.route")
             rows.append(row)
             placed = (f" | placed: wanted {row['place']['wanted']} kept {row['place']['kept']} moved "
                       f"{row['place']['moved']} in {row['place']['ms']:.0f} ms") if "place" in row else ""
-            say(f"[{mode} {rep}] {ws}/{name}: read {row['prompt_ms']:.0f} ms, hit {row['hit']:.3f}, tok/s64 "
+            say(f"[{label} {rep}] {ws}/{name}: read {row['prompt_ms']:.0f} ms, hit {row['hit']:.3f}, tok/s64 "
                 f"{row['tok_s_64'] or float('nan'):.1f}, tok/s {row['tok_s']:.1f}, drafts "
                 f"{row['drafts_accepted']}/{row['drafts_offered']}{placed}")
     finally:
@@ -187,13 +209,28 @@ def main() -> int:
     ap.add_argument("--engine", default=ENGINE)
     ap.add_argument("--modes", default=",".join(MODES))
     ap.add_argument("--reuse", action="store_true", help="take the record and base routes from the work folder")
+    ap.add_argument("--set", default="work", choices=sorted(ASK_SETS), help="which pair of requests A and B")
+    ap.add_argument("--tag", default="workplace", help="prefix of this run's work folders and engine logs")
+    ap.add_argument("--routes", default="", help="with --reuse: the tag of the run whose routes are taken")
+    ap.add_argument("--extra", default="", help="more modes at other sizes, as mode:top,mode:top")
+    ap.add_argument("--base-again", action="store_true", help="with --reuse: run the base requests again too")
     args = ap.parse_args()
+    asks = ASK_SETS[args.set]
+    src = args.routes or args.tag            # the run whose record and base routes a --reuse pass takes
+    run_base = not args.reuse or args.base_again
+    extra = []
+    for item in filter(None, args.extra.split(",")):
+        mode, _, size = item.partition(":")
+        if mode not in MODES or mode == "base" or not size.isdigit() or int(size) < 1:
+            raise SystemExit(f"--extra: {item!r} is not mode:top")
+        extra.append((mode, int(size)))
     modes = [m for m in args.modes.split(",") if m in MODES]
     files = order()
-    out = {"args": vars(args), "files": files, "asks": ASKS, "runs": [], "started": time.strftime("%Y-%m-%d %H:%M:%S")}
+    out = {"args": dict(vars(args)), "files": files, "asks": asks, "runs": [], "started": time.strftime("%Y-%m-%d %H:%M:%S")}
+    args.asks = asks
     if args.reuse:
-        routes = {key(ws, n): read_route(HERE / "work" / "workplace-record" / f"{key(ws, n)}.route") for ws, _, n in files}
-        own = {key(ws, n): read_route(HERE / "work" / "workplace-base-1" / f"{key(ws, n)}-b.route") for ws, _, n in files}
+        routes = {key(ws, n): read_route(HERE / "work" / f"{src}-record" / f"{key(ws, n)}.route") for ws, _, n in files}
+        own = {key(ws, n): read_route(HERE / "work" / f"{src}-base-1" / f"{key(ws, n)}-b.route") for ws, _, n in files}
         if any(v is None or len(v["parts"]) < 2 for v in list(routes.values()) + list(own.values())):
             raise RuntimeError("--reuse: a route file of the earlier run is missing")
         modes = [m for m in modes if m != "base"]
@@ -204,7 +241,7 @@ def main() -> int:
         Path(args.out).write_text(json.dumps(out, indent=1))
     for rep in range(1, args.reps + 1):
         # base first: its first repetition is where the ceiling's vectors come from
-        for mode in ([] if args.reuse else ["base"]) + [m for m in modes if m != "base"]:
+        for mode in (["base"] if run_base else []) + [m for m in modes if m != "base"]:
             if mode in ("own", "task", "kind") and own is None:
                 continue
             rows = measure(mode, rep, args, files, routes, own)
@@ -213,6 +250,11 @@ def main() -> int:
                 own = {key(r["ws"], r["file"]): read_route(Path(r["route"])) for r in rows}
                 if any(v is None or len(v["parts"]) < 2 for v in own.values()):
                     raise RuntimeError("the base run did not record every request's decode routing")
+            Path(args.out).write_text(json.dumps(out, indent=1))
+        for mode, top in extra:
+            if mode in ("own", "task", "kind") and own is None:
+                continue
+            out["runs"] += measure(mode, rep, args, files, routes, own, top)
             Path(args.out).write_text(json.dumps(out, indent=1))
     out["ended"] = time.strftime("%Y-%m-%d %H:%M:%S")
     Path(args.out).write_text(json.dumps(out, indent=1))

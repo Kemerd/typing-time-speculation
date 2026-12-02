@@ -1,0 +1,45 @@
+loaded in 32 s
+explain-0: 23 tokens, 22 rows, 4115 experts routed
+explain-1: 18 tokens, 17 rows, 3520 experts routed
+explain-2: 23 tokens, 22 rows, 4034 experts routed
+explain-3: 19 tokens, 18 rows, 3671 experts routed
+explain-4: 23 tokens, 22 rows, 4137 experts routed
+tests-0: 24 tokens, 23 rows, 4001 experts routed
+tests-1: 19 tokens, 18 rows, 4050 experts routed
+tests-2: 19 tokens, 18 rows, 3660 experts routed
+tests-3: 18 tokens, 17 rows, 3723 experts routed
+tests-4: 22 tokens, 21 rows, 3973 experts routed
+validate-0: 27 tokens, 26 rows, 4723 experts routed
+validate-1: 25 tokens, 24 rows, 4671 experts routed
+validate-2: 27 tokens, 26 rows, 4803 experts routed
+validate-3: 19 tokens, 18 rows, 4091 experts routed
+validate-4: 25 tokens, 24 rows, 4728 experts routed
+split-0: 25 tokens, 24 rows, 4430 experts routed
+split-1: 26 tokens, 25 rows, 4435 experts routed
+split-2: 20 tokens, 19 rows, 4029 experts routed
+split-3: 20 tokens, 19 rows, 4255 experts routed
+split-4: 28 tokens, 27 rows, 4861 experts routed
+continue-0: 22 tokens, 21 rows, 3926 experts routed
+continue-1: 20 tokens, 19 rows, 4015 experts routed
+continue-2: 18 tokens, 17 rows, 3543 experts routed
+continue-3: 20 tokens, 19 rows, 3889 experts routed
+continue-4: 21 tokens, 20 rows, 4034 experts routed
+editweak-0: 23 tokens, 22 rows, 4122 experts routed
+editweak-1: 19 tokens, 18 rows, 3738 experts routed
+editweak-2: 18 tokens, 17 rows, 3739 experts routed
+editweak-3: 18 tokens, 17 rows, 3546 experts routed
+editweak-4: 23 tokens, 22 rows, 4374 experts routed
+tighten-0: 26 tokens, 25 rows, 4479 experts routed
+tighten-1: 19 tokens, 18 rows, 3860 experts routed
+tighten-2: 17 tokens, 16 rows, 3496 experts routed
+tighten-3: 22 tokens, 21 rows, 4270 experts routed
+tighten-4: 20 tokens, 19 rows, 3847 experts routed
+signature                  pool    right  same kind  other kind
+routing                    all    28/28       0.868       0.694
+routing                    own    28/28       0.868       0.768
+routing, mean taken out    all    28/28       0.527      -0.110
+routing, mean taken out    own    28/28       0.527       0.153
+words                      all    27/28       0.284       0.109
+    missed: explain taken for tighten (0.181 against 0.075): Summarize the purpose of this module and recommend improvements, showi
+words                      own    27/28       0.284       0.131
+    missed: explain taken for validate (0.122 against 0.075): Summarize the purpose of this module and recommend improvements, showi

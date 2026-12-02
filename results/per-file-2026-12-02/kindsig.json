@@ -1,0 +1,415 @@
+{
+ "started": "2026-12-02 14:31:59",
+ "asks": [
+  {
+   "name": "explain-0",
+   "kind": "explain",
+   "text": "code",
+   "original": true,
+   "ask": "Explain what this file does, then suggest three concrete improvements, each with a short code sketch.",
+   "tokens": 23,
+   "rows": 22,
+   "pairs": 4115
+  },
+  {
+   "name": "explain-1",
+   "kind": "explain",
+   "text": "code",
+   "original": false,
+   "ask": "Walk me through this file and propose a few improvements with small code examples.",
+   "tokens": 18,
+   "rows": 17,
+   "pairs": 3520
+  },
+  {
+   "name": "explain-2",
+   "kind": "explain",
+   "text": "code",
+   "original": false,
+   "ask": "What is this code doing? Give me three things you would change, with a snippet for each.",
+   "tokens": 23,
+   "rows": 22,
+   "pairs": 4034
+  },
+  {
+   "name": "explain-3",
+   "kind": "explain",
+   "text": "code",
+   "original": false,
+   "ask": "Summarize the purpose of this module and recommend improvements, showing brief sketches.",
+   "tokens": 19,
+   "rows": 18,
+   "pairs": 3671
+  },
+  {
+   "name": "explain-4",
+   "kind": "explain",
+   "text": "code",
+   "original": false,
+   "ask": "can you describe how this works and point out 3 ways to make it better (with code)",
+   "tokens": 23,
+   "rows": 22,
+   "pairs": 4137
+  },
+  {
+   "name": "tests-0",
+   "kind": "tests",
+   "text": "code",
+   "original": true,
+   "ask": "Write unit tests for the two most error-prone functions in this file. Give the complete test code.",
+   "tokens": 24,
+   "rows": 23,
+   "pairs": 4001
+  },
+  {
+   "name": "tests-1",
+   "kind": "tests",
+   "text": "code",
+   "original": false,
+   "ask": "Add tests covering the riskiest functions here; I want the full test file.",
+   "tokens": 19,
+   "rows": 18,
+   "pairs": 4050
+  },
+  {
+   "name": "tests-2",
+   "kind": "tests",
+   "text": "code",
+   "original": false,
+   "ask": "Please write a test suite for the parts of this file most likely to break.",
+   "tokens": 19,
+   "rows": 18,
+   "pairs": 3660
+  },
+  {
+   "name": "tests-3",
+   "kind": "tests",
+   "text": "code",
+   "original": false,
+   "ask": "need unit tests for the trickiest two functions in here, complete code please",
+   "tokens": 18,
+   "rows": 17,
+   "pairs": 3723
+  },
+  {
+   "name": "tests-4",
+   "kind": "tests",
+   "text": "code",
+   "original": false,
+   "ask": "Create test cases that exercise the most fragile functions in this file and show all of the code.",
+   "tokens": 22,
+   "rows": 21,
+   "pairs": 3973
+  },
+  {
+   "name": "validate-0",
+   "kind": "validate",
+   "text": "code",
+   "original": true,
+   "ask": "Add input validation and clear error messages to the function in this file that needs them most. Give the complete revised function.",
+   "tokens": 27,
+   "rows": 26,
+   "pairs": 4723
+  },
+  {
+   "name": "validate-1",
+   "kind": "validate",
+   "text": "code",
+   "original": false,
+   "ask": "Harden the most fragile function here: check its arguments and report errors clearly. Show the whole updated function.",
+   "tokens": 25,
+   "rows": 24,
+   "pairs": 4671
+  },
+  {
+   "name": "validate-2",
+   "kind": "validate",
+   "text": "code",
+   "original": false,
+   "ask": "Pick the function that most lacks argument checks, add them with helpful error text, and give me the full new version.",
+   "tokens": 27,
+   "rows": 26,
+   "pairs": 4803
+  },
+  {
+   "name": "validate-3",
+   "kind": "validate",
+   "text": "code",
+   "original": false,
+   "ask": "make the weakest function validate its inputs and fail with readable errors, full function please",
+   "tokens": 19,
+   "rows": 18,
+   "pairs": 4091
+  },
+  {
+   "name": "validate-4",
+   "kind": "validate",
+   "text": "code",
+   "original": false,
+   "ask": "Rewrite whichever function most needs it so bad input is rejected with a clear message. Output the complete function.",
+   "tokens": 25,
+   "rows": 24,
+   "pairs": 4728
+  },
+  {
+   "name": "split-0",
+   "kind": "split",
+   "text": "code",
+   "original": true,
+   "ask": "Split the longest function in this file into smaller helpers without changing what it does. Give the complete new code.",
+   "tokens": 25,
+   "rows": 24,
+   "pairs": 4430
+  },
+  {
+   "name": "split-1",
+   "kind": "split",
+   "text": "code",
+   "original": false,
+   "ask": "Refactor the biggest function here into a few small helper functions, keeping behaviour identical. Show all the new code.",
+   "tokens": 26,
+   "rows": 25,
+   "pairs": 4435
+  },
+  {
+   "name": "split-2",
+   "kind": "split",
+   "text": "code",
+   "original": false,
+   "ask": "Break up the longest function into smaller pieces; no behaviour changes. Full code please.",
+   "tokens": 20,
+   "rows": 19,
+   "pairs": 4029
+  },
+  {
+   "name": "split-3",
+   "kind": "split",
+   "text": "code",
+   "original": false,
+   "ask": "the longest function is too big, extract helpers from it and give me the complete result",
+   "tokens": 20,
+   "rows": 19,
+   "pairs": 4255
+  },
+  {
+   "name": "split-4",
+   "kind": "split",
+   "text": "code",
+   "original": false,
+   "ask": "Decompose the largest function in this file into well-named helpers, preserving its behaviour, and output the full code.",
+   "tokens": 28,
+   "rows": 27,
+   "pairs": 4861
+  },
+  {
+   "name": "continue-0",
+   "kind": "continue",
+   "text": "text",
+   "original": true,
+   "ask": "Continue this piece with the next section, about four paragraphs, in the same voice and tense.",
+   "tokens": 22,
+   "rows": 21,
+   "pairs": 3926
+  },
+  {
+   "name": "continue-1",
+   "kind": "continue",
+   "text": "text",
+   "original": false,
+   "ask": "Write what comes next: roughly four more paragraphs matching the voice and tense so far.",
+   "tokens": 20,
+   "rows": 19,
+   "pairs": 4015
+  },
+  {
+   "name": "continue-2",
+   "kind": "continue",
+   "text": "text",
+   "original": false,
+   "ask": "Carry this on for another section of about four paragraphs, same style.",
+   "tokens": 18,
+   "rows": 17,
+   "pairs": 3543
+  },
+  {
+   "name": "continue-3",
+   "kind": "continue",
+   "text": "text",
+   "original": false,
+   "ask": "keep going from where it stops, four paragraphs or so, don't change the voice",
+   "tokens": 20,
+   "rows": 19,
+   "pairs": 3889
+  },
+  {
+   "name": "continue-4",
+   "kind": "continue",
+   "text": "text",
+   "original": false,
+   "ask": "Add the following section to this piece, around four paragraphs, consistent in tone and tense.",
+   "tokens": 21,
+   "rows": 20,
+   "pairs": 4034
+  },
+  {
+   "name": "editweak-0",
+   "kind": "editweak",
+   "text": "text",
+   "original": true,
+   "ask": "Edit the weakest three paragraphs of this piece: quote each one, then give your rewrite of it.",
+   "tokens": 23,
+   "rows": 22,
+   "pairs": 4122
+  },
+  {
+   "name": "editweak-1",
+   "kind": "editweak",
+   "text": "text",
+   "original": false,
+   "ask": "Find the three paragraphs that work least well, quote them, and rewrite each.",
+   "tokens": 19,
+   "rows": 18,
+   "pairs": 3738
+  },
+  {
+   "name": "editweak-2",
+   "kind": "editweak",
+   "text": "text",
+   "original": false,
+   "ask": "Which three paragraphs are weakest? Show each one and then your improved version.",
+   "tokens": 18,
+   "rows": 17,
+   "pairs": 3739
+  },
+  {
+   "name": "editweak-3",
+   "kind": "editweak",
+   "text": "text",
+   "original": false,
+   "ask": "pick the 3 worst paragraphs, quote each and give me a better rewrite",
+   "tokens": 18,
+   "rows": 17,
+   "pairs": 3546
+  },
+  {
+   "name": "editweak-4",
+   "kind": "editweak",
+   "text": "text",
+   "original": false,
+   "ask": "Revise the three least effective paragraphs here; for each, give the original followed by your revision.",
+   "tokens": 23,
+   "rows": 22,
+   "pairs": 4374
+  },
+  {
+   "name": "tighten-0",
+   "kind": "tighten",
+   "text": "text",
+   "original": true,
+   "ask": "Tighten the first three paragraphs of this piece: give each one rewritten in full, shorter and plainer.",
+   "tokens": 26,
+   "rows": 25,
+   "pairs": 4479
+  },
+  {
+   "name": "tighten-1",
+   "kind": "tighten",
+   "text": "text",
+   "original": false,
+   "ask": "Make the opening three paragraphs shorter and plainer; give each rewritten in full.",
+   "tokens": 19,
+   "rows": 18,
+   "pairs": 3860
+  },
+  {
+   "name": "tighten-2",
+   "kind": "tighten",
+   "text": "text",
+   "original": false,
+   "ask": "Trim the first three paragraphs: rewrite every one more briefly and simply.",
+   "tokens": 17,
+   "rows": 16,
+   "pairs": 3496
+  },
+  {
+   "name": "tighten-3",
+   "kind": "tighten",
+   "text": "text",
+   "original": false,
+   "ask": "the first 3 paragraphs are wordy, cut them down and show each new version in full",
+   "tokens": 22,
+   "rows": 21,
+   "pairs": 4270
+  },
+  {
+   "name": "tighten-4",
+   "kind": "tighten",
+   "text": "text",
+   "original": false,
+   "ask": "Condense the opening three paragraphs into plainer, shorter versions, written out completely.",
+   "tokens": 20,
+   "rows": 19,
+   "pairs": 3847
+  }
+ ],
+ "scores": {
+  "routing / all": {
+   "right": 28,
+   "total": 28,
+   "same_kind": 0.8682825476560925,
+   "other_kind": 0.6941372172889625,
+   "misses": []
+  },
+  "routing / own": {
+   "right": 28,
+   "total": 28,
+   "same_kind": 0.8682825476560925,
+   "other_kind": 0.7680932253242092,
+   "misses": []
+  },
+  "routing, mean taken out / all": {
+   "right": 28,
+   "total": 28,
+   "same_kind": 0.5271796008377176,
+   "other_kind": -0.10955444577144824,
+   "misses": []
+  },
+  "routing, mean taken out / own": {
+   "right": 28,
+   "total": 28,
+   "same_kind": 0.5271796008377176,
+   "other_kind": 0.1531836522326625,
+   "misses": []
+  },
+  "words / all": {
+   "right": 27,
+   "total": 28,
+   "same_kind": 0.2839191765587913,
+   "other_kind": 0.10924447626289495,
+   "misses": [
+    {
+     "ask": "Summarize the purpose of this module and recommend improvements, showing brief sketches.",
+     "kind": "explain",
+     "took": "tighten",
+     "sim": 0.181,
+     "own_sim": 0.075
+    }
+   ]
+  },
+  "words / own": {
+   "right": 27,
+   "total": 28,
+   "same_kind": 0.2839191765587913,
+   "other_kind": 0.13104030112455456,
+   "misses": [
+    {
+     "ask": "Summarize the purpose of this module and recommend improvements, showing brief sketches.",
+     "kind": "explain",
+     "took": "validate",
+     "sim": 0.122,
+     "own_sim": 0.075
+    }
+   ]
+  }
+ }
+}

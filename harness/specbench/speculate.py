@@ -244,6 +244,10 @@ NAMED_CONFIGS = {
     # (results.EXPERT_INDEX_CONFIGS): learned from the cell's own requests, or built by the indexer first.
     "S16": {"ahead": True, "expert_index": True},
     "S16I": {"ahead": True, "expert_index": True},
+    # The index with its per-file lookup (results.INDEX_FILES_CONFIGS), learned in the cell: under read-ahead
+    # alone, and under read-ahead with prediction and the tool cache.
+    "S16F": {"ahead": True, "expert_index": True},
+    "S123F": {"ahead": True, "speculator": True, "tool_cache": True, "expert_index": True},
 }
 
 # The server's answers to a session-open announce (/v1/project/open) and to an ahead read that placed

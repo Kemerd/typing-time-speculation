@@ -413,6 +413,12 @@ class ServerProfileTests(unittest.TestCase):
         with self.assertRaises(BenchError):
             abbench.profile_server_config("H1", "S16", self.base_path, cfg, out, index_dir)
         self.assertEqual(abbench.profile_text("S16I"), "base + expert-index (indexed)")
+        # The per-file lookup makes a config file of its own, with the server key beside the index folder.
+        path, eff, profile = abbench.write_profile_config("H1", "S123F", self.base_path, self.base, out, index_dir)
+        self.assertEqual((path, profile), (out / "H1-base-index-files.json", "base"))
+        self.assertEqual(eff["server"]["expert-index-files"], True)
+        self.assertEqual(eff["engine"]["expert-index"], str(index_dir))
+        self.assertEqual(abbench.profile_text("S16F"), "base + expert-index (learned, per file)")
         self.assertEqual(abbench.profile_text("S5"), "cache (conversation-cache-mib 8192)")
 
     def test_shipped_hardware_profiles_take_the_overlay(self):
