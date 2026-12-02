@@ -245,6 +245,21 @@ class BudgetTests(unittest.TestCase):
         self.assertEqual(refine_estimates(self.EST, []), self.EST)
         self.assertAlmostEqual(estimate_total_s(self.cells(1), self.typing, est), 2 * (45 + 4 * 1 + 8 * 24))
 
+    def test_an_indexed_cell_adds_its_indexing_pass(self):
+        est = dict(self.EST, index_ws_s=20.0)
+        cells = self.cells(1, configs=("S16", "S16I"))
+        by = {c["config"]: abbench.estimate_cell_s(c, self.typing, est) for c in cells}
+        self.assertEqual(by["S16"], 300.0)                         # learned: no pass
+        self.assertEqual(by["S16I"], 300.0 + 60.0 + 20.0)          # a second start, one workspace read
+        # The reading time per workspace comes from measured passes; their server is one more start.
+        done = [{"start_s": 40.0, "index_start_s": 50.0, "index_read_s": 30.0, "index_workspaces": 2},
+                {"start_s": 60.0, "turn_overheads_s": [], "session_overheads_s": []}]
+        refined = refine_estimates(est, done)
+        self.assertEqual((refined["start_s"], refined["index_ws_s"]), (50.0, 15.0))
+        self.assertEqual(refine_estimates(est, done[1:])["index_ws_s"], 20.0)
+        self.assertEqual(abbench.cell_workspaces({"sessions": [{"workspace": "cpp"}, {"workspace": "book"},
+                                                               {"workspace": "cpp"}]}), ["cpp", "book"])
+
     def test_bench_logs_drops_to_console_and_manifest(self):
         if not engine_available():
             self.skipTest("engine tree not present")
@@ -370,6 +385,36 @@ class ServerProfileTests(unittest.TestCase):
         # On the base profile there is no overlay to override.
         abbench.write_profile_config("H1", "B0", self.base_path, cfg, self.tmp / "out")
 
+    def test_index_configs_get_their_own_copies(self):
+        out = self.tmp / "out"
+        index_dir = (self.tmp / "idx").resolve()
+        # Both index configs share one copy: the base profile plus the index folder, nothing else.
+        paths = set()
+        for cfg in ("S16", "S16I"):
+            path, eff, profile = abbench.write_profile_config("H1", cfg, self.base_path, self.base, out, index_dir)
+            paths.add(path)
+            self.assertEqual(profile, "base")
+            self.assertEqual(eff["engine"], {"max-context": 65536, "expert-index": str(index_dir)})
+        self.assertEqual(paths, {out / "H1-base-index.json"})
+        # The other configs are untouched by the index folder.
+        self.assertEqual(abbench.write_profile_config("H1", "S1", self.base_path, self.base, out, index_dir)[0],
+                         self.base_path)
+        # Only the indexed config has an indexing server, with the conversation cache the indexer needs.
+        self.assertIsNone(abbench.indexer_server_config("H1", "S16", self.base, out, index_dir))
+        ipath, ieff = abbench.indexer_server_config("H1", "S16I", self.base, out, index_dir)
+        self.assertEqual(ipath, out / "H1-base-indexer.json")
+        self.assertEqual(ieff["engine"], {"max-context": 65536, "expert-index": str(index_dir),
+                                          "conversation-cache-mib": 8192})
+        # A relative or missing folder is refused, and so is a model entry that sets the index itself.
+        for bad in (None, "idx"):
+            with self.assertRaises(BenchError):
+                abbench.profile_server_config("H1", "S16", self.base_path, self.base, out, bad)
+        cfg = dict(self.base, models=[{"model": str(self.tmp / "m.basalt"), "expert-index": False}])
+        with self.assertRaises(BenchError):
+            abbench.profile_server_config("H1", "S16", self.base_path, cfg, out, index_dir)
+        self.assertEqual(abbench.profile_text("S16I"), "base + expert-index (indexed)")
+        self.assertEqual(abbench.profile_text("S5"), "cache (conversation-cache-mib 8192)")
+
     def test_shipped_hardware_profiles_take_the_overlay(self):
         for hw in ("H1", "H2"):
             path, base = abbench.load_hw_config(hw, REPO_ROOT / "configs" / "hw")
@@ -411,6 +456,56 @@ class MatrixTests(unittest.TestCase):
                 self.assertIn(part, msg)
             with self.assertRaises(BenchError):
                 select_sessions(["no-such-session"], load_all())
+            for order, sessions in (("by-hand", ["cpp-qa-1"]), ("listed", "core")):
+                bad = write_matrix(tmp, "bad-order", session_order=order, sessions=sessions)
+                with self.assertRaises(BenchError) as cm:
+                    abbench.load_matrix(bad)
+                self.assertIn("session_order", str(cm.exception))
+            # The request cap is an integer from 1 to 64; a good one is kept as given.
+            for cap in (0, 65, 2.5, True, "8"):
+                bad = write_matrix(tmp, "bad-cap", max_round_trips=cap)
+                with self.assertRaises(BenchError) as cm:
+                    abbench.load_matrix(bad)
+                self.assertIn("max_round_trips", str(cm.exception))
+            good = write_matrix(tmp, "good-cap", max_round_trips=16)
+            self.assertEqual(abbench.load_matrix(good)["max_round_trips"], 16)
+        finally:
+            workloads.remove_tree(tmp)
+
+    def test_listed_order_comes_back_to_a_workspace(self):
+        ws = load_all()
+        listed = ["cpp-qa-1", "book-qa-1", "cpp-qa-2", "book-qa-2"]
+        self.assertEqual([s["session"] for s in select_sessions(listed, ws, "listed")], listed)
+        # The default keeps workspace order, as every older matrix ran.
+        self.assertEqual([s["session"] for s in select_sessions(listed, ws)],
+                         ["cpp-qa-1", "cpp-qa-2", "book-qa-1", "book-qa-2"])
+
+    def test_index_matrices(self):
+        ws = load_all()
+        full = abbench.load_matrix(MATRIX_DIR / "index-h1.json")
+        self.assertEqual((full["hw"], full["configs"], full["reps"], full["session_order"]),
+                         (["H1"], ["B0", "S1", "S16", "S16I"], 2, "listed"))
+        refs = select_sessions(full["sessions"], ws, full["session_order"])
+        # every core session first, then each workspace's second visit
+        self.assertEqual([r["core"] for r in refs], [True] * 14 + [False] * 14)
+        self.assertEqual({r["workspace"] for r in refs[:14]}, {r["workspace"] for r in refs[14:]})
+        self.assertEqual(len({r["workspace"] for r in refs}), 7)
+        smoke = abbench.load_matrix(MATRIX_DIR / "index-smoke.json")
+        self.assertEqual(smoke["configs"], ["S1", "S16", "S16I"])
+        refs = select_sessions(smoke["sessions"], ws, smoke["session_order"])
+        self.assertEqual(len(refs), 4)
+        seen = [r["workspace"] for r in refs]
+        self.assertTrue(all(seen.count(w) == 2 for w in seen), seen)   # each workspace is visited twice
+        self.assertNotEqual(seen[0], seen[1])                          # with another one in between
+
+    @unittest.skipUnless(engine_available(), "engine tree not present")
+    def test_index_configs_need_a_real_server(self):
+        tmp = tmp_dir("abbench-matrix-")
+        try:
+            m = write_matrix(tmp, "idx", configs=["B0", "S16"], sessions=["cpp-qa-1"])
+            with self.assertRaises(BenchError) as cm:
+                Bench(m, ENGINE_DIR, tmp / "out", mock=True)
+            self.assertIn("mock server", str(cm.exception))
         finally:
             workloads.remove_tree(tmp)
 
@@ -796,6 +891,27 @@ class TurnTests(unittest.TestCase):
         self.assertIn("s1_unavailable", [k for k, _ in self.events])
         self.assertTrue(any("S1 unavailable" in e for e in detail["errors"]))
 
+    def test_a_refused_expert_index_fails_the_turn(self):
+        spec = FakeSpec(stats={"expert_index": {"unavailable": True, "events": [], "project": "x"},
+                               "notes": ["expert index unavailable on this server: HTTP 400"]})
+        rec, detail, _hist, ok = self.run_turn(FakeAgent(), spec, config="S16")
+        self.assertFalse(ok)
+        self.assertIn("index_unavailable", [k for k, _ in self.events])
+        self.assertTrue(any("expert index unavailable" in e for e in detail["errors"]))
+
+    def test_index_counters_reach_the_record(self):
+        stats = {"index_lookups": 2, "index_level": "project", "index_moved": 40, "index_place_ms": 9.5,
+                 "index_stopped": 0, "expert_index": {"unavailable": False, "events": [], "project": "x"}}
+        rec, _detail, _hist, ok = self.run_turn(FakeAgent(), FakeSpec(stats=stats), config="S16")
+        self.assertTrue(ok)
+        results.validate_turn(rec)
+        self.assertEqual({k: rec["speculation"][k] for k in stats if k != "expert_index"},
+                         {k: v for k, v in stats.items() if k != "expert_index"})
+        # An unknown level is reported and left blank, never written.
+        block, problems = abbench.speculation_block({"index_level": "everything"})
+        self.assertEqual(block["index_level"], "")
+        self.assertTrue(any("index_level" in p for p in problems))
+
     def test_context_block_tokens_are_counted_by_the_server(self):
         block = "<workspace_context>\none two three four five\n</workspace_context>"
         spec = FakeSpec(stats={"context_block_tokens": 99}, block=block)
@@ -832,6 +948,237 @@ class SandboxTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertEqual(events[0][0], "sandbox_remove_failed")
         self.assertEqual(events[0][1]["session"], "s")
+
+
+# ===========================================================================
+# The expert index of a cell: a stand-in server with the index routes, a
+# stand-in agent (no model), the real speculation layer
+# ===========================================================================
+
+class IndexStubServer:
+    """A Server stand-in: answers the expert index's routes and the ahead read from its config file, as
+    serve/handler.py does (a 400 without the index, or for the indexer without the conversation cache), and
+    writes an index's meta.json where the engine would.  Every instance is kept in ``made``."""
+
+    made: list = []
+
+    def __init__(self, engine_dir, config_path, port, log_dir, mock=False, mock_scripts=None):
+        with open(config_path, "r", encoding="utf-8") as f:
+            self.engine = json.load(f).get("engine") or {}
+        self.config_path = Path(config_path)
+        self.seen: list = []
+        self.httpd = None
+        self.proc = types.SimpleNamespace(poll=lambda: None)
+        type(self).made.append(self)
+
+    def start(self) -> float:
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        import threading
+        stub = self
+
+        class Handler(BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.0"
+
+            def log_message(self, *args):
+                pass
+
+            def _send(self, status, obj):
+                out = json.dumps(obj).encode()
+                try:
+                    self.send_response(status)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(out)))
+                    self.end_headers()
+                    self.wfile.write(out)
+                except OSError:
+                    pass                                # Enter hung up on an ahead read: as intended
+
+            def do_GET(self):
+                stub.seen.append(("GET", self.path.split("?")[0], None, None))
+                if self.path.startswith("/v1/project/index"):
+                    self._send(200, {"object": "project.index", "state": "done", "done": 5, "total": 5,
+                                     "skipped": 1, "unchanged": 0, "tokens": 1234, "elapsed_s": 0.5, "files": 4,
+                                     "bytes": 2048})
+                elif self.path == "/v1/status":
+                    self._send(200, {"expert_index": {"placements": 2, "moved": 60, "place_s": 0.02,
+                                                      "stopped": 0, "learned": 1}})
+                else:
+                    self._send(404, {"error": {"message": "not found"}})
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+                stub.seen.append(("POST", self.path, self.headers.get("x-basalt-project"), body))
+                folder = stub.engine.get("expert-index")
+                if self.path == "/v1/ahead/prefill":
+                    self._send(200, {"object": "ahead.prefill", "status": "done", "prompt_tokens": 50,
+                                     "reused_tokens": 0, "read_tokens": 50, "ms": 2.0})
+                elif not folder:
+                    self._send(400, {"error": {"message": "the expert index is off for this model"}})
+                elif self.path == "/v1/project/index":
+                    if not stub.engine.get("conversation-cache-mib"):
+                        self._send(400, {"error": {"message": "the indexer needs the conversation cache"}})
+                        return
+                    meta = Path(folder) / "projects" / f"p{len(stub.seen)}" / "meta.json"
+                    meta.parent.mkdir(parents=True, exist_ok=True)
+                    meta.write_text(json.dumps({"root": body["path"], "files": 4, "read": 4, "learned": 0,
+                                                "entries": 99, "bytes": 2048, "updated": 1.0}), encoding="utf-8")
+                    self._send(202, {"status": "started", "object": "project.index", "state": "reading"})
+                elif self.path == "/v1/project/open":
+                    self._send(200, {"object": "project", "root": body["path"], "indexed_files": 4,
+                                     "status": "placed", "moved": 30, "kept": 2, "wanted": 32, "ms": 9.0,
+                                     "paths": []})
+                else:
+                    self._send(404, {"error": {"message": "not found"}})
+
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.httpd.daemon_threads = True
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+        self.base_url = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+        return 0.25
+
+    def stop(self) -> None:
+        if self.httpd is not None:
+            self.httpd.shutdown()
+            self.httpd.server_close()
+
+    def log_tail(self, n=20) -> str:
+        return ""
+
+
+class IndexAgent:
+    """The Agent surface the runner and the speculation layer use, running no model."""
+
+    def __init__(self, client, toolbox, system_prompt):
+        self.client = client
+        self.tools = []
+        self.tool_cache = None
+        self.max_tokens = 64
+
+    def request_params(self) -> dict:
+        return {"max_tokens": self.max_tokens, "temperature": 0}
+
+    def build_messages(self, history, user_text, context_block=""):
+        return [{"role": "system", "content": "sys"}] + list(history) + [{"role": "user", "content": user_text}]
+
+    def run_turn(self, history, text, context_block, t_enter=None):
+        return FakeTurn(t_enter)
+
+
+class _NoLock:
+    """GpuLock stand-in: the stand-in server uses no GPU."""
+
+    def __init__(self, *a, **k):
+        pass
+
+    def acquire(self):
+        return self
+
+    def release(self):
+        pass
+
+
+@unittest.skipUnless(engine_available(), "engine tree not present")
+class IndexCellTests(unittest.TestCase):
+    def setUp(self):
+        why = modules_missing()
+        if why:
+            self.skipTest(f"speculative modules not present yet: {why}")
+        self.tmp = tmp_dir("abbench-index-")
+        IndexStubServer.made = []
+        self.saved = (abbench.Server, abbench.hygiene.GpuLock)
+        abbench.Server, abbench.hygiene.GpuLock = IndexStubServer, _NoLock
+
+    def tearDown(self):
+        abbench.Server, abbench.hygiene.GpuLock = self.saved
+        for s in IndexStubServer.made:
+            s.stop()
+        workloads.remove_tree(self.tmp)
+
+    def bench(self, config: str) -> Bench:
+        """A prepared real-mode Bench of one cell of ``config`` on two sessions of one workspace."""
+        m = write_matrix(self.tmp, f"idx-{config}", configs=[config], sessions=["cpp-qa-1", "cpp-qa-2"],
+                         session_order="listed")
+        b = Bench(m, ENGINE_DIR, self.tmp / "out", preflight_fn=lambda gpus: {"ok": True, "injected": True},
+                  port=PORT, sandbox_root=self.tmp / "boxes", index_root=self.tmp / "index")
+        b.time_scale = 0.02                                 # typing replayed fast (no GPU, nothing timed here)
+        b.prepare()
+        b.manifest = {"preflight": {"first": None, "cells": []}, "executed_order": []}
+        b._save_manifest = lambda: None                      # the stand-in manifest is not a contract one
+        b.server_profiles = b._prepare_server_profiles()
+        mods = abbench.import_spec_modules()
+        b.modules = dict(mods, agent=types.SimpleNamespace(Agent=IndexAgent))
+        b.system_prompt = "sys"
+        b.writer = results.TurnsWriter(b.run_dir, b.run_id)
+        return b
+
+    def run_cell(self, b: Bench) -> str:
+        with contextlib.redirect_stdout(io.StringIO()):
+            return b._run_cell(b.plan["cells"][0])
+
+    def test_indexed_cell_indexes_first_then_measures_on_its_own_server(self):
+        b = self.bench("S16I")
+        self.assertEqual(self.run_cell(b), "ok")
+        indexer, cell_server = IndexStubServer.made
+        index_dir = b.index_dir()
+        self.assertTrue(index_dir.is_absolute())
+        # two servers: the indexing pass's (with the cache the indexer needs), then the cell's
+        self.assertEqual(indexer.engine["expert-index"], str(index_dir))
+        self.assertEqual(indexer.engine["conversation-cache-mib"], 8192)
+        self.assertEqual(cell_server.engine["expert-index"], str(index_dir))
+        self.assertNotIn("conversation-cache-mib", cell_server.engine)
+        # the pass indexed the very folder both sessions then announced and named on every ahead read
+        box = str(b.workspace_box(b.plan["cells"][0], "cpp").resolve())
+        self.assertEqual([body["path"] for m, p, _, body in indexer.seen if p == "/v1/project/index"
+                          and m == "POST"], [box])
+        announced = [body["path"] for m, p, _, body in cell_server.seen if p == "/v1/project/open"]
+        self.assertEqual(announced, [box, box])
+        projects = {proj for m, p, proj, _ in cell_server.seen if p == "/v1/ahead/prefill"}
+        self.assertEqual(projects, {box})
+        # the turns carry the lookups; the indexing time is in index.jsonl and the done line, not in a turn
+        turns = results.load_turns(b.run_dir / "turns.jsonl") if (b.run_dir / "turns.jsonl").exists() else []
+        self.assertEqual(len(turns), 4)
+        firsts = [t for t in turns if t["turn"] == 0]
+        self.assertTrue(all(t["speculation"]["index_lookups"] >= 1 and t["speculation"]["index_level"] == "project"
+                            and t["speculation"]["index_moved"] == 30 for t in firsts))
+        lines = abbench.read_jsonl(b.run_dir / "index.jsonl")
+        self.assertEqual([ln["kind"] for ln in lines], ["pass", "end"])
+        p = lines[0]
+        self.assertEqual((p["status"], p["mode"], len(p["workspaces"])), ("ok", "indexed", 1))
+        self.assertEqual((p["workspaces"][0]["done"], p["workspaces"][0]["tokens"]), (5, 1234))
+        end = lines[1]
+        self.assertEqual(end["projects"][0]["root"], box)
+        self.assertEqual(end["server"]["moved"], 60)
+        # the index is set aside and the next cell starts from nothing
+        self.assertFalse(index_dir.exists())
+        self.assertTrue(Path(end["kept_as"]).is_dir())
+        done = b.done[cell_key(b.plan["cells"][0])]
+        self.assertEqual(done["index_workspaces"], 1)
+        self.assertTrue(abbench.is_num(done["index_read_s"]) and abbench.is_num(done["index_start_s"]))
+        self.assertFalse(any((self.tmp / "boxes").rglob("*.cpp")))  # every sandbox removed
+
+    def test_learned_cell_has_no_pass_and_starts_empty(self):
+        b = self.bench("S16")
+        # whatever an interrupted cell left in the folder is gone before the cell starts
+        stale = b.index_dir() / "projects" / "old" / "meta.json"
+        stale.parent.mkdir(parents=True)
+        stale.write_text("{}", encoding="utf-8")
+        self.assertEqual(self.run_cell(b), "ok")
+        self.assertEqual(len(IndexStubServer.made), 1)
+        lines = abbench.read_jsonl(b.run_dir / "index.jsonl")
+        self.assertEqual([(ln["kind"], ln["mode"]) for ln in lines], [("end", "learned")])
+        self.assertEqual(lines[0]["projects"], [])
+        self.assertNotIn("index_read_s", b.done[cell_key(b.plan["cells"][0])])
+
+    def test_a_failed_pass_skips_the_sessions(self):
+        b = self.bench("S16I")
+        # an indexer server without the conversation cache: the engine refuses the run
+        path, cfg = b.indexer_config_for("H1", "S16I")
+        del cfg["engine"]["conversation-cache-mib"]
+        path.write_text(json.dumps(cfg), encoding="utf-8")
+        self.assertEqual(self.run_cell(b), "index_failed")
+        self.assertEqual(len(IndexStubServer.made), 1)               # no cell server was started
+        self.assertFalse((b.run_dir / "turns.jsonl").exists() and (b.run_dir / "turns.jsonl").stat().st_size)
+        self.assertEqual(abbench.read_jsonl(b.run_dir / "index.jsonl")[0]["status"], "failed")
 
 
 # ===========================================================================

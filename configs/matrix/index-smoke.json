@@ -1,0 +1,8 @@
+{
+  "hw": ["H1"],
+  "configs": ["S1", "S16", "S16I"],
+  "reps": 1,
+  "session_order": "listed",
+  "sessions": ["cpp-qa-1", "book-qa-1", "cpp-qa-2", "book-qa-2"],
+  "budget_hours": 2.0
+}

@@ -126,6 +126,29 @@ the draft text at that moment.
     ends, so it reads up to and including the user message's header
     (`<|im_start|>user`), holding back the newline after it. When nothing new is
     readable it answers `"skipped"`, which the harness counts as success.
+- The expert index (engine key `expert-index`, configs `S16` and `S16I`; the
+  engine tree's `docs/configuration/expert-index.md`):
+  - Every chat and ahead request carries `x-basalt-project: <workspace folder>`
+    (the sandbox's resolved absolute path). The server learns the project's
+    experts from those requests, and an ahead read whose project differs from
+    the one the engine holds places that project's experts first; its reply
+    then carries `"placement": {"status", "moved", "kept", "wanted", "ms",
+    "stopped", "paths"}`.
+  - `POST /v1/project/open {"path"}` at session open: the server places the
+    project's experts and answers when that ends,
+    `{"object": "project", "root", "indexed_files", "status"}` with status
+    `placed` or `stopped` (plus the placement's facts), `kept` (already
+    placed), `skipped` (the engine was busy) or `no_index` (nothing learned or
+    indexed for the project yet). A 400 (the index is off, or no such folder)
+    is reported as unavailable and fails the turn, as a 404 does for S1.
+  - `POST /v1/project/index {"path"}` starts the indexer on a folder (202, the
+    run's status); `GET /v1/project/index?path=` reports its progress,
+    `{"state": "reading" | "done" | "stopped", "done", "total", "skipped",
+    "unchanged", "tokens", "elapsed_s", "files", "bytes", ...}`. The indexer
+    refuses a server without a conversation cache.
+  - `GET /v1/status` carries `expert_index` (placements, moved, place_s,
+    stopped, learned, current), and each `/metrics` request row carries the
+    placement made since the request before it (`placement`).
 
 ## Result files
 
@@ -153,6 +176,13 @@ per run and never overwritten with different bytes. A resumed run must compute
 the same `server_profiles` as it recorded, and a run that has cells behind it
 but recorded no `server_profiles` is not resumed.
 
+A config with the expert index (`results.EXPERT_INDEX_CONFIGS`) has
+`"expert-index": "<index folder>"` in its `engine_overlay` and starts from
+`<run>/server-configs/<hw>-<profile>-index.json`. An `indexed` config's entry
+also has `"indexer": {"engine_overlay", "config_file", "config"}`: the server
+of its indexing pass, `<hw>-<profile>-indexer.json`, which adds the
+conversation cache (`results.INDEXER_OVERLAY`) the indexer needs.
+
 `results/<run_id>/turns.jsonl`: one object per user turn:
 
 ```json
@@ -169,7 +199,9 @@ but recorded no `server_profiles` is not resumed.
                  "speculator_ms": 0.0, "predicted": [{"path": "", "confidence": 0.0}],
                  "cache_hits": 0, "cache_misses": 0, "context_block_tokens": 0,
                  "warm_reads": 0, "wasted_ms": 0.0, "context_pointer_hits": 0,
-                 "main_parked_at_enter": false, "ahead_in_flight_at_enter": false},
+                 "main_parked_at_enter": false, "ahead_in_flight_at_enter": false,
+                 "index_lookups": 0, "index_level": "", "index_moved": 0,
+                 "index_place_ms": 0.0, "index_stopped": 0},
  "checks": {"passed": 0, "total": 0, "failed": []},
  "energy_j": 0.0, "answer_sha256": "", "answer": ""}
 ```
@@ -204,10 +236,37 @@ but recorded no `server_profiles` is not resumed.
   for Enter to stop it before it could have the slot.
 - `speculator_runs`, `speculator_ms`: the speculator requests of the turn and
   their client wall time (send to end of stream), decode included.
-- `context_pointer_hits`, `main_parked_at_enter` and `ahead_in_flight_at_enter`
-  joined the schema after the first runs were recorded. Writers always send
-  them; readers fill in `0`, `false` and `false` for a record written without
-  them (`results.upgrade_turn`).
+- `index_*`: what the server reported about the expert index for this turn's
+  speculative requests (the session-open announce counts in turn 0, like the
+  session-open ahead read). `index_lookups` counts the answers that looked the
+  project up (`placed`, `stopped`, `kept`, `no_index`, from the announce or an
+  ahead read's `placement`); `index_level` is the level the last of them used:
+  `"project"` (the project's own vector), `"files"` (named files' vectors
+  blended in), `"none"` (nothing indexed for the project yet), `""` (no
+  lookup). `index_moved` and `index_place_ms` sum the experts the placements
+  moved and their engine time; `index_stopped` counts placements a request cut
+  short. Placements the server made between the turn's own requests are in
+  the detail record (`speculation.jsonl` `request_placements`, one entry per
+  request, from its `/metrics` row).
+- `context_pointer_hits`, `main_parked_at_enter`, `ahead_in_flight_at_enter`
+  and the `index_*` keys joined the schema after the first runs were recorded.
+  Writers always send them; readers fill in `0`, `false`, `false`, `0`, `""`,
+  `0`, `0.0` and `0` for a record written without them
+  (`results.upgrade_turn`).
+
+`results/<run_id>/index.jsonl` (runs with an expert-index config): one line per
+cell of such a config at its end, `{"kind": "end", "hw", "config", "rep",
+"cell", "mode", "status", "server": <the cell server's /v1/status
+expert_index>, "projects": [<each project's meta.json: root, files, read,
+learned, entries, bytes>], "kept_as"}`, and before it, for an `indexed` cell,
+`{"kind": "pass", ..., "status": "ok" | "failed", "load_s", "stop_s",
+"start_s", "read_s", "pass_s", "workspaces": [{"workspace", "root", "state",
+"done", "total", "skipped", "unchanged", "tokens", "index_files", "bytes",
+"server_s", "client_s"}]}`. Files indexed are `done - skipped`; `read_s` is
+the reading time and `pass_s` adds the indexing server's start and stop. None
+of it is part of any turn's `ttft_ms`, `wall_ms` or `energy_j`; the cell's
+`cell_done` line in `state.jsonl` carries `index_s`, `index_read_s`,
+`index_start_s` and `index_workspaces` beside its own start time.
 
 `results/<run_id>/power.csv`: `t_ms,gpu,power_w,temp_c,util_pct,mem_mib`,
 sampled every 500 ms for the whole run.
@@ -218,19 +277,30 @@ sampled every 500 ms for the whole run.
 feature config runs on a server profile laid over them when its cells start
 (see `server_profiles` above).
 `configs/matrix/*.json`: `{"hw": [...], "configs": [...], "reps": N,
-"sessions": "core" | "all", "budget_hours": X}`.
+"sessions": "core" | "all" | [session ids], "budget_hours": X}`, optionally
+`"session_order": "workspace" | "listed"`. Sessions run workspace by workspace
+(`workloads.WORKSPACE_IDS` order, then file order) unless `"listed"` keeps a
+list's own order, so a matrix can come back to a workspace after others
+(`index-h1.json`: the core sessions, then each workspace's second visit).
+Optionally `"max_round_trips": N` (1 to 64): the most requests one turn may
+send, for every config of the run alike; absent, the agent's default of 8. A
+turn that uses them all ends with an empty answer and fails its checks, so the
+manifest's copy of the matrix says which cap a run's check counts were taken under.
 
 Named feature configs:
 
-| Name | S1 ahead | S2 speculator | S3 cache | S4 context | S5 warm-up | Server profile |
-|---|---|---|---|---|---|---|
-| `B0` | | | | | | base |
-| `B0C` | | | | | | cache |
-| `S1` | x | | | | | base |
-| `S23` | | x | x | | | base |
-| `S5` | | | | | x | cache |
-| `S123` | x | x | x | | | base |
-| `FULL` | x | x | x | x | x | cache |
+| Name | S1 ahead | S2 speculator | S3 cache | S4 context | S5 warm-up | Expert index | Server profile |
+|---|---|---|---|---|---|---|---|
+| `B0` | | | | | | | base |
+| `B0C` | | | | | | | cache |
+| `S1` | x | | | | | | base |
+| `S23` | | x | x | | | | base |
+| `S5` | | | | | x | | cache |
+| `S123` | x | x | x | | | | base |
+| `FULL` | x | x | x | x | x | | cache |
+| `S15` | x | | | | x | | cache |
+| `S16` | x | | | | | learned | base + index |
+| `S16I` | x | | | | | indexed | base + index |
 
 Server profiles (`results.SERVER_PROFILES`):
 
@@ -241,6 +311,37 @@ Server profiles (`results.SERVER_PROFILES`):
   RAM rather than wiped when a side request takes the one slot. `B0C` is the
   baseline on this server. The speculator rides the main session, so a config
   with the speculator but no warm-up (`S23`, `S123`) runs on `base`.
+
+The expert index (`S16`, `S16I`): both run on `base` with
+`"expert-index": "<index folder>"` laid over the `engine` section as well, and
+differ only in how a cell's index starts:
+
+- `learned` (`S16`): empty; it learns only from the cell's own requests, so a
+  workspace's first session finds nothing (`index_level` `"none"`) and a later
+  session of the same workspace finds what the earlier one taught it.
+- `indexed` (`S16I`): before the cell's first session, a server of its own
+  (`<hw>-<profile>-indexer.json`, the cell's config plus the conversation
+  cache the indexer requires) indexes a fresh sandbox of every workspace the
+  cell's sessions use, at the very folder those sessions will use, then stops;
+  the cell's own server (the same as `S16`'s) loads that index from the folder.
+  Then a preflight runs again (with retries) before the cell's server starts.
+
+How a run controls the index: the folder is
+`work/expert-index/<run_id>/engine` (absolute; `Bench(index_root=...)` moves
+the root), named in the run's config copies, never the model cache folder the
+user's own server shares (`expert-index: true`) and never an expert profile.
+Before every cell of an index config the folder is deleted and made again, so
+every cell, every repetition and both configs start from an empty index;
+nothing carries over between cells. When the cell ends, `index.jsonl` records
+what it left there and the folder is moved to
+`work/expert-index/<run_id>/cells/<cell>` for inspection (nothing reads it
+back). Every measurement made this way starts from an empty index; a
+measurement of reuse across cells would need its own run design.
+
+Sandboxes: each session gets a fresh copy of its workspace at
+`work/sandboxes/<run_id>/<cell>/<workspace>`, one folder per workspace in the
+cell for every config, so a later session of the same workspace opens the
+same project (the index keys a project by its folder).
 
 Kill-criteria baselines (`report.evaluate_kill`): S1 against B0, the S2+S3
 wall time as S123 against S1 (all base), S5 against B0C (both cache), and the
@@ -256,6 +357,9 @@ returns at once) and record the wait in turn 0's detail record
 (`speculation.jsonl` `session_open_wait`: `{"ms", "idle", "limit_s"}`; in
 microbench's ttft records the same object, null for an arm that opened no
 session). Work still queued after the wait is dropped by the first draft.
+With the expert index on, the session-open work starts with the announce
+(`POST /v1/project/open`), before the open ahead read, so the placement runs
+before the first keystroke; Enter hangs up on an announce still running.
 
 ## Module interfaces (`harness/specbench/`)
 
@@ -264,11 +368,15 @@ session). Work still queued after the wait is dropped by the first draft.
 class ChatResult: ...   # t_send, t_first, token_ms, content, tool_calls,
                         # finish_reason, usage, server_row, error
 class ChatClient:
-    def __init__(self, base_url: str, model: str, session_id: str): ...
+    def __init__(self, base_url: str, model: str, session_id: str, project=None): ...
+        # project: sent as x-basalt-project on chat and ahead requests (printable ASCII)
     def chat(self, messages, tools=None, max_tokens=512, **params) -> ChatResult
     def ahead_prefill(self, messages, tools=None, cancel=None, **params) -> dict
     def raw_complete(self, prompt: str, max_tokens: int, session_id=None) -> ChatResult
-    def slots(self) -> list; def metrics(self) -> dict; def health(self) -> dict
+    def project_open(self, path, cancel=None) -> dict      # never raises; 400/404 -> "unavailable"
+    def project_index(self, path, max_files=None) -> dict  # starts the indexer; ClientError on refusal
+    def project_index_status(self, path) -> dict
+    def slots(self) -> list; def metrics(self) -> dict; def health(self) -> dict; def status(self) -> dict
 
 # launcher.py
 class Server:           # one cold server process per use
@@ -305,11 +413,14 @@ def context_block_files(text) -> dict   # {path: sha256} of files whole in a blo
 def loaded_files(messages) -> dict      # the same over every user message
 
 # speculate.py
-class SpecConfig: ...   # ahead, speculator, tool_cache, context, warmup + limits
+class SpecConfig: ...   # ahead, speculator, tool_cache, context, warmup, expert_index + limits
 SESSION_OPEN_WAIT_S = 8.0   # the session-open wait before turn 0's first keystroke
 class Speculation:      # one per session
     def __init__(self, cfg, client_factory, agent, workspace_root): ...
-    def on_session_open(self) -> None   # S5 open warm-up reads, then S1: ahead read of build_messages([], "")
+        # expert_index: the resolved workspace_root is the project, set on agent.client
+        # and on every client the factory makes
+    def on_session_open(self) -> None   # expert index announce, S5 open warm-up reads,
+                                        # then S1: ahead read of build_messages([], "")
     def wait_idle(self, timeout=None) -> bool   # False when work is still queued or running at the timeout
     def speculator_messages(self, history, draft, block="") -> list
         # agent.build_messages(history, draft + speculator_suffix(history), block)

@@ -13,8 +13,10 @@ What one run does (docs/PLAN.md "Benchmark rules", docs/CONTRACT.md):
   * One (hw, config, rep) "cell" = take the GPU lock, run the preflight, start a
     cold server and record its load time, run every selected session, stop the
     server.  PowerSampler and KeepAwake run for the whole run.
-  * One session = a fresh sandbox copy of the workspace, an Agent, and a
-    Speculation built from the config's feature switches.  Each turn's typing
+  * One session = a fresh sandbox copy of the workspace (at one folder per
+    workspace in the cell, so a later session of the same workspace opens the
+    same project), an Agent, and a Speculation built from the config's
+    feature switches.  Each turn's typing
     trace is generated with a seed derived from (workspace, session, turn) only,
     so every config and every repetition replays the identical keystrokes.  The
     trace is replayed in real time; each debounce fire calls on_draft, Enter
@@ -26,6 +28,12 @@ What one run does (docs/PLAN.md "Benchmark rules", docs/CONTRACT.md):
     After every cell the estimates are refined from measured times and the
     rest of the plan is re-fitted the same way.  Everything dropped goes to the
     manifest and the console.
+  * The expert index (results.EXPERT_INDEX_CONFIGS): every cell of an index
+    config starts from an empty index folder (<work>/expert-index/<run id>/
+    engine, set aside to .../cells/<cell> when the cell ends).  An "indexed"
+    cell first indexes each workspace its sessions use on a server of its
+    own, then runs its sessions on a fresh server that loads that index; the
+    pass is timed and recorded apart from the turns (index.jsonl).
   * Failures: a failed turn or a crashed server is recorded and the run goes on.
     A failed turn keeps its checks but has null ttft_ms, wall_ms and energy_j,
     so it never enters a latency or energy figure.  A sandbox that cannot be
@@ -49,6 +57,8 @@ Files in the run folder (results/<run_id>/):
     speculation.jsonl  per turn: the speculation layer's full statistics (file prediction
                     score, ahead calls, cache entries, warm reads) and the agent's tool log
     events.jsonl    failures and notable events (failed turns, crashes, speculation errors)
+    index.jsonl     per cell of an expert-index config: its indexing pass ("pass": files, tokens,
+                    seconds, apart from every turn) and what it left in its index ("end")
     partial/        the records and speculation details of the cell in progress, one {"record", "detail"}
                     line per turn (crash safety), removed when it completes
     logs/           one server log per cold start
@@ -95,9 +105,13 @@ MIN_REPS = 2
 # (docs/LOG.md); an agent turn with a few tool round trips and a 400-700 token
 # answer is about 10-20 s after Enter; a session costs a sandbox copy and the
 # session-open work.  Mock figures are what the mock server takes.  Both are
-# replaced by measured means as soon as the run has measured them.
-DEFAULT_ESTIMATES = {"start_s": 55.0, "turn_s": 15.0, "session_s": 3.0}
-MOCK_ESTIMATES = {"start_s": 3.0, "turn_s": 0.5, "session_s": 0.5}
+# replaced by measured means as soon as the run has measured them.  An indexed
+# cell (results.EXPERT_INDEX_CONFIGS) adds a second cold start, for its
+# indexing pass's server, and index_ws_s per workspace the pass reads (a
+# workspace is a few dozen small files, each one prefill of at most 4096
+# tokens: a guess until the run measures it).
+DEFAULT_ESTIMATES = {"start_s": 55.0, "turn_s": 15.0, "session_s": 3.0, "index_ws_s": 30.0}
+MOCK_ESTIMATES = {"start_s": 3.0, "turn_s": 0.5, "session_s": 0.5, "index_ws_s": 1.0}
 
 # A preflight that fails after work has started (a card still hot from the
 # previous cell, a backup job waking up) is retried this often before the run stops.
@@ -115,6 +129,15 @@ LATE_CALLBACK_MS = 50.0
 
 # The speculative-module names the runner needs, in import order.
 SPEC_MODULES = ("tools", "agent", "speculate")
+
+# A matrix's session orders (load_matrix): workspace by workspace (the default), or as listed.
+SESSION_ORDERS = ("workspace", "listed")
+
+# The expert index's indexing pass (results.EXPERT_INDEX_CONFIGS "indexed"): how often its progress is
+# read, and how long one workspace may take before the pass is given up.
+INDEX_POLL_S = 1.0
+INDEX_WS_TIMEOUT_S = 1800.0
+INDEX_FILE = "index.jsonl"     # per cell of an index config: its indexing pass, and what it left in the index
 
 
 class BenchError(RuntimeError):
@@ -196,9 +219,11 @@ def load_hw_config(name: str, hw_dir: Path | None = None) -> tuple[Path, dict]:
     return path, cfg
 
 
-def profile_config_name(hw: str, profile: str) -> str:
-    """The file name of an effective server config written for a run: <hw>-<profile>.json."""
-    return f"{hw}-{profile}.json"
+def profile_config_name(hw: str, profile: str, variant: str = "") -> str:
+    """The file name of an effective server config written for a run: <hw>-<profile>.json, or
+    <hw>-<profile>-<variant>.json ("index": the profile with the expert index; "indexer": the server of an
+    indexed cell's indexing pass)."""
+    return f"{hw}-{profile}-{variant}.json" if variant else f"{hw}-{profile}.json"
 
 
 # ---------------------------------------------------------------------------
@@ -220,8 +245,11 @@ def config_key_name(key) -> str:
     return name[2:] if name.startswith("--") else name
 
 
-def check_relocatable(hw: str, profile: str, effective: dict) -> None:
+def check_relocatable(hw: str, profile: str, effective: dict, overlay: dict | None = None) -> None:
     """Refuse (BenchError) a profile copy of a config whose meaning would change in another folder.
+
+    ``overlay``: the engine keys laid over the copy (the profile's own,
+    results.SERVER_PROFILES, when None).
 
     Two things change when the file moves or the overlay is laid on it:
 
@@ -233,7 +261,8 @@ def check_relocatable(hw: str, profile: str, effective: dict) -> None:
         the engine section (model entry settings win), so the overlay would
         silently not apply to that model.
     """
-    overlay = {config_key_name(k): k for k in results.SERVER_PROFILES.get(profile, {})}
+    keys = results.SERVER_PROFILES.get(profile, {}) if overlay is None else overlay
+    overlay = {config_key_name(k): k for k in keys}
     sections = [("server", effective.get("server")), ("engine", effective.get("engine"))]
     sections += [(f"models[{i}]", e) for i, e in enumerate(effective.get("models") or [])]
     for where, section in sections:
@@ -260,25 +289,43 @@ def check_relocatable(hw: str, profile: str, effective: dict) -> None:
 
 
 def profile_server_config(hw: str, config: str, base_path: Path, base: dict,
-                          out_dir: Path) -> tuple[Path, dict, str]:
+                          out_dir: Path, index_dir=None) -> tuple[Path, dict, str]:
     """(config file to start the server with, its JSON, profile name) for feature ``config`` on ``hw``; writes nothing.
 
-    A config on the "base" server profile starts from configs/hw/<hw>.json
-    itself.  Any other profile's engine keys (results.SERVER_PROFILES) are laid
-    over a copy that lives in ``out_dir`` (the run's folder, never configs/),
-    one file per (hw, profile) shared by every config on it; that copy is
-    checked by check_relocatable() first.
+    A config on the "base" server profile without the expert index starts
+    from configs/hw/<hw>.json itself.  Any other config's engine keys
+    (results.engine_overlay: its profile's, plus the expert index naming
+    ``index_dir``) are laid over a copy that lives in ``out_dir`` (the run's
+    folder, never configs/), one file per (hw, profile, index or not) shared
+    by every config on it; that copy is checked by check_relocatable() first.
     """
     try:
         profile = results.server_profile(config)
-        effective = results.effective_server_config(base, config)
+        overlay = results.engine_overlay(config, index_dir)
+        effective = results.effective_server_config(base, config, index_dir)
     except results.ResultsError as e:
         raise BenchError(f"server config of {hw}/{config}: {e}") from None
-    if not results.SERVER_PROFILES[profile]:
+    if not overlay:
         return Path(base_path), effective, profile
     # -- a copy moves the file and adds the overlay: both must leave the config's meaning alone ------
-    check_relocatable(hw, profile, effective)
-    return Path(out_dir) / profile_config_name(hw, profile), effective, profile
+    check_relocatable(hw, profile, effective, overlay)
+    variant = "index" if results.index_mode(config) else ""
+    return Path(out_dir) / profile_config_name(hw, profile, variant), effective, profile
+
+
+def indexer_server_config(hw: str, config: str, base: dict, out_dir: Path, index_dir) -> tuple[Path, dict] | None:
+    """(config file, its JSON) of the indexing pass's server of an "indexed" config on ``hw`` (None for any other
+    config): the hardware profile with results.indexer_overlay() laid over a copy in ``out_dir``; writes nothing."""
+    try:
+        overlay = results.indexer_overlay(config, index_dir)
+        if overlay is None:
+            return None
+        effective = results.lay_overlay(base, overlay)
+    except results.ResultsError as e:
+        raise BenchError(f"indexer server config of {hw}/{config}: {e}") from None
+    profile = results.server_profile(config)
+    check_relocatable(hw, profile, effective, overlay)
+    return Path(out_dir) / profile_config_name(hw, profile, "indexer"), effective
 
 
 def profile_config_text(effective: dict) -> str:
@@ -286,17 +333,13 @@ def profile_config_text(effective: dict) -> str:
     return json.dumps(effective, indent=2, ensure_ascii=True, allow_nan=False) + "\n"
 
 
-def write_profile_config(hw: str, config: str, base_path: Path, base: dict, out_dir: Path) -> tuple[Path, dict, str]:
-    """profile_server_config(), and the profile copy written to ``out_dir`` when the config needs one.
+def write_config_copy(path: Path, effective: dict, what: str) -> None:
+    """Write a server config copy once per run, atomically.
 
-    The copy is written once per run.  A file already there with the same
-    bytes (a resumed run) is left alone; one with different bytes is never
-    overwritten (BenchError naming the path), since cells that already ran
-    started from it.
+    A file already there with the same bytes (a resumed run) is left alone;
+    one with different bytes is never overwritten (BenchError naming the
+    path and ``what`` it holds), since cells that already ran started from it.
     """
-    path, effective, profile = profile_server_config(hw, config, base_path, base, out_dir)
-    if not results.SERVER_PROFILES[profile]:
-        return path, effective, profile
     text = profile_config_text(effective)
     # -- an existing copy: the same bytes, or a refusal -----------------------------------------
     if path.exists():
@@ -305,25 +348,37 @@ def write_profile_config(hw: str, config: str, base_path: Path, base: dict, out_
         except (OSError, UnicodeDecodeError) as e:
             raise BenchError(f"cannot read the existing server config {path} ({e}); it is left as it is") from None
         if current != text:
-            raise BenchError(f"{path} already holds a different {profile} server config for {hw} (the hardware "
-                             f"profile or results.SERVER_PROFILES changed since it was written); it is not "
-                             f"overwritten: finish this run with the old config or start a new one with --new")
-        return path, effective, profile
+            raise BenchError(f"{path} already holds a different {what} (the hardware profile or "
+                             f"results.SERVER_PROFILES changed since it was written); it is not overwritten: "
+                             f"finish this run with the old config or start a new one with --new")
+        return
     # -- a new copy, written atomically -----------------------------------------------------------
-    out_dir.mkdir(parents=True, exist_ok=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
     with open(tmp, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     os.replace(tmp, path)
+
+
+def write_profile_config(hw: str, config: str, base_path: Path, base: dict, out_dir: Path,
+                         index_dir=None) -> tuple[Path, dict, str]:
+    """profile_server_config(), and the profile copy written to ``out_dir`` when the config needs one
+    (write_config_copy)."""
+    path, effective, profile = profile_server_config(hw, config, base_path, base, out_dir, index_dir)
+    if Path(path) != Path(base_path):
+        write_config_copy(path, effective, f"{profile} server config for {hw}")
     return path, effective, profile
 
 
 def profile_text(config: str) -> str:
-    """A config's server profile for the console: "base", or "cache (conversation-cache-mib 8192)"."""
+    """A config's server profile for the console: "base", "cache (conversation-cache-mib 8192)", and the
+    expert index when the config runs with it ("base + expert-index (indexed)")."""
     profile = results.server_profile(config)
     overlay = results.SERVER_PROFILES[profile]
     keys = ", ".join(f"{k} {v}" for k, v in overlay.items())
-    return f"{profile} ({keys})" if keys else profile
+    text = f"{profile} ({keys})" if keys else profile
+    mode = results.index_mode(config)
+    return f"{text} + {results.INDEX_KEY} ({mode})" if mode else text
 
 
 def config_alias(cfg: dict) -> str:
@@ -514,9 +569,12 @@ def load_matrix(path, hw_dir: Path | None = None) -> dict:
     """Read and validate a benchmark matrix (docs/CONTRACT.md "Configs").
 
     ``{"hw": [...], "configs": [...], "reps": N, "sessions": "core" | "all" |
-    [session ids], "budget_hours": X}``.  A list of session ids narrows the run
-    to those sessions (the smoke matrix uses one).  Every problem is reported
-    at once.
+    [session ids], "budget_hours": X}``, optionally ``"session_order":
+    "workspace" | "listed"`` and ``"max_round_trips": N``.  A list of session
+    ids narrows the run to those sessions (the smoke matrix uses one);
+    "listed" runs them in the list's order (select_sessions), else workspace
+    by workspace.  ``max_round_trips`` is the most requests one turn may send
+    (the agent's default when absent).  Every problem is reported at once.
     """
     p = Path(path)
     try:
@@ -529,9 +587,19 @@ def load_matrix(path, hw_dir: Path | None = None) -> dict:
     problems = []
     if not isinstance(m, dict):
         raise BenchError(f"matrix {p}: expected a JSON object")
-    extra = sorted(set(m) - {"hw", "configs", "reps", "sessions", "budget_hours"})
+    extra = sorted(set(m) - {"hw", "configs", "reps", "sessions", "budget_hours", "session_order",
+                             "max_round_trips"})
     if extra:
         problems.append(f"unexpected key(s) {', '.join(extra)}")
+    # -- the most requests one turn may send; absent keeps the agent's own default ----------------
+    cap = m.get("max_round_trips")
+    if cap is not None and (isinstance(cap, bool) or not isinstance(cap, int) or not 1 <= cap <= 64):
+        problems.append(f"max_round_trips: an integer from 1 to 64, not {cap!r}")
+    order = m.get("session_order", "workspace")
+    if order not in SESSION_ORDERS:
+        problems.append(f"session_order: one of {', '.join(map(repr, SESSION_ORDERS))}, not {order!r}")
+    elif order == "listed" and not isinstance(m.get("sessions"), list):
+        problems.append("session_order \"listed\" needs sessions as a list of session ids")
     # -- hardware profiles ---------------------------------------------------
     hw = m.get("hw")
     if not isinstance(hw, list) or not hw or not all(isinstance(h, str) and h for h in hw):
@@ -572,12 +640,14 @@ def load_matrix(path, hw_dir: Path | None = None) -> dict:
     return m
 
 
-def select_sessions(spec, workspaces: dict) -> list[dict]:
+def select_sessions(spec, workspaces: dict, order: str = "workspace") -> list[dict]:
     """The sessions a matrix selects, as {"workspace", "session", "core"} in a fixed order.
 
     Order: workspaces in workloads.WORKSPACE_IDS order, sessions in file
     order.  "core" takes the core sessions, "all" every session, a list exactly
-    those ids (each must exist once).
+    those ids (each must exist once).  ``order`` "listed" keeps a list's own
+    order instead, so a matrix can come back to a workspace after others (the
+    expert index).
     """
     out = []
     for ws_id in workloads.WORKSPACE_IDS:
@@ -592,6 +662,9 @@ def select_sessions(spec, workspaces: dict) -> list[dict]:
         missing = [s for s in spec if s not in found]
         if missing:
             raise BenchError(f"sessions not found in any workspace: {', '.join(missing)}")
+        if order == "listed":
+            listed = {sid: i for i, sid in enumerate(spec)}
+            out.sort(key=lambda s: listed[s["session"]])
     if not out:
         raise BenchError("the matrix selects no sessions")
     return out
@@ -647,13 +720,22 @@ def build_cells(hw_list: list, configs: list, reps: int, sessions: list[dict]) -
     return cells
 
 
+def cell_workspaces(cell: dict) -> list[str]:
+    """The workspaces of a cell's sessions, each once, in the order the cell first meets them."""
+    return list(dict.fromkeys(s["workspace"] for s in cell["sessions"]))
+
+
 def estimate_cell_s(cell: dict, typing_s: dict, est: dict) -> float:
-    """Seconds one cell is expected to take: start + per session (setup + per turn (typing + work))."""
+    """Seconds one cell is expected to take: start + per session (setup + per turn (typing + work)), and for an
+    indexed cell its indexing pass (a second start + index_ws_s per workspace)."""
     total = float(est["start_s"])
     for s in cell["sessions"]:
         total += float(est["session_s"])
         for t in typing_s.get((s["workspace"], s["session"]), []):
             total += t + float(est["turn_s"])
+    if results.index_mode(cell["config"]) == "indexed":
+        per_ws = est.get("index_ws_s", DEFAULT_ESTIMATES["index_ws_s"])
+        total += float(est["start_s"]) + float(per_ws) * len(cell_workspaces(cell))
     return total
 
 
@@ -756,14 +838,23 @@ def refine_estimates(defaults: dict, done_events: list[dict]) -> dict:
     """The planner's estimates: measured means from completed cells where there are any, else the defaults."""
     est = dict(defaults)
     starts = [e["start_s"] for e in done_events if is_num(e.get("start_s"))]
+    # an indexing pass's server is one more cold start
+    starts += [e["index_start_s"] for e in done_events if is_num(e.get("index_start_s"))]
     turns = [x for e in done_events for x in e.get("turn_overheads_s") or [] if is_num(x)]
     sess = [x for e in done_events for x in e.get("session_overheads_s") or [] if is_num(x)]
+    # the indexing passes' reading time over the workspaces they read
+    read_s = sum(e["index_read_s"] for e in done_events if is_num(e.get("index_read_s"))
+                 and is_num(e.get("index_workspaces")) and e["index_workspaces"] > 0)
+    read_ws = sum(e["index_workspaces"] for e in done_events if is_num(e.get("index_read_s"))
+                  and is_num(e.get("index_workspaces")) and e["index_workspaces"] > 0)
     if starts:
         est["start_s"] = sum(starts) / len(starts)
     if turns:
         est["turn_s"] = max(0.0, sum(turns) / len(turns))
     if sess:
         est["session_s"] = max(0.0, sum(sess) / len(sess))
+    if read_ws:
+        est["index_ws_s"] = max(0.0, read_s / read_ws)
     return est
 
 
@@ -803,6 +894,11 @@ def speculation_block(stats) -> tuple[dict, list[str]]:
                 out[key] = v
             else:
                 problems.append(f"{key}={v!r} is not true or false")
+        elif key == "index_level":
+            if v in results.INDEX_LEVELS:
+                out[key] = v
+            else:
+                problems.append(f"{key}={v!r} is not one of {', '.join(map(repr, results.INDEX_LEVELS))}")
         elif key == "predicted":
             preds = []
             for item in v if isinstance(v, list) else []:
@@ -906,7 +1002,8 @@ class Bench:
     def __init__(self, matrix_path, engine_dir, out_dir, mock: bool = False, time_scale: float = 1.0,
                  budget_hours: float | None = None, dry_run: bool = False, port: int | None = None,
                  new_run: bool = False, fixtures=None, modules: dict | None = None, preflight_fn=None,
-                 hw_dir: Path | None = None, sandbox_root: Path | None = None, mock_scripts: list | None = None):
+                 hw_dir: Path | None = None, sandbox_root: Path | None = None, mock_scripts: list | None = None,
+                 index_root: Path | None = None):
         # -- arguments ------------------------------------------------------------
         self.mock = bool(mock)
         # Scripted replies of the mock engine (one per request, the last repeating); None keeps the
@@ -941,11 +1038,19 @@ class Bench:
         self.modules_override = modules
         self.preflight_fn = preflight_fn
         self.sandbox_root = Path(sandbox_root) if sandbox_root is not None else WORK_DIR / "sandboxes"
+        # -- the expert index: each run's index folders live under <index_root>/<run id> (index_dir()) ---
+        self.index_root = (Path(index_root) if index_root is not None else WORK_DIR / "expert-index").resolve()
+        self.index_configs = [c for c in self.matrix["configs"] if results.index_mode(c)]
+        if self.mock and self.index_configs:
+            raise BenchError(f"{', '.join(self.index_configs)} need(s) the expert index, which the mock server "
+                             f"does not have; run them on a real server")
         # -- hardware profiles -------------------------------------------------------
         self.hw_configs: dict[str, tuple[Path, dict]] = {h: load_hw_config(h, self.hw_dir)
                                                           for h in self.matrix["hw"]}
         # (hw, config) -> (config file, effective server config, profile name); filled by run()
         self.server_cfgs: dict[tuple[str, str], tuple[Path, dict, str]] = {}
+        # (hw, config) -> (config file, effective config) of an indexed config's indexing pass; filled by run()
+        self.indexer_cfgs: dict[tuple[str, str], tuple[Path, dict]] = {}
         self.port_override = port
         if port is not None and (isinstance(port, bool) or not isinstance(port, int) or not 1 <= port <= 65535):
             raise BenchError(f"--port must be 1..65535, not {port!r}")
@@ -956,7 +1061,8 @@ class Bench:
                 self.workspaces[ws_id] = workloads.load(ws_id, self.fixtures)
             except workloads.WorkloadError as e:
                 raise BenchError(f"workspace {ws_id} does not validate: {e}") from None
-        self.sessions = select_sessions(self.matrix["sessions"], self.workspaces)
+        self.sessions = select_sessions(self.matrix["sessions"], self.workspaces,
+                                        self.matrix.get("session_order", "workspace"))
         self.typing_s = typing_seconds(self.workspaces, self.sessions, self.time_scale)
         self.defaults = dict(MOCK_ESTIMATES if self.mock else DEFAULT_ESTIMATES)
         # -- run state (filled by prepare()) ----------------------------------------------
@@ -978,6 +1084,20 @@ class Bench:
 
     def _p(self, name: str) -> Path:
         return self.run_dir / name
+
+    def index_dir(self) -> Path:
+        """The expert-index folder every index config's server is given (results.INDEX_KEY), absolute: one per
+        run, emptied before each cell that uses it (_reset_index_dir)."""
+        return self.index_root / self.run_id / "engine"
+
+    def kept_index_dir(self, cell: dict) -> Path:
+        """Where a finished cell's index is kept, for a look afterwards (nothing reads it back)."""
+        return self.index_root / self.run_id / "cells" / cell_name(cell)
+
+    def workspace_box(self, cell: dict, workspace: str) -> Path:
+        """A cell's sandbox of one workspace: the same folder for every session of that workspace in the cell, so
+        the expert index sees one project per workspace (each session still gets a fresh copy)."""
+        return self.sandbox_root / self.run_id / cell_name(cell) / workspace
 
     def _event(self, kind: str, **fields) -> None:
         """One line in events.jsonl (and the console for the important ones)."""
@@ -1188,18 +1308,26 @@ class Bench:
         """The effective server config of every (hw, config) of the matrix, as the manifest records it; writes nothing.
 
         {hw: {config: {"profile", "engine_overlay", "config_file", "config"}}}.
-        Configs on the "base" profile start from configs/hw/<hw>.json itself;
-        the others from <run>/server-configs/<hw>-<profile>.json.
+        Configs on the "base" profile without the expert index start from
+        configs/hw/<hw>.json itself; the others from
+        <run>/server-configs/<hw>-<profile>[-index].json.  An indexed config's
+        entry also has "indexer": {"engine_overlay", "config_file", "config"},
+        the server of its indexing pass.
         """
         out: dict = {}
+        index_dir = self.index_dir() if self.index_configs else None
         for hw in self.matrix["hw"]:
             base_path, base = self.hw_configs[hw]
             for cfg_name in self.matrix["configs"]:
                 path, effective, profile = profile_server_config(hw, cfg_name, base_path, base,
-                                                                 self._p("server-configs"))
-                out.setdefault(hw, {})[cfg_name] = {
-                    "profile": profile, "engine_overlay": dict(results.SERVER_PROFILES[profile]),
-                    "config_file": str(path), "config": effective}
+                                                                 self._p("server-configs"), index_dir)
+                entry = {"profile": profile, "engine_overlay": results.engine_overlay(cfg_name, index_dir),
+                         "config_file": str(path), "config": effective}
+                indexer = indexer_server_config(hw, cfg_name, base, self._p("server-configs"), index_dir)
+                if indexer is not None:
+                    entry["indexer"] = {"engine_overlay": results.indexer_overlay(cfg_name, index_dir),
+                                        "config_file": str(indexer[0]), "config": indexer[1]}
+                out.setdefault(hw, {})[cfg_name] = entry
         return out
 
     def _cells_already_run(self) -> bool:
@@ -1241,6 +1369,8 @@ class Bench:
             out = dict(e)
             if isinstance(out.get("config_file"), str):
                 out["config_file"] = os.path.normcase(os.path.abspath(out["config_file"]))
+            if isinstance(out.get("indexer"), dict):
+                out["indexer"] = norm(out["indexer"])
             return out
 
         # -- every (hw, config) of the matrix, compared with what the manifest recorded -------------
@@ -1264,11 +1394,17 @@ class Bench:
         """
         entry = self._server_profiles_entry()
         self._check_resumed_profiles(entry)
+        index_dir = self.index_dir() if self.index_configs else None
         for hw in self.matrix["hw"]:
             base_path, base = self.hw_configs[hw]
             for cfg_name in self.matrix["configs"]:
                 self.server_cfgs[(hw, cfg_name)] = write_profile_config(hw, cfg_name, base_path, base,
-                                                                        self._p("server-configs"))
+                                                                        self._p("server-configs"), index_dir)
+                # -- an indexed config's indexing pass runs on a server of its own ----------------
+                indexer = indexer_server_config(hw, cfg_name, base, self._p("server-configs"), index_dir)
+                if indexer is not None:
+                    write_config_copy(indexer[0], indexer[1], f"indexer server config for {hw}")
+                    self.indexer_cfgs[(hw, cfg_name)] = indexer
         return entry
 
     def server_config_for(self, hw: str, cfg_name: str) -> tuple[Path, dict, str]:
@@ -1276,6 +1412,12 @@ class Bench:
         if (hw, cfg_name) not in self.server_cfgs:
             raise BenchError(f"no server config prepared for {hw}/{cfg_name}")
         return self.server_cfgs[(hw, cfg_name)]
+
+    def indexer_config_for(self, hw: str, cfg_name: str) -> tuple[Path, dict]:
+        """(config file, effective config) an indexed cell's indexing pass runs its server with."""
+        if (hw, cfg_name) not in self.indexer_cfgs:
+            raise BenchError(f"no indexer server config prepared for {hw}/{cfg_name}")
+        return self.indexer_cfgs[(hw, cfg_name)]
 
     def _save_manifest(self) -> None:
         results.write_manifest(self.run_dir, self.manifest)
@@ -1312,7 +1454,12 @@ class Bench:
             total += s
             say(f"  {cell_name(c):<14} {len(c['sessions'])} sessions, about {s / 60:.1f} min")
         say(f"estimated time left {total / 3600:.2f} h (estimates: start {est['start_s']:.1f} s, "
-            f"turn {est['turn_s']:.1f} s + typing, session {est['session_s']:.1f} s)")
+            f"turn {est['turn_s']:.1f} s + typing, session {est['session_s']:.1f} s"
+            + (f", indexing {est['index_ws_s']:.1f} s per workspace" if self.index_configs else "") + ")")
+        if self.index_configs:
+            say(f"expert index: {', '.join(f'{c} {results.index_mode(c)}' for c in self.index_configs)}; every "
+                f"cell starts from an empty index folder"
+                + (f" ({self.index_dir()})" if self.run_id else ""))
 
     # =======================================================================
     # Run
@@ -1448,9 +1595,11 @@ class Bench:
             return {"mock": True, "ok": True, "time": utc_now(), "note": "mock run: no GPU is used"}
         return hygiene.preflight(gpus)
 
-    def _cell_preflight(self, cell: dict, gpus: list[int]) -> tuple[dict | None, str | None]:
-        """(report, None) when the box is quiet; (None, outcome) when the run must stop."""
-        attempts = 1 if self.cells_run_now == 0 else PREFLIGHT_RETRIES
+    def _cell_preflight(self, cell: dict, gpus: list[int], retry: bool = False) -> tuple[dict | None, str | None]:
+        """(report, None) when the box is quiet; (None, outcome) when the run must stop.  The run's first cell
+        gets one attempt unless ``retry`` (a preflight after the cell's own indexing pass, whose card may still
+        be warm); every other gets PREFLIGHT_RETRIES."""
+        attempts = 1 if self.cells_run_now == 0 and not retry else PREFLIGHT_RETRIES
         last = None
         for attempt in range(attempts):
             try:
@@ -1504,23 +1653,39 @@ class Bench:
         details: list[dict] = []
         info = {"status": "ok", "start_s": None, "load_s": None, "stop_s": None, "errors": [],
                 "turn_overheads_s": [], "session_overheads_s": [], "turns": 0, "failed_turns": 0}
+        mode = results.index_mode(cfg_name)
+        index_pass = None                                  # the indexing pass's summary (an indexed cell)
+        index_status = None                                # the cell server's expert_index counters at its end
         try:
             report, outcome = self._cell_preflight(cell, gpus)
             if outcome is not None:
                 return outcome
             self._state("cell_start", hw=hw, config=cfg_name, rep=rep)
             server = None
+            # -- the expert index: an empty folder, then (indexed) the indexing pass on its own server ------
+            if mode is not None and not self._reset_index_dir(cell, info):
+                info["status"] = "index_failed"
+            if mode == "indexed" and info["status"] == "ok":
+                index_pass = self._index_pass(cell, info)
+                if index_pass["status"] != "ok":
+                    info["status"] = "index_failed"
+                else:
+                    # the indexing server just let the card go: the cell's own start waits for a quiet box again
+                    report, outcome = self._cell_preflight(cell, gpus, retry=True)
+                    if outcome is not None:
+                        return outcome
             # -- cold start ------------------------------------------------------------
-            try:
-                server = Server(self.engine_dir, cfg_path, self.port_for(hw), self._p("logs"), mock=self.mock,
-                                mock_scripts=self.mock_scripts)
-                info["load_s"] = server.start()
-                say(f"server loaded in {info['load_s']:.1f} s")
-            except LauncherError as e:
-                info["status"] = "start_failed"
-                info["errors"].append(f"server start: {e}")
-                self._event("server_start_failed", cell=name, error=str(e))
-                say(f"server did not start: {str(e).splitlines()[0]}")
+            if info["status"] == "ok":
+                try:
+                    server = Server(self.engine_dir, cfg_path, self.port_for(hw), self._p("logs"), mock=self.mock,
+                                    mock_scripts=self.mock_scripts)
+                    info["load_s"] = server.start()
+                    say(f"server loaded in {info['load_s']:.1f} s")
+                except LauncherError as e:
+                    info["status"] = "start_failed"
+                    info["errors"].append(f"server start: {e}")
+                    self._event("server_start_failed", cell=name, error=str(e))
+                    say(f"server did not start: {str(e).splitlines()[0]}")
             # -- sessions -----------------------------------------------------------------
             if info["status"] == "ok":
                 try:
@@ -1533,6 +1698,9 @@ class Bench:
                                         log_tail=server.log_tail(20))
                             break
                 finally:
+                    # the expert index's counters, while the server still runs
+                    if mode is not None:
+                        index_status = self._index_status(server)
                     t_stop = time.perf_counter()
                     try:
                         server.stop()
@@ -1542,6 +1710,9 @@ class Bench:
                         say(f"server stop problem: {e}")
                     info["stop_s"] = time.perf_counter() - t_stop
                     info["start_s"] = (info["load_s"] or 0.0) + info["stop_s"]
+            # -- the expert index: what the cell left in it, then the folder set aside ------------------
+            if mode is not None:
+                self._index_end(cell, info, index_pass, index_status)
         finally:
             lock.release()
         # -- the cell is complete: its turns go to turns.jsonl, then the done line ----------
@@ -1555,6 +1726,10 @@ class Bench:
                 "turns": info["turns"], "failed_turns": info["failed_turns"],
                 "turn_overheads_s": info["turn_overheads_s"], "session_overheads_s": info["session_overheads_s"],
                 "started": started, "ended": utc_now()}
+        if index_pass is not None:
+            # the indexing pass, apart from the turns: its server's start and stop, and its reading time
+            done.update({"index_start_s": index_pass["start_s"], "index_read_s": index_pass["read_s"],
+                         "index_workspaces": len(index_pass["workspaces"]), "index_s": index_pass["pass_s"]})
         self._state("cell_done", **done)
         self.done[(hw, cfg_name, rep)] = done
         if partial.exists():
@@ -1566,11 +1741,162 @@ class Bench:
                                                 "stop_s": info["stop_s"], "duration_s": round(duration, 3),
                                                 "sessions": [s["session"] for s in cell["sessions"]],
                                                 "turns": info["turns"], "failed_turns": info["failed_turns"],
-                                                "errors": info["errors"], "started": started, "ended": utc_now()})
+                                                "errors": info["errors"], "started": started, "ended": utc_now(),
+                                                **({"expert_index": mode,
+                                                    "index_s": index_pass["pass_s"] if index_pass else None}
+                                                   if mode is not None else {})})
         self._save_manifest()
         say(f"cell {name}: {info['status']}, {info['turns']} turns ({info['failed_turns']} failed), "
-            f"{duration:.1f} s")
+            f"{duration:.1f} s" + (f" (+ {index_pass['pass_s']:.1f} s indexing, not in the turns)"
+                                   if index_pass and is_num(index_pass.get("pass_s")) else ""))
         return info["status"]
+
+    # =======================================================================
+    # The expert index of one cell
+    # =======================================================================
+
+    def _index_record(self, cell: dict, kind: str, **fields) -> None:
+        """One line in index.jsonl: the indexing pass ("pass") or what a cell left in its index ("end")."""
+        append_jsonl(self._p(INDEX_FILE), {"time": utc_now(), "kind": kind, "hw": cell["hw"],
+                                            "config": cell["config"], "rep": cell["rep"], "cell": cell_name(cell),
+                                            "mode": results.index_mode(cell["config"]), **fields})
+
+    def _reset_index_dir(self, cell: dict, info: dict) -> bool:
+        """Give the cell an empty expert-index folder (whatever an earlier, interrupted cell left there goes);
+        False, with the reason recorded, when it cannot be made empty."""
+        path = self.index_dir()
+        if not self._remove_tree(path, "index_dir_remove_failed", cell=cell_name(cell)):
+            info["errors"].append(f"expert index: {path} could not be emptied")
+            return False
+        try:
+            path.mkdir(parents=True, exist_ok=True)
+        except OSError as e:
+            info["errors"].append(f"expert index: cannot make {path} ({e})")
+            self._event("index_dir_failed", cell=cell_name(cell), error=str(e))
+            return False
+        return True
+
+    def _index_pass(self, cell: dict, info: dict) -> dict:
+        """The indexing pass of an indexed cell, before its first session: a server of its own
+        (indexer_config_for) indexes a fresh sandbox of every workspace the cell's sessions use, at the path
+        those sessions will use, then stops.  The cell's server then finds the index in the folder.
+
+        Returns {"status": "ok" | "failed", "start_s", "read_s", "pass_s", "workspaces": [...]} and writes the
+        same to index.jsonl ("pass").  Its time is never part of a turn.
+        """
+        name = cell_name(cell)
+        cfg_path, cfg = self.indexer_config_for(cell["hw"], cell["config"])
+        t0 = time.perf_counter()
+        out = {"status": "ok", "error": None, "load_s": None, "stop_s": None, "start_s": None, "read_s": 0.0,
+               "pass_s": None, "workspaces": []}
+        say(f"indexing {', '.join(cell_workspaces(cell))} before {name}")
+        server = None
+        boxes = []
+        try:
+            server = Server(self.engine_dir, cfg_path, self.port_for(cell["hw"]), self._p("logs"), mock=self.mock,
+                            mock_scripts=self.mock_scripts)
+            out["load_s"] = server.start()
+            client = ChatClient(server.base_url, config_alias(cfg), None)
+            for ws_id in cell_workspaces(cell):
+                box = self.workspace_box(cell, ws_id)
+                if not self._remove_tree(box, "sandbox_remove_failed", workspace=ws_id):
+                    raise OSError(f"the old sandbox {box} could not be removed")
+                box.parent.mkdir(parents=True, exist_ok=True)
+                workloads.sandbox(self.workspaces[ws_id], box)
+                boxes.append(box)
+                got = self._index_workspace(client, str(box.resolve()))
+                out["workspaces"].append({"workspace": ws_id, **got})
+                if got["state"] != "done":
+                    raise BenchError(f"indexing {ws_id} ended {got['state']}: {got.get('error')}")
+                out["read_s"] += got["client_s"]
+        except (LauncherError, ClientError, BenchError, OSError) as e:
+            out["status"], out["error"] = "failed", f"{type(e).__name__}: {e}"
+            info["errors"].append(f"indexing pass: {e}")
+            self._event("index_pass_failed", cell=name, error=str(e))
+            say(f"indexing pass failed: {str(e).splitlines()[0]}")
+        finally:
+            if server is not None:
+                t_stop = time.perf_counter()
+                try:
+                    server.stop()
+                except LauncherError as e:
+                    out["status"], out["error"] = "failed", f"server stop: {e}"
+                    info["errors"].append(f"indexing server stop: {e}")
+                    self._event("server_stop_problem", cell=name, error=str(e), server="indexer")
+                out["stop_s"] = round(time.perf_counter() - t_stop, 3)
+                out["start_s"] = round((out["load_s"] or 0.0) + out["stop_s"], 3)
+            for box in boxes:
+                self._remove_tree(box, "sandbox_remove_failed", workspace=box.name)
+        out["read_s"] = round(out["read_s"], 3)
+        out["pass_s"] = round(time.perf_counter() - t0, 3)
+        self._index_record(cell, "pass", **out)
+        if out["status"] == "ok":
+            files = sum(w["done"] - w["skipped"] for w in out["workspaces"])
+            tokens = sum(w["tokens"] for w in out["workspaces"])
+            say(f"indexed {files} files ({tokens} tokens) in {out['read_s']:.1f} s of reading, "
+                f"{out['pass_s']:.1f} s with the server's start and stop")
+        return out
+
+    @staticmethod
+    def _index_workspace(client: ChatClient, root: str) -> dict:
+        """Start the indexer on ``root`` and follow it to its end (INDEX_POLL_S steps, INDEX_WS_TIMEOUT_S at
+        most); the run's last status plus the seconds seen here.  ClientError when the server refuses."""
+        t0 = time.perf_counter()
+        status = client.project_index(root)
+        while status.get("state") == "reading":
+            if time.perf_counter() - t0 > INDEX_WS_TIMEOUT_S:
+                status = dict(status, state="timed_out", error=f"still reading after {INDEX_WS_TIMEOUT_S:.0f} s")
+                break
+            time.sleep(INDEX_POLL_S)
+            status = client.project_index_status(root)
+
+        def count(k) -> int:
+            v = status.get(k)
+            return int(v) if is_num(v) and v >= 0 else 0
+
+        return {"root": status.get("root") if isinstance(status.get("root"), str) else root,
+                "state": str(status.get("state")), "done": count("done"), "total": count("total"),
+                "skipped": count("skipped"), "unchanged": count("unchanged"), "tokens": count("tokens"),
+                "index_files": count("files"), "bytes": count("bytes"),
+                "server_s": float(status["elapsed_s"]) if is_num(status.get("elapsed_s")) else None,
+                "client_s": round(time.perf_counter() - t0, 3), "error": status.get("error")}
+
+    @staticmethod
+    def _index_status(server: Server) -> dict | None:
+        """The server's expert_index counters (GET /v1/status), or None when they cannot be read."""
+        try:
+            st = ChatClient(server.base_url, "status-probe", None, connect_timeout=2.0, read_timeout=10.0).status()
+        except ClientError:
+            return None
+        return st.get("expert_index") if isinstance(st.get("expert_index"), dict) else None
+
+    def _index_end(self, cell: dict, info: dict, index_pass: dict | None, status: dict | None) -> None:
+        """What the cell left in its index (each project's meta.json, the server's counters), to index.jsonl
+        ("end"); the folder is then moved aside to kept_index_dir(), so the next cell starts from nothing."""
+        path = self.index_dir()
+        projects = []
+        for meta in sorted(path.glob("projects/*/meta.json")) if path.is_dir() else []:
+            try:
+                m = json.loads(meta.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as e:
+                projects.append({"folder": meta.parent.name, "error": f"{type(e).__name__}: {e}"})
+                continue
+            projects.append({"folder": meta.parent.name,
+                             **{k: m.get(k) for k in ("root", "files", "read", "learned", "entries", "bytes",
+                                                      "updated")}})
+        kept = self.kept_index_dir(cell)
+        moved = False
+        if path.is_dir():
+            try:
+                self._remove_tree(kept, "index_dir_remove_failed", cell=cell_name(cell))
+                kept.parent.mkdir(parents=True, exist_ok=True)
+                os.replace(path, kept)
+                moved = True
+            except OSError as e:
+                self._event("index_dir_keep_failed", cell=cell_name(cell), error=str(e))
+        self._index_record(cell, "end", status=info["status"], server=status, projects=projects,
+                           kept_as=str(kept) if moved else None,
+                           pass_status=index_pass["status"] if index_pass else None)
 
     # =======================================================================
     # One session
@@ -1584,7 +1910,7 @@ class Bench:
         session = ws.session(ref["session"])
         mods = self.modules
         t0 = time.perf_counter()
-        box = self.sandbox_root / self.run_id / cell_name(cell) / ref["session"]
+        box = self.workspace_box(cell, ref["workspace"])
         # -- clients, agent and speculation ------------------------------------------------------
         model = config_alias(cfg)
         base_url = server.base_url
@@ -1612,7 +1938,10 @@ class Bench:
             box.parent.mkdir(parents=True, exist_ok=True)
             workloads.sandbox(ws, box)
             toolbox = mods["tools"].Toolbox(str(box))
-            agent = mods["agent"].Agent(client, toolbox, self.system_prompt)
+            # The matrix may set the turn's request cap; every config of the run gets the same one.
+            cap = self.matrix.get("max_round_trips")
+            agent_args = {} if cap is None else {"max_round_trips": cap}
+            agent = mods["agent"].Agent(client, toolbox, self.system_prompt, **agent_args)
             spec_cfg = mods["speculate"].SpecConfig.named(cfg_name)
             spec = mods["speculate"].Speculation(spec_cfg, client_factory, agent, str(box))
             # Turn 0's energy window opens here, so the session-open ahead read (S1) is paid for in the
@@ -1824,6 +2153,12 @@ class Bench:
         if isinstance(ahead_stats, dict) and ahead_stats.get("unavailable") is True:
             errors.append("S1 unavailable: the server answered 404 on /v1/ahead/prefill")
             self._event("s1_unavailable", cell=cell_name(cell), session=ref["session"], turn=ti)
+        # -- the expert index on but the server refused it: the config did not run what it names ---------
+        index_stats = stats.get("expert_index") if isinstance(stats, dict) else None
+        if isinstance(index_stats, dict) and index_stats.get("unavailable") is True:
+            errors.append("expert index unavailable: the server refused /v1/project/open")
+            self._event("index_unavailable", cell=cell_name(cell), session=ref["session"], turn=ti,
+                        notes=[n for n in stats.get("notes") or [] if "expert index" in str(n)])
         # -- the context block's size in real tokens, counted now (outside the timed window) -------------
         context_tokens = {"estimate": spec_block["context_block_tokens"], "counted": None}
         if context_block:
@@ -1877,6 +2212,9 @@ class Bench:
             "session_open_wait": open_wait,
             "speculation": stats, "tool_calls": getattr(tr, "tool_calls", None),
             "untimed_tokens": [c.untimed_tokens for c in chats],
+            # the expert index: the placement the server made before each request (its /metrics row), or null
+            "request_placements": [(c.server_row or {}).get("placement") if isinstance(c.server_row, dict)
+                                   else None for c in chats],
             "energy_enter_j": energy_enter if ok else None, "context_tokens": context_tokens})
         if not ok:
             why = errors[0] if errors else "the agent returned no turn"
@@ -1885,7 +2223,10 @@ class Bench:
             say(f"  {ref['session']} turn {ti}: FAILED ({why[:160]})")
         else:
             say(f"  {ref['session']} turn {ti}: ttft {ttft_ms if ttft_ms is None else round(ttft_ms, 1)} ms, "
-                f"wall {wall_ms:.0f} ms, {round_trips} requests, checks {checks['passed']}/{checks['total']}")
+                f"wall {wall_ms:.0f} ms, {round_trips} requests, checks {checks['passed']}/{checks['total']}"
+                + (f", index {spec_block['index_lookups']} lookup(s) level {spec_block['index_level'] or '-'} "
+                   f"moved {spec_block['index_moved']} in {spec_block['index_place_ms']:.0f} ms"
+                   if results.index_mode(cfg_name) else ""))
         # The turn's own work time: everything after typing (Enter handling, the agent, counting, checks).
         info["turn_overheads_s"].append(round(time.perf_counter() - t_turn0 - typing_ms * self.time_scale / 1000.0, 3))
         return rec, detail, new_history, ok, t_end

@@ -199,6 +199,45 @@ class TestMetrics(unittest.TestCase):
         self.assertIsNone(report.metric_value(make_turn(passed=0, total=0), "pass"))
         self.assertEqual(report.metric_value(make_turn(passed=1, total=2), "pass"), 0.5)
 
+    def test_first_request_figures_beside_the_whole_turn(self):
+        # The first request runs on the experts the turn found; later ones on what the turn moved in.
+        t = make_turn(hit=0.6)
+        t["requests"].append(dict(t["requests"][0], completion_tokens=150, decode_tok_s=100.0, hit_rate=0.95))
+        self.assertAlmostEqual(report.metric_value(t, "hit1"), 0.6)
+        self.assertAlmostEqual(report.metric_value(t, "tok_s1"), 50.0)
+        self.assertAlmostEqual(report.metric_value(t, "hit"), (0.6 * 50 + 0.95 * 150) / 200)
+        t["requests"] = []
+        self.assertIsNone(report.metric_value(t, "hit1"))
+        self.assertIsNone(report.metric_value(t, "tok_s1"))
+        # both rows sit right after their whole-turn counterparts
+        keys = [m[0] for m in report.METRICS]
+        self.assertEqual(keys.index("tok_s1"), keys.index("tok_s") + 1)
+        self.assertEqual(keys.index("hit1"), keys.index("hit") + 1)
+
+
+class TestExpertIndexTable(unittest.TestCase):
+    def test_lookups_levels_and_passes(self):
+        turns = [make_turn("S16I", spec={"index_lookups": 1, "index_level": "project", "index_moved": 30,
+                                         "index_place_ms": 9.0}),
+                 make_turn("S16I", turn=1, spec={"index_lookups": 0}),
+                 make_turn("S16", spec={"index_lookups": 1, "index_level": "none"}),
+                 make_turn("B0")]
+        s = report.index_stats(turns[:2])
+        self.assertEqual((s["n"], s["lookups_per_turn"], s["moved_per_turn"], s["place_ms_per_turn"]),
+                         (2, 0.5, 15.0, 4.5))
+        self.assertEqual(s["levels"], {"none": 0, "project": 1, "files": 0})
+        passes = [{"kind": "pass", "hw": "H1", "config": "S16I", "status": "ok", "read_s": 12.0,
+                   "workspaces": [{"done": 10, "skipped": 2, "tokens": 5000}]},
+                  {"kind": "pass", "hw": "H1", "config": "S16I", "status": "failed", "read_s": 1.0,
+                   "workspaces": []}]
+        ds = {"runs": [], "turns": turns, "prefill": [], "cases": [], "index_passes": passes}
+        text = report.table_index(ds, idx_of(*turns), "H1")
+        # S16I: two turns, one pass (the failed one is not counted), 8 files and 5000 tokens in 12 s
+        self.assertIn(r"S16I (base) & indexed & 2 & 0.50 & 1/0/0 & 15.0 & 4.5 & 0 & 1 & 8 / 5000 & 12.0", text)
+        self.assertIn(r"S16 (base) & learned & 1 & 1.00 & 0/0/1", text)
+        self.assertNotIn("B0 (base) &", text)                   # only the index configs have a row
+        self.assertEqual(results.blank_speculation()["index_level"], "")
+
 
 class TestSpeculatorPR(unittest.TestCase):
     def test_precision_and_recall_use_the_confidence_cutoff(self):
@@ -437,6 +476,27 @@ class TestGeneratedFiles(unittest.TestCase):
         self.assertIn("900.0", cases)
         self.assertIn("50.0", cases)
         self.assertIn("keep", report.summary_text(ds, out) + "keep")   # the summary renders without error
+        # No index config ran: no index table, and no passes read.
+        self.assertFalse((paper / "tables" / "index_H1.tex").exists())
+        self.assertEqual(ds["index_passes"], [])
+
+    def test_index_passes_are_read_from_the_run(self):
+        run_dir = self.make_run(with_micro=False)
+        w = results.TurnsWriter(run_dir, run_dir.name)
+        w.append(make_turn("S16I", run_id=run_dir.name, spec={"index_lookups": 1, "index_level": "project"}))
+        lines = [{"kind": "pass", "hw": "H1", "config": "S16I", "rep": 1, "status": "ok", "read_s": 3.5,
+                  "workspaces": [{"done": 4, "skipped": 0, "tokens": 800}]},
+                 {"kind": "end", "hw": "H1", "config": "S16I", "rep": 1, "projects": []}]
+        (run_dir / "index.jsonl").write_text("\n".join(json.dumps(x) for x in lines) + "\n", encoding="utf-8")
+        ds = report.load_dataset([run_dir])
+        self.assertEqual([(p["kind"], p["run_id"]) for p in ds["index_passes"]], [("pass", run_dir.name)])
+        paper = self.tmp / "paper"
+        report.generate(ds, paper)
+        text = (paper / "tables" / "index_H1.tex").read_text(encoding="utf-8")
+        self.assertIn("4 / 800 & 3.5", text)
+        (run_dir / "index.jsonl").write_text("{broken\n", encoding="utf-8")
+        with self.assertRaises(report.ReportError):
+            report.load_dataset([run_dir])
 
     def test_bad_microbench_line_is_named(self):
         run_dir = self.make_run(with_micro=False)

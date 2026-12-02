@@ -150,7 +150,19 @@ SPECULATION_KEYS = {
     # true when an ahead read was still on the wire at Enter, so the real request had to wait for it to
     # stop (Enter cancels it) before it could have the slot
     "ahead_in_flight_at_enter": ("bool", False),
+    # the expert index (SpecConfig.expert_index): the server's answers to this turn's session-open announce and
+    # ahead reads.  Lookups the server answered; the level the last one placed from ("project": the project's
+    # vector, "files": named files blended in, "none": nothing indexed for the project yet, "": no lookup); the
+    # experts its placements moved, their engine time in ms, and how many a request stopped
+    "index_lookups": ("int", False),
+    "index_level": ("str", False),
+    "index_moved": ("int", False),
+    "index_place_ms": ("num", False),
+    "index_stopped": ("int", False),
 }
+
+# The values of index_level (SPECULATION_KEYS).
+INDEX_LEVELS = ("", "none", "project", "files")
 
 # ---------------------------------------------------------------------------
 # Speculation keys that joined the schema after runs had already been
@@ -162,7 +174,8 @@ SPECULATION_KEYS = {
 # are what blank_speculation() writes, i.e. exactly what an old record meant.
 # ---------------------------------------------------------------------------
 SPECULATION_ADDED_DEFAULTS = {"context_pointer_hits": 0, "main_parked_at_enter": False,
-                              "ahead_in_flight_at_enter": False}
+                              "ahead_in_flight_at_enter": False, "index_lookups": 0, "index_level": "",
+                              "index_moved": 0, "index_place_ms": 0.0, "index_stopped": 0}
 
 PREDICTED_KEYS = {"path": ("str", False), "confidence": ("num", False)}
 
@@ -170,7 +183,7 @@ CHECKS_KEYS = {"passed": ("int", False), "total": ("int", False), "failed": ("li
 
 TYPING_VARIANTS = ("typed", "paste_then_instruct", "instant", "backspace", "mid_edit")
 
-FEATURE_CONFIGS = ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL", "S15")
+FEATURE_CONFIGS = ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL", "S15", "S16", "S16I")
 
 # ---------------------------------------------------------------------------
 # Server profiles.  A cell's server runs the hardware profile's config
@@ -192,8 +205,25 @@ SERVER_PROFILES = {
 
 CONFIG_SERVER_PROFILE = {
     "B0": "base", "B0C": "cache", "S1": "base", "S23": "base", "S5": "cache", "S123": "base", "FULL": "cache",
-    "S15": "cache",
+    "S15": "cache", "S16": "base", "S16I": "base",
 }
+
+# ---------------------------------------------------------------------------
+# The expert index (the engine tree's docs/configuration/expert-index.md).
+# The configs that run with it, and how their index starts in a cell:
+# "learned" starts empty and learns only from the cell's own requests;
+# "indexed" is built by the indexer over every workspace of the cell before
+# its first session.  Their server is their profile's with one engine key more,
+# INDEX_KEY, naming the index folder the run gives it (abbench empties it
+# before every cell, so nothing leaks between cells or configs).  The indexer
+# refuses a server without a conversation cache, so the indexing pass of an
+# "indexed" cell runs on a server of its own: the cell's, plus
+# INDEXER_OVERLAY.  The cell's server then loads the index from the folder,
+# and both index configs measure on the same server.
+# ---------------------------------------------------------------------------
+EXPERT_INDEX_CONFIGS = {"S16": "learned", "S16I": "indexed"}
+INDEX_KEY = "expert-index"
+INDEXER_OVERLAY = dict(SERVER_PROFILES["cache"])          # the cache profile's conversation cache
 
 
 def server_profile(config: str) -> str:
@@ -203,8 +233,39 @@ def server_profile(config: str) -> str:
     return CONFIG_SERVER_PROFILE[config]
 
 
-def effective_server_config(base: dict, config: str) -> dict:
-    """A deep copy of hardware config ``base`` with ``config``'s server-profile engine keys laid over it.
+def index_mode(config: str) -> str | None:
+    """"learned" or "indexed" for a config that runs with the expert index, else None."""
+    server_profile(config)                               # an unknown config is an error, not None
+    return EXPERT_INDEX_CONFIGS.get(config)
+
+
+def engine_overlay(config: str, index_dir=None) -> dict:
+    """The engine keys laid over the hardware profile for ``config``: its server profile's, plus INDEX_KEY
+    naming ``index_dir`` for a config that runs with the expert index.
+
+    ``index_dir`` must then be an absolute folder path (the engine resolves a
+    relative one against its own working folder, not the config's);
+    ResultsError when it is missing or relative.  Other configs ignore it.
+    """
+    overlay = dict(SERVER_PROFILES[server_profile(config)])
+    if index_mode(config) is not None:
+        if index_dir is None or not str(index_dir).strip() or not os.path.isabs(str(index_dir)):
+            raise ResultsError(f"{config} runs with the expert index: its server needs an absolute index folder, "
+                               f"not {index_dir!r}")
+        overlay[INDEX_KEY] = str(index_dir)
+    return overlay
+
+
+def indexer_overlay(config: str, index_dir=None) -> dict | None:
+    """The engine keys of the indexing pass's server of an "indexed" config (None for any other config): the
+    cell's own overlay plus INDEXER_OVERLAY."""
+    if index_mode(config) != "indexed":
+        return None
+    return {**engine_overlay(config, index_dir), **INDEXER_OVERLAY}
+
+
+def lay_overlay(base: dict, overlay: dict) -> dict:
+    """A deep copy of server config ``base`` with ``overlay``'s keys laid over its "engine" section.
 
     The overlay only adds or replaces keys of the top-level "engine" section
     (created when absent); everything else is copied unchanged.  ResultsError
@@ -212,7 +273,6 @@ def effective_server_config(base: dict, config: str) -> dict:
     """
     if not isinstance(base, dict):
         raise ResultsError(f"server config: expected an object, not {type(base).__name__}")
-    overlay = SERVER_PROFILES[server_profile(config)]
     # JSON round trip: a deep copy that also proves the config is plain JSON data.
     try:
         out = json.loads(json.dumps(base, allow_nan=False))
@@ -225,6 +285,13 @@ def effective_server_config(base: dict, config: str) -> dict:
         raise ResultsError("server config: \"engine\" must be an object to take the profile's keys")
     engine.update(overlay)
     return out
+
+
+def effective_server_config(base: dict, config: str, index_dir=None) -> dict:
+    """A deep copy of hardware config ``base`` with ``config``'s engine overlay (engine_overlay) laid over it."""
+    if not isinstance(base, dict):
+        raise ResultsError(f"server config: expected an object, not {type(base).__name__}")
+    return lay_overlay(base, engine_overlay(config, index_dir))
 
 
 def _check_keys(errors: list, where: str, obj, table: dict) -> bool:
@@ -319,6 +386,9 @@ def validate_turn(rec) -> None:
     # -- speculation -------------------------------------------------------------
     spec = rec.get("speculation")
     if isinstance(spec, dict) and _check_keys(errors, "turn.speculation", spec, SPECULATION_KEYS):
+        if isinstance(spec.get("index_level"), str):
+            _check(errors, "turn.speculation.index_level", spec["index_level"] in INDEX_LEVELS,
+                   f"unknown level {spec['index_level']!r} (one of {', '.join(map(repr, INDEX_LEVELS))})")
         for i, pred in enumerate(spec.get("predicted") or []):
             if _check_keys(errors, f"turn.speculation.predicted[{i}]", pred, PREDICTED_KEYS):
                 c = pred.get("confidence")
@@ -348,7 +418,8 @@ def blank_speculation() -> dict:
     return {"ahead_calls": 0, "ahead_read_tokens": 0, "ahead_ms": 0.0, "prefix_tokens_at_enter": 0,
             "speculator_runs": 0, "speculator_ms": 0.0, "predicted": [], "cache_hits": 0, "cache_misses": 0,
             "context_block_tokens": 0, "warm_reads": 0, "wasted_ms": 0.0, "context_pointer_hits": 0,
-            "main_parked_at_enter": False, "ahead_in_flight_at_enter": False}
+            "main_parked_at_enter": False, "ahead_in_flight_at_enter": False, "index_lookups": 0,
+            "index_level": "", "index_moved": 0, "index_place_ms": 0.0, "index_stopped": 0}
 
 
 def answer_digest(answer: str) -> str:

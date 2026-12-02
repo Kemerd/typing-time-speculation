@@ -49,6 +49,12 @@ Features (docs/PLAN.md), each switched on its own by ``SpecConfig``:
                   expert placement survives them
     web           optional, off by default: a pluggable search function that
                   only ever sees the speculator's derived query
+    expert_index  the server's expert index: every chat and ahead request
+                  names the workspace as its project (x-basalt-project), and
+                  the session's open announces it (POST /v1/project/open) so
+                  the server places the project's experts before the first
+                  keystroke.  The server's answers (the announce's, and an
+                  ahead read's "placement") are recorded per turn.
 
 One draft cycle, in order, on the single worker:
 
@@ -82,7 +88,8 @@ only scans the workspace and runs git, is not waited for.)  Each job writes
 only to the turn it was taken in, so one that outlives Enter cannot reach the
 next turn's state.
 
-Job order, highest first: the session-open scan, the newest draft, a queued
+Job order, highest first: the session-open scan, the expert index's
+announce, the newest draft, a queued
 session-open warm-up read, one idle-time ahead read (session open or turn
 end; a newer one replaces a queued one), then the turn's low-confidence
 warm-up read.  A draft drops a queued idle-time read and a queued warm-up
@@ -107,7 +114,8 @@ speculator and warm-up requests are sent by this module's own cancellable
 stream reader (``ChatClient.chat`` has no cancel), so Enter can close their
 sockets, which the server treats as the client leaving.  Any other client
 object (the tests' fakes) must accept ``tools=``, ``cancel=`` and ``abort=`` on
-``chat`` and ``cancel=`` on ``raw_complete``.
+``chat`` and ``cancel=`` on ``raw_complete``; with the expert index on, it
+takes a ``project`` attribute and has ``project_open(path, cancel=)``.
 
 The ahead read and the speculator carry the agent's own tool list
 (``agent.tools``) and request parameters (``agent.request_params()``), and
@@ -133,7 +141,8 @@ from pathlib import Path
 from typing import Callable
 
 from specbench.agent import CONTEXT_CLOSE, CONTEXT_OPEN
-from specbench.client import CANCEL_POLL_S, CHAT_PATH, RAW_PATH, SESSION_HEADER, ChatClient, ChatResult, _error_text
+from specbench.client import (CANCEL_POLL_S, CHAT_PATH, PROJECT_HEADER, RAW_PATH, SESSION_HEADER, ChatClient,
+                              ChatResult, _error_text, valid_header_value)
 from specbench.tools import Toolbox, ToolCache, is_error
 
 try:                                                    # the regex parser: re._parser from 3.11, sre_parse before
@@ -193,6 +202,7 @@ SPECULATOR_INSTRUCTION = (
 STEP_AHEAD = "ahead"
 STEP_SPECULATOR = "speculator"
 STEP_WARM = "warm"
+STEP_ANNOUNCE = "announce"     # the expert index's session-open announce (/v1/project/open)
 
 # Kinds of ahead read, as recorded in each ahead call's "kind": a draft's read, and the two idle-time reads.
 AHEAD_DRAFT = "draft"
@@ -230,7 +240,16 @@ NAMED_CONFIGS = {
     "FULL": {"ahead": True, "speculator": True, "tool_cache": True, "context": True, "warmup": True},
     # Read-ahead with expert warm-up and no prediction: the pair on its own.
     "S15": {"ahead": True, "warmup": True},
+    # Read-ahead with the server's expert index.  The two differ only in how the cell's index starts
+    # (results.EXPERT_INDEX_CONFIGS): learned from the cell's own requests, or built by the indexer first.
+    "S16": {"ahead": True, "expert_index": True},
+    "S16I": {"ahead": True, "expert_index": True},
 }
+
+# The server's answers to a session-open announce (/v1/project/open) and to an ahead read that placed
+# experts (its "placement"): the statuses that are a lookup, and those that moved or stopped experts.
+_INDEX_LOOKUP = ("placed", "stopped", "kept", "no_index")
+_INDEX_PLACED = ("placed", "stopped")
 
 # The JSON schema the server's grammar holds the speculator's reply to.  The
 # server takes response_format {"type": "json_schema", ...} on the chat path
@@ -294,6 +313,9 @@ class SpecConfig:
     context: bool = False               # S4
     warmup: bool = False                # S5
     web: bool = False                   # optional web-search hook
+    # The server's expert index: every chat and ahead request names the workspace as its project, and the
+    # session's open announces it so the server places the project's experts before the first keystroke.
+    expert_index: bool = False
 
     # -- S1 ahead prefill -----------------------------------------------------
     min_new_chars: int = 8              # skip an ahead read unless the draft gained this many characters
@@ -346,7 +368,7 @@ class SpecConfig:
         """Every invalid field, as text (empty when the config is usable)."""
         out = []
         # -- switches are real booleans --------------------------------------
-        for name in ("ahead", "speculator", "tool_cache", "context", "warmup", "web"):
+        for name in ("ahead", "speculator", "tool_cache", "context", "warmup", "web", "expert_index"):
             if not isinstance(getattr(self, name), bool):
                 out.append(f"{name} must be true or false")
         # -- positive integers -----------------------------------------------
@@ -382,7 +404,7 @@ class SpecConfig:
 
     @classmethod
     def named(cls, name: str, **overrides) -> "SpecConfig":
-        """One of the contract's named configs (B0, B0C, S1, S23, S5, S123, FULL), with optional overrides."""
+        """One of the contract's named configs (NAMED_CONFIGS), with optional overrides."""
         if name not in NAMED_CONFIGS:
             raise ValueError(f"unknown config {name!r} (one of {', '.join(NAMED_CONFIGS)})")
         return cls(**{**NAMED_CONFIGS[name], **overrides})
@@ -400,7 +422,7 @@ class SpecConfig:
 
     def any_on(self) -> bool:
         """True when at least one feature can issue work."""
-        return self.ahead or self.speculator or self.warmup
+        return self.ahead or self.speculator or self.warmup or self.expert_index
 
 
 # ===========================================================================
@@ -1146,6 +1168,9 @@ def _sse_post(client: ChatClient, path: str, body: dict, session_id: str | None,
             f"Content-Length: {len(data)}\r\n")
     if session_id:
         head += f"{SESSION_HEADER}: {session_id}\r\n"
+    project = getattr(client, "project", None)
+    if project and path == CHAT_PATH:                   # the expert index reads it on the chat path only
+        head += f"{PROJECT_HEADER}: {project}\r\n"
     head += "\r\n"
     clock = client.clock
     result.wall_send = time.time()
@@ -1417,6 +1442,11 @@ class _Turn:
         self.enter_parked = False       # main_displaced frozen at Enter
         # An ahead read was still running when Enter came: the real request had to wait for it to stop.
         self.enter_ahead_in_flight = False
+        # -- the expert index --------------------------------------------------------
+        # The server's answer to each lookup this turn: the session-open announce and every ahead read
+        # that placed experts.  {"source": "open" | "ahead", "status", "level", "moved", "ms", "stopped",
+        #  "paths", "root", "client_ms", "error"}
+        self.index_events: list = []
         self.score: dict | None = None  # set when the turn is finished and scored
         self.cache_hits = 0             # the cache's counters frozen at that point
         self.cache_misses = 0
@@ -1472,6 +1502,18 @@ class Speculation:
         base = self.main_session or FALLBACK_SESSION
         self.warm_session = base + WARM_SUFFIX
 
+        # -- the expert index: the workspace is the project every chat and ahead request names ------
+        # The agent's own client carries it on the real requests; _client() gives it to every client
+        # the factory makes (ahead reads, the speculator).
+        self.project: str | None = None
+        if cfg.expert_index:
+            project = str(self.root)
+            if not valid_header_value(project):
+                raise ValueError(f"expert_index: the workspace path cannot go out as a header: {project!r}")
+            self.project = project
+            if getattr(agent, "client", None) is not None:
+                agent.client.project = project
+
         # -- S3: one cache, shared with the agent -----------------------------------
         self.tool_cache = None
         if cfg.tool_cache:
@@ -1499,6 +1541,7 @@ class Speculation:
         self._pending = None                 # (seq, history, draft, paste): the newest draft not yet taken
         self._seq = 0
         self._open_pending = False           # the session-open job is queued
+        self._announce_pending = False       # the expert index's session-open announce is queued
         self._open_queue: list = []          # session-open warm requests not yet sent
         self._idle_ahead = None              # (kind, history): the idle-time ahead read not yet taken
         # (turn, pred, history, draft, paste): the low-confidence warm-up read a draft cycle left behind,
@@ -1516,6 +1559,7 @@ class Speculation:
         self._ro_turn = -1                   # the turn the read-only toolbox's budget was last reset for
         self._ahead_unavailable = False
         self._cache_unavailable = False
+        self._index_unavailable = False      # the server refused the announce: the index is off there
         self._run_ids = 0
         self.web_results: dict = {}          # query -> search result, session-wide (dedupe + cache)
         self.notes: list = []                # one-line facts worth reporting (each recorded once)
@@ -1536,16 +1580,22 @@ class Speculation:
         prompt and tools, so they are in the slot before the first keystroke.
         It is queued behind the warm-up reads, so with one slot it is the last
         session-open request and leaves the main conversation in the slot.
+        With the expert index on: the announce (/v1/project/open), which has
+        the server place the project's experts; it goes first of the GPU work,
+        so the ahead read and the first draft already run on them.
         """
         scan = self.cfg.speculator or self.cfg.warmup
         ahead = self.cfg.ahead and not self._ahead_unavailable
-        if not (scan or ahead):
+        announce = self.project is not None and not self._index_unavailable
+        if not (scan or ahead or announce):
             return                                             # nothing to prepare: stay inert
         with self._cond:
             if self._closing:
                 return
             if scan:
                 self._open_pending = True
+            if announce:
+                self._announce_pending = True
             if ahead:
                 self._idle_ahead = (AHEAD_OPEN, [])
             self._ensure_worker_locked()
@@ -1608,6 +1658,7 @@ class Speculation:
                 self._pending = None
             self._drop_open_queue_locked()
             self._open_pending = False
+            self._announce_pending = False
             self._idle_ahead = None
             self._turn_warm = None
             self._in_turn = True
@@ -1708,6 +1759,7 @@ class Speculation:
             self._closing = True
             self._pending = None
             self._open_queue = []
+            self._announce_pending = False
             self._idle_ahead = None
             self._turn_warm = None
             if self._cancel is not None:
@@ -1737,16 +1789,20 @@ class Speculation:
         """True when the worker has something it may start now."""
         if self._closing or self._in_turn:
             return False
-        return (self._pending is not None or self._open_pending or bool(self._open_queue)
-                or self._idle_ahead is not None or self._turn_warm is not None)
+        return (self._pending is not None or self._open_pending or self._announce_pending
+                or bool(self._open_queue) or self._idle_ahead is not None or self._turn_warm is not None)
 
     def _take_job_locked(self):
-        """The next job, in priority order: session-open facts, the newest draft, a session-open warm read,
-        the idle-time ahead read (after the open warm reads, so with one slot it leaves the main conversation
-        in the slot), then the turn's low-confidence warm read (only reached when nothing else waits)."""
+        """The next job, in priority order: session-open facts, the expert index's announce, the newest
+        draft, a session-open warm read, the idle-time ahead read (after the open warm reads, so with one
+        slot it leaves the main conversation in the slot), then the turn's low-confidence warm read (only
+        reached when nothing else waits)."""
         if self._open_pending:
             self._open_pending = False
             return ("open", None)
+        if self._announce_pending:
+            self._announce_pending = False
+            return ("announce", None)
         if self._pending is not None:
             job, self._pending = self._pending, None
             return ("draft", job)
@@ -1776,6 +1832,8 @@ class Speculation:
             try:
                 if kind == "open":
                     self._job_open()
+                elif kind == "announce":
+                    self._job_announce(cancel, turn)
                 elif kind == "draft":
                     self._job_draft(payload, cancel, turn)
                 elif kind == "open_warm":
@@ -1933,6 +1991,63 @@ class Speculation:
             requests.append({"labels": cur_labels, "prompt": "\n\n".join(cur_parts)})
         return requests
 
+    def _job_announce(self, cancel: threading.Event, t: _Turn) -> None:
+        """The expert index's session-open announce: POST /v1/project/open with the workspace, so the server
+        places the project's experts before the first keystroke.  Recorded in turn ``t``; Enter's cancel
+        hangs up, which stops the placement on the server."""
+        if self.project is None or self._index_unavailable or self._entered(cancel, t):
+            return
+        client = self._client(self.main_session)
+        if client is None:
+            return
+        announce = getattr(client, "project_open", None)
+        if not callable(announce):
+            with self._cond:
+                self._index_unavailable = True
+                self._note("the client has no project_open(): the expert index announce is off")
+            return
+        self._set_step(STEP_ANNOUNCE)
+        try:
+            reply = announce(self.project, cancel=cancel)
+        except Exception as e:
+            reply = {"status": "error", "error": f"{type(e).__name__}: {e}"}
+        finally:
+            self._set_step(None)
+        if not isinstance(reply, dict):
+            reply = {"status": "error", "error": f"unexpected reply {reply!r}"[:300]}
+        with self._cond:
+            if reply.get("status") == "unavailable":
+                # The server refused it (the index is off there, or no such folder): recorded once, never retried.
+                self._index_unavailable = True
+                self._note(f"expert index unavailable on this server: {reply.get('error')}"[:300])
+                return
+            self._index_event_locked(t, "open", reply)
+
+    def _index_event_locked(self, t: _Turn, source: str, reply: dict) -> None:
+        """Record one answer of the expert index in turn ``t``: the announce's reply, or an ahead read's
+        "placement".  The level says what the lookup placed from: "project" (the project's own vector),
+        "files" (named files' vectors blended in), "none" (nothing indexed yet); "" when it was no lookup
+        (the engine was busy, the request was cancelled or failed)."""
+        status = reply.get("status") if isinstance(reply.get("status"), str) else "error"
+        paths = reply.get("paths") if isinstance(reply.get("paths"), list) else []
+        if status in _INDEX_LOOKUP and status != "no_index":
+            level = "files" if paths else "project"
+        else:
+            level = "none" if status == "no_index" else ""
+
+        def num(v, kind):
+            return kind(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0 else kind(0)
+
+        placed = status in _INDEX_PLACED
+        t.index_events.append({
+            "source": source, "status": status, "level": level,
+            "moved": num(reply.get("moved"), int) if placed else 0,
+            "ms": round(num(reply.get("ms"), float), 3) if placed else 0.0,
+            "stopped": status == "stopped", "paths": [p for p in paths if isinstance(p, str)],
+            "root": reply.get("root") if isinstance(reply.get("root"), str) else None,
+            "indexed_files": num(reply.get("indexed_files"), int),
+            "client_ms": num(reply.get("client_ms"), float), "error": reply.get("error")})
+
     def _job_open_warm(self, request: dict, cancel: threading.Event, t: _Turn) -> None:
         """Send one queued session-open warm-up read (recorded in turn ``t``, the turn it ran in)."""
         self._warm_send("open", request["labels"], request["prompt"], cancel, t)
@@ -2026,6 +2141,8 @@ class Speculation:
             return self._clients[session_id]
         try:
             client = self._factory(session_id)
+            if client is not None and self.project is not None:
+                client.project = self.project                  # the expert index: every request names it
         except Exception as e:                                  # the factory is caller code
             with self._cond:
                 self._note(f"client_factory({session_id!r}) failed: {type(e).__name__}: {e}")
@@ -2708,6 +2825,9 @@ class Speculation:
                 "server_ms": float(server_ms) if isinstance(server_ms, (int, float)) and not isinstance(server_ms, bool)
                 else None,
                 "ms": ms, "error": reply.get("error"), "paste": paste})
+            # -- the expert index: the read's project differed from the engine's, so it placed experts ---
+            if self.project is not None and isinstance(reply.get("placement"), dict):
+                self._index_event_locked(t, "ahead", reply["placement"])
             # -- an answered read of the main conversation puts it back in the slot ------------------
             # A cancelled read (Enter came) or an error leaves the flag as it was: the slot may still
             # hold the side conversation, and the record says so at Enter.
@@ -2774,6 +2894,7 @@ class Speculation:
         hits = t.cache_hits if t.score is not None else (self.tool_cache.hits if self.tool_cache else 0)
         misses = t.cache_misses if t.score is not None else (self.tool_cache.misses if self.tool_cache else 0)
         block_text = t.enter_block if t.entered else render_context_block(t.block)
+        lookups = [e for e in t.index_events if e["status"] in _INDEX_LOOKUP]
         return {
             "ahead_calls": len(t.ahead_calls),
             "ahead_read_tokens": sum(c["read_tokens"] for c in t.ahead_calls),
@@ -2795,6 +2916,12 @@ class Speculation:
             # Frozen at Enter; before Enter it is whether an ahead read is on the wire right now.
             "ahead_in_flight_at_enter": bool(t.enter_ahead_in_flight if t.entered
                                              else (self._busy and self._step == STEP_AHEAD)),
+            # The expert index: the server's lookups this turn, the level of the last, what they moved.
+            "index_lookups": len(lookups),
+            "index_level": lookups[-1]["level"] if lookups else "",
+            "index_moved": sum(e["moved"] for e in t.index_events),
+            "index_place_ms": round(float(sum(e["ms"] for e in t.index_events)), 3),
+            "index_stopped": sum(1 for e in t.index_events if e["stopped"]),
         }
 
     def _stats_locked(self) -> dict:
@@ -2824,6 +2951,8 @@ class Speculation:
             "warm": {"reads": [dict(w) for w in t.warm],
                      "ms": round(sum(w["ms"] for w in t.warm), 3), "open": dict(self.open_stats)},
             "web": {"searches": [dict(w) for w in t.web], "cached_queries": len(self.web_results)},
+            "expert_index": {"project": self.project, "events": [dict(e) for e in t.index_events],
+                             "unavailable": self._index_unavailable},
             "bytes_read": t.bytes_read,
             "enter": {"entered": t.entered, "wait_ms": t.enter_wait_ms, "cancelled": t.enter_cancelled,
                       "main_displaced_now": t.main_displaced},

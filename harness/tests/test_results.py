@@ -232,13 +232,48 @@ class CommittedRunTests(unittest.TestCase):
 
 class ServerProfileTests(unittest.TestCase):
     def test_profiles_of_the_named_configs(self):
-        self.assertEqual(results.FEATURE_CONFIGS, ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL", "S15"))
+        self.assertEqual(results.FEATURE_CONFIGS,
+                         ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL", "S15", "S16", "S16I"))
         self.assertEqual({c: results.server_profile(c) for c in results.FEATURE_CONFIGS},
                          {"B0": "base", "B0C": "cache", "S1": "base", "S23": "base", "S5": "cache",
-                          "S123": "base", "FULL": "cache", "S15": "cache"})
+                          "S123": "base", "FULL": "cache", "S15": "cache", "S16": "base", "S16I": "base"})
         self.assertEqual(results.SERVER_PROFILES, {"base": {}, "cache": {"conversation-cache-mib": 8192}})
         with self.assertRaises(results.ResultsError):
             results.server_profile("S9")
+
+    def test_expert_index_overlay(self):
+        # Only the two index configs carry the index key, and only with an absolute folder.
+        self.assertEqual({c: results.index_mode(c) for c in results.FEATURE_CONFIGS if results.index_mode(c)},
+                         {"S16": "learned", "S16I": "indexed"})
+        folder = str(Path(tempfile.gettempdir()).resolve() / "idx")
+        self.assertEqual(results.engine_overlay("S16", folder), {"expert-index": folder})
+        self.assertEqual(results.engine_overlay("FULL", folder), {"conversation-cache-mib": 8192})
+        self.assertEqual(results.engine_overlay("S1", folder), {})
+        for bad in (None, "", "relative/idx"):
+            with self.assertRaises(results.ResultsError):
+                results.engine_overlay("S16I", bad)
+        # The indexing pass's server adds the conversation cache the indexer needs; the cell's does not.
+        self.assertEqual(results.indexer_overlay("S16I", folder),
+                         {"expert-index": folder, "conversation-cache-mib": 8192})
+        self.assertIsNone(results.indexer_overlay("S16", folder))
+        base = {"version": 2, "engine": {"max-context": 65536}, "models": [{"model": "m"}]}
+        eff = results.effective_server_config(base, "S16I", folder)
+        self.assertEqual(eff["engine"], {"max-context": 65536, "expert-index": folder})
+        self.assertEqual(base["engine"], {"max-context": 65536})
+        with self.assertRaises(results.ResultsError):
+            results.effective_server_config(base, "S16")             # no folder given
+
+    def test_index_keys_validate(self):
+        t = good_turn()
+        t["speculation"].update(index_lookups=2, index_level="project", index_moved=40, index_place_ms=12.5,
+                                index_stopped=1)
+        results.validate_turn(t)
+        for key, bad in (("index_level", "everything"), ("index_level", None), ("index_lookups", -1),
+                         ("index_moved", 1.5), ("index_place_ms", "fast"), ("index_stopped", True)):
+            t = good_turn()
+            t["speculation"][key] = bad
+            with self.assertRaises(results.ResultsError, msg=f"{key}={bad!r}"):
+                results.validate_turn(t)
 
     def test_effective_config_lays_the_overlay_on_the_engine_section(self):
         base = {"version": 2, "engine": {"max-context": 65536}, "models": [{"model": "m"}]}

@@ -199,7 +199,8 @@ class _StubAhead(BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
-        type(self).seen.append({"path": self.path, "session": self.headers.get("x-session-id"), "body": body})
+        type(self).seen.append({"path": self.path, "session": self.headers.get("x-session-id"), "body": body,
+                                "project": self.headers.get("x-basalt-project")})
         # -- a server without the endpoint answers 404 with the OpenAI error shape --
         if type(self).missing:
             err = json.dumps({"error": {"message": "not found", "type": "invalid_request_error"}}).encode()
@@ -267,6 +268,123 @@ class AheadStubTests(unittest.TestCase):
         # an event that is already set sends nothing
         out = self.client.ahead_prefill([{"role": "user", "content": "draft"}], cancel=cancel)
         self.assertEqual(out, {"status": "cancelled", "client_closed": True, "sent": False, "client_ms": 0.0})
+
+    def test_project_header_on_ahead_reads(self):
+        self.client.project = "L:/work/ws"
+        self.client.ahead_prefill([{"role": "user", "content": "draft"}], max_tokens=200)
+        self.assertEqual(_StubAhead.seen[0]["project"], "L:/work/ws")
+        # none without a project
+        self.client.project = None
+        self.client.ahead_prefill([{"role": "user", "content": "draft"}], max_tokens=200)
+        self.assertIsNone(_StubAhead.seen[1]["project"])
+
+
+class _StubIndex(BaseHTTPRequestHandler):
+    """The expert index's routes as serve/handler.py answers them: /v1/project/open (after ``delay`` seconds),
+    /v1/project/index (POST 202, GET the run's progress), a 400 when ``refuse``."""
+
+    protocol_version = "HTTP/1.0"
+    delay = 0.0
+    refuse = False
+    polls = 0                                               # GETs answered "reading" before "done"
+    seen: list = []
+
+    def log_message(self, *args):
+        pass
+
+    def _send(self, status: int, obj: dict) -> None:
+        out = json.dumps(obj).encode()
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(out)))
+            self.end_headers()
+            self.wfile.write(out)
+        except OSError:
+            pass                                            # the client hung up
+
+    def _run(self, state: str) -> dict:
+        return {"object": "project.index", "root": "L:/work/ws", "state": state, "done": 4, "total": 4,
+                "skipped": 1, "unchanged": 0, "removed": 0, "tokens": 900, "gen": 0, "elapsed_s": 2.5,
+                "eta_s": None, "files": 3, "bytes": 4096}
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        type(self).seen.append({"method": "POST", "path": self.path, "body": body,
+                                "project": self.headers.get("x-basalt-project")})
+        if type(self).refuse:
+            self._send(400, {"error": {"type": "invalid_request_error",
+                                       "message": "the expert index is off for this model"}})
+        elif self.path == "/v1/project/open":
+            time.sleep(type(self).delay)
+            self._send(200, {"object": "project", "root": body["path"], "indexed_files": 3, "status": "placed",
+                             "moved": 12, "kept": 4, "wanted": 16, "ms": 8.5, "paths": [], "stopped": 0})
+        else:
+            self._send(202, {"status": "started", **self._run("reading")})
+
+    def do_GET(self):
+        type(self).seen.append({"method": "GET", "path": self.path})
+        type(self).polls -= 1
+        self._send(200, self._run("reading" if type(self).polls >= 0 else "done"))
+
+
+class ExpertIndexStubTests(unittest.TestCase):
+    def setUp(self):
+        _StubIndex.seen, _StubIndex.refuse, _StubIndex.delay, _StubIndex.polls = [], False, 0.0, 0
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), _StubIndex)
+        self.httpd.daemon_threads = True
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+        self.client = ChatClient(f"http://127.0.0.1:{self.httpd.server_address[1]}", "flash-next", "sess-1")
+
+    def tearDown(self):
+        self.httpd.shutdown()
+        self.httpd.server_close()
+
+    def test_project_open_reply(self):
+        out = self.client.project_open("L:/work/ws")
+        self.assertEqual((out["status"], out["moved"], out["ms"]), ("placed", 12, 8.5))
+        self.assertGreaterEqual(out["client_ms"], 0.0)
+        self.assertEqual(_StubIndex.seen[0]["path"], "/v1/project/open")
+        self.assertEqual(_StubIndex.seen[0]["body"], {"path": "L:/work/ws"})
+
+    def test_refusal_is_unavailable(self):
+        _StubIndex.refuse = True
+        out = self.client.project_open("L:/work/ws")
+        self.assertEqual(out["status"], "unavailable")
+        self.assertIn("expert index is off", out["error"])
+        from specbench.client import ClientError
+        with self.assertRaises(ClientError):
+            self.client.project_index("L:/work/ws")
+
+    def test_project_open_cancel_hangs_up(self):
+        _StubIndex.delay = 3.0
+        cancel = threading.Event()
+        threading.Timer(0.3, cancel.set).start()
+        t0 = time.perf_counter()
+        out = self.client.project_open("L:/work/ws", cancel=cancel)
+        self.assertEqual(out["status"], "cancelled")
+        self.assertLess(time.perf_counter() - t0, 2.0)
+        for bad in ("", None, 5):
+            self.assertEqual(self.client.project_open(bad)["status"], "error")
+
+    def test_indexer_start_and_progress(self):
+        _StubIndex.polls = 1
+        run = self.client.project_index("L:/work/ws", max_files=50)
+        self.assertEqual((run["status"], run["state"]), ("started", "reading"))
+        self.assertEqual(_StubIndex.seen[0]["body"], {"path": "L:/work/ws", "max_files": 50})
+        self.assertEqual(self.client.project_index_status("L:/work/ws")["state"], "reading")
+        st = self.client.project_index_status("L:/work/ws")
+        self.assertEqual((st["state"], st["tokens"], st["done"]), ("done", 900, 4))
+        self.assertEqual(_StubIndex.seen[1]["path"], "/v1/project/index?path=L%3A%2Fwork%2Fws")
+        from specbench.client import ClientError
+        with self.assertRaises(ClientError):
+            self.client.project_index("L:/work/ws", max_files=0)
+
+    def test_project_must_be_one_printable_ascii_line(self):
+        for bad in ("a\nb", "", "x" * 5000, "C:/Users/\u00e9t\u00e9"):
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                ChatClient("http://127.0.0.1:1", "m", "s", project=bad)
+        self.assertEqual(ChatClient("http://127.0.0.1:1", "m", "s", project="L:/w").project, "L:/w")
 
 
 if __name__ == "__main__":

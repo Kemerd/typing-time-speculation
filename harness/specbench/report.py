@@ -12,6 +12,8 @@ of every run and writes, under the paper folder:
     tables/prefill_curve.tex   read time against tokens read
     tables/ttft_cases.tex      time to first token by case, ahead prefill on/off
     tables/waste_<hw>.tex      cost and hit quality of the speculative work
+    tables/index_<hw>.tex      the expert index: lookups, placements, indexing passes
+                               (only for a profile with an expert-index config)
     tables/kill.tex            each kill criterion of docs/PLAN.md, keep or drop
     tables/provenance.tex      run ids, engine commit, GPU power limit, config
     figures/*.pdf, *.png       latency panels, prefill curve, TTFT by case
@@ -73,7 +75,7 @@ from specbench.speculate import SpecConfig
 # ---------------------------------------------------------------------------
 HW_DEFAULT = ("H1", "H2")                 # profiles always present in the output
 BASELINE = "B0"
-CONFIG_ORDER = ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL", "S15")
+CONFIG_ORDER = ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL", "S15", "S16", "S16I")
 BOOT_N = 4000                             # bootstrap resamples
 BOOT_SEED = 20261201                      # fixed so a table is reproducible
 # The speculation layer's own defaults, so the report judges the run by the
@@ -93,8 +95,9 @@ PCT = "\\%"                          # a literal percent sign inside generated L
 # Okabe-Ito palette: distinguishable under the common colour-vision deficiencies.
 # B0C comes last so the indices of the feature configs (1..5) stay where figure_prefill takes them.
 PALETTE = {"B0": "#7f7f7f", "S1": "#0072B2", "S23": "#E69F00", "S5": "#009E73",
-           "S123": "#D55E00", "FULL": "#CC79A7", "B0C": "#000000", "S15": "#56B4E9"}
-EXTRA_COLOURS = ["#F0E442", "#999999"]
+           "S123": "#D55E00", "FULL": "#CC79A7", "B0C": "#000000", "S15": "#56B4E9",
+           "S16": "#F0E442", "S16I": "#999999"}
+EXTRA_COLOURS = ["#882255", "#44AA99"]
 
 
 # ===========================================================================
@@ -198,6 +201,27 @@ def _read_micro(path: Path, run_id: str) -> list[dict]:
     return out
 
 
+def _read_index_passes(path: Path, run_id: str) -> list[dict]:
+    """The indexing passes ("pass" lines) of one run's index.jsonl, each with its run id; none when the run has
+    no such file.  A line that is not a JSON object is named (ReportError)."""
+    if not path.is_file():
+        return []
+    out = []
+    with open(path, "r", encoding="utf-8") as f:
+        for n, line in enumerate(f, start=1):
+            if not line.strip():
+                continue
+            try:
+                rec = json.loads(line)
+            except json.JSONDecodeError as e:
+                raise ReportError(f"{path}:{n}: not valid JSON ({e.msg})") from None
+            if not isinstance(rec, dict):
+                raise ReportError(f"{path}:{n}: expected an object")
+            if rec.get("kind") == "pass":
+                out.append(dict(rec, run_id=run_id))
+    return out
+
+
 def _run_folders(roots: list[Path]) -> list[Path]:
     """Resolve the command-line folders to run folders (a folder with manifest.json, or its children).
 
@@ -225,14 +249,15 @@ def _run_folders(roots: list[Path]) -> list[Path]:
 def load_dataset(roots: list[Path], include_mock: bool = False) -> dict:
     """Load every run under ``roots`` into one dataset.
 
-    Returns {"runs": [manifest...], "turns": [turn...], "prefill": [...], "cases": [...]}.
+    Returns {"runs": [manifest...], "turns": [turn...], "prefill": [...], "cases": [...],
+    "index_passes": [...]} (the expert index's indexing passes, index.jsonl "pass" lines).
     Runs are sorted by run id.  A mock-server run (manifest "mock": true)
     measures the harness, not the engine, so it is skipped (with a note)
     unless ``include_mock``; even then mock and real runs are never mixed in
     one report (ReportError).  Turns of different runs never pair with each
     other: pair_key carries the run id (see pair_key).
     """
-    ds = {"runs": [], "turns": [], "prefill": [], "cases": []}
+    ds = {"runs": [], "turns": [], "prefill": [], "cases": [], "index_passes": []}
     for folder in _run_folders(roots):
         try:
             run = R.load_run(folder)
@@ -248,6 +273,7 @@ def load_dataset(roots: list[Path], include_mock: bool = False) -> dict:
         for mb in micro:
             for rec in _read_micro(mb, run["manifest"]["run_id"]):
                 (ds["prefill"] if rec["kind"] == "prefill_curve" else ds["cases"]).append(rec)
+        ds["index_passes"].extend(_read_index_passes(folder / "index.jsonl", run["manifest"]["run_id"]))
     # -- mock and real numbers never share a table ----------------------------------------
     kinds = {m.get("mock") is True for m in ds["runs"]}
     if len(kinds) > 1:
@@ -306,6 +332,14 @@ def m_miss_rate(turn: dict) -> float | None:
     return None if h is None else 1.0 - h
 
 
+def _first_request(turn: dict, field: str) -> float | None:
+    """A field of the turn's first request: the one that runs on whatever the experts were before the turn
+    (what the expert index placed, or the last turn left), before the turn's own requests move them."""
+    reqs = _requests(turn)
+    v = reqs[0].get(field) if reqs else None
+    return float(v) if R._is_num(v) else None
+
+
 # (key, table label, scale, decimals, extractor).  scale 100 turns a fraction
 # into percent; a difference in percent is percentage points.
 METRICS = [
@@ -313,8 +347,10 @@ METRICS = [
     ("wall", "Wall time (ms)", 1.0, 0, lambda t: t.get("wall_ms")),
     ("trips", "Round trips", 1.0, 1, lambda t: float(t["round_trips"]) if "round_trips" in t else None),
     ("tok_s", "Decode (tok/s)", 1.0, 1, m_decode_tok_s),
+    ("tok_s1", "First-request decode (tok/s)", 1.0, 1, lambda t: _first_request(t, "decode_tok_s")),
     ("p5roll", "Decode p5 roll32 (tok/s)", 1.0, 1, lambda t: _weighted_mean(t, "p5_roll32_tok_s")),
     ("hit", "Expert hit rate (%)", 100.0, 1, lambda t: _weighted_mean(t, "hit_rate")),
+    ("hit1", "First-request hit rate (%)", 100.0, 1, lambda t: _first_request(t, "hit_rate")),
     ("pass", "Check pass rate (%)", 100.0, 1, m_pass_rate),
     ("energy", "Energy (J)", 1.0, 0, lambda t: t.get("energy_j")),
 ]
@@ -914,6 +950,68 @@ def table_waste(ds: dict, idx: dict, hw: str) -> str:
 
 
 # ===========================================================================
+# The expert index
+# ===========================================================================
+
+def index_stats(turns: list[dict]) -> dict:
+    """The expert index's per-turn figures for a list of turns of one config: lookups, the level each turn's
+    last lookup placed from, experts moved, placement time and stopped placements."""
+    sp = [t["speculation"] for t in turns]
+    n = len(sp)
+    levels = {lv: sum(1 for s in sp if s.get("index_level") == lv) for lv in R.INDEX_LEVELS if lv}
+    return {"n": n,
+            "lookups_per_turn": sum(int(s.get("index_lookups") or 0) for s in sp) / n if n else None,
+            "levels": levels,
+            "moved_per_turn": sum(int(s.get("index_moved") or 0) for s in sp) / n if n else None,
+            "place_ms_per_turn": sum(float(s.get("index_place_ms") or 0.0) for s in sp) / n if n else None,
+            "stopped": sum(int(s.get("index_stopped") or 0) for s in sp)}
+
+
+def index_passes_of(ds: dict, hw: str, cfg: str) -> list[dict]:
+    """The indexing passes (index.jsonl "pass") of ``cfg`` on ``hw`` that finished."""
+    return [p for p in ds.get("index_passes", []) if p.get("hw") == hw and p.get("config") == cfg
+            and p.get("status") == "ok"]
+
+
+def table_index(ds: dict, idx: dict, hw: str) -> str:
+    """The expert index of one hardware profile: per config that ran with it, what its lookups did per turn,
+    and the indexing passes that ran before its cells (apart from every turn time)."""
+    hw_idx = idx.get(hw, {})
+    rows = []
+    for cfg in [c for c in configs_for(hw_idx) if c in R.EXPERT_INDEX_CONFIGS]:
+        turns = list(hw_idx.get(cfg, {}).values())
+        passes = index_passes_of(ds, hw, cfg)
+        if not turns:
+            rows.append([tex(config_label(ds, hw, cfg)), tex(R.EXPERT_INDEX_CONFIGS[cfg]), "0", NOT_MEASURED,
+                         "", "", "", "", "", "", ""])
+            continue
+        s = index_stats(turns)
+        levels = "/".join(str(s["levels"][lv]) for lv in ("project", "files", "none"))
+        # -- the passes: files read (done less skipped), tokens and seconds of reading, per cell --------
+        files = [sum(w.get("done", 0) - w.get("skipped", 0) for w in p.get("workspaces") or []) for p in passes]
+        tokens = [sum(w.get("tokens", 0) for w in p.get("workspaces") or []) for p in passes]
+        secs = [p["read_s"] for p in passes if R._is_num(p.get("read_s"))]
+        rows.append([tex(config_label(ds, hw, cfg)), tex(R.EXPERT_INDEX_CONFIGS[cfg]), str(s["n"]),
+                     fnum(s["lookups_per_turn"], 2), levels, fnum(s["moved_per_turn"], 1),
+                     fnum(s["place_ms_per_turn"], 1), str(s["stopped"]), str(len(passes)),
+                     f"{fnum(R.median(files), 0)} / {fnum(R.median(tokens), 0)}" if passes else NOT_MEASURED,
+                     fnum(R.median(secs), 1) if secs else NOT_MEASURED])
+    if not rows:
+        rows = [["@span", NOT_MEASURED]]
+    cap = (f"Hardware profile {hw}: the expert index. Learned starts every cell from an empty index that learns "
+           f"from the cell's own requests; indexed builds it with the indexer over every workspace of the cell "
+           f"before the first session. Lookups are the server's answers per turn to the session-open announce and "
+           f"to ahead reads that placed experts; Levels counts turns whose last lookup placed from the project's "
+           f"vector, from named files, or found nothing indexed; Moved and Place ms are the experts the placements "
+           f"moved and their engine time per turn; Stopped counts placements a request cut short. Passes are the "
+           f"indexing passes, with the median files and tokens read and the median seconds of reading per cell; "
+           f"that time is not in any turn.")
+    return longtable(f"tab:index-{hw}", caption_with_prov(cap, provenance(ds, hw)), "llrrrrrrrrr",
+                     ["Config", "Index", "n", "Lookups", "Levels p/f/n", "Moved", "Place ms", "Stopped", "Passes",
+                      "Files / tokens", "Index s"], rows)
+
+
+# ===========================================================================
 # Kill criteria
 # ===========================================================================
 
@@ -1323,6 +1421,8 @@ def generate(ds: dict, paper: Path, context_budget: int = DEFAULT_CONTEXT_BUDGET
         emit(f"main_{hw}.tex", table_main(ds, idx, hw))
         emit(f"category_{hw}.tex", table_category(ds, idx, hw))
         emit(f"waste_{hw}.tex", table_waste(ds, idx, hw))
+        if any(c in R.EXPERT_INDEX_CONFIGS for c in idx.get(hw, {})):
+            emit(f"index_{hw}.tex", table_index(ds, idx, hw))
         files += figure_latency(ds, idx, hw, figures)
     emit("prefill_curve.tex", table_prefill(ds))
     emit("ttft_cases.tex", table_cases(ds))

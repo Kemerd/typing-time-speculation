@@ -51,16 +51,21 @@ import threading
 import time
 from dataclasses import dataclass, field
 from typing import Callable
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 from specbench import results as _results
 
 # The header the server reads a session from (serve/handler.py SESSION_HEADERS).
 SESSION_HEADER = "x-session-id"
 
+# The header the server reads the expert index's project folder from (serve/handler.py PROJECT_HEADER).
+PROJECT_HEADER = "x-basalt-project"
+
 CHAT_PATH = "/v1/chat/completions"
 RAW_PATH = "/v1/completions"
 AHEAD_PATH = "/v1/ahead/prefill"
+PROJECT_OPEN_PATH = "/v1/project/open"      # the expert index: a session opened in a project, place its experts
+PROJECT_INDEX_PATH = "/v1/project/index"    # the expert index's indexer: start (POST), progress (GET), stop
 
 # How often a cancellable wait looks at its cancel event (ahead_prefill here, the speculative
 # streams in speculate.py).  Enter waits for that look before the real request goes out, so the
@@ -75,6 +80,13 @@ _RESERVED = frozenset({"model", "messages", "stream", "stream_options", "tools",
 
 class ClientError(RuntimeError):
     """A GET helper or token count failed (requests themselves report through ChatResult.error)."""
+
+
+def valid_header_value(v) -> bool:
+    """True for a string that can go out as one HTTP header value the same way from every sender here:
+    1-4096 printable ASCII characters (http.client encodes header values as Latin-1, the raw speculator
+    stream as UTF-8, and the two agree only on ASCII)."""
+    return isinstance(v, str) and 1 <= len(v) <= 4096 and all(32 <= ord(c) < 127 for c in v)
 
 
 @dataclass
@@ -194,12 +206,14 @@ class ChatClient:
     sends no session.  Timeouts: ``connect_timeout`` for opening the
     connection, ``read_timeout`` for any single wait on the socket (the server
     sends keep-alives at least every few seconds while it works), and
-    ``total_timeout`` for a whole request.
+    ``total_timeout`` for a whole request.  ``project`` (the expert index):
+    the project folder sent as the ``x-basalt-project`` header on every chat
+    and ahead request; None (the default) sends none.
     """
 
     def __init__(self, base_url: str, model: str, session_id: str | None, connect_timeout: float = 10.0,
                  read_timeout: float = 600.0, total_timeout: float = 3600.0,
-                 clock: Callable[[], float] = time.perf_counter):
+                 clock: Callable[[], float] = time.perf_counter, project: str | None = None):
         # -- validate the address ------------------------------------------
         if not isinstance(base_url, str) or not base_url.strip():
             raise ValueError("base_url: expected http://HOST:PORT")
@@ -230,6 +244,10 @@ class ChatClient:
         self.read_timeout = float(read_timeout)
         self.total_timeout = float(total_timeout)
         self.clock = clock
+        # -- the expert index's project (a header value: one line) -----------
+        if project is not None and not valid_header_value(project):
+            raise ValueError(f"project: a folder path of 1-4096 printable ASCII characters, not {project!r}")
+        self.project = project
 
     # =======================================================================
     # Request bodies
@@ -265,20 +283,22 @@ class ChatClient:
     # Streaming core
     # =======================================================================
 
-    def _headers(self, session_id: str | None, stream: bool) -> dict:
-        """Request headers: JSON body, SSE accept for streams, the session header when there is one."""
+    def _headers(self, session_id: str | None, stream: bool, project: str | None = None) -> dict:
+        """Request headers: JSON body, SSE accept for streams, the session and project headers when given."""
         h = {"Content-Type": "application/json", "Accept": "text/event-stream" if stream else "application/json"}
         if session_id:
             h[SESSION_HEADER] = session_id
+        if project:
+            h[PROJECT_HEADER] = project
         return h
 
     def _stream(self, path: str, body: dict, session_id: str | None, result: ChatResult,
-                on_event: Callable[[dict, float], None]) -> None:
+                on_event: Callable[[dict, float], None], project: str | None = None) -> None:
         """POST ``body`` to ``path`` and feed each SSE JSON event to ``on_event(obj, clock_time)``.
 
         Fills t_send, t_end, http_status, request_id and error on ``result``.
         Never raises for network or server failures; those land in
-        ``result.error``.
+        ``result.error``.  ``project`` goes out as the project header.
         """
         data = json.dumps(body, ensure_ascii=False).encode("utf-8")
         conn = http.client.HTTPConnection(self.host, self.port, timeout=self.connect_timeout)
@@ -291,7 +311,7 @@ class ChatClient:
             conn.connect()
             connected = True
             conn.sock.settimeout(self.read_timeout)
-            conn.request("POST", path, body=data, headers=self._headers(session_id, True))
+            conn.request("POST", path, body=data, headers=self._headers(session_id, True, project))
             resp = conn.getresponse()
             result.http_status = resp.status
             result.request_id = resp.getheader("X-Request-Id")
@@ -427,7 +447,7 @@ class ChatClient:
                     parts.append((f"tool:{idx}", name + args))
             self._note_chunk(result, t, parts)
 
-        self._stream(CHAT_PATH, body, self.session_id, result, on_event)
+        self._stream(CHAT_PATH, body, self.session_id, result, on_event, project=self.project)
         result.tool_calls = [calls[i] for i in sorted(calls)]
         if result.error is None:
             self._attach_row(result)
@@ -503,18 +523,86 @@ class ChatClient:
             return {"status": "error", "error": f"bad request arguments: {e}", "client_ms": 0.0}
         if cancel is not None and not hasattr(cancel, "is_set"):
             return {"status": "error", "error": "cancel must be a threading.Event or None", "client_ms": 0.0}
-        if cancel is not None and cancel.is_set():
-            return {"status": "cancelled", "client_closed": True, "sent": False, "client_ms": 0.0}
+        got = self._post_cancellable(AHEAD_PATH, body, self._headers(self.session_id, False, self.project),
+                                     cancel, t0)
+        if isinstance(got, dict):
+            return got                                         # cancelled, or it failed on the wire
+        status, raw = got
+        elapsed = round((self.clock() - t0) * 1000.0, 3)
+        if status == 404:
+            return {"status": "unavailable"}
+        if status != 200:
+            return {"status": "error", "error": _error_text(status, raw), "client_ms": elapsed}
+        try:
+            obj = json.loads(raw.decode("utf-8", errors="replace"))
+        except ValueError:
+            return {"status": "error", "error": f"reply is not JSON: {raw[:200]!r}", "client_ms": elapsed}
+        if not isinstance(obj, dict) or obj.get("status") not in ("done", "cancelled", "skipped"):
+            return {"status": "error", "error": f"unexpected reply: {str(obj)[:300]}", "client_ms": elapsed}
+        obj["client_ms"] = elapsed
+        return obj
 
-        data = json.dumps(body, ensure_ascii=False).encode("utf-8")
-        conn = http.client.HTTPConnection(self.host, self.port, timeout=self.connect_timeout)
+    def project_open(self, path: str, cancel: threading.Event | None = None) -> dict:
+        """POST /v1/project/open: a session opened in project folder ``path``; the server places the project's
+        experts now and answers when that ends.  Never raises.
 
+        The answer is the server's {"object": "project", "root", "indexed_files",
+        "status": "placed" | "stopped" | "kept" | "skipped" | "no_index", and for
+        a placement "moved", "kept", "wanted", "ms", "paths"} plus ``client_ms``.
+        Special results, as ahead_prefill():
+
+          {"status": "unavailable", "error": ...}   the server refused it (400: the
+                                                     index is off, or no such folder;
+                                                     404: no such endpoint)
+          {"status": "cancelled", "client_closed": True, ...}
+                                                     ``cancel`` was set: the socket was
+                                                     closed, which stops the placement
+          {"status": "error", "error": ...}          anything else that went wrong
+        """
+        t0 = self.clock()
+        if not isinstance(path, str) or not path.strip():
+            return {"status": "error", "error": "bad request arguments: path must be a folder path", "client_ms": 0.0}
+        if cancel is not None and not hasattr(cancel, "is_set"):
+            return {"status": "error", "error": "cancel must be a threading.Event or None", "client_ms": 0.0}
+        got = self._post_cancellable(PROJECT_OPEN_PATH, {"path": path}, self._headers(None, False), cancel, t0)
+        if isinstance(got, dict):
+            return got
+        status, raw = got
+        elapsed = round((self.clock() - t0) * 1000.0, 3)
+        if status in (400, 404):
+            return {"status": "unavailable", "error": _error_text(status, raw), "client_ms": elapsed}
+        if status != 200:
+            return {"status": "error", "error": _error_text(status, raw), "client_ms": elapsed}
+        try:
+            obj = json.loads(raw.decode("utf-8", errors="replace"))
+        except ValueError:
+            return {"status": "error", "error": f"reply is not JSON: {raw[:200]!r}", "client_ms": elapsed}
+        if not isinstance(obj, dict) or not isinstance(obj.get("status"), str):
+            return {"status": "error", "error": f"unexpected reply: {str(obj)[:300]}", "client_ms": elapsed}
+        obj["client_ms"] = elapsed
+        return obj
+
+    def _post_cancellable(self, path: str, body: dict, headers: dict, cancel: threading.Event | None,
+                          t0: float):
+        """POST ``body`` to ``path`` and wait for the reply in CANCEL_POLL_S steps; never raises.
+
+        Returns (http status, raw reply body), or a finished answer when no
+        reply came: {"status": "cancelled", "client_closed": True, "sent": ...}
+        once ``cancel`` was set (the waiting thread then shuts the connection
+        both ways and closes it, which the server treats as the client leaving),
+        or {"status": "error", "error": ...}.  ``client_ms`` counts from ``t0``.
+        """
         def elapsed() -> float:
             return round((self.clock() - t0) * 1000.0, 3)
 
+        if cancel is not None and cancel.is_set():
+            return {"status": "cancelled", "client_closed": True, "sent": False, "client_ms": 0.0}
+        data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        conn = http.client.HTTPConnection(self.host, self.port, timeout=self.connect_timeout)
+
         def hang_up() -> None:
             # Shut the connection both ways and close it: the server sees the
-            # client leave and ends the read at its next chunk boundary.
+            # client leave and ends the work at its next chunk or step boundary.
             sock = conn.sock
             if sock is not None:
                 try:
@@ -531,7 +619,7 @@ class ChatClient:
             conn.connect()
             connected = True
             conn.sock.settimeout(self.read_timeout)
-            conn.request("POST", AHEAD_PATH, body=data, headers=self._headers(self.session_id, False))
+            conn.request("POST", path, body=data, headers=headers)
             # Wait for the first byte of the reply in short steps, so a cancel
             # set from another thread closes the socket within CANCEL_POLL_S.  (A
             # blocked recv is not reliably woken by another thread closing the
@@ -549,23 +637,10 @@ class ChatClient:
                     return {"status": "error", "error": f"timed out after {self.read_timeout:.0f} s",
                             "client_ms": elapsed()}
             resp = conn.getresponse()
-            raw = resp.read()
-            if resp.status == 404:
-                return {"status": "unavailable"}
-            if resp.status != 200:
-                return {"status": "error", "error": _error_text(resp.status, raw), "client_ms": elapsed()}
-            try:
-                obj = json.loads(raw.decode("utf-8", errors="replace"))
-            except ValueError:
-                return {"status": "error", "error": f"reply is not JSON: {raw[:200]!r}", "client_ms": elapsed()}
-            if not isinstance(obj, dict) or obj.get("status") not in ("done", "cancelled", "skipped"):
-                return {"status": "error", "error": f"unexpected reply: {str(obj)[:300]}", "client_ms": elapsed()}
-            obj["client_ms"] = elapsed()
-            return obj
+            return resp.status, resp.read()
         except socket.timeout:
             what = "without a reply" if connected else "connecting"
-            return {"status": "error", "error": f"timed out {what} ({self.base_url}{AHEAD_PATH})",
-                    "client_ms": elapsed()}
+            return {"status": "error", "error": f"timed out {what} ({self.base_url}{path})", "client_ms": elapsed()}
         except (OSError, http.client.HTTPException, ValueError) as e:
             return {"status": "error", "error": f"{type(e).__name__}: {e}", "client_ms": elapsed()}
         finally:
@@ -598,15 +673,15 @@ class ChatClient:
             except OSError:
                 pass
 
-    def _post_json(self, path: str, body: dict, timeout: float = 30.0):
-        """POST a JSON body and decode the JSON reply; ClientError on any failure."""
+    def _post_json(self, path: str, body: dict, timeout: float = 30.0, ok: tuple = (200,)):
+        """POST a JSON body and decode the JSON reply; ClientError on any failure (a status not in ``ok``)."""
         conn = http.client.HTTPConnection(self.host, self.port, timeout=timeout)
         try:
             conn.request("POST", path, body=json.dumps(body, ensure_ascii=False).encode("utf-8"),
                          headers=self._headers(None, False))
             resp = conn.getresponse()
             raw = resp.read()
-            if resp.status != 200:
+            if resp.status not in ok:
                 raise ClientError(f"POST {path}: {_error_text(resp.status, raw)}")
             return json.loads(raw.decode("utf-8", errors="replace"))
         except ValueError as e:
@@ -638,6 +713,40 @@ class ChatClient:
         obj = self._get_json("/metrics")
         if not isinstance(obj, dict):
             raise ClientError("GET /metrics: expected an object")
+        return obj
+
+    def status(self) -> dict:
+        """GET /v1/status: the shown model's status, with "expert_index" when the index is on."""
+        obj = self._get_json("/v1/status")
+        if not isinstance(obj, dict):
+            raise ClientError("GET /v1/status: expected an object")
+        return obj
+
+    def project_index(self, path: str, max_files: int | None = None) -> dict:
+        """POST /v1/project/index: start the indexer on project folder ``path`` (the server answers 202 with the
+        run's status, below); ClientError on a refusal (400: the index is off, no conversation cache, no such
+        folder) or any other failure.  ``max_files`` None reads the server's default number of files."""
+        if not isinstance(path, str) or not path.strip():
+            raise ClientError("project_index: path must be a folder path")
+        body: dict = {"path": path}
+        if max_files is not None:
+            if not isinstance(max_files, int) or isinstance(max_files, bool) or max_files < 1:
+                raise ClientError(f"project_index: max_files must be a positive integer, not {max_files!r}")
+            body["max_files"] = max_files
+        obj = self._post_json(PROJECT_INDEX_PATH, body, ok=(200, 202))
+        if not isinstance(obj, dict) or not isinstance(obj.get("state"), str):
+            raise ClientError(f"POST {PROJECT_INDEX_PATH}: unexpected reply {str(obj)[:300]}")
+        return obj
+
+    def project_index_status(self, path: str) -> dict:
+        """GET /v1/project/index?path=: the project's latest indexer run, {"object": "project.index", "root",
+        "state": "reading" | "done" | "stopped", "done", "total", "skipped", "unchanged", "removed", "tokens",
+        "elapsed_s", "eta_s", "files", "bytes", ...}, or "state": "idle" when none ran; ClientError on failure."""
+        if not isinstance(path, str) or not path.strip():
+            raise ClientError("project_index_status: path must be a folder path")
+        obj = self._get_json(f"{PROJECT_INDEX_PATH}?{urlencode({'path': path})}")
+        if not isinstance(obj, dict) or not isinstance(obj.get("state"), str):
+            raise ClientError(f"GET {PROJECT_INDEX_PATH}: unexpected reply {str(obj)[:300]}")
         return obj
 
     def tokenize(self, text: str) -> list:

@@ -27,7 +27,7 @@ import types
 import unittest
 from pathlib import Path
 
-from specbench import WORK_DIR
+from specbench import WORK_DIR, results
 from specbench import speculate as sp
 from specbench.agent import Agent
 from specbench.speculate import (SpecConfig, Speculation, SpecToolCache, file_precision_recall, is_denied,
@@ -83,18 +83,24 @@ class Hub:
     """Every fake client's shared log, scripted replies and gates.
 
     ``calls`` holds (kind, session_id, payload) for every request in order;
-    kinds are "chat", "raw" and "ahead".  ``gates[n]`` (an Event) holds the
-    n-th request (counting from 1 across kinds) until it is set or the
-    request's cancel event is set; ``started[n]`` is set when request n begins.
+    kinds are "chat", "raw", "ahead" and "announce" (the expert index's
+    /v1/project/open).  ``gates[n]`` (an Event) holds the n-th request
+    (counting from 1 across kinds) until it is set or the request's cancel
+    event is set; ``started[n]`` is set when request n begins.  ``projects``
+    holds (kind, project) for every chat, ahead and announce request: the
+    client's ``project`` attribute when it went out (None: it named none).
     """
 
-    def __init__(self, spec_replies=None, ahead_reply=None):
+    def __init__(self, spec_replies=None, ahead_reply=None, announce_reply=None):
         self.lock = threading.Lock()
         self.calls: list = []
         self.spec_replies = list(spec_replies or [prediction()])
         self.spec_index = 0
         self.ahead_reply = ahead_reply or {"object": "ahead.prefill", "status": "done", "prompt_tokens": 100,
                                            "reused_tokens": 40, "read_tokens": 60, "ms": 5.0}
+        self.announce_reply = announce_reply or {"object": "project", "root": "ws", "indexed_files": 0,
+                                                 "status": "no_index"}
+        self.projects: list = []
         self.gates: dict = {}
         self.started: dict = {}
         self.cancelled: list = []
@@ -156,8 +162,14 @@ class FakeClient:
     def __init__(self, hub: Hub, session_id):
         self.hub = hub
         self.session_id = session_id
+        self.project = None
+
+    def _project(self, kind: str) -> None:
+        with self.hub.lock:
+            self.hub.projects.append((kind, self.project))
 
     def chat(self, messages, tools=None, max_tokens=512, cancel=None, abort=None, **params):
+        self._project("chat")
         gone = self.hub._enter("chat", self.session_id, {"messages": messages, "tools": tools,
                                                          "max_tokens": max_tokens, "params": params}, cancel, abort)
         if gone == "cancelled":
@@ -178,10 +190,17 @@ class FakeClient:
         return types.SimpleNamespace(content="x", error=None)
 
     def ahead_prefill(self, messages, tools=None, cancel=None, **params):
+        self._project("ahead")
         if self.hub._enter("ahead", self.session_id, {"messages": messages, "tools": tools, "params": params},
                            cancel):
             return {"status": "cancelled", "client_closed": True}
         return dict(self.hub.ahead_reply)
+
+    def project_open(self, path, cancel=None):
+        self._project("announce")
+        if self.hub._enter("announce", self.session_id, {"path": path}, cancel):
+            return {"status": "cancelled", "client_closed": True, "sent": True}
+        return dict(self.hub.announce_reply)
 
 
 class FakeAgent:
@@ -371,11 +390,18 @@ class SpecConfigTests(unittest.TestCase):
 
     def test_defaults_off_and_named(self):
         cfg = SpecConfig()
-        self.assertFalse(any((cfg.ahead, cfg.speculator, cfg.tool_cache, cfg.context, cfg.warmup, cfg.web)))
+        self.assertFalse(any((cfg.ahead, cfg.speculator, cfg.tool_cache, cfg.context, cfg.warmup, cfg.web,
+                              cfg.expert_index)))
         full = SpecConfig.named("FULL")
         self.assertTrue(all((full.ahead, full.speculator, full.tool_cache, full.context, full.warmup)))
-        self.assertFalse(full.web)
+        self.assertFalse(full.web or full.expert_index)
         self.assertEqual(SpecConfig.named("S23").speculator, True)
+        # the two index configs are read-ahead plus the index, and differ only in how a cell's index starts
+        for name in ("S16", "S16I"):
+            c = SpecConfig.named(name)
+            self.assertEqual((c.ahead, c.expert_index, c.speculator, c.warmup), (True, True, False, False))
+        with self.assertRaises(ValueError):
+            SpecConfig(expert_index=1)
 
     def test_validation(self):
         with self.assertRaises(ValueError):
@@ -749,7 +775,8 @@ class InertTests(SpecTestBase):
             "ahead_calls": 0, "ahead_read_tokens": 0, "ahead_ms": 0.0, "prefix_tokens_at_enter": 0,
             "speculator_runs": 0, "speculator_ms": 0.0, "predicted": [], "cache_hits": 0, "cache_misses": 0,
             "context_block_tokens": 0, "warm_reads": 0, "wasted_ms": 0.0, "context_pointer_hits": 0,
-            "main_parked_at_enter": False, "ahead_in_flight_at_enter": False})
+            "main_parked_at_enter": False, "ahead_in_flight_at_enter": False, "index_lookups": 0,
+            "index_level": "", "index_moved": 0, "index_place_ms": 0.0, "index_stopped": 0})
 
     def test_each_switch_alone(self):
         reply = prediction(files=[("src/a.cpp", 0.9), ("src/b.cpp", 0.3)], searches=[("alpha docs", 0.95)])
@@ -757,6 +784,7 @@ class InertTests(SpecTestBase):
             "ahead": (SpecConfig(ahead=True), {"ahead"}),
             "speculator": (SpecConfig(speculator=True), {"chat"}),
             "warmup": (SpecConfig(warmup=True), {"raw"}),
+            "expert_index": (SpecConfig(expert_index=True), {"announce"}),
             # these need the speculator; alone they do nothing
             "tool_cache": (SpecConfig(tool_cache=True), set()),
             "context": (SpecConfig(context=True), set()),
@@ -1576,6 +1604,114 @@ class SuffixAbortTests(unittest.TestCase):
 
 
 # ===========================================================================
+# The expert index
+# ===========================================================================
+
+class ExpertIndexTests(SpecTestBase):
+    """The announce at session open, the project on every request, and the per-turn record."""
+
+    BASE = "what does alpha return in a.cpp"
+
+    def open_session(self, cfg: SpecConfig, hub: Hub, agent=None) -> Speculation:
+        spec = self.make(cfg, hub, agent)
+        spec.on_session_open()
+        self.assertTrue(spec.wait_idle(10))
+        return spec
+
+    def test_announce_goes_first_and_every_request_names_the_project(self):
+        hub = Hub(announce_reply={"object": "project", "root": "ws", "indexed_files": 3, "status": "placed",
+                                  "moved": 40, "kept": 8, "wanted": 48, "ms": 21.5, "paths": []})
+        agent = FakeAgent()
+        spec = self.open_session(SpecConfig.named("S16"), hub, agent)
+        project = str(self.root.resolve())
+        # the announce names the workspace, before the session-open ahead read
+        self.assertEqual(hub.kinds(), ["announce", "ahead"])
+        self.assertEqual(hub.of("announce"), [("main", {"path": project})])
+        self.drive(spec, [self.BASE])
+        # every request the layer sent named the project, and the agent's own client now does too
+        self.assertEqual({p for _, p in hub.projects}, {project})
+        self.assertEqual(agent.client.project, project)
+        st = spec.on_enter([], self.BASE + "?")
+        rec = spec.speculation_record()
+        self.assertEqual((rec["index_lookups"], rec["index_level"], rec["index_moved"], rec["index_place_ms"],
+                          rec["index_stopped"]), (1, "project", 40, 21.5, 0))
+        ev = st.stats["expert_index"]["events"]
+        self.assertEqual([(e["source"], e["status"], e["indexed_files"]) for e in ev], [("open", "placed", 3)])
+        self.assertFalse(st.stats["expert_index"]["unavailable"])
+        # the next turn starts with no lookups of its own
+        spec.on_turn_end([])
+        self.assertEqual(spec.speculation_record()["index_lookups"], 0)
+
+    def test_levels_and_ahead_placements(self):
+        # A project with nothing indexed yet, then an ahead read whose draft's project the engine did not hold.
+        hub = Hub(ahead_reply={"object": "ahead.prefill", "status": "done", "prompt_tokens": 100,
+                               "reused_tokens": 40, "read_tokens": 60, "ms": 5.0,
+                               "placement": {"status": "stopped", "moved": 7, "ms": 3.25, "stopped": 1,
+                                             "paths": ["src/a.cpp"]}})
+        spec = self.open_session(SpecConfig.named("S16"), hub)
+        self.drive(spec, [self.BASE])
+        spec.on_enter([], self.BASE + "?")
+        rec = spec.speculation_record()
+        # announce no_index (a lookup that found nothing), then the open read's and the draft read's placements
+        self.assertEqual(rec["index_lookups"], 3)
+        self.assertEqual(rec["index_level"], "files")
+        self.assertEqual((rec["index_moved"], rec["index_place_ms"], rec["index_stopped"]), (14, 6.5, 2))
+        events = spec.stats()["expert_index"]["events"]
+        self.assertEqual([(e["source"], e["level"]) for e in events],
+                         [("open", "none"), ("ahead", "files"), ("ahead", "files")])
+        self.assertLessEqual({e["level"] for e in events}, set(results.INDEX_LEVELS))
+
+    def test_skipped_or_failed_announce_is_no_lookup(self):
+        for reply in ({"object": "project", "root": "ws", "indexed_files": 0, "status": "skipped"},
+                      {"status": "error", "error": "HTTP 500"}):
+            with self.subTest(reply["status"]):
+                hub = Hub(announce_reply=reply)
+                spec = self.open_session(SpecConfig(expert_index=True), hub)
+                spec.on_enter([], "x")
+                rec = spec.speculation_record()
+                self.assertEqual((rec["index_lookups"], rec["index_level"]), (0, ""))
+                self.assertEqual(spec.stats()["expert_index"]["events"][0]["status"], reply["status"])
+                self.assertFalse(spec.stats()["expert_index"]["unavailable"])
+
+    def test_refused_announce_turns_the_index_off_once(self):
+        hub = Hub(announce_reply={"status": "unavailable", "error": "HTTP 400: the expert index is off"})
+        spec = self.open_session(SpecConfig.named("S16"), hub)
+        st = spec.on_enter([], "x")
+        self.assertTrue(st.stats["expert_index"]["unavailable"])
+        self.assertEqual(st.stats["expert_index"]["events"], [])
+        self.assertTrue(any("expert index unavailable" in n for n in st.stats["notes"]))
+        # a later session open sends no second announce
+        spec.on_turn_end([])
+        spec.on_session_open()
+        self.assertTrue(spec.wait_idle(10))
+        self.assertEqual(hub.kinds().count("announce"), 1)
+
+    def test_enter_cancels_a_running_announce(self):
+        hub = Hub()
+        hub.gates[1] = threading.Event()                      # the announce hangs, as a slow placement would
+        spec = self.make(SpecConfig.named("S16"), hub)
+        spec.on_session_open()
+        self.assertTrue(hub.started_event(1).wait(5))
+        st = spec.on_enter([], "x")
+        self.assertEqual(st.cancelled, "announce")
+        self.assertEqual(hub.cancelled, [("announce", 1)])
+        # nothing followed it: the queued open read was dropped at Enter
+        self.assertEqual(hub.kinds(), ["announce"])
+        self.assertEqual(spec.speculation_record()["index_lookups"], 0)
+        hub.gates[1].set()
+
+    def test_off_sends_no_project(self):
+        hub = Hub()
+        agent = FakeAgent()
+        spec = self.open_session(SpecConfig.named("S1"), hub, agent)
+        self.drive(spec, [self.BASE])
+        self.assertNotIn("announce", hub.kinds())
+        self.assertEqual({p for _, p in hub.projects}, {None})
+        self.assertFalse(hasattr(agent.client, "project"))
+        self.assertIsNone(spec.stats()["expert_index"]["project"])
+
+
+# ===========================================================================
 # Real ChatClient paths against the mock server (optional)
 # ===========================================================================
 
@@ -1629,6 +1765,33 @@ class MockServerTests(SpecTestBase):
             r = sp._spec_chat(ChatClient(server.base_url, "flash-next", "mock-x"),
                               [{"role": "user", "content": "hi"}], None, 8, ev, {})
             self.assertEqual(r.error, sp.CANCELLED_ERROR)
+        finally:
+            server.stop()
+
+    def test_expert_index_against_a_server_without_one(self):
+        # The mock server has no expert index: the announce is refused (400) and recorded as unavailable once,
+        # while the chat and ahead requests that name the project still go through.
+        from specbench.client import ChatClient
+        from specbench.launcher import Server, _port_open
+        if _port_open(MOCK_PORT):
+            self.skipTest(f"port {MOCK_PORT} is busy")
+        server = Server(ENGINE_DIR, None, MOCK_PORT, self.tmp / "logs", mock=True)
+        server.start()
+        try:
+            agent = Agent(ChatClient(server.base_url, "flash-next", "mock-main"), Toolbox(str(self.root)),
+                          "You are a test agent.")
+            spec = Speculation(SpecConfig.named("S16"), lambda sid: ChatClient(server.base_url, "flash-next", sid),
+                               agent, str(self.root))
+            self.specs.append(spec)
+            spec.on_session_open()
+            self.assertTrue(spec.wait_idle(30))
+            self.drive(spec, ["what does alpha return in src/a.cpp"])
+            st = spec.on_enter([], "what does alpha return in src/a.cpp?")
+            self.assertTrue(st.stats["expert_index"]["unavailable"])
+            self.assertEqual([c["status"] for c in st.stats["ahead"]["calls"]], ["done", "done"])
+            self.assertEqual(agent.client.project, str(self.root.resolve()))
+            res = agent.client.chat([{"role": "user", "content": "hi"}], max_tokens=8)
+            self.assertIsNone(res.error)
         finally:
             server.stop()
 
