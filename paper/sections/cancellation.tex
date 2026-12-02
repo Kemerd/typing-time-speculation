@@ -49,7 +49,9 @@ no careful wind-down, because its only product was the state it is now discardin
 When the host decides to abandon a chunk, up to a layer's worth of expert kernels
 is already queued on the card and cannot be taken back. The host raises a flag in
 device memory, through a stream of its own so that the write passes the queue, and
-the expert kernels read that flag as their first instruction and return. The flag
+the expert kernels read that flag as their first instruction and return. This is
+the device-queue eviction of REEF \citep{han2022reef}, applied to the one kind of
+kernel that makes up most of a layer's queue. The flag
 is raised only by the thread that has already given the chunk up, and lowered
 before the next read can queue anything, so a kernel never skips work whose result
 is used.

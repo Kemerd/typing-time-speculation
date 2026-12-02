@@ -1,0 +1,357 @@
+# L:\models\basalt-speculative\bin\basalt.exe --serve --model L:\models\Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt --max-context 65536 --resident-experts --vram-reserve-mib 768 --ram-reserve-mib 4096 --kv int8 --gpu 1 --expert-index L:\models\basalt-spec-decode\results\per-file-2026-12-02\work\workplace-task-1
+basalt: system: Windows, CUDA driver 13.5 / runtime 13.5
+basalt: gpus: RTX 5090 (nvidia-smi 1)
+basalt generate: experts NVFP4/NVFP4, layers 0-47: decode device-planned tail + grouped kernels, prefill MMQ, CPU tier dot
+basalt generate: PCIe probe: 26.7 GB/s host->device (best of 26.7 26.7 26.7 26.6) -> pcie_frac 0.55 (default 0.55)
+basalt generate: warning: this CPU has no AVX-512: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+basalt load: planning
+basalt generate: L:\models\Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt experts (largest blob 2.76 MB), token embedding Q8_0 in mapped host memory (644 MiB, 0.1 s), its first 8192 rows in VRAM (21.2 MiB)
+basalt generate: profile L:\models\basalt-speculative/data/profiles/qwen4exp-48x512.prof: 24576 ranked pairs, built for 24576 slots
+basalt generate: 254 MiB of weights from L:\models\Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt laid out in 0.0 s (496 tensors skipped: served from the source tensors)
+basalt hc8: 194 hyper-connection matrices held only as 8-bit copies (659 MiB of copies) in 0.0 s
+basalt generate: 300 native projection matrices, 2294.53 MiB of weights, in 0.0 s
+basalt generate: the SSD is kept awake while rows are read: one page of the table after 40 ms without a read, until 60 s after the last request 
+basalt generate: PLE on, table 320001536 rows of L:\models\Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt
+basalt load: kv cuda0 664850176 65536 1126223616
+basalt hc8: the draft layer's hyper-connection matrices as 8-bit copies only (37.5 MiB of bf16 left out)
+basalt load: kv draft cuda0 44108160 65536 81856896
+basalt mtp: draft layer loaded, 766 MiB of VRAM (experts 675, dense 73), files read in 0.01 s (58223 MiB/s)
+basalt generate: native head: Q8_0, 675430400 bytes, in 0.0 s
+basalt generate: GPU 0: NVIDIA GeForce RTX 5090, compute capability 12.0
+basalt generate: experts via mmap (--mmap-experts)
+basalt hc8: 8-bit hyper-connection copies, 680 MiB of VRAM
+basalt generate: expert cache auto: 24.92 GiB free, 768 MiB reserved (+39 MiB for the draft head, +208 MiB for what loads after) -> 9292 slots
+basalt generate: warning: only 612 MiB free once the slots are written (reserve 768 MiB); shrinking the expert cache
+basalt generate: elastic KV: 32768 cells backed per session, the other 0.46 GiB of KV are the expert cache's last 181 slots until a request needs them
+basalt generate: expert cache 9208 slots, 23.71 GiB of VRAM; policy is
+basalt generate: the GPU computes the experts in the cache; it rounds differently from the CPU,
+                 so a reply can differ slightly from a run without the cache (same quality).
+                 PROFILE, ranked by routing frequency, no eviction.
+basalt generate: pre-filled 9208 of 9208 slots from the profile (25458 MB, read in the start's pass; slot 0 verified after it)
+basalt generate: R4 hit path ON - resident experts are computed on the GPU
+basalt generate: session is up (engine 0.6.0)
+basalt generate: token graph hit path: 9208 resident experts, decided on the device
+basalt generate: hybrid CPU detected (8 P-cores / 16 threads, 16 E-cores), pool workers: 15, affinity: auto
+basalt generate: 15 expert-pool workers + the host thread
+basalt: FileExpertSource: allocating 56.14 GiB page-locked cache complement
+basalt: FileExpertSource: 384 free places for the adaptive swaps (1 blob sizes, 1014 MiB)
+basalt load: total 73469045248
+basalt load: weights 0 73469045248
+basalt load: share cuda0 0 30303922560
+basalt load: share ram 0 43165122688
+basalt load: stages cuda0 ram
+basalt load: into cuda0
+basalt load: weights 737610240 73469045248
+basalt load: share cuda0 83298816 30303922560
+basalt load: weights 1230451200 73469045248
+basalt load: share cuda0 555020800 30303922560
+basalt load: weights 1981769216 73469045248
+basalt load: share cuda0 1306338816 30303922560
+basalt load: weights 2724502016 73469045248
+basalt load: share cuda0 2049071616 30303922560
+basalt load: weights 3475166720 73469045248
+basalt load: share cuda0 2799736320 30303922560
+basalt load: weights 4216509952 73469045248
+basalt load: share cuda0 3541079552 30303922560
+basalt load: weights 4951824704 73469045248
+basalt load: share cuda0 4276394304 30303922560
+basalt load: weights 5687265760 73469045248
+basalt load: share cuda0 5011835360 30303922560
+basalt load: weights 6422706816 73469045248
+basalt load: share cuda0 5747276416 30303922560
+basalt load: weights 7158147872 73469045248
+basalt load: share cuda0 6482717472 30303922560
+basalt load: weights 7893588928 73469045248
+basalt load: share cuda0 7218158528 30303922560
+basalt load: weights 8629029984 73469045248
+basalt load: share cuda0 7953599584 30303922560
+basalt load: weights 9364471040 73469045248
+basalt load: share cuda0 8689040640 30303922560
+basalt load: weights 10099912096 73469045248
+basalt load: share cuda0 9424481696 30303922560
+basalt load: weights 10835353152 73469045248
+basalt load: share cuda0 10159922752 30303922560
+basalt load: weights 11570794208 73469045248
+basalt load: share cuda0 10895363808 30303922560
+basalt load: weights 12306235264 73469045248
+basalt load: share cuda0 11630804864 30303922560
+basalt load: weights 13041676320 73469045248
+basalt load: share cuda0 12366245920 30303922560
+basalt load: weights 13777117376 73469045248
+basalt load: share cuda0 13101686976 30303922560
+basalt load: weights 14512558432 73469045248
+basalt load: share cuda0 13837128032 30303922560
+basalt load: weights 15247999488 73469045248
+basalt load: share cuda0 14572569088 30303922560
+basalt load: weights 15983440544 73469045248
+basalt load: share cuda0 15308010144 30303922560
+basalt load: weights 16718881600 73469045248
+basalt load: share cuda0 16043451200 30303922560
+basalt load: weights 17454322656 73469045248
+basalt load: share cuda0 16778892256 30303922560
+basalt load: weights 18189763712 73469045248
+basalt load: share cuda0 17514333312 30303922560
+basalt load: weights 18925204768 73469045248
+basalt load: share cuda0 18249774368 30303922560
+basalt load: weights 19660645824 73469045248
+basalt load: share cuda0 18985215424 30303922560
+basalt load: weights 20396086880 73469045248
+basalt load: share cuda0 19720656480 30303922560
+basalt load: weights 21131527936 73469045248
+basalt load: share cuda0 20456097536 30303922560
+basalt load: weights 21866968992 73469045248
+basalt load: share cuda0 21191538592 30303922560
+basalt load: weights 22602410048 73469045248
+basalt load: share cuda0 21926979648 30303922560
+basalt load: weights 23337851104 73469045248
+basalt load: share cuda0 22662420704 30303922560
+basalt load: weights 24073292160 73469045248
+basalt load: share cuda0 23397861760 30303922560
+basalt load: weights 24808733216 73469045248
+basalt load: share cuda0 24133302816 30303922560
+basalt load: weights 25544174272 73469045248
+basalt load: share cuda0 24868743872 30303922560
+basalt load: weights 26279615328 73469045248
+basalt load: share cuda0 25604184928 30303922560
+basalt load: weights 27015056384 73469045248
+basalt load: share cuda0 26339625984 30303922560
+basalt load: weights 27750497440 73469045248
+basalt load: share cuda0 27075067040 30303922560
+basalt load: weights 28485938496 73469045248
+basalt load: share cuda0 27810508096 30303922560
+basalt load: weights 29221379552 73469045248
+basalt load: share cuda0 28545949152 30303922560
+basalt load: weights 29956820608 73469045248
+basalt load: share cuda0 29281390208 30303922560
+basalt load: into ram
+basalt loader: the cards' share is read (27.56 GiB in 6.4 s); RAM next
+basalt load: weights 30692261664 73469045248
+basalt load: share ram 1101212064 43165122688
+basalt load: weights 31427702720 73469045248
+basalt load: share ram 1836653120 43165122688
+basalt load: weights 32163143776 73469045248
+basalt load: share ram 2572094176 43165122688
+basalt load: weights 32898584832 73469045248
+basalt load: share ram 3307535232 43165122688
+basalt load: weights 33634025888 73469045248
+basalt load: share ram 4042976288 43165122688
+basalt load: weights 34369466944 73469045248
+basalt load: share ram 4778417344 43165122688
+basalt load: weights 35104908000 73469045248
+basalt load: share ram 5513858400 43165122688
+basalt load: weights 35840349056 73469045248
+basalt load: share ram 6249299456 43165122688
+basalt load: weights 36575790112 73469045248
+basalt load: share ram 6984740512 43165122688
+basalt load: weights 37311231168 73469045248
+basalt load: share ram 7720181568 43165122688
+basalt load: weights 38046672224 73469045248
+basalt load: share ram 8455622624 43165122688
+basalt load: weights 38782113280 73469045248
+basalt load: share ram 9191063680 43165122688
+basalt load: weights 39517554336 73469045248
+basalt load: share ram 9926504736 43165122688
+basalt load: weights 40252995392 73469045248
+basalt load: share ram 10661945792 43165122688
+basalt load: weights 40988436448 73469045248
+basalt load: share ram 11397386848 43165122688
+basalt load: weights 41723877504 73469045248
+basalt load: share ram 12132827904 43165122688
+basalt load: weights 42459318560 73469045248
+basalt load: share ram 12868268960 43165122688
+basalt load: weights 43194759616 73469045248
+basalt load: share ram 13603710016 43165122688
+basalt load: weights 43930200672 73469045248
+basalt load: share ram 14339151072 43165122688
+basalt load: weights 44665641728 73469045248
+basalt load: share ram 15074592128 43165122688
+basalt load: weights 45401082784 73469045248
+basalt load: share ram 15810033184 43165122688
+basalt load: weights 46136523840 73469045248
+basalt load: share ram 16545474240 43165122688
+basalt load: weights 46871964896 73469045248
+basalt load: share ram 17280915296 43165122688
+basalt load: weights 47607405952 73469045248
+basalt load: share ram 18016356352 43165122688
+basalt load: weights 48342847008 73469045248
+basalt load: share ram 18751797408 43165122688
+basalt load: weights 49078288064 73469045248
+basalt load: share ram 19487238464 43165122688
+basalt load: weights 49813729120 73469045248
+basalt load: share ram 20222679520 43165122688
+basalt load: weights 50549170176 73469045248
+basalt load: share ram 20958120576 43165122688
+basalt load: weights 51284611232 73469045248
+basalt load: share ram 21693561632 43165122688
+basalt load: weights 52020052288 73469045248
+basalt load: share ram 22429002688 43165122688
+basalt load: weights 52755493344 73469045248
+basalt load: share ram 23164443744 43165122688
+basalt load: weights 53490934400 73469045248
+basalt load: share ram 23899884800 43165122688
+basalt load: weights 54226375456 73469045248
+basalt load: share ram 24635325856 43165122688
+basalt load: weights 54961816512 73469045248
+basalt load: share ram 25370766912 43165122688
+basalt load: weights 55697257568 73469045248
+basalt load: share ram 26106207968 43165122688
+basalt load: weights 56432698624 73469045248
+basalt load: share ram 26841649024 43165122688
+basalt load: weights 57168139680 73469045248
+basalt load: share ram 27577090080 43165122688
+basalt load: weights 57903580736 73469045248
+basalt load: share ram 28312531136 43165122688
+basalt load: weights 58639021792 73469045248
+basalt load: share ram 29047972192 43165122688
+basalt load: weights 59374462848 73469045248
+basalt load: share ram 29783413248 43165122688
+basalt load: weights 60109903904 73469045248
+basalt load: share ram 30518854304 43165122688
+basalt load: weights 60845344960 73469045248
+basalt load: share ram 31254295360 43165122688
+basalt load: weights 61580786016 73469045248
+basalt load: share ram 31989736416 43165122688
+basalt load: weights 62316227072 73469045248
+basalt load: share ram 32725177472 43165122688
+basalt load: weights 63051668128 73469045248
+basalt load: share ram 33460618528 43165122688
+basalt load: weights 63787109184 73469045248
+basalt load: share ram 34196059584 43165122688
+basalt load: weights 64522550240 73469045248
+basalt load: share ram 34931500640 43165122688
+basalt load: weights 65257991296 73469045248
+basalt load: share ram 35666941696 43165122688
+basalt load: weights 65993432352 73469045248
+basalt load: share ram 36402382752 43165122688
+basalt load: weights 66728873408 73469045248
+basalt load: share ram 37137823808 43165122688
+basalt load: weights 67464314464 73469045248
+basalt load: share ram 37873264864 43165122688
+basalt load: weights 68199755520 73469045248
+basalt load: share ram 38608705920 43165122688
+basalt load: weights 68935196576 73469045248
+basalt load: share ram 39344146976 43165122688
+basalt load: weights 69670637632 73469045248
+basalt load: share ram 40079588032 43165122688
+basalt load: weights 70406078688 73469045248
+basalt load: share ram 40815029088 43165122688
+basalt load: weights 71141519744 73469045248
+basalt load: share ram 41550470144 43165122688
+basalt load: weights 71876960800 73469045248
+basalt load: share ram 42285911200 43165122688
+basalt load: weights 72612401856 73469045248
+basalt load: share ram 43021352256 43165122688
+basalt load: share ram 43165122688 43165122688
+basalt load: weights 73347921408 73469045248
+basalt load: share cuda0 30303922560 30303922560
+basalt: FileExpertSource: cache complement: allocation 11.0 s, registration 0.0 s, 59.13 GB read in the start's pass (unbuffered)
+basalt: FileExpertSource: mapped pinned cache complement ready: resident 56.14 GiB, pinned 56.14 GiB in 29 s; CUDA-pinned through host VMM
+basalt: FileExpertSource: 6017 of the prompt path's 6017 lendable slots keep their experts in RAM too
+basalt generate: resident RAM mode: 56.14 GiB of experts in RAM (page-locked), 9208 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)
+basalt generate: prompt path lends at most 85% of the cache (87% of the expert bytes pinned)
+basalt serve: prompt chunk auto: 65536 tokens, a 384-slot ring
+basalt serve: the prompt path borrows 5836 CUDA0 cache slots (15.03 GiB)
+basalt hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card
+basalt verify: side branches at stream priority -5
+basalt verify: the MoE tail planned on the device
+basalt verify: the CPU pool warms its likeliest next-layer expert between doorbells
+basalt verify: window up to 8 tokens, 88.0 MiB of device buffers
+basalt mtp: draft head over 106811 tokens (rows read from the main head)
+basalt mtp: draft head context rows: 512
+basalt mtp: draft head tiers: 40525 base rows, 65774 added rows read after an added token
+basalt serve: 591 MiB of VRAM free with everything loaded
+basalt generate: experts live in VRAM 23.7 GiB (37%), peer GPU 0.0 GiB (0%), RAM 39.6 GiB (63%), file (SSD) 0.0 GiB (0%); 63.3 GiB in all
+basalt serve: RAM 65.73 GiB free, guard 4.00 GiB
+basalt verify: captured the 1-token window (upload no error, sync no error), 201 programmatic dependent launches
+basalt verify: captured the 2-token window (upload no error, sync no error), 201 programmatic dependent launches
+basalt verify: captured the 3-token window (upload no error, sync no error), 201 programmatic dependent launches
+basalt verify: captured the 4-token window (upload no error, sync no error), 201 programmatic dependent launches
+basalt verify: captured the 5-token window (upload no error, sync no error), 274 programmatic dependent launches
+basalt verify: captured the 6-token window (upload no error, sync no error), 274 programmatic dependent launches
+basalt verify: captured the 7-token window (upload no error, sync no error), 274 programmatic dependent launches
+basalt verify: captured the 8-token window (upload no error, sync no error), 274 programmatic dependent launches
+basalt serve: elastic KV: about 65536 cells fit in the 1 session (65536 at full context) before the expert cache reaches the 274 slots a prompt chunk needs
+basalt load: weights 73469045248 73469045248
+basalt serve: placed cpp-inotify-backend-cpp: 1049 of 1536 wanted experts resident before, 487 moved in 6 steps (1346.5 MB) in 63.3 ms
+basalt serve: prompt 2736 tokens = 0 reused + 2736 read in 1395 ms (1961.6 tok/s), 256 generated in 1300 ms (196.9 tok/s), drafts accepted 141 of 192, 1 checkpoints
+basalt serve: decode expert cache hit rate: 91.4% (137367 hits / 150240 lookups)
+basalt serve: adaptive swaps: 3145 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.14 GiB of experts in RAM, 1029 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 137367 hits this request; since the start RAM 27430 blobs, files 1 blobs 2.8 MB read
+basalt serve: suffix drafts: 2 windows, 2 of 9 drafts accepted
+basalt serve: placed rust-version-rs: 1369 of 1536 wanted experts resident before, 167 moved in 2 steps (638.7 MB) in 30.7 ms
+basalt serve: prompt 3383 tokens = 0 reused + 3383 read in 1450 ms (2332.6 tok/s), 256 generated in 1277 ms (200.5 tok/s), drafts accepted 181 of 222, 1 checkpoints
+basalt serve: decode expert cache hit rate: 85.9% (125801 hits / 146400 lookups)
+basalt serve: adaptive swaps: 2914 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.14 GiB of experts in RAM, 1962 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 125801 hits this request; since the start RAM 59282 blobs, files 1 blobs 2.8 MB read
+basalt serve: suffix drafts: 7 windows, 46 of 46 drafts accepted
+basalt serve: placed book-ch01-md: 723 of 1536 wanted experts resident before, 813 moved in 9 steps (2831.2 MB) in 130.7 ms
+basalt serve: prompt 2358 tokens = 0 reused + 2358 read in 1203 ms (1960.6 tok/s), 256 generated in 1691 ms (151.4 tok/s), drafts accepted 164 of 207, 1 checkpoints
+basalt serve: decode expert cache hit rate: 82.0% (120449 hits / 146880 lookups)
+basalt serve: adaptive swaps: 4314 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.14 GiB of experts in RAM, 3459 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 120449 hits this request; since the start RAM 97497 blobs, files 1 blobs 2.8 MB read
+basalt serve: suffix drafts: 10 windows, 64 of 70 drafts accepted
+basalt serve: placed prose-the-last-repair-bench-md: 1417 of 1536 wanted experts resident before, 119 moved in 2 steps (431.3 MB) in 20.8 ms
+basalt serve: prompt 1471 tokens = 0 reused + 1471 read in 915 ms (1607.9 tok/s), 256 generated in 1424 ms (179.8 tok/s), drafts accepted 169 of 222, 1 checkpoints
+basalt serve: decode expert cache hit rate: 87.5% (132791 hits / 151680 lookups)
+basalt serve: adaptive swaps: 3822 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.14 GiB of experts in RAM, 4648 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 132791 hits this request; since the start RAM 126989 blobs, files 1 blobs 2.8 MB read
+basalt serve: suffix drafts: 10 windows, 70 of 70 drafts accepted
+basalt serve: placed cpp-win32-backend-cpp: 754 of 1536 wanted experts resident before, 782 moved in 9 steps (2831.2 MB) in 131.4 ms
+basalt serve: prompt 2163 tokens = 0 reused + 2163 read in 1295 ms (1670.0 tok/s), 256 generated in 1343 ms (190.6 tok/s), drafts accepted 146 of 201, 1 checkpoints
+basalt serve: decode expert cache hit rate: 90.2% (137704 hits / 152640 lookups)
+basalt serve: adaptive swaps: 3447 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.14 GiB of experts in RAM, 5911 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 137704 hits this request; since the start RAM 156330 blobs, files 1 blobs 2.8 MB read
+basalt serve: suffix drafts: 1 windows, 0 of 2 drafts accepted
+basalt serve: placed rust-block-rs: 1315 of 1536 wanted experts resident before, 221 moved in 3 steps (763.1 MB) in 36.1 ms
+basalt serve: prompt 3314 tokens = 0 reused + 3314 read in 1407 ms (2355.1 tok/s), 256 generated in 1208 ms (212.0 tok/s), drafts accepted 190 of 214, 1 checkpoints
+basalt serve: decode expert cache hit rate: 85.2% (118552 hits / 139200 lookups)
+basalt serve: adaptive swaps: 2636 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.14 GiB of experts in RAM, 6720 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 118552 hits this request; since the start RAM 187823 blobs, files 1 blobs 2.8 MB read
+basalt serve: suffix drafts: 10 windows, 70 of 70 drafts accepted
+basalt serve: placed book-ch03-md: 754 of 1536 wanted experts resident before, 782 moved in 9 steps (2809.1 MB) in 130.0 ms
+basalt serve: prompt 2132 tokens = 0 reused + 2132 read in 1128 ms (1890.3 tok/s), 256 generated in 1719 ms (149.0 tok/s), drafts accepted 200 of 227, 1 checkpoints
+basalt serve: decode expert cache hit rate: 79.7% (110916 hits / 139200 lookups)
+basalt serve: adaptive swaps: 4281 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.14 GiB of experts in RAM, 8291 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 110916 hits this request; since the start RAM 226765 blobs, files 1 blobs 2.8 MB read
+basalt serve: suffix drafts: 22 windows, 149 of 154 drafts accepted
+basalt serve: placed prose-seed-libraries-md: 1424 of 1536 wanted experts resident before, 112 moved in 2 steps (406.4 MB) in 20.0 ms
+basalt serve: prompt 1366 tokens = 0 reused + 1366 read in 983 ms (1389.6 tok/s), 256 generated in 1476 ms (173.5 tok/s), drafts accepted 186 of 226, 1 checkpoints
+basalt serve: decode expert cache hit rate: 84.5% (122420 hits / 144960 lookups)
+basalt serve: adaptive swaps: 3780 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.14 GiB of experts in RAM, 9521 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 122420 hits this request; since the start RAM 258696 blobs, files 1 blobs 2.8 MB read
+basalt serve: suffix drafts: 11 windows, 73 of 77 drafts accepted
+basalt serve: placed cpp-kqueue-backend-cpp: 774 of 1536 wanted experts resident before, 762 moved in 8 steps (2759.3 MB) in 127.7 ms
+basalt serve: prompt 1792 tokens = 0 reused + 1792 read in 1189 ms (1506.9 tok/s), 256 generated in 1281 ms (199.8 tok/s), drafts accepted 140 of 198, 1 checkpoints
+basalt serve: decode expert cache hit rate: 91.3% (140201 hits / 153600 lookups)
+basalt serve: adaptive swaps: 3007 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.14 GiB of experts in RAM, 10663 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 140201 hits this request; since the start RAM 286501 blobs, files 1 blobs 2.8 MB read
+basalt serve: placed rust-compaction-rs: 1419 of 1536 wanted experts resident before, 117 moved in 2 steps (417.5 MB) in 20.2 ms
+basalt serve: prompt 3169 tokens = 0 reused + 3169 read in 1409 ms (2248.9 tok/s), 256 generated in 1213 ms (211.1 tok/s), drafts accepted 193 of 232, 1 checkpoints
+basalt serve: decode expert cache hit rate: 88.8% (129979 hits / 146400 lookups)
+basalt serve: adaptive swaps: 3209 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.14 GiB of experts in RAM, 11659 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 129979 hits this request; since the start RAM 316066 blobs, files 1 blobs 2.8 MB read
+basalt serve: suffix drafts: 4 windows, 16 of 23 drafts accepted
+basalt serve: placed book-ch04-md: 749 of 1536 wanted experts resident before, 787 moved in 9 steps (2875.4 MB) in 132.8 ms
+basalt serve: prompt 2204 tokens = 0 reused + 2204 read in 1226 ms (1798.3 tok/s), 256 generated in 1666 ms (153.7 tok/s), drafts accepted 151 of 217, 1 checkpoints
+basalt serve: decode expert cache hit rate: 85.7% (134939 hits / 157440 lookups)
+basalt serve: adaptive swaps: 4588 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.14 GiB of experts in RAM, 13308 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 134939 hits this request; since the start RAM 352057 blobs, files 1 blobs 2.8 MB read
+basalt serve: suffix drafts: 4 windows, 21 of 24 drafts accepted
+basalt serve: placed prose-the-quiet-hour-md: 1394 of 1536 wanted experts resident before, 142 moved in 2 steps (508.7 MB) in 24.4 ms
+basalt serve: prompt 1340 tokens = 0 reused + 1340 read in 911 ms (1470.4 tok/s), 256 generated in 1427 ms (179.4 tok/s), drafts accepted 192 of 218, 1 checkpoints
+basalt serve: decode expert cache hit rate: 82.5% (114801 hits / 139200 lookups)
+basalt serve: adaptive swaps: 3651 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.14 GiB of experts in RAM, 14453 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 114801 hits this request; since the start RAM 385087 blobs, files 1 blobs 2.8 MB read
+basalt serve: suffix drafts: 13 windows, 91 of 91 drafts accepted

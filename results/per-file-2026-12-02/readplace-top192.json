@@ -1,0 +1,1569 @@
+{
+ "args": {
+  "out": "readplace-top192.json",
+  "top": 192,
+  "reps": 1,
+  "engine": "L:\\models\\basalt-speculative\\bin\\basalt.exe"
+ },
+ "info": [
+  "INFO logit_bias=248320 context=65536 kv=int8 kv_resident=0 expert_slots=9213 expert_cache_mib=24294 expert_slots_primary=9213 expert_cache_primary_mib=24294 spec=8 mtp_max=8 lookup=3 vram_free_mib=577 cvec=0 arena_mib=57470 pool_workers=15 pcie_frac=0.55 conversation_cache_mib=0 conversation_cache_slots=4 conversation_cache_min_free_mib=2560 conversation_cache_min_tokens=0 tail_role_token=-1 vram_elastic=0 expert_index=1 quant=NVFP4 gpus=0000:02:00.0 ram_experts_mib=57470 engine=0.6.0",
+  "INFO eos_ids=248044,248046",
+  "INFO text_prompt=1",
+  "INFO commit=ca7417d2b0-dirty cpu_l3=0-31",
+  "INFO elastic_kv_ceiling=65536",
+  "INFO spill_experts=0 spill_total=24576 spill_bytes=0"
+ ],
+ "record": [
+  {
+   "ws": "cpp",
+   "folder": "src/platform",
+   "file": "inotify_backend.cpp",
+   "prompt": 2721,
+   "reused": 0,
+   "read": 2720,
+   "prompt_ms": 1515.5,
+   "finish": "length",
+   "routed": 21252
+  },
+  {
+   "ws": "rust",
+   "folder": "crates/quillkv-core/src",
+   "file": "db.rs",
+   "prompt": 4301,
+   "reused": 0,
+   "read": 4300,
+   "prompt_ms": 1703.5,
+   "finish": "length",
+   "routed": 21694
+  },
+  {
+   "ws": "pyml",
+   "folder": "sparselab/models",
+   "file": "sae.py",
+   "prompt": 1837,
+   "reused": 0,
+   "read": 1836,
+   "prompt_ms": 1302.8,
+   "finish": "length",
+   "routed": 19979
+  },
+  {
+   "ws": "book",
+   "folder": "chapters",
+   "file": "ch01.md",
+   "prompt": 2344,
+   "reused": 0,
+   "read": 2343,
+   "prompt_ms": 1146.4,
+   "finish": "length",
+   "routed": 18677
+  },
+  {
+   "ws": "prose",
+   "folder": "essays",
+   "file": "the-last-repair-bench.md",
+   "prompt": 1457,
+   "reused": 0,
+   "read": 1456,
+   "prompt_ms": 984.3,
+   "finish": "length",
+   "routed": 17998
+  },
+  {
+   "ws": "cpp",
+   "folder": "src/platform",
+   "file": "win32_backend.cpp",
+   "prompt": 2148,
+   "reused": 0,
+   "read": 2147,
+   "prompt_ms": 1350.3,
+   "finish": "length",
+   "routed": 20834
+  },
+  {
+   "ws": "rust",
+   "folder": "crates/quillkv-core/src",
+   "file": "version.rs",
+   "prompt": 3368,
+   "reused": 0,
+   "read": 3367,
+   "prompt_ms": 1564.0,
+   "finish": "length",
+   "routed": 21511
+  },
+  {
+   "ws": "pyml",
+   "folder": "sparselab/models",
+   "file": "transformer.py",
+   "prompt": 1685,
+   "reused": 0,
+   "read": 1684,
+   "prompt_ms": 1281.8,
+   "finish": "length",
+   "routed": 20202
+  },
+  {
+   "ws": "book",
+   "folder": "chapters",
+   "file": "ch03.md",
+   "prompt": 2118,
+   "reused": 0,
+   "read": 2117,
+   "prompt_ms": 1059.8,
+   "finish": "length",
+   "routed": 18330
+  },
+  {
+   "ws": "prose",
+   "folder": "essays",
+   "file": "seed-libraries.md",
+   "prompt": 1352,
+   "reused": 0,
+   "read": 1351,
+   "prompt_ms": 942.1,
+   "finish": "length",
+   "routed": 17833
+  },
+  {
+   "ws": "cpp",
+   "folder": "src/platform",
+   "file": "kqueue_backend.cpp",
+   "prompt": 1777,
+   "reused": 0,
+   "read": 1776,
+   "prompt_ms": 1204.4,
+   "finish": "length",
+   "routed": 20264
+  },
+  {
+   "ws": "rust",
+   "folder": "crates/quillkv-core/src",
+   "file": "block.rs",
+   "prompt": 3299,
+   "reused": 0,
+   "read": 3298,
+   "prompt_ms": 1536.3,
+   "finish": "length",
+   "routed": 21341
+  },
+  {
+   "ws": "book",
+   "folder": "chapters",
+   "file": "ch04.md",
+   "prompt": 2190,
+   "reused": 0,
+   "read": 2189,
+   "prompt_ms": 1102.3,
+   "finish": "length",
+   "routed": 18776
+  },
+  {
+   "ws": "prose",
+   "folder": "essays",
+   "file": "the-quiet-hour.md",
+   "prompt": 1326,
+   "reused": 0,
+   "read": 1325,
+   "prompt_ms": 921.8,
+   "finish": "length",
+   "routed": 17705
+  },
+  {
+   "ws": "rust",
+   "folder": "crates/quillkv-core/src",
+   "file": "compaction.rs",
+   "prompt": 3154,
+   "reused": 0,
+   "read": 3153,
+   "prompt_ms": 1503.8,
+   "finish": "length",
+   "routed": 21288
+  },
+  {
+   "ws": "book",
+   "folder": "chapters",
+   "file": "ch06.md",
+   "prompt": 2149,
+   "reused": 0,
+   "read": 2148,
+   "prompt_ms": 1069.8,
+   "finish": "length",
+   "routed": 18391
+  },
+  {
+   "ws": "prose",
+   "folder": "essays",
+   "file": "why-we-queue.md",
+   "prompt": 1232,
+   "reused": 0,
+   "read": 1231,
+   "prompt_ms": 849.4,
+   "finish": "length",
+   "routed": 17101
+  }
+ ],
+ "rows": [
+  {
+   "rep": 1,
+   "ws": "cpp",
+   "dir": "src/platform",
+   "file": "inotify_backend.cpp",
+   "base": [
+    {
+     "prompt": 2721,
+     "reused": 0,
+     "read": 2720,
+     "prompt_ms": 1362.2,
+     "finish": "length"
+    },
+    {
+     "prompt": 2721,
+     "reused": 0,
+     "read": 2720,
+     "prompt_ms": 1374.7,
+     "finish": "length"
+    }
+   ],
+   "place_folder": {
+    "wall_ms": 935.5907999997726,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 4096,
+    "planned": 5117,
+    "moved": 5117,
+    "noplace": 0,
+    "steps": 54,
+    "bytes": 18908576624,
+    "ms": 869.1,
+    "stopped": 0
+   },
+   "sibling": [
+    {
+     "prompt": 2721,
+     "reused": 0,
+     "read": 2720,
+     "prompt_ms": 1348.7,
+     "finish": "length"
+    },
+    {
+     "prompt": 2721,
+     "reused": 0,
+     "read": 2720,
+     "prompt_ms": 1406.9,
+     "finish": "length"
+    }
+   ],
+   "place_own": {
+    "wall_ms": 235.5163000029279,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 8197,
+    "planned": 1016,
+    "moved": 1016,
+    "noplace": 0,
+    "steps": 11,
+    "bytes": 3655086752,
+    "ms": 173.7,
+    "stopped": 0
+   },
+   "own": [
+    {
+     "prompt": 2721,
+     "reused": 0,
+     "read": 2720,
+     "prompt_ms": 1363.4,
+     "finish": "length"
+    },
+    {
+     "prompt": 2721,
+     "reused": 0,
+     "read": 2720,
+     "prompt_ms": 1349.8,
+     "finish": "length"
+    }
+   ]
+  },
+  {
+   "rep": 1,
+   "ws": "rust",
+   "dir": "crates/quillkv-core/src",
+   "file": "db.rs",
+   "base": [
+    {
+     "prompt": 4301,
+     "reused": 0,
+     "read": 4300,
+     "prompt_ms": 1520.6,
+     "finish": "length"
+    },
+    {
+     "prompt": 4301,
+     "reused": 0,
+     "read": 4300,
+     "prompt_ms": 1528.1,
+     "finish": "length"
+    }
+   ],
+   "place_folder": {
+    "wall_ms": 402.18150000146125,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 7250,
+    "planned": 1963,
+    "moved": 1963,
+    "noplace": 0,
+    "steps": 21,
+    "bytes": 7077928960,
+    "ms": 325.9,
+    "stopped": 0
+   },
+   "sibling": [
+    {
+     "prompt": 4301,
+     "reused": 0,
+     "read": 4300,
+     "prompt_ms": 1516.8,
+     "finish": "length"
+    },
+    {
+     "prompt": 4301,
+     "reused": 0,
+     "read": 4300,
+     "prompt_ms": 1545.3,
+     "finish": "length"
+    }
+   ],
+   "place_own": {
+    "wall_ms": 293.84339999523945,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 7946,
+    "planned": 1267,
+    "moved": 1267,
+    "noplace": 0,
+    "steps": 14,
+    "bytes": 4595124192,
+    "ms": 211.8,
+    "stopped": 0
+   },
+   "own": [
+    {
+     "prompt": 4301,
+     "reused": 0,
+     "read": 4300,
+     "prompt_ms": 1503.0,
+     "finish": "length"
+    },
+    {
+     "prompt": 4301,
+     "reused": 0,
+     "read": 4300,
+     "prompt_ms": 1530.8,
+     "finish": "length"
+    }
+   ]
+  },
+  {
+   "rep": 1,
+   "ws": "pyml",
+   "dir": "sparselab/models",
+   "file": "sae.py",
+   "base": [
+    {
+     "prompt": 1837,
+     "reused": 0,
+     "read": 1836,
+     "prompt_ms": 1239.1,
+     "finish": "length"
+    },
+    {
+     "prompt": 1837,
+     "reused": 0,
+     "read": 1836,
+     "prompt_ms": 1233.8,
+     "finish": "length"
+    }
+   ],
+   "place_folder": {
+    "wall_ms": 486.4326999959303,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 6710,
+    "planned": 2503,
+    "moved": 2503,
+    "noplace": 0,
+    "steps": 27,
+    "bytes": 9223426176,
+    "ms": 425.3,
+    "stopped": 0
+   },
+   "sibling": [
+    {
+     "prompt": 1837,
+     "reused": 0,
+     "read": 1836,
+     "prompt_ms": 1169.3,
+     "finish": "length"
+    },
+    {
+     "prompt": 1837,
+     "reused": 0,
+     "read": 1836,
+     "prompt_ms": 1186.8,
+     "finish": "length"
+    }
+   ],
+   "place_own": {
+    "wall_ms": 346.24479999183677,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 7520,
+    "planned": 1693,
+    "moved": 1693,
+    "noplace": 0,
+    "steps": 18,
+    "bytes": 6287191584,
+    "ms": 291.7,
+    "stopped": 0
+   },
+   "own": [
+    {
+     "prompt": 1837,
+     "reused": 0,
+     "read": 1836,
+     "prompt_ms": 1150.2,
+     "finish": "length"
+    },
+    {
+     "prompt": 1837,
+     "reused": 0,
+     "read": 1836,
+     "prompt_ms": 1172.1,
+     "finish": "length"
+    }
+   ]
+  },
+  {
+   "rep": 1,
+   "ws": "book",
+   "dir": "chapters",
+   "file": "ch01.md",
+   "base": [
+    {
+     "prompt": 2344,
+     "reused": 0,
+     "read": 2343,
+     "prompt_ms": 1341.0,
+     "finish": "length"
+    },
+    {
+     "prompt": 2344,
+     "reused": 0,
+     "read": 2343,
+     "prompt_ms": 1345.0,
+     "finish": "length"
+    }
+   ],
+   "place_folder": {
+    "wall_ms": 1029.7252000018489,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 3573,
+    "planned": 5640,
+    "moved": 5640,
+    "noplace": 0,
+    "steps": 59,
+    "bytes": 21020896048,
+    "ms": 968.9,
+    "stopped": 0
+   },
+   "sibling": [
+    {
+     "prompt": 2344,
+     "reused": 0,
+     "read": 2343,
+     "prompt_ms": 977.3,
+     "finish": "length"
+    },
+    {
+     "prompt": 2344,
+     "reused": 0,
+     "read": 2343,
+     "prompt_ms": 992.9,
+     "finish": "length"
+    }
+   ],
+   "place_own": {
+    "wall_ms": 187.51350000093225,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 8454,
+    "planned": 759,
+    "moved": 759,
+    "noplace": 0,
+    "steps": 8,
+    "bytes": 2786934528,
+    "ms": 129.2,
+    "stopped": 0
+   },
+   "own": [
+    {
+     "prompt": 2344,
+     "reused": 0,
+     "read": 2343,
+     "prompt_ms": 965.7,
+     "finish": "length"
+    },
+    {
+     "prompt": 2344,
+     "reused": 0,
+     "read": 2343,
+     "prompt_ms": 990.1,
+     "finish": "length"
+    }
+   ]
+  },
+  {
+   "rep": 1,
+   "ws": "prose",
+   "dir": "essays",
+   "file": "the-last-repair-bench.md",
+   "base": [
+    {
+     "prompt": 1457,
+     "reused": 0,
+     "read": 1456,
+     "prompt_ms": 903.9,
+     "finish": "length"
+    },
+    {
+     "prompt": 1457,
+     "reused": 0,
+     "read": 1456,
+     "prompt_ms": 898.1,
+     "finish": "length"
+    }
+   ],
+   "place_folder": {
+    "wall_ms": 388.09939999191556,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 7220,
+    "planned": 1993,
+    "moved": 1993,
+    "noplace": 0,
+    "steps": 21,
+    "bytes": 7351645744,
+    "ms": 339.4,
+    "stopped": 0
+   },
+   "sibling": [
+    {
+     "prompt": 1457,
+     "reused": 0,
+     "read": 1456,
+     "prompt_ms": 848.8,
+     "finish": "length"
+    },
+    {
+     "prompt": 1457,
+     "reused": 0,
+     "read": 1456,
+     "prompt_ms": 862.7,
+     "finish": "length"
+    }
+   ],
+   "place_own": {
+    "wall_ms": 263.76400000299327,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 7929,
+    "planned": 1284,
+    "moved": 1284,
+    "noplace": 0,
+    "steps": 14,
+    "bytes": 4747189072,
+    "ms": 219.7,
+    "stopped": 0
+   },
+   "own": [
+    {
+     "prompt": 1457,
+     "reused": 0,
+     "read": 1456,
+     "prompt_ms": 831.3,
+     "finish": "length"
+    },
+    {
+     "prompt": 1457,
+     "reused": 0,
+     "read": 1456,
+     "prompt_ms": 849.7,
+     "finish": "length"
+    }
+   ]
+  },
+  {
+   "rep": 1,
+   "ws": "cpp",
+   "dir": "src/platform",
+   "file": "win32_backend.cpp",
+   "base": [
+    {
+     "prompt": 2148,
+     "reused": 0,
+     "read": 2147,
+     "prompt_ms": 1451.4,
+     "finish": "length"
+    },
+    {
+     "prompt": 2148,
+     "reused": 0,
+     "read": 2147,
+     "prompt_ms": 1450.9,
+     "finish": "length"
+    }
+   ],
+   "place_folder": {
+    "wall_ms": 1045.1674999931129,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 3459,
+    "planned": 5754,
+    "moved": 5754,
+    "noplace": 0,
+    "steps": 60,
+    "bytes": 21341614704,
+    "ms": 989.7,
+    "stopped": 0
+   },
+   "sibling": [
+    {
+     "prompt": 2148,
+     "reused": 0,
+     "read": 2147,
+     "prompt_ms": 1266.6,
+     "finish": "length"
+    },
+    {
+     "prompt": 2148,
+     "reused": 0,
+     "read": 2147,
+     "prompt_ms": 1279.1,
+     "finish": "length"
+    }
+   ],
+   "place_own": {
+    "wall_ms": 258.6011000094004,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 8047,
+    "planned": 1166,
+    "moved": 1166,
+    "noplace": 0,
+    "steps": 13,
+    "bytes": 4257816640,
+    "ms": 197.0,
+    "stopped": 0
+   },
+   "own": [
+    {
+     "prompt": 2148,
+     "reused": 0,
+     "read": 2147,
+     "prompt_ms": 1260.1,
+     "finish": "length"
+    },
+    {
+     "prompt": 2148,
+     "reused": 0,
+     "read": 2147,
+     "prompt_ms": 1283.3,
+     "finish": "length"
+    }
+   ]
+  },
+  {
+   "rep": 1,
+   "ws": "rust",
+   "dir": "crates/quillkv-core/src",
+   "file": "version.rs",
+   "base": [
+    {
+     "prompt": 3368,
+     "reused": 0,
+     "read": 3367,
+     "prompt_ms": 1470.0,
+     "finish": "length"
+    },
+    {
+     "prompt": 3368,
+     "reused": 0,
+     "read": 3367,
+     "prompt_ms": 1473.5,
+     "finish": "length"
+    }
+   ],
+   "place_folder": {
+    "wall_ms": 409.8548999900231,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 7215,
+    "planned": 1998,
+    "moved": 1998,
+    "noplace": 0,
+    "steps": 21,
+    "bytes": 7354410560,
+    "ms": 340.1,
+    "stopped": 0
+   },
+   "sibling": [
+    {
+     "prompt": 3368,
+     "reused": 0,
+     "read": 3367,
+     "prompt_ms": 1446.3,
+     "finish": "length"
+    },
+    {
+     "prompt": 3368,
+     "reused": 0,
+     "read": 3367,
+     "prompt_ms": 1457.1,
+     "finish": "length"
+    }
+   ],
+   "place_own": {
+    "wall_ms": 238.3711000002222,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 8220,
+    "planned": 993,
+    "moved": 993,
+    "noplace": 0,
+    "steps": 11,
+    "bytes": 3594260800,
+    "ms": 166.0,
+    "stopped": 0
+   },
+   "own": [
+    {
+     "prompt": 3368,
+     "reused": 0,
+     "read": 3367,
+     "prompt_ms": 1439.0,
+     "finish": "length"
+    },
+    {
+     "prompt": 3368,
+     "reused": 0,
+     "read": 3367,
+     "prompt_ms": 1459.2,
+     "finish": "length"
+    }
+   ]
+  },
+  {
+   "rep": 1,
+   "ws": "pyml",
+   "dir": "sparselab/models",
+   "file": "transformer.py",
+   "base": [
+    {
+     "prompt": 1685,
+     "reused": 0,
+     "read": 1684,
+     "prompt_ms": 1253.7,
+     "finish": "length"
+    },
+    {
+     "prompt": 1685,
+     "reused": 0,
+     "read": 1684,
+     "prompt_ms": 1243.4,
+     "finish": "length"
+    }
+   ],
+   "place_folder": {
+    "wall_ms": 457.95219999854453,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 6808,
+    "planned": 2405,
+    "moved": 2405,
+    "noplace": 0,
+    "steps": 26,
+    "bytes": 8814233408,
+    "ms": 407.0,
+    "stopped": 0
+   },
+   "sibling": [
+    {
+     "prompt": 1685,
+     "reused": 0,
+     "read": 1684,
+     "prompt_ms": 1175.5,
+     "finish": "length"
+    },
+    {
+     "prompt": 1685,
+     "reused": 0,
+     "read": 1684,
+     "prompt_ms": 1193.0,
+     "finish": "length"
+    }
+   ],
+   "place_own": {
+    "wall_ms": 343.4692000009818,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 7522,
+    "planned": 1691,
+    "moved": 1691,
+    "noplace": 0,
+    "steps": 18,
+    "bytes": 6226365632,
+    "ms": 287.6,
+    "stopped": 0
+   },
+   "own": [
+    {
+     "prompt": 1685,
+     "reused": 0,
+     "read": 1684,
+     "prompt_ms": 1157.9,
+     "finish": "length"
+    },
+    {
+     "prompt": 1685,
+     "reused": 0,
+     "read": 1684,
+     "prompt_ms": 1197.4,
+     "finish": "length"
+    }
+   ]
+  },
+  {
+   "rep": 1,
+   "ws": "book",
+   "dir": "chapters",
+   "file": "ch03.md",
+   "base": [
+    {
+     "prompt": 2118,
+     "reused": 0,
+     "read": 2117,
+     "prompt_ms": 1362.6,
+     "finish": "length"
+    },
+    {
+     "prompt": 2118,
+     "reused": 0,
+     "read": 2117,
+     "prompt_ms": 1339.7,
+     "finish": "length"
+    }
+   ],
+   "place_folder": {
+    "wall_ms": 1088.4326999948826,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 3214,
+    "planned": 5999,
+    "moved": 5999,
+    "noplace": 0,
+    "steps": 63,
+    "bytes": 22367361440,
+    "ms": 1031.6,
+    "stopped": 0
+   },
+   "sibling": [
+    {
+     "prompt": 2118,
+     "reused": 0,
+     "read": 2117,
+     "prompt_ms": 926.4,
+     "finish": "length"
+    },
+    {
+     "prompt": 2118,
+     "reused": 0,
+     "read": 2117,
+     "prompt_ms": 948.6,
+     "finish": "length"
+    }
+   ],
+   "place_own": {
+    "wall_ms": 215.60049999970943,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 8292,
+    "planned": 921,
+    "moved": 921,
+    "noplace": 0,
+    "steps": 10,
+    "bytes": 3417312576,
+    "ms": 158.0,
+    "stopped": 0
+   },
+   "own": [
+    {
+     "prompt": 2118,
+     "reused": 0,
+     "read": 2117,
+     "prompt_ms": 910.5,
+     "finish": "length"
+    },
+    {
+     "prompt": 2118,
+     "reused": 0,
+     "read": 2117,
+     "prompt_ms": 932.9,
+     "finish": "length"
+    }
+   ]
+  },
+  {
+   "rep": 1,
+   "ws": "prose",
+   "dir": "essays",
+   "file": "seed-libraries.md",
+   "base": [
+    {
+     "prompt": 1352,
+     "reused": 0,
+     "read": 1351,
+     "prompt_ms": 896.5,
+     "finish": "length"
+    },
+    {
+     "prompt": 1352,
+     "reused": 0,
+     "read": 1351,
+     "prompt_ms": 892.4,
+     "finish": "length"
+    }
+   ],
+   "place_folder": {
+    "wall_ms": 403.48780000931583,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 7166,
+    "planned": 2047,
+    "moved": 2047,
+    "noplace": 0,
+    "steps": 22,
+    "bytes": 7694482928,
+    "ms": 355.0,
+    "stopped": 0
+   },
+   "sibling": [
+    {
+     "prompt": 1352,
+     "reused": 0,
+     "read": 1351,
+     "prompt_ms": 831.9,
+     "finish": "length"
+    },
+    {
+     "prompt": 1352,
+     "reused": 0,
+     "read": 1351,
+     "prompt_ms": 845.6,
+     "finish": "length"
+    }
+   ],
+   "place_own": {
+    "wall_ms": 259.753999998793,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 8011,
+    "planned": 1202,
+    "moved": 1202,
+    "noplace": 0,
+    "steps": 13,
+    "bytes": 4476237104,
+    "ms": 207.6,
+    "stopped": 0
+   },
+   "own": [
+    {
+     "prompt": 1352,
+     "reused": 0,
+     "read": 1351,
+     "prompt_ms": 803.3,
+     "finish": "length"
+    },
+    {
+     "prompt": 1352,
+     "reused": 0,
+     "read": 1351,
+     "prompt_ms": 818.6,
+     "finish": "length"
+    }
+   ]
+  },
+  {
+   "rep": 1,
+   "ws": "cpp",
+   "dir": "src/platform",
+   "file": "kqueue_backend.cpp",
+   "base": [
+    {
+     "prompt": 1777,
+     "reused": 0,
+     "read": 1776,
+     "prompt_ms": 1320.0,
+     "finish": "length"
+    },
+    {
+     "prompt": 1777,
+     "reused": 0,
+     "read": 1776,
+     "prompt_ms": 1322.6,
+     "finish": "length"
+    }
+   ],
+   "place_folder": {
+    "wall_ms": 1056.590899999719,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 3357,
+    "planned": 5856,
+    "moved": 5856,
+    "noplace": 0,
+    "steps": 61,
+    "bytes": 21742513024,
+    "ms": 1002.9,
+    "stopped": 0
+   },
+   "sibling": [
+    {
+     "prompt": 1777,
+     "reused": 0,
+     "read": 1776,
+     "prompt_ms": 1155.3,
+     "finish": "length"
+    },
+    {
+     "prompt": 1777,
+     "reused": 0,
+     "read": 1776,
+     "prompt_ms": 1170.0,
+     "finish": "length"
+    }
+   ],
+   "place_own": {
+    "wall_ms": 251.88159999379423,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 8038,
+    "planned": 1175,
+    "moved": 1175,
+    "noplace": 0,
+    "steps": 13,
+    "bytes": 4285464800,
+    "ms": 198.0,
+    "stopped": 0
+   },
+   "own": [
+    {
+     "prompt": 1777,
+     "reused": 0,
+     "read": 1776,
+     "prompt_ms": 1135.1,
+     "finish": "length"
+    },
+    {
+     "prompt": 1777,
+     "reused": 0,
+     "read": 1776,
+     "prompt_ms": 1154.0,
+     "finish": "length"
+    }
+   ]
+  },
+  {
+   "rep": 1,
+   "ws": "rust",
+   "dir": "crates/quillkv-core/src",
+   "file": "block.rs",
+   "base": [
+    {
+     "prompt": 3299,
+     "reused": 0,
+     "read": 3298,
+     "prompt_ms": 1436.0,
+     "finish": "length"
+    },
+    {
+     "prompt": 3299,
+     "reused": 0,
+     "read": 3298,
+     "prompt_ms": 1436.7,
+     "finish": "length"
+    }
+   ],
+   "place_folder": {
+    "wall_ms": 380.09649999730755,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 7376,
+    "planned": 1837,
+    "moved": 1837,
+    "noplace": 0,
+    "steps": 20,
+    "bytes": 6754445488,
+    "ms": 313.3,
+    "stopped": 0
+   },
+   "sibling": [
+    {
+     "prompt": 3299,
+     "reused": 0,
+     "read": 3298,
+     "prompt_ms": 1422.4,
+     "finish": "length"
+    },
+    {
+     "prompt": 3299,
+     "reused": 0,
+     "read": 3298,
+     "prompt_ms": 1445.6,
+     "finish": "length"
+    }
+   ],
+   "place_own": {
+    "wall_ms": 281.78760000446346,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 7979,
+    "planned": 1234,
+    "moved": 1234,
+    "noplace": 0,
+    "steps": 13,
+    "bytes": 4548122320,
+    "ms": 210.0,
+    "stopped": 0
+   },
+   "own": [
+    {
+     "prompt": 3299,
+     "reused": 0,
+     "read": 3298,
+     "prompt_ms": 1407.1,
+     "finish": "length"
+    },
+    {
+     "prompt": 3299,
+     "reused": 0,
+     "read": 3298,
+     "prompt_ms": 1433.6,
+     "finish": "length"
+    }
+   ]
+  },
+  {
+   "rep": 1,
+   "ws": "book",
+   "dir": "chapters",
+   "file": "ch04.md",
+   "base": [
+    {
+     "prompt": 2190,
+     "reused": 0,
+     "read": 2189,
+     "prompt_ms": 1343.9,
+     "finish": "length"
+    },
+    {
+     "prompt": 2190,
+     "reused": 0,
+     "read": 2189,
+     "prompt_ms": 1339.0,
+     "finish": "length"
+    }
+   ],
+   "place_folder": {
+    "wall_ms": 1017.979700001888,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 3597,
+    "planned": 5616,
+    "moved": 5616,
+    "noplace": 0,
+    "steps": 59,
+    "bytes": 20799710768,
+    "ms": 958.5,
+    "stopped": 0
+   },
+   "sibling": [
+    {
+     "prompt": 2190,
+     "reused": 0,
+     "read": 2189,
+     "prompt_ms": 975.1,
+     "finish": "length"
+    },
+    {
+     "prompt": 2190,
+     "reused": 0,
+     "read": 2189,
+     "prompt_ms": 1001.0,
+     "finish": "length"
+    }
+   ],
+   "place_own": {
+    "wall_ms": 221.43510000023525,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 8266,
+    "planned": 947,
+    "moved": 947,
+    "noplace": 0,
+    "steps": 10,
+    "bytes": 3522375584,
+    "ms": 163.2,
+    "stopped": 0
+   },
+   "own": [
+    {
+     "prompt": 2190,
+     "reused": 0,
+     "read": 2189,
+     "prompt_ms": 951.0,
+     "finish": "length"
+    },
+    {
+     "prompt": 2190,
+     "reused": 0,
+     "read": 2189,
+     "prompt_ms": 974.0,
+     "finish": "length"
+    }
+   ]
+  },
+  {
+   "rep": 1,
+   "ws": "prose",
+   "dir": "essays",
+   "file": "the-quiet-hour.md",
+   "base": [
+    {
+     "prompt": 1326,
+     "reused": 0,
+     "read": 1325,
+     "prompt_ms": 886.6,
+     "finish": "length"
+    },
+    {
+     "prompt": 1326,
+     "reused": 0,
+     "read": 1325,
+     "prompt_ms": 883.6,
+     "finish": "length"
+    }
+   ],
+   "place_folder": {
+    "wall_ms": 378.19069999386556,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 7285,
+    "planned": 1928,
+    "moved": 1928,
+    "noplace": 0,
+    "steps": 21,
+    "bytes": 7163638256,
+    "ms": 330.5,
+    "stopped": 0
+   },
+   "sibling": [
+    {
+     "prompt": 1326,
+     "reused": 0,
+     "read": 1325,
+     "prompt_ms": 819.5,
+     "finish": "length"
+    },
+    {
+     "prompt": 1326,
+     "reused": 0,
+     "read": 1325,
+     "prompt_ms": 833.9,
+     "finish": "length"
+    }
+   ],
+   "place_own": {
+    "wall_ms": 239.9081999901682,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 8139,
+    "planned": 1074,
+    "moved": 1074,
+    "noplace": 0,
+    "steps": 12,
+    "bytes": 4014512832,
+    "ms": 186.3,
+    "stopped": 0
+   },
+   "own": [
+    {
+     "prompt": 1326,
+     "reused": 0,
+     "read": 1325,
+     "prompt_ms": 779.4,
+     "finish": "length"
+    },
+    {
+     "prompt": 1326,
+     "reused": 0,
+     "read": 1325,
+     "prompt_ms": 806.1,
+     "finish": "length"
+    }
+   ]
+  },
+  {
+   "rep": 1,
+   "ws": "rust",
+   "dir": "crates/quillkv-core/src",
+   "file": "compaction.rs",
+   "base": [
+    {
+     "prompt": 3154,
+     "reused": 0,
+     "read": 3153,
+     "prompt_ms": 1553.4,
+     "finish": "length"
+    },
+    {
+     "prompt": 3154,
+     "reused": 0,
+     "read": 3153,
+     "prompt_ms": 1557.2,
+     "finish": "length"
+    }
+   ],
+   "place_folder": {
+    "wall_ms": 1062.517200000002,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 3381,
+    "planned": 5832,
+    "moved": 5832,
+    "noplace": 0,
+    "steps": 61,
+    "bytes": 21615331488,
+    "ms": 995.2,
+    "stopped": 0
+   },
+   "sibling": [
+    {
+     "prompt": 3154,
+     "reused": 0,
+     "read": 3153,
+     "prompt_ms": 1397.9,
+     "finish": "length"
+    },
+    {
+     "prompt": 3154,
+     "reused": 0,
+     "read": 3153,
+     "prompt_ms": 1427.2,
+     "finish": "length"
+    }
+   ],
+   "place_own": {
+    "wall_ms": 271.7121000023326,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 8014,
+    "planned": 1199,
+    "moved": 1199,
+    "noplace": 0,
+    "steps": 13,
+    "bytes": 4387762992,
+    "ms": 202.9,
+    "stopped": 0
+   },
+   "own": [
+    {
+     "prompt": 3154,
+     "reused": 0,
+     "read": 3153,
+     "prompt_ms": 1403.0,
+     "finish": "length"
+    },
+    {
+     "prompt": 3154,
+     "reused": 0,
+     "read": 3153,
+     "prompt_ms": 1430.8,
+     "finish": "length"
+    }
+   ]
+  },
+  {
+   "rep": 1,
+   "ws": "book",
+   "dir": "chapters",
+   "file": "ch06.md",
+   "base": [
+    {
+     "prompt": 2149,
+     "reused": 0,
+     "read": 2148,
+     "prompt_ms": 1314.7,
+     "finish": "length"
+    },
+    {
+     "prompt": 2149,
+     "reused": 0,
+     "read": 2148,
+     "prompt_ms": 1310.5,
+     "finish": "length"
+    }
+   ],
+   "place_folder": {
+    "wall_ms": 991.3931000046432,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 3742,
+    "planned": 5471,
+    "moved": 5471,
+    "noplace": 0,
+    "steps": 57,
+    "bytes": 20216334592,
+    "ms": 932.1,
+    "stopped": 0
+   },
+   "sibling": [
+    {
+     "prompt": 2149,
+     "reused": 0,
+     "read": 2148,
+     "prompt_ms": 946.5,
+     "finish": "length"
+    },
+    {
+     "prompt": 2149,
+     "reused": 0,
+     "read": 2148,
+     "prompt_ms": 968.3,
+     "finish": "length"
+    }
+   ],
+   "place_own": {
+    "wall_ms": 234.89669999980833,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 8218,
+    "planned": 995,
+    "moved": 995,
+    "noplace": 0,
+    "steps": 11,
+    "bytes": 3757384944,
+    "ms": 174.2,
+    "stopped": 0
+   },
+   "own": [
+    {
+     "prompt": 2149,
+     "reused": 0,
+     "read": 2148,
+     "prompt_ms": 938.3,
+     "finish": "length"
+    },
+    {
+     "prompt": 2149,
+     "reused": 0,
+     "read": 2148,
+     "prompt_ms": 992.1,
+     "finish": "length"
+    }
+   ]
+  },
+  {
+   "rep": 1,
+   "ws": "prose",
+   "dir": "essays",
+   "file": "why-we-queue.md",
+   "base": [
+    {
+     "prompt": 1232,
+     "reused": 0,
+     "read": 1231,
+     "prompt_ms": 893.1,
+     "finish": "length"
+    },
+    {
+     "prompt": 1232,
+     "reused": 0,
+     "read": 1231,
+     "prompt_ms": 872.1,
+     "finish": "length"
+    }
+   ],
+   "place_folder": {
+    "wall_ms": 391.04930000030436,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 7179,
+    "planned": 2034,
+    "moved": 2034,
+    "noplace": 0,
+    "steps": 22,
+    "bytes": 7603244000,
+    "ms": 350.0,
+    "stopped": 0
+   },
+   "sibling": [
+    {
+     "prompt": 1232,
+     "reused": 0,
+     "read": 1231,
+     "prompt_ms": 775.0,
+     "finish": "length"
+    },
+    {
+     "prompt": 1232,
+     "reused": 0,
+     "read": 1231,
+     "prompt_ms": 796.2,
+     "finish": "length"
+    }
+   ],
+   "place_own": {
+    "wall_ms": 295.6395000073826,
+    "t_then": null,
+    "wanted": 9216,
+    "kept": 7748,
+    "planned": 1465,
+    "moved": 1465,
+    "noplace": 0,
+    "steps": 16,
+    "bytes": 5438393072,
+    "ms": 252.4,
+    "stopped": 0
+   },
+   "own": [
+    {
+     "prompt": 1232,
+     "reused": 0,
+     "read": 1231,
+     "prompt_ms": 708.2,
+     "finish": "length"
+    },
+    {
+     "prompt": 1232,
+     "reused": 0,
+     "read": 1231,
+     "prompt_ms": 721.3,
+     "finish": "length"
+    }
+   ]
+  }
+ ],
+ "started": "2026-12-02 04:02:05",
+ "ended": "2026-12-02 04:04:52"
+}

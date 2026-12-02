@@ -621,3 +621,96 @@ pursued.
   replies as of `ca7417d2`. That commit changes every config, the baseline
   included, so earlier matrices are not comparable with later ones on
   first-token time.
+
+## 2026-12-02 04:45 PST: the per-file index at its best case, reads and decode
+
+Raw: `results/per-file-2026-12-02/` (`readplace.py`, `workplace.py`,
+`overlap.py`, `summarize.py`; engine logs beside each run). Engine `8827b750`,
+one card, adaptive tier on, no saved profile, the engine's pipe (no server), an
+idle machine. This is the test the 01:30 entry said was missing: the per-file
+and per-folder entries used for what they were meant for.
+
+**Reads.** Each file is read as a tool result would be, with nothing placed,
+after `PLACE` of the summed read vectors of the other files in its folder, and
+after `PLACE` of its own recorded read vector (the most a per-file read entry
+can do). Second read of each pair, median ms:
+
+| Workspace | Tokens | Experts the read routes to | Nothing placed | Folder entry | Own entry | Own against nothing |
+| --- | --- | --- | --- | --- | --- | --- |
+| book (4 files) | 2,170 | 18,534 | 1,163 | 1,023 | 998 | -14.9% |
+| cpp (3) | 2,148 | 20,834 | 1,340 | 1,233 | 1,226 | -8.5% |
+| prose (4) | 1,339 | 17,769 | 923 | 874 | 847 | -8.3% |
+| pyml (2) | 1,761 | 20,090 | 1,156 | 1,138 | 1,129 | -2.3% |
+| rust (4) | 3,334 | 21,426 | 1,449 | 1,399 | 1,404 | -0.7% |
+
+Asking for 192 experts per layer instead of 64 (the whole card given to one
+file's read) gives the same read times with the entry placed (book 982, cpp
+1,283, prose 812, rust 1,446); the larger percentages in that run come from a
+worse starting point, the previous file's placement.
+
+Why so little: a 1,300 to 4,300-token file routes to 17,100 to 21,700 of the
+model's 24,576 experts, and about 9,200 fit in VRAM. Whatever is placed, the read
+streams more than half of the experts it uses over the link, about 2.4 MB each,
+and that is most of its 0.9 to 1.5 s. A folder entry does almost as well as the
+file's own. This also settles the "index reads run at 1.1 to 1.6k tok/s" line of
+the 18:50 entry: a read of a few thousand tokens is bound by the link, not by
+the card.
+
+**Decode.** Two different requests per file (12 files, 3 each in cpp, rust,
+book, prose): A is asked first and is what an index would have learned from, B
+is asked later and is measured (256 tokens, greedy). One fresh engine per mode
+and repetition, the entry placed (top 32 per layer) before each request B.
+Changes are means of per-request differences against the same request with
+nothing placed; code / prose:
+
+| Entry placed before request B | VRAM hit rate | First 64 tokens, tok/s | Whole reply, tok/s |
+| --- | --- | --- | --- |
+| nothing | .881 / .844 | 172 / 147 (medians) | 202 / 165 (medians) |
+| project: A's decode on the workspace's other files | -.005 / -.004 | +2.7% / -4.3% | -1.2% / -0.9% |
+| folder: the same, same folder only | -.010 / -.004 | -5.2% / -1.4% | -2.5% / -0.7% |
+| file, work entry: A's decode on this file | -.010 / +.012 | +1.6% / -1.5% | +1.3% / +0.1% |
+| file, read entry: A's prompt routing on this file | +.005 / +.007 | -4.7% / -7.7% | +0.3% / -1.6% |
+| task: B's decode on the workspace's other files | +.008 / +.002 | +5.2% / +3.0% | +1.9% / -0.9% |
+| kind: B's decode in the other workspace of the same kind | +.010 / -.008 | +6.9% / +3.5% | +2.6% / -2.6% |
+| own: B's own decode routing (ceiling) | +.019 / +.020 | +12.3% / +12.4% | +7.5% / +2.8% |
+
+The two base repetitions wrote identical texts and differ by 0.9% in tok/s over
+the first 64 tokens and 0.7% over the reply. A placement changes the rounding
+and so the text and the draft acceptance (.78 to .84 across modes), so a tok/s
+difference of a few percent between modes is not all placement.
+
+**What predicts a request's decode routing** (`overlap.py`: the share of
+request B's decode rows that land on the top 32 experts per layer of a
+predictor; code / prose):
+
+| Predictor | Share |
+| --- | --- |
+| The request itself | .510 / .448 |
+| Same workspace, same kind of request, other files | .436 / .365 |
+| Other workspace of the same kind, same kind of request | .401 / .336 |
+| Same workspace, other kind of request, other files | .328 / .228 |
+| Same file, other kind of request | .315 / .239 |
+| Same file, its read | .250 / .242 |
+| Workspaces of the other kind (code for prose, prose for code) | .109 / .094 |
+
+Reading:
+
+- The file is the wrong key for the decode. What a reply routes to follows what
+  is being written (tests, an explanation, a rewrite), far more than which file
+  was read: the same request on a project in another language predicts better
+  (.401) than another request on the same file (.315). A file's work entry
+  learned from one kind of request does not help the next kind.
+- The engine's own adaptive placement already serves .84 to .88 of decode
+  routing from VRAM without any index. A perfect entry adds .02 and 12% over
+  the first 64 tokens, 3 to 8% over a 256-token reply. That is the whole prize
+  on this machine for placing before a request, and entries a real index could
+  hold (same project and kind of request) got about half of it for code and
+  none for prose.
+- For reads the prize is 8% of the read at the median, and a folder entry gets
+  most of it.
+- Not tested here: steering swaps during a long decode, placement by a saved
+  profile, and a second card.
+
+Caveats: 12 files, 2 kinds of request per kind of text, one model. The two
+kinds of request for code share a workspace's vocabulary, so "kind of request"
+and "what the output looks like" are not separated.

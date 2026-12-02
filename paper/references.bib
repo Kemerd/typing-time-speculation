@@ -89,3 +89,255 @@
   howpublished = {\url{https://sebastianraschka.com/llm-architecture-gallery/models/qwen3-8-flash-next-125b-a6b/}},
   note         = {Web source, accessed 2026-12-01}
 }
+
+% ---- stopping work that is already on the GPU ----
+
+@inproceedings{han2022reef,
+  author    = {Han, Mingcong and Zhang, Hanze and Chen, Rong and Chen, Haibo},
+  title     = {Microsecond-scale Preemption for Concurrent {GPU}-accelerated {DNN} Inferences},
+  booktitle = {16th USENIX Symposium on Operating Systems Design and Implementation (OSDI 22)},
+  year      = {2022},
+  pages     = {539--558},
+  publisher = {USENIX Association},
+  url       = {https://www.usenix.org/conference/osdi22/presentation/han}
+}
+
+@misc{hu2026hummingbird,
+  author        = {Hu, Tiancheng and Wang, Chenxi and Cao, Ting and Qin, Jin and Chen, Lei and Xiao, Xinyu and Hu, Junhao and Tian, Hongliang and Yan, Shoumeng and Cui, Huimin and Chen, Quan and Xie, Tao},
+  title         = {Hummingbird: {SLO}-Oriented {GPU} Preemption at Microsecond-scale},
+  year          = {2026},
+  eprint        = {2601.04071},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.DC},
+  howpublished  = {arXiv preprint arXiv:2601.04071}
+}
+
+@inproceedings{chen2017effisha,
+  author    = {Chen, Guoyang and Zhao, Yue and Shen, Xipeng and Zhou, Huiyang},
+  title     = {{EffiSha}: A Software Framework for Enabling Efficient Preemptive Scheduling of {GPU}},
+  booktitle = {Proceedings of the 22nd ACM SIGPLAN Symposium on Principles and Practice of Parallel Programming (PPoPP '17)},
+  year      = {2017},
+  pages     = {3--16},
+  publisher = {ACM},
+  doi       = {10.1145/3018743.3018748}
+}
+
+@inproceedings{wu2017flep,
+  author    = {Wu, Bo and Liu, Xu and Zhou, Xiaobo and Jiang, Changjun},
+  title     = {{FLEP}: Enabling Flexible and Efficient Preemption on {GPUs}},
+  booktitle = {Proceedings of the Twenty-Second International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS '17)},
+  year      = {2017},
+  pages     = {483--496},
+  publisher = {ACM},
+  doi       = {10.1145/3037697.3037742}
+}
+
+@inproceedings{pavlidakis2020trem,
+  author    = {Pavlidakis, Manos and Mavridis, Stelios and Chrysos, Nikos and Bilas, Angelos},
+  title     = {{TReM}: A Task Revocation Mechanism for {GPUs}},
+  booktitle = {2020 IEEE 22nd International Conference on High Performance Computing and Communications (HPCC)},
+  year      = {2020},
+  pages     = {273--282},
+  publisher = {IEEE},
+  doi       = {10.1109/HPCC-SmartCity-DSS50907.2020.00034}
+}
+
+@inproceedings{fan2025gpreempt,
+  author    = {Fan, Ruwen and Ren, Tingxu and Xie, Minhui and Gao, Shiwei and Shu, Jiwu and Lu, Youyou},
+  title     = {{GPreempt}: {GPU} Preemptive Scheduling Made General and Efficient},
+  booktitle = {2025 USENIX Annual Technical Conference (USENIX ATC 25)},
+  year      = {2025},
+  pages     = {263--272},
+  publisher = {USENIX Association},
+  url       = {https://www.usenix.org/conference/atc25/presentation/fan}
+}
+
+@misc{zhang2024pecsched,
+  author        = {Zhang, Zeyu and Shen, Haiying},
+  title         = {{PecSched}: Preemptive and Efficient Cluster Scheduling for {LLM} Inference},
+  year          = {2024},
+  eprint        = {2409.15104},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.DC},
+  howpublished  = {arXiv preprint arXiv:2409.15104}
+}
+
+@misc{hsieh2026flowprefill,
+  author        = {Hsieh, Chia-chi and Zong, Zan and Chen, Xinyang and Li, Jianjiang and Zhai, Jidong and Wen, Lijie},
+  title         = {{FlowPrefill}: Decoupling Preemption from Prefill Scheduling Granularity to Mitigate Head-of-Line Blocking in {LLM} Serving},
+  year          = {2026},
+  eprint        = {2602.16603},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.DC},
+  howpublished  = {arXiv preprint arXiv:2602.16603}
+}
+
+@misc{qiao2024conserve,
+  author        = {Qiao, Yifan and Anzai, Shu and Yu, Shan and Ma, Haoran and Yang, Shuo and Wang, Yang and Kim, Miryung and Wu, Yongji and Zhou, Yang and Xing, Jiarong and Gonzalez, Joseph E. and Stoica, Ion and Xu, Harry},
+  title         = {{ConServe}: Fine-Grained {GPU} Harvesting for {LLM} Online and Offline Co-Serving},
+  year          = {2024},
+  eprint        = {2410.01228},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv preprint arXiv:2410.01228},
+  note          = {To appear at ICML 2026}
+}
+
+@inproceedings{wu2026fastserve,
+  author    = {Wu, Bingyang and Zhong, Yinmin and Zhang, Zili and Liu, Shengyu and Liu, Fangyue and Sun, Yuanhang and Huang, Gang and Liu, Xuanzhe and Jin, Xin},
+  title     = {{FastServe}: Iteration-Level Preemptive Scheduling for Large Language Model Inference},
+  booktitle = {23rd USENIX Symposium on Networked Systems Design and Implementation (NSDI 26)},
+  year      = {2026},
+  pages     = {57--74},
+  publisher = {USENIX Association},
+  url       = {https://www.usenix.org/conference/nsdi26/presentation/wu-bingyang}
+}
+
+@misc{zhang2026retire,
+  author        = {Zhang, Yanxin and Sharma, Rahul and Vegesna, Nitin and Fu, Zheyu and Liu, Chang and Krishnamurthy, Trivikram},
+  title         = {Serving a Revisable World: Versioned Execution for Interruptible Agents},
+  year          = {2026},
+  eprint        = {2610.01160},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv preprint arXiv:2610.01160}
+}
+
+% ---- work that starts before the request exists ----
+
+@inproceedings{gim2024promptcache,
+  author        = {Gim, In and Chen, Guojun and Lee, Seung-seob and Sarda, Nikhil and Khandelwal, Anurag and Zhong, Lin},
+  title         = {Prompt Cache: Modular Attention Reuse for Low-Latency Inference},
+  booktitle     = {Proceedings of Machine Learning and Systems 6 (MLSys 2024)},
+  year          = {2024},
+  eprint        = {2311.04934},
+  archivePrefix = {arXiv}
+}
+
+@misc{chen2024livemind,
+  author        = {Chen, Chuangtao and Zhang, Grace Li and Yin, Xunzhao and Zhuo, Cheng and Schlichtmann, Ulf and Li, Bing},
+  title         = {{LiveMind}: Low-latency Large Language Models with Simultaneous Inference},
+  year          = {2024},
+  eprint        = {2406.14319},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv preprint arXiv:2406.14319}
+}
+
+@misc{li2025predgen,
+  author        = {Li, Shufan and Grover, Aditya},
+  title         = {{PredGen}: Accelerated Inference of Large Language Models through Input-Time Speculation for Real-Time Speech Interaction},
+  year          = {2025},
+  eprint        = {2506.15556},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv preprint arXiv:2506.15556}
+}
+
+@misc{dragunov2026answering,
+  author        = {Dragunov, Nikita and Mikhalchuk, Matvey and Razzhigaev, Anton},
+  title         = {Answering While You Type: Optimizing Time-to-Answer with Streaming Generation},
+  year          = {2026},
+  eprint        = {2610.26296},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv preprint arXiv:2610.26296}
+}
+
+@misc{bachkaniwala2026stream2llm,
+  author        = {Bachkaniwala, Rajveer and Luo, Chengqi and So, Richard and Mahajan, Divya and Rong, Kexin},
+  title         = {{Stream2LLM}: Overlap Context Streaming and Prefill for Reduced Time-to-First-Token ({TTFT})},
+  year          = {2026},
+  eprint        = {2604.16395},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv preprint arXiv:2604.16395}
+}
+
+@misc{norgren2026prepositioning,
+  author        = {Norgren, Victor},
+  title         = {Speculative Pre-Positioning: Decoding Stateful Sessions to the Next Decision Point Off the Critical Path},
+  year          = {2026},
+  eprint        = {2606.29565},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv preprint arXiv:2606.29565}
+}
+
+% ---- tool calls ahead of the model ----
+
+@misc{ye2025speculativeactions,
+  author        = {Ye, Naimeng and Ahuja, Arnav and Liargkovas, Georgios and Lu, Yunan and Kaffes, Kostis and Peng, Tianyi},
+  title         = {Speculative Actions: A Lossless Framework for Faster Agentic Systems},
+  year          = {2025},
+  eprint        = {2510.04371},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv preprint arXiv:2510.04371}
+}
+
+@misc{nichols2025speculativetoolcalls,
+  author        = {Nichols, Daniel and Singhania, Prajwal and Jekel, Charles and Bhatele, Abhinav and Menon, Harshitha},
+  title         = {Optimizing Agentic Language Model Inference via Speculative Tool Calls},
+  year          = {2025},
+  eprint        = {2512.15834},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv preprint arXiv:2512.15834}
+}
+
+@misc{sui2026paste,
+  author        = {Sui, Yifan and Zhao, Han and Ma, Rui and He, Zhiyuan and Wang, Hao and Li, Jianxun and Xu, Kaiqiang and Chen, Kai and Yang, Yuqing},
+  title         = {Parallelizing Tool Execution and {LLM} Generation for Low-Latency Agent Serving},
+  year          = {2026},
+  eprint        = {2603.18897},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv preprint arXiv:2603.18897}
+}
+
+@misc{xu2024conveyor,
+  author        = {Xu, Yechen and Kong, Xinhao and Chen, Tingjun and Zhuo, Danyang},
+  title         = {Conveyor: Efficient Tool-aware {LLM} Serving with Tool Partial Execution},
+  year          = {2024},
+  eprint        = {2406.00059},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv preprint arXiv:2406.00059}
+}
+
+% ---- experts between system memory and the card ----
+
+@misc{xue2024moeinfinity,
+  author        = {Xue, Leyang and Fu, Yao and Lu, Zhan and Mai, Luo and Marina, Mahesh},
+  title         = {{MoE-Infinity}: Efficient {MoE} Inference on Personal Machines with Sparsity-Aware Expert Cache},
+  year          = {2024},
+  eprint        = {2401.14361},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv preprint arXiv:2401.14361}
+}
+
+@misc{kamahori2024fiddler,
+  author        = {Kamahori, Keisuke and Tang, Tian and Gu, Yile and Zhu, Kan and Kasikci, Baris},
+  title         = {Fiddler: {CPU}-{GPU} Orchestration for Fast Inference of Mixture-of-Experts Models},
+  year          = {2024},
+  eprint        = {2402.07033},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv preprint arXiv:2402.07033}
+}
+
+@inproceedings{hwang2024pregated,
+  author    = {Hwang, Ranggi and Wei, Jianyu and Cao, Shijie and Hwang, Changho and Tang, Xiaohu and Cao, Ting and Yang, Mao},
+  title     = {Pre-gated {MoE}: An Algorithm-System Co-Design for Fast and Scalable Mixture-of-Expert Inference},
+  booktitle = {2024 ACM/IEEE 51st Annual International Symposium on Computer Architecture (ISCA)},
+  year      = {2024},
+  pages     = {1018--1031},
+  doi       = {10.1109/ISCA59077.2024.00078}
+}
+
+@inproceedings{yu2026finemoe,
+  author    = {Yu, Hanfei and Cui, Xingqi and Zhang, Hong and Wang, Hao and Wang, Hao},
+  title     = {Taming Latency-Memory Trade-Off in {MoE}-Based {LLM} Serving via Fine-Grained Expert Offloading},
+  booktitle = {Proceedings of the 21st European Conference on Computer Systems (EuroSys '26)},
+  year      = {2026},
+  pages     = {176--191},
+  doi       = {10.1145/3767295.3769319}
+}
+
+@misc{lyu2026spice,
+  author        = {Lyu, Yongxiang and Li, Ning and Jia, Bonian},
+  title         = {{SPICE}: Speculative Prefetching with Low-Rank Expert Surrogates and Heterogeneous Orchestration for {MoE} Inference Acceleration},
+  year          = {2026},
+  eprint        = {2608.21240},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv preprint arXiv:2608.21240}
+}
