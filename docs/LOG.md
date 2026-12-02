@@ -714,3 +714,122 @@ Reading:
 Caveats: 12 files, 2 kinds of request per kind of text, one model. The two
 kinds of request for code share a workspace's vocabulary, so "kind of request"
 and "what the output looks like" are not separated.
+
+## 2026-12-02 06:35 PST: baseline, read-ahead and read-ahead + prediction with the fast stop
+
+Raw: `results/20261202T122810Z-faststop-h1` (04:28 to 06:22, engine `8827b750`,
+`configs/matrix/faststop-h1.json`: B0, S1, S123, 3 reps, the 14 core sessions,
+`max_round_trips` 16). `summarize.py` in the run folder prints the tables below
+and takes other run folders as arguments. All 9 cells ran, 252 turns, none
+failed. `cpu-other-processes.csv`: 682 samples, everything but the engine used a
+median 1.10 of 32 cores (95th percentile 1.99, at most 3.11, a Windows service
+for half a minute at 05:33). The card drew 16.3 W with 718 MiB in use before the
+run and 16.9 W with 727 MiB after it: the desktop stayed asleep. No engine
+restart and no "device wait timed out" in any server log.
+
+Per config, the three reps together (84 turns each):
+
+| Config | TTFT median | TTFT p90 | Turns over 500 ms | Wall per generated token | vs B0 | Decode tok/s | Hit | Requests | Checks | J/turn |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| B0 | 518 ms | 2,382 ms | 43 | 12.30 ms | | 202.5 | 0.818 | 331 | 177/177 | 1,383 |
+| S1 (read-ahead) | 215 ms | 346 ms | 0 | 10.55 ms | -14.2% | 202.5 | 0.832 | 336 | 174/177 | 1,820 |
+| S123 (+ prediction, tool cache) | 122 ms | 271 ms | 1 | 9.97 ms | -18.9% | 208.1 | 0.872 | 338 | 175/177 | 2,835 |
+
+Per rep (wall per generated token, ms): B0 12.36, 12.36, 12.18; S1 10.51,
+10.55, 10.60; S123 9.95, 9.92, 10.04. Summed wall: B0 381.6 s, S1 330.1 s
+(-13.5%), S123 319.7 s (-16.2%).
+
+Each turn paired with the baseline's same turn of the same rep (84 pairs),
+median per-turn change:
+
+| Config | First token | First token, % | Wall per generated token | Turns with a faster first token |
+| --- | --- | --- | --- | --- |
+| S1 | -304 ms | -68.9% | -10.7% | 80 of 84 |
+| S123 | -394 ms | -76.7% | -15.2% | 79 of 84 |
+
+First-token time by how the message was entered (median, ms; B0 / S1 / S123):
+typed (36 turns) 533 / 193 / 119; pasted then an instruction typed (21)
+2,355 / 272 / 126; typed with backspaces (15) 364 / 118 / 107; edited in the
+middle (6) 311 / 216 / 282; sent at once (6) 228 / 239 / 240. Nothing is gained
+when there is no typing time, as expected.
+
+The first request of a turn (the one the user waits on): hit rate 0.717 / 0.743
+/ 0.863 and 172.2 / 167.7 / 227.9 tok/s for B0 / S1 / S123; its prompt read
+takes a median 425 / 81 / 53 ms.
+
+What the fast stop changed, against `20261202T060454Z-clean-h1` (same sessions,
+engine before the stop work):
+
+- S123's slow tail is gone. Before: 11 of 56 turns over 500 ms to the first
+  token, p90 914 ms. Now 1 of 84, p90 271 ms. Eight of the earlier eleven were
+  turns whose own read took 44 to 410 ms and whose first token still came after
+  0.6 to 1.2 s: the real request waiting for the speculator's request to end.
+  No turn does that now (S123's slowest typed turn is 277 ms). One was the
+  engine fault, which did not repeat. The other two are the next point.
+- S1 and B0 did not move, as they should not: S1 p90 365 to 346 ms, wall per
+  generated token 10.66 to 10.55 ms; B0 12.05 to 12.30 ms.
+- Enter never waited more than 3 ms on speculative work in any turn.
+
+The one slow S123 turn, and a defect behind it (not from the stop work; the
+same turn was slow in both reps of the earlier run):
+
+- pyml-qa-1 turn 1, rep 1: a pasted message of 13.6k tokens, first token after
+  2,286 ms (the baseline's 2,488 ms). The read-ahead had read the paste, then a
+  speculator run rode it, and after that the engine could no longer continue
+  from the end of the read: every later draft read the paste again (four reads
+  of 13.6k to 14.0k tokens, 2.1 to 2.8 s each), and Enter came while the last
+  speculator run was going, so the real request read it a fifth time.
+- Cause, from the engine's code and the token counts: the model's running state
+  cannot be cut back to an arbitrary token, so a request continues either from
+  the live state or from a saved checkpoint. A speculator run moves the live
+  state past the draft, so the next draft needs the checkpoint the read took at
+  its end. The chain holds `--prompt-cache` checkpoints (6), and a read's
+  checkpoint is the first to leave when the chain is over (commit `78fe91c3`,
+  "a draft never costs a turn its place"). With the root and five turn
+  checkpoints in the chain, the read's checkpoint leaves the moment it is
+  taken; with four, it leaves when the speculator's own turn checkpoint
+  arrives. The next draft then falls back to the last turn checkpoint, the end
+  of the history, and reads the whole current message again.
+- It needs a conversation with four or more earlier requests, which is every
+  real conversation after its first turn or two. Here the sessions are two
+  turns long: it happened in 4 of 84 S123 turns (pyml-qa-1 rep 1, whose first
+  turn took 5 requests, and book-qa-1 in all three reps, 4 requests), and in
+  the two pyml reps where the first turn took 3 requests it did not. The cost
+  is bounded by the size of the current message: nothing for a typed sentence,
+  the baseline's whole read for a paste.
+- So S123's advantage on pasted messages is not safe in longer conversations
+  until this is fixed, and two-turn sessions under-count it. The fix belongs in
+  the engine: a request that rides a draft must leave the conversation as it
+  found it. Not done yet.
+
+Other things to know about these numbers:
+
+- The reps are not three independent samples of the model's tool path. B0's
+  rep 1 and rep 2 gave the same answer in all 28 turns (10,132 tokens each);
+  S1's three reps agree in 27 or 28 of 28; S123's rep 2 and rep 3 agree in 20.
+  In the earlier run the paths differed between reps (and the desktop woke up
+  half way). So the spread between reps here is timing noise on one or two
+  paths per config, which is why wall per generated token agrees to 1%.
+- 5 failed checks, all the same turn: cpp-edit-1 turn 0 hit the cap of 16
+  requests in S1 (all three reps, one path) and S123 (reps 2 and 3, one path);
+  B0 answered it in 6 and 9 requests and S123 rep 1 passed. With one or two
+  paths per config this cannot say whether read-ahead makes that turn longer.
+  It did not fail in S1 in the earlier run.
+- B0's median first-token time (518 ms here, 409 ms in the earlier run) sits
+  between two groups of turns, about half under 500 ms and half between 0.8 and
+  2.5 s, so it moves with a turn or two. The mean is steadier (898 and 850 ms).
+- Energy per turn counts the typing time. S123 spends about twice the
+  baseline's energy per turn (2,835 against 1,383 J): 201 speculator runs over
+  84 turns, 3.5 s of thrown-away GPU work per turn. S1 costs 32% more.
+- S123's speculator: 201 runs, 13 cut by a newer draft; of the files it
+  predicted 0.52 were used (precision) and it named 0.70 of the files used
+  (recall); the tool cache answered 45 calls and missed 211.
+- S123 decodes the first request of a turn faster (227.9 against 172.2 tok/s)
+  with a higher hit rate (0.863 against 0.717): the speculator's own decode, in
+  the same conversation, moves the experts in before the real request.
+
+Read: read-ahead removes most of the wait for the first token (median 518 to
+215 ms, and no turn over half a second), and adding prediction and the tool
+cache takes it to 122 ms and 19% less wall time per generated token, at twice
+the energy. With the fast stop the combination no longer has slow turns of its
+own, except the paste case above.

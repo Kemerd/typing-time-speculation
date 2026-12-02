@@ -1,0 +1,886 @@
+{
+  "run_id": "20261202T122810Z-faststop-h1",
+  "started": "2026-12-02T12:28:10+00:00",
+  "ended": "2026-12-02T14:21:57+00:00",
+  "host": {
+    "os": "Windows-10-10.0.26200-SP0",
+    "cpu": "Intel(R) Core(TM) i9-14900K",
+    "cpu_count": 32,
+    "ram_gib": 159.69,
+    "python": "3.10.11"
+  },
+  "gpus": [
+    {
+      "index": 1,
+      "name": "NVIDIA GeForce RTX 5090",
+      "vram_mib": 32607.0,
+      "power_limit_w": 575.0,
+      "default_power_limit_w": 575.0,
+      "driver": "621.40",
+      "pcie_gen": 1.0,
+      "pcie_gen_max": 5.0,
+      "pcie_width": 8.0,
+      "pcie_width_max": 16.0
+    }
+  ],
+  "engine_commit": {
+    "path": "L:\\models\\basalt-speculative",
+    "commit": "8827b750299819b48caed6de9380e419a49be3e4",
+    "dirty": false
+  },
+  "harness_commit": {
+    "path": "L:\\models\\basalt-spec-decode",
+    "commit": "f838ebd3fd485c3583c1798963548b9ebb5790e2",
+    "dirty": false
+  },
+  "model": {
+    "file": "Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt",
+    "size_bytes": 131682014461,
+    "path": "L:/models/Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt"
+  },
+  "server_configs": {
+    "H1": {
+      "version": 2,
+      "server": {
+        "host": "127.0.0.1",
+        "port": 8090,
+        "totals-file": "none"
+      },
+      "engine": {
+        "max-context": 65536,
+        "resident-experts": true,
+        "vram-reserve-mib": 768,
+        "ram-reserve-mib": 4096
+      },
+      "models": [
+        {
+          "model": "L:/models/Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt",
+          "alias": "flash-next",
+          "gpu": "1",
+          "kv": "int8"
+        }
+      ]
+    }
+  },
+  "matrix": {
+    "hw": [
+      "H1"
+    ],
+    "configs": [
+      "B0",
+      "S1",
+      "S123"
+    ],
+    "reps": 3,
+    "sessions": "core",
+    "max_round_trips": 16,
+    "budget_hours": 3.5,
+    "file": "L:\\models\\basalt-spec-decode\\configs\\matrix\\faststop-h1.json",
+    "sha256": "c9917a9f0fc412ce1f6dace6294257a2afea3acd5874b53aed3ff2cdcf909f1b"
+  },
+  "executed_order": [
+    {
+      "cell": "H1-B0-r1",
+      "hw": "H1",
+      "config": "B0",
+      "rep": 1,
+      "server_profile": "base",
+      "server_config_file": "L:\\models\\basalt-spec-decode\\configs\\hw\\H1.json",
+      "status": "ok",
+      "load_s": 37.95441590000701,
+      "stop_s": 10.248400199998287,
+      "duration_s": 773.015,
+      "sessions": [
+        "cpp-qa-1",
+        "cpp-edit-1",
+        "pyml-qa-1",
+        "pyml-edit-1",
+        "rust-qa-1",
+        "rust-edit-1",
+        "book-qa-1",
+        "book-edit-1",
+        "prose-qa-1",
+        "prose-edit-1",
+        "planning-qa-1",
+        "planning-edit-1",
+        "general-qa-1",
+        "general-edit-1"
+      ],
+      "turns": 28,
+      "failed_turns": 0,
+      "errors": [],
+      "started": "2026-12-02T12:28:10+00:00",
+      "ended": "2026-12-02T12:41:03+00:00"
+    },
+    {
+      "cell": "H1-S1-r1",
+      "hw": "H1",
+      "config": "S1",
+      "rep": 1,
+      "server_profile": "base",
+      "server_config_file": "L:\\models\\basalt-spec-decode\\configs\\hw\\H1.json",
+      "status": "ok",
+      "load_s": 37.42839770000137,
+      "stop_s": 10.12754169999971,
+      "duration_s": 759.649,
+      "sessions": [
+        "cpp-qa-1",
+        "cpp-edit-1",
+        "pyml-qa-1",
+        "pyml-edit-1",
+        "rust-qa-1",
+        "rust-edit-1",
+        "book-qa-1",
+        "book-edit-1",
+        "prose-qa-1",
+        "prose-edit-1",
+        "planning-qa-1",
+        "planning-edit-1",
+        "general-qa-1",
+        "general-edit-1"
+      ],
+      "turns": 28,
+      "failed_turns": 0,
+      "errors": [],
+      "started": "2026-12-02T12:41:03+00:00",
+      "ended": "2026-12-02T12:53:43+00:00"
+    },
+    {
+      "cell": "H1-S123-r1",
+      "hw": "H1",
+      "config": "S123",
+      "rep": 1,
+      "server_profile": "base",
+      "server_config_file": "L:\\models\\basalt-spec-decode\\configs\\hw\\H1.json",
+      "status": "ok",
+      "load_s": 36.86844140000176,
+      "stop_s": 10.260260999988532,
+      "duration_s": 760.42,
+      "sessions": [
+        "cpp-qa-1",
+        "cpp-edit-1",
+        "pyml-qa-1",
+        "pyml-edit-1",
+        "rust-qa-1",
+        "rust-edit-1",
+        "book-qa-1",
+        "book-edit-1",
+        "prose-qa-1",
+        "prose-edit-1",
+        "planning-qa-1",
+        "planning-edit-1",
+        "general-qa-1",
+        "general-edit-1"
+      ],
+      "turns": 28,
+      "failed_turns": 0,
+      "errors": [],
+      "started": "2026-12-02T12:53:43+00:00",
+      "ended": "2026-12-02T13:06:23+00:00"
+    },
+    {
+      "cell": "H1-S123-r2",
+      "hw": "H1",
+      "config": "S123",
+      "rep": 2,
+      "server_profile": "base",
+      "server_config_file": "L:\\models\\basalt-spec-decode\\configs\\hw\\H1.json",
+      "status": "ok",
+      "load_s": 36.977614099989296,
+      "stop_s": 10.244029199995566,
+      "duration_s": 756.832,
+      "sessions": [
+        "cpp-qa-1",
+        "cpp-edit-1",
+        "pyml-qa-1",
+        "pyml-edit-1",
+        "rust-qa-1",
+        "rust-edit-1",
+        "book-qa-1",
+        "book-edit-1",
+        "prose-qa-1",
+        "prose-edit-1",
+        "planning-qa-1",
+        "planning-edit-1",
+        "general-qa-1",
+        "general-edit-1"
+      ],
+      "turns": 28,
+      "failed_turns": 0,
+      "errors": [],
+      "started": "2026-12-02T13:06:23+00:00",
+      "ended": "2026-12-02T13:19:00+00:00"
+    },
+    {
+      "cell": "H1-S1-r2",
+      "hw": "H1",
+      "config": "S1",
+      "rep": 2,
+      "server_profile": "base",
+      "server_config_file": "L:\\models\\basalt-spec-decode\\configs\\hw\\H1.json",
+      "status": "ok",
+      "load_s": 37.481836600010865,
+      "stop_s": 10.192502299993066,
+      "duration_s": 758.438,
+      "sessions": [
+        "cpp-qa-1",
+        "cpp-edit-1",
+        "pyml-qa-1",
+        "pyml-edit-1",
+        "rust-qa-1",
+        "rust-edit-1",
+        "book-qa-1",
+        "book-edit-1",
+        "prose-qa-1",
+        "prose-edit-1",
+        "planning-qa-1",
+        "planning-edit-1",
+        "general-qa-1",
+        "general-edit-1"
+      ],
+      "turns": 28,
+      "failed_turns": 0,
+      "errors": [],
+      "started": "2026-12-02T13:19:00+00:00",
+      "ended": "2026-12-02T13:31:39+00:00"
+    },
+    {
+      "cell": "H1-B0-r2",
+      "hw": "H1",
+      "config": "B0",
+      "rep": 2,
+      "server_profile": "base",
+      "server_config_file": "L:\\models\\basalt-spec-decode\\configs\\hw\\H1.json",
+      "status": "ok",
+      "load_s": 37.577222499996424,
+      "stop_s": 10.255025799997384,
+      "duration_s": 762.714,
+      "sessions": [
+        "cpp-qa-1",
+        "cpp-edit-1",
+        "pyml-qa-1",
+        "pyml-edit-1",
+        "rust-qa-1",
+        "rust-edit-1",
+        "book-qa-1",
+        "book-edit-1",
+        "prose-qa-1",
+        "prose-edit-1",
+        "planning-qa-1",
+        "planning-edit-1",
+        "general-qa-1",
+        "general-edit-1"
+      ],
+      "turns": 28,
+      "failed_turns": 0,
+      "errors": [],
+      "started": "2026-12-02T13:31:39+00:00",
+      "ended": "2026-12-02T13:44:21+00:00"
+    },
+    {
+      "cell": "H1-B0-r3",
+      "hw": "H1",
+      "config": "B0",
+      "rep": 3,
+      "server_profile": "base",
+      "server_config_file": "L:\\models\\basalt-spec-decode\\configs\\hw\\H1.json",
+      "status": "ok",
+      "load_s": 37.64102660000208,
+      "stop_s": 10.173692199998186,
+      "duration_s": 766.906,
+      "sessions": [
+        "cpp-qa-1",
+        "cpp-edit-1",
+        "pyml-qa-1",
+        "pyml-edit-1",
+        "rust-qa-1",
+        "rust-edit-1",
+        "book-qa-1",
+        "book-edit-1",
+        "prose-qa-1",
+        "prose-edit-1",
+        "planning-qa-1",
+        "planning-edit-1",
+        "general-qa-1",
+        "general-edit-1"
+      ],
+      "turns": 28,
+      "failed_turns": 0,
+      "errors": [],
+      "started": "2026-12-02T13:44:21+00:00",
+      "ended": "2026-12-02T13:57:08+00:00"
+    },
+    {
+      "cell": "H1-S1-r3",
+      "hw": "H1",
+      "config": "S1",
+      "rep": 3,
+      "server_profile": "base",
+      "server_config_file": "L:\\models\\basalt-spec-decode\\configs\\hw\\H1.json",
+      "status": "ok",
+      "load_s": 37.64719689999765,
+      "stop_s": 10.270898999995552,
+      "duration_s": 746.011,
+      "sessions": [
+        "cpp-qa-1",
+        "cpp-edit-1",
+        "pyml-qa-1",
+        "pyml-edit-1",
+        "rust-qa-1",
+        "rust-edit-1",
+        "book-qa-1",
+        "book-edit-1",
+        "prose-qa-1",
+        "prose-edit-1",
+        "planning-qa-1",
+        "planning-edit-1",
+        "general-qa-1",
+        "general-edit-1"
+      ],
+      "turns": 28,
+      "failed_turns": 0,
+      "errors": [],
+      "started": "2026-12-02T13:57:08+00:00",
+      "ended": "2026-12-02T14:09:34+00:00"
+    },
+    {
+      "cell": "H1-S123-r3",
+      "hw": "H1",
+      "config": "S123",
+      "rep": 3,
+      "server_profile": "base",
+      "server_config_file": "L:\\models\\basalt-spec-decode\\configs\\hw\\H1.json",
+      "status": "ok",
+      "load_s": 37.58661399999983,
+      "stop_s": 10.238400799993542,
+      "duration_s": 742.176,
+      "sessions": [
+        "cpp-qa-1",
+        "cpp-edit-1",
+        "pyml-qa-1",
+        "pyml-edit-1",
+        "rust-qa-1",
+        "rust-edit-1",
+        "book-qa-1",
+        "book-edit-1",
+        "prose-qa-1",
+        "prose-edit-1",
+        "planning-qa-1",
+        "planning-edit-1",
+        "general-qa-1",
+        "general-edit-1"
+      ],
+      "turns": 28,
+      "failed_turns": 0,
+      "errors": [],
+      "started": "2026-12-02T14:09:34+00:00",
+      "ended": "2026-12-02T14:21:57+00:00"
+    }
+  ],
+  "budget": {
+    "budget_hours": 3.5,
+    "estimates_initial": {
+      "start_s": 55.0,
+      "turn_s": 15.0,
+      "session_s": 3.0,
+      "index_ws_s": 30.0
+    },
+    "estimate_full_s": 9601.6,
+    "estimate_planned_s": 9601.6,
+    "dropped": [],
+    "over_budget": null,
+    "replans": []
+  },
+  "preflight": {
+    "mock": false,
+    "first": {
+      "time": "2026-12-02T12:28:10+00:00",
+      "gpus_requested": [
+        1
+      ],
+      "gpus": [
+        {
+          "index": 1,
+          "uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "name": "NVIDIA GeForce RTX 5090",
+          "memory_total_mib": 32607.0,
+          "memory_used_mib": 718.0,
+          "temp_c": 42.29,
+          "power_draw_w": 16.42,
+          "power_limit_w": 575.0,
+          "default_power_limit_w": 575.0,
+          "driver": "621.40",
+          "pcie_gen": 1.0,
+          "pcie_gen_max": 5.0,
+          "pcie_width": 8.0,
+          "pcie_width_max": 16.0,
+          "util_pct": 0.0
+        }
+      ],
+      "compute_apps": [
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 2416,
+          "name": "C:\\Windows\\System32\\dwm.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 20944,
+          "name": "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\CrossDeviceResume.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 20700,
+          "name": "C:\\Windows\\explorer.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 21848,
+          "name": "C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 21812,
+          "name": "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchHost.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 25012,
+          "name": "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\158.0.4370.45\\msedgewebview2.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 10904,
+          "name": "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\TextInputHost.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 30552,
+          "name": "C:\\Program Files\\Razer\\RazerAppEngine\\app-4.0.896\\RazerAppEngine.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 32536,
+          "name": "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\158.0.4370.45\\msedgewebview2.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 33232,
+          "name": "C:\\Program Files\\WindowsApps\\MSTeams_26304.1207.5384.858_x64__8wekyb3d8bbwe\\ms-teams.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 35864,
+          "name": "C:\\Users\\Donny\\AppData\\Local\\slack\\app-4.53.292\\slack.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 36460,
+          "name": "C:\\Users\\Donny\\AppData\\Local\\slack\\app-4.53.292\\slack.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 36732,
+          "name": "C:\\Program Files\\WindowsApps\\5319275A.WhatsAppDesktop_2.2646.103.0_x64__cv1g1gvanyjgm\\WhatsApp.Root.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 36440,
+          "name": "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\158.0.4370.45\\msedgewebview2.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 28408,
+          "name": "C:\\Program Files\\ShareX\\ShareX.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 18956,
+          "name": "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\158.0.4370.45\\msedgewebview2.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 37740,
+          "name": "C:\\Windows\\System32\\ApplicationFrameHost.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 21552,
+          "name": "C:\\Windows\\ImmersiveControlPanel\\SystemSettings.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 24272,
+          "name": "C:\\Windows\\SystemApps\\ShellExperienceHost_cw5n1h2txyewy\\ShellExperienceHost.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 29644,
+          "name": "C:\\Program Files\\WindowsApps\\Microsoft.Edge.GameAssist_1.0.4019.0_x64__8wekyb3d8bbwe\\EdgeGameAssist.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 5156,
+          "name": "C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.311.2657.0_x64__zpdnekdrzrea0\\SpotifyXboxGamebarWebView.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 11676,
+          "name": "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\158.0.4370.45\\msedgewebview2.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 22520,
+          "name": "C:\\Windows\\System32\\ShellHost.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 37680,
+          "name": "C:\\Program Files\\WindowsApps\\Microsoft.WindowsTerminal_1.25.3131.0_x64__8wekyb3d8bbwe\\WindowsTerminal.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 50912,
+          "name": "C:\\Program Files (x86)\\Steam\\bin\\cef\\cef.win64\\steamwebhelper.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 49984,
+          "name": "C:\\Program Files (x86)\\Steam\\steam.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 20936,
+          "name": "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 39832,
+          "name": "C:\\Program Files\\WindowsApps\\Microsoft.YourPhone_1.26101.119.0_x64__8wekyb3d8bbwe\\PhoneExperienceHost.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 13932,
+          "name": "C:\\Program Files\\NVIDIA Corporation\\NVIDIA app\\CEF\\NVIDIA Overlay.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 47020,
+          "name": "C:\\Program Files\\NVIDIA Corporation\\NVIDIA app\\CEF\\NVIDIA Overlay.exe",
+          "used_mib": null,
+          "gpu": 1
+        },
+        {
+          "gpu_uuid": "GPU-57f37b19-83f5-2513-c922-20a85ff5c489",
+          "pid": 42344,
+          "name": "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+          "used_mib": null,
+          "gpu": 1
+        }
+      ],
+      "noisy_processes": [],
+      "ram": {
+        "total_gib": 159.69,
+        "available_gib": 126.65
+      },
+      "ok": true,
+      "reasons": []
+    },
+    "cells": [
+      {
+        "cell": "H1-B0-r1",
+        "time": "2026-12-02T12:28:10+00:00",
+        "ok": true,
+        "attempt": 1
+      },
+      {
+        "cell": "H1-S1-r1",
+        "time": "2026-12-02T12:41:03+00:00",
+        "ok": true,
+        "attempt": 1
+      },
+      {
+        "cell": "H1-S123-r1",
+        "time": "2026-12-02T12:53:43+00:00",
+        "ok": true,
+        "attempt": 1
+      },
+      {
+        "cell": "H1-S123-r2",
+        "time": "2026-12-02T13:06:24+00:00",
+        "ok": true,
+        "attempt": 1
+      },
+      {
+        "cell": "H1-S1-r2",
+        "time": "2026-12-02T13:19:00+00:00",
+        "ok": true,
+        "attempt": 1
+      },
+      {
+        "cell": "H1-B0-r2",
+        "time": "2026-12-02T13:31:39+00:00",
+        "ok": true,
+        "attempt": 1
+      },
+      {
+        "cell": "H1-B0-r3",
+        "time": "2026-12-02T13:44:22+00:00",
+        "ok": true,
+        "attempt": 1
+      },
+      {
+        "cell": "H1-S1-r3",
+        "time": "2026-12-02T13:57:08+00:00",
+        "ok": true,
+        "attempt": 1
+      },
+      {
+        "cell": "H1-S123-r3",
+        "time": "2026-12-02T14:09:34+00:00",
+        "ok": true,
+        "attempt": 1
+      }
+    ]
+  },
+  "tool": "abbench",
+  "mock": false,
+  "time_scale": 1.0,
+  "mock_scripts": null,
+  "engine_dir": "L:\\models\\basalt-speculative",
+  "sessions": [
+    {
+      "workspace": "cpp",
+      "session": "cpp-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "cpp",
+      "session": "cpp-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "pyml",
+      "session": "pyml-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "pyml",
+      "session": "pyml-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "rust",
+      "session": "rust-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "rust",
+      "session": "rust-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "book",
+      "session": "book-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "book",
+      "session": "book-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "prose",
+      "session": "prose-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "prose",
+      "session": "prose-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "planning",
+      "session": "planning-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "planning",
+      "session": "planning-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "general",
+      "session": "general-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "general",
+      "session": "general-edit-1",
+      "core": true
+    }
+  ],
+  "planned_order": [
+    "H1-B0-r1",
+    "H1-S1-r1",
+    "H1-S123-r1",
+    "H1-S123-r2",
+    "H1-S1-r2",
+    "H1-B0-r2",
+    "H1-B0-r3",
+    "H1-S1-r3",
+    "H1-S123-r3"
+  ],
+  "invocations": [
+    {
+      "started": "2026-12-02T12:28:10+00:00",
+      "resumed": false
+    }
+  ],
+  "power_files": [
+    "power.csv"
+  ],
+  "server_profiles": {
+    "H1": {
+      "B0": {
+        "profile": "base",
+        "engine_overlay": {},
+        "config_file": "L:\\models\\basalt-spec-decode\\configs\\hw\\H1.json",
+        "config": {
+          "version": 2,
+          "server": {
+            "host": "127.0.0.1",
+            "port": 8090,
+            "totals-file": "none"
+          },
+          "engine": {
+            "max-context": 65536,
+            "resident-experts": true,
+            "vram-reserve-mib": 768,
+            "ram-reserve-mib": 4096
+          },
+          "models": [
+            {
+              "model": "L:/models/Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt",
+              "alias": "flash-next",
+              "gpu": "1",
+              "kv": "int8"
+            }
+          ]
+        }
+      },
+      "S1": {
+        "profile": "base",
+        "engine_overlay": {},
+        "config_file": "L:\\models\\basalt-spec-decode\\configs\\hw\\H1.json",
+        "config": {
+          "version": 2,
+          "server": {
+            "host": "127.0.0.1",
+            "port": 8090,
+            "totals-file": "none"
+          },
+          "engine": {
+            "max-context": 65536,
+            "resident-experts": true,
+            "vram-reserve-mib": 768,
+            "ram-reserve-mib": 4096
+          },
+          "models": [
+            {
+              "model": "L:/models/Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt",
+              "alias": "flash-next",
+              "gpu": "1",
+              "kv": "int8"
+            }
+          ]
+        }
+      },
+      "S123": {
+        "profile": "base",
+        "engine_overlay": {},
+        "config_file": "L:\\models\\basalt-spec-decode\\configs\\hw\\H1.json",
+        "config": {
+          "version": 2,
+          "server": {
+            "host": "127.0.0.1",
+            "port": 8090,
+            "totals-file": "none"
+          },
+          "engine": {
+            "max-context": 65536,
+            "resident-experts": true,
+            "vram-reserve-mib": 768,
+            "ram-reserve-mib": 4096
+          },
+          "models": [
+            {
+              "model": "L:/models/Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt",
+              "alias": "flash-next",
+              "gpu": "1",
+              "kv": "int8"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
