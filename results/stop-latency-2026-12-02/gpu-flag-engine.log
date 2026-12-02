@@ -1,0 +1,787 @@
+# L:\models\basalt-speculative\bin\basalt.exe --serve --model L:\models\Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt --max-context 65536 --resident-experts --vram-reserve-mib 768 --ram-reserve-mib 4096 --kv int8 --gpu 1
+basalt: system: Windows, CUDA driver 13.5 / runtime 13.5
+basalt: gpus: RTX 5090 (nvidia-smi 1)
+basalt generate: experts NVFP4/NVFP4, layers 0-47: decode device-planned tail + grouped kernels, prefill MMQ, CPU tier dot
+basalt generate: PCIe probe: 26.7 GB/s host->device (best of 26.7 26.7 26.7 26.5) -> pcie_frac 0.55 (default 0.55)
+basalt generate: warning: this CPU has no AVX-512: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+basalt load: planning
+basalt generate: L:\models\Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt experts (largest blob 2.76 MB), token embedding Q8_0 in mapped host memory (644 MiB, 0.1 s), its first 8192 rows in VRAM (21.2 MiB)
+basalt generate: profile L:\models\basalt-speculative/data/profiles/qwen4exp-48x512.prof: 24576 ranked pairs, built for 24576 slots
+basalt generate: 254 MiB of weights from L:\models\Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt laid out in 0.0 s (496 tensors skipped: served from the source tensors)
+basalt hc8: 194 hyper-connection matrices held only as 8-bit copies (659 MiB of copies) in 0.0 s
+basalt generate: 300 native projection matrices, 2294.53 MiB of weights, in 0.0 s
+basalt generate: the SSD is kept awake while rows are read: one page of the table after 40 ms without a read, until 60 s after the last request 
+basalt generate: PLE on, table 320001536 rows of L:\models\Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt
+basalt load: kv cuda0 664850176 65536 1126223616
+basalt hc8: the draft layer's hyper-connection matrices as 8-bit copies only (37.5 MiB of bf16 left out)
+basalt load: kv draft cuda0 44108160 65536 81856896
+basalt mtp: draft layer loaded, 766 MiB of VRAM (experts 675, dense 73), files read in 0.01 s (56018 MiB/s)
+basalt generate: native head: Q8_0, 675430400 bytes, in 0.0 s
+basalt generate: GPU 0: NVIDIA GeForce RTX 5090, compute capability 12.0
+basalt generate: experts via mmap (--mmap-experts)
+basalt hc8: 8-bit hyper-connection copies, 680 MiB of VRAM
+basalt generate: expert cache auto: 24.92 GiB free, 768 MiB reserved (+39 MiB for the draft head, +208 MiB for what loads after) -> 9292 slots
+basalt generate: warning: only 613 MiB free once the slots are written (reserve 768 MiB); shrinking the expert cache
+basalt generate: elastic KV: 32768 cells backed per session, the other 0.46 GiB of KV are the expert cache's last 181 slots until a request needs them
+basalt generate: expert cache 9209 slots, 23.71 GiB of VRAM; policy is
+basalt generate: the GPU computes the experts in the cache; it rounds differently from the CPU,
+                 so a reply can differ slightly from a run without the cache (same quality).
+                 PROFILE, ranked by routing frequency, no eviction.
+basalt generate: pre-filled 9209 of 9209 slots from the profile (25461 MB, read in the start's pass; slot 0 verified after it)
+basalt generate: R4 hit path ON - resident experts are computed on the GPU
+basalt generate: session is up (engine 0.6.0)
+basalt generate: token graph hit path: 9209 resident experts, decided on the device
+basalt generate: hybrid CPU detected (8 P-cores / 16 threads, 16 E-cores), pool workers: 15, affinity: auto
+basalt generate: 15 expert-pool workers + the host thread
+basalt: FileExpertSource: allocating 56.13 GiB page-locked cache complement
+basalt: FileExpertSource: 384 free places for the adaptive swaps (1 blob sizes, 1014 MiB)
+basalt load: total 73469045248
+basalt load: weights 0 73469045248
+basalt load: share cuda0 0 30306687376
+basalt load: share ram 0 43162357872
+basalt load: stages cuda0 ram
+basalt load: into cuda0
+basalt load: weights 740482752 73469045248
+basalt load: share cuda0 86171328 30306687376
+basalt load: weights 1476220416 73469045248
+basalt load: share cuda0 800790016 30306687376
+basalt load: weights 2227554816 73469045248
+basalt load: share cuda0 1552124416 30306687376
+basalt load: weights 2976738816 73469045248
+basalt load: share cuda0 2301308416 30306687376
+basalt load: weights 3726824960 73469045248
+basalt load: share cuda0 3051394560 30306687376
+basalt load: weights 4468168192 73469045248
+basalt load: share cuda0 3792737792 30306687376
+basalt load: weights 5203422960 73469045248
+basalt load: share cuda0 4527992560 30306687376
+basalt load: weights 5938864016 73469045248
+basalt load: share cuda0 5263433616 30306687376
+basalt load: weights 6674305072 73469045248
+basalt load: share cuda0 5998874672 30306687376
+basalt load: weights 7409746128 73469045248
+basalt load: share cuda0 6734315728 30306687376
+basalt load: weights 8145187184 73469045248
+basalt load: share cuda0 7469756784 30306687376
+basalt load: weights 8880628240 73469045248
+basalt load: share cuda0 8205197840 30306687376
+basalt load: weights 9616069296 73469045248
+basalt load: share cuda0 8940638896 30306687376
+basalt load: weights 10351510352 73469045248
+basalt load: share cuda0 9676079952 30306687376
+basalt load: weights 11086951408 73469045248
+basalt load: share cuda0 10411521008 30306687376
+basalt load: weights 11822392464 73469045248
+basalt load: share cuda0 11146962064 30306687376
+basalt load: weights 12557833520 73469045248
+basalt load: share cuda0 11882403120 30306687376
+basalt load: weights 13293274576 73469045248
+basalt load: share cuda0 12617844176 30306687376
+basalt load: weights 14028715632 73469045248
+basalt load: share cuda0 13353285232 30306687376
+basalt load: weights 14764156688 73469045248
+basalt load: share cuda0 14088726288 30306687376
+basalt load: weights 15499597744 73469045248
+basalt load: share cuda0 14824167344 30306687376
+basalt load: weights 16235038800 73469045248
+basalt load: share cuda0 15559608400 30306687376
+basalt load: weights 16970479856 73469045248
+basalt load: share cuda0 16295049456 30306687376
+basalt load: weights 17705920912 73469045248
+basalt load: share cuda0 17030490512 30306687376
+basalt load: weights 18441361968 73469045248
+basalt load: share cuda0 17765931568 30306687376
+basalt load: weights 19176803024 73469045248
+basalt load: share cuda0 18501372624 30306687376
+basalt load: weights 19912244080 73469045248
+basalt load: share cuda0 19236813680 30306687376
+basalt load: weights 20647685136 73469045248
+basalt load: share cuda0 19972254736 30306687376
+basalt load: weights 21383126192 73469045248
+basalt load: share cuda0 20707695792 30306687376
+basalt load: weights 22118567248 73469045248
+basalt load: share cuda0 21443136848 30306687376
+basalt load: weights 22854008304 73469045248
+basalt load: share cuda0 22178577904 30306687376
+basalt load: weights 23589449360 73469045248
+basalt load: share cuda0 22914018960 30306687376
+basalt load: weights 24324890416 73469045248
+basalt load: share cuda0 23649460016 30306687376
+basalt load: weights 25060331472 73469045248
+basalt load: share cuda0 24384901072 30306687376
+basalt load: weights 25795772528 73469045248
+basalt load: share cuda0 25120342128 30306687376
+basalt load: weights 26531213584 73469045248
+basalt load: share cuda0 25855783184 30306687376
+basalt load: weights 27266654640 73469045248
+basalt load: share cuda0 26591224240 30306687376
+basalt load: weights 28002095696 73469045248
+basalt load: share cuda0 27326665296 30306687376
+basalt load: weights 28737536752 73469045248
+basalt load: share cuda0 28062106352 30306687376
+basalt load: weights 29472977808 73469045248
+basalt load: share cuda0 28797547408 30306687376
+basalt load: weights 30208418864 73469045248
+basalt load: share cuda0 29532988464 30306687376
+basalt load: into ram
+basalt loader: the cards' share is read (27.56 GiB in 6.3 s); RAM next
+basalt load: weights 30943859920 73469045248
+basalt load: share ram 1350045504 43162357872
+basalt load: weights 31679300976 73469045248
+basalt load: share ram 2085486560 43162357872
+basalt load: weights 32414742032 73469045248
+basalt load: share ram 2820927616 43162357872
+basalt load: weights 33150183088 73469045248
+basalt load: share ram 3556368672 43162357872
+basalt load: weights 33844151904 73469045248
+basalt load: share ram 4250337488 43162357872
+basalt load: weights 34579592960 73469045248
+basalt load: share ram 4985778544 43162357872
+basalt load: weights 35315034016 73469045248
+basalt load: share ram 5721219600 43162357872
+basalt load: weights 36050475072 73469045248
+basalt load: share ram 6456660656 43162357872
+basalt load: weights 36785916128 73469045248
+basalt load: share ram 7192101712 43162357872
+basalt load: weights 37521357184 73469045248
+basalt load: share ram 7927542768 43162357872
+basalt load: weights 38256798240 73469045248
+basalt load: share ram 8662983824 43162357872
+basalt load: weights 38992239296 73469045248
+basalt load: share ram 9398424880 43162357872
+basalt load: weights 39727680352 73469045248
+basalt load: share ram 10133865936 43162357872
+basalt load: weights 40463121408 73469045248
+basalt load: share ram 10869306992 43162357872
+basalt load: weights 41198562464 73469045248
+basalt load: share ram 11604748048 43162357872
+basalt load: weights 41934003520 73469045248
+basalt load: share ram 12340189104 43162357872
+basalt load: weights 42669444576 73469045248
+basalt load: share ram 13075630160 43162357872
+basalt load: weights 43404885632 73469045248
+basalt load: share ram 13811071216 43162357872
+basalt load: weights 44140326688 73469045248
+basalt load: share ram 14546512272 43162357872
+basalt load: weights 44875767744 73469045248
+basalt load: share ram 15281953328 43162357872
+basalt load: weights 45611208800 73469045248
+basalt load: share ram 16017394384 43162357872
+basalt load: weights 46346649856 73469045248
+basalt load: share ram 16752835440 43162357872
+basalt load: weights 47082090912 73469045248
+basalt load: share ram 17488276496 43162357872
+basalt load: weights 47817531968 73469045248
+basalt load: share ram 18223717552 43162357872
+basalt load: weights 48552973024 73469045248
+basalt load: share ram 18959158608 43162357872
+basalt load: weights 49288414080 73469045248
+basalt load: share ram 19694599664 43162357872
+basalt load: weights 50023855136 73469045248
+basalt load: share ram 20430040720 43162357872
+basalt load: weights 50759296192 73469045248
+basalt load: share ram 21165481776 43162357872
+basalt load: weights 51494737248 73469045248
+basalt load: share ram 21900922832 43162357872
+basalt load: weights 52230178304 73469045248
+basalt load: share ram 22636363888 43162357872
+basalt load: weights 52965619360 73469045248
+basalt load: share ram 23371804944 43162357872
+basalt load: weights 53701060416 73469045248
+basalt load: share ram 24107246000 43162357872
+basalt load: weights 54436501472 73469045248
+basalt load: share ram 24842687056 43162357872
+basalt load: weights 55171942528 73469045248
+basalt load: share ram 25578128112 43162357872
+basalt load: weights 55907383584 73469045248
+basalt load: share ram 26313569168 43162357872
+basalt load: weights 56642824640 73469045248
+basalt load: share ram 27049010224 43162357872
+basalt load: weights 57378265696 73469045248
+basalt load: share ram 27784451280 43162357872
+basalt load: weights 58113706752 73469045248
+basalt load: share ram 28519892336 43162357872
+basalt load: weights 58849147808 73469045248
+basalt load: share ram 29255333392 43162357872
+basalt load: weights 59584588864 73469045248
+basalt load: share ram 29990774448 43162357872
+basalt load: weights 60320029920 73469045248
+basalt load: share ram 30726215504 43162357872
+basalt load: weights 61055470976 73469045248
+basalt load: share ram 31461656560 43162357872
+basalt load: weights 61790912032 73469045248
+basalt load: share ram 32197097616 43162357872
+basalt load: weights 62526353088 73469045248
+basalt load: share ram 32932538672 43162357872
+basalt load: weights 63261794144 73469045248
+basalt load: share ram 33667979728 43162357872
+basalt load: weights 63997235200 73469045248
+basalt load: share ram 34403420784 43162357872
+basalt load: weights 64732676256 73469045248
+basalt load: share ram 35138861840 43162357872
+basalt load: weights 65468117312 73469045248
+basalt load: share ram 35874302896 43162357872
+basalt load: weights 66203558368 73469045248
+basalt load: share ram 36609743952 43162357872
+basalt load: weights 66938999424 73469045248
+basalt load: share ram 37345185008 43162357872
+basalt load: weights 67674440480 73469045248
+basalt load: share ram 38080626064 43162357872
+basalt load: weights 68409881536 73469045248
+basalt load: share ram 38816067120 43162357872
+basalt load: weights 69145322592 73469045248
+basalt load: share ram 39551508176 43162357872
+basalt load: weights 69880763648 73469045248
+basalt load: share ram 40286949232 43162357872
+basalt load: weights 70616204704 73469045248
+basalt load: share ram 41022390288 43162357872
+basalt load: weights 71351645760 73469045248
+basalt load: share ram 41757831344 43162357872
+basalt load: weights 72087086816 73469045248
+basalt load: share ram 42493272400 43162357872
+basalt load: share ram 43162357872 43162357872
+basalt load: weights 72823428608 73469045248
+basalt load: weights 73195509248 73469045248
+basalt load: share cuda0 30306687376 30306687376
+basalt: FileExpertSource: cache complement: allocation 11.0 s, registration 0.0 s, 59.12 GB read in the start's pass (unbuffered)
+basalt: FileExpertSource: mapped pinned cache complement ready: resident 56.13 GiB, pinned 56.13 GiB in 29 s; CUDA-pinned through host VMM
+basalt: FileExpertSource: 6017 of the prompt path's 6017 lendable slots keep their experts in RAM too
+basalt generate: resident RAM mode: 56.13 GiB of experts in RAM (page-locked), 9209 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)
+basalt generate: prompt path lends at most 85% of the cache (87% of the expert bytes pinned)
+basalt serve: prompt chunk auto: 65536 tokens, a 384-slot ring
+basalt serve: the prompt path borrows 5836 CUDA0 cache slots (15.03 GiB)
+basalt hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card
+basalt verify: side branches at stream priority -5
+basalt verify: the MoE tail planned on the device
+basalt verify: the CPU pool warms its likeliest next-layer expert between doorbells
+basalt verify: window up to 8 tokens, 88.0 MiB of device buffers
+basalt mtp: draft head over 106811 tokens (rows read from the main head)
+basalt mtp: draft head context rows: 512
+basalt mtp: draft head tiers: 40525 base rows, 65774 added rows read after an added token
+basalt serve: 567 MiB of VRAM free with everything loaded
+basalt generate: experts live in VRAM 23.7 GiB (37%), peer GPU 0.0 GiB (0%), RAM 39.6 GiB (63%), file (SSD) 0.0 GiB (0%); 63.3 GiB in all
+basalt serve: RAM 64.67 GiB free, guard 4.00 GiB
+basalt verify: captured the 1-token window (upload no error, sync no error), 201 programmatic dependent launches
+basalt verify: captured the 2-token window (upload no error, sync no error), 201 programmatic dependent launches
+basalt verify: captured the 3-token window (upload no error, sync no error), 201 programmatic dependent launches
+basalt verify: captured the 4-token window (upload no error, sync no error), 201 programmatic dependent launches
+basalt verify: captured the 5-token window (upload no error, sync no error), 274 programmatic dependent launches
+basalt verify: captured the 6-token window (upload no error, sync no error), 274 programmatic dependent launches
+basalt verify: captured the 7-token window (upload no error, sync no error), 274 programmatic dependent launches
+basalt verify: captured the 8-token window (upload no error, sync no error), 274 programmatic dependent launches
+basalt serve: elastic KV: about 65536 cells fit in the 1 session (65536 at full context) before the expert cache reaches the 274 slots a prompt chunk needs
+basalt load: weights 73469045248 73469045248
+basalt serve: prompt 3206 tokens = 0 reused + 3205 read in 1305 ms (2456.1 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 0 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 14137 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3217 tokens = 3205 reused + 12 read in 29 ms (417.9 tok/s), 16 generated in 128 ms (124.9 tok/s), drafts accepted 12 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 75.3% (9035 hits / 12000 lookups)
+basalt serve: adaptive swaps: 480 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 0 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 9035 hits this request; since the start RAM 17077 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3206 tokens = 3184 reused + 21 read in 75 ms (279.2 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 0 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 18362 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3217 tokens = 3205 reused + 12 read in 19 ms (645.8 tok/s), 16 generated in 107 ms (149.7 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 88.5% (10616 hits / 12000 lookups)
+basalt serve: adaptive swaps: 480 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 199 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 10616 hits this request; since the start RAM 20316 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3206 tokens = 3184 reused + 21 read in 57 ms (366.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 199 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 21159 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3217 tokens = 3205 reused + 12 read in 14 ms (839.9 tok/s), 16 generated in 71 ms (226.8 tok/s), drafts accepted 11 of 11, 3 checkpoints
+basalt serve: decode expert cache hit rate: 94.6% (9988 hits / 10560 lookups)
+basalt serve: adaptive swaps: 480 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 401 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 9988 hits this request; since the start RAM 22410 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3206 tokens = 3184 reused + 21 read in 46 ms (452.9 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 401 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 22965 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3431 tokens = 3205 reused + 0 of 226 read in 46 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 401 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 23247 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3217 tokens = 3205 reused + 12 read in 23 ms (529.3 tok/s), 16 generated in 63 ms (254.9 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 94.3% (11313 hits / 12000 lookups)
+basalt serve: adaptive swaps: 102 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 425 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 11313 hits this request; since the start RAM 24170 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3206 tokens = 3184 reused + 21 read in 46 ms (458.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 425 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 24700 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3431 tokens = 3205 reused + 0 of 226 read in 306 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 425 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 28958 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3217 tokens = 3205 reused + 12 read in 22 ms (557.9 tok/s), 16 generated in 59 ms (269.2 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 94.7% (11361 hits / 12000 lookups)
+basalt serve: adaptive swaps: 54 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 439 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 11361 hits this request; since the start RAM 29763 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3206 tokens = 3184 reused + 21 read in 44 ms (477.5 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 439 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 30279 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3654 tokens = 3205 reused + 0 of 449 read in 49 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 439 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 30767 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3217 tokens = 3205 reused + 12 read in 21 ms (568.4 tok/s), 16 generated in 65 ms (247.5 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 94.0% (11276 hits / 12000 lookups)
+basalt serve: adaptive swaps: 62 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 465 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 11276 hits this request; since the start RAM 31643 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3206 tokens = 3184 reused + 21 read in 44 ms (474.6 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 465 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 32165 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3654 tokens = 3205 reused + 0 of 449 read in 306 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 465 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 36521 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3217 tokens = 3205 reused + 12 read in 20 ms (587.4 tok/s), 16 generated in 64 ms (250.6 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 94.2% (11299 hits / 12000 lookups)
+basalt serve: adaptive swaps: 48 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 478 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 11299 hits this request; since the start RAM 37346 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3206 tokens = 3184 reused + 21 read in 45 ms (469.6 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 478 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 37855 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 4081 tokens = 3205 reused + 0 of 876 read in 52 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 478 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 38253 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3217 tokens = 3205 reused + 12 read in 22 ms (549.2 tok/s), 16 generated in 72 ms (222.0 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 91.8% (11015 hits / 12000 lookups)
+basalt serve: adaptive swaps: 73 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 504 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 11015 hits this request; since the start RAM 39338 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3206 tokens = 3184 reused + 21 read in 44 ms (482.6 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 504 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 39833 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 4081 tokens = 3205 reused + 0 of 876 read in 305 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 504 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 43778 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3217 tokens = 3205 reused + 12 read in 23 ms (532.8 tok/s), 16 generated in 69 ms (230.3 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 92.2% (11070 hits / 12000 lookups)
+basalt serve: adaptive swaps: 53 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 529 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 11070 hits this request; since the start RAM 44797 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 46 ms (478.4 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 529 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 45341 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 4960 tokens = 3206 reused + 0 of 1754 read in 68 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 529 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 45564 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 24 ms (506.2 tok/s), 16 generated in 85 ms (189.1 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 90.6% (10870 hits / 12000 lookups)
+basalt serve: adaptive swaps: 45 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 543 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 10870 hits this request; since the start RAM 46818 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 45 ms (492.1 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 543 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 47341 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 4960 tokens = 3206 reused + 0 of 1754 read in 310 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 543 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 51180 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 24 ms (503.9 tok/s), 16 generated in 84 ms (191.1 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 91.0% (10916 hits / 12000 lookups)
+basalt serve: adaptive swaps: 54 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 560 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 10916 hits this request; since the start RAM 52392 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 46 ms (480.7 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 560 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 52897 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 6788 tokens = 3206 reused + 0 of 3582 read in 116 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 560 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 53126 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 26 ms (470.0 tok/s), 16 generated in 98 ms (163.3 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 87.8% (10542 hits / 12000 lookups)
+basalt serve: adaptive swaps: 20 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 570 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 10542 hits this request; since the start RAM 54716 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 45 ms (492.4 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 570 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 55219 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 6788 tokens = 3206 reused + 0 of 3582 read in 307 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 570 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 58575 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 25 ms (473.8 tok/s), 16 generated in 97 ms (164.5 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 87.8% (10540 hits / 12000 lookups)
+basalt serve: adaptive swaps: 36 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 580 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 10540 hits this request; since the start RAM 60170 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 46 ms (479.9 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 580 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 60672 blobs, files 1 blobs 2.8 MB read
+basalt: prompt experts on the fused flat NVFP4 kernels (GPU-grouped)
+basalt serve: prompt 10373 tokens = 3206 reused + 0 of 7167 read in 188 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 580 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 77145 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 30 ms (404.9 tok/s), 16 generated in 98 ms (162.6 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 82.3% (9877 hits / 12000 lookups)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 580 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 9877 hits this request; since the start RAM 79272 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 107 ms (206.3 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 580 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 80278 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 10373 tokens = 3206 reused + 0 of 7167 read in 328 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 580 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 96751 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 30 ms (400.5 tok/s), 16 generated in 97 ms (165.2 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 82.2% (9865 hits / 12000 lookups)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 580 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 9865 hits this request; since the start RAM 98859 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 108 ms (202.8 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 580 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 99888 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 9 ms (1295.0 tok/s), 16 generated in 56 ms (286.2 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 98.6% (11829 hits / 12000 lookups)
+basalt serve: adaptive swaps: 157 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 650 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 11829 hits this request; since the start RAM 100269 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 43 ms (513.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 650 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 100720 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3432 tokens = 3206 reused + 0 of 226 read in 45 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 650 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 101391 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 17 ms (693.6 tok/s), 16 generated in 54 ms (295.8 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 96.5% (11579 hits / 12000 lookups)
+basalt serve: adaptive swaps: 61 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 672 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 11579 hits this request; since the start RAM 101903 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 43 ms (506.1 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 672 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 102360 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3432 tokens = 3206 reused + 0 of 226 read in 305 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 672 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 106737 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 17 ms (713.3 tok/s), 16 generated in 91 ms (176.6 tok/s), drafts accepted 5 of 5, 3 checkpoints
+basalt serve: decode expert cache hit rate: 92.0% (9718 hits / 10560 lookups)
+basalt serve: adaptive swaps: 172 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 723 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 9718 hits this request; since the start RAM 107714 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 42 ms (525.2 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 723 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 108149 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3655 tokens = 3206 reused + 0 of 449 read in 46 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 723 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 108821 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 17 ms (700.3 tok/s), 16 generated in 59 ms (269.5 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 95.9% (11511 hits / 12000 lookups)
+basalt serve: adaptive swaps: 42 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 733 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 11511 hits this request; since the start RAM 109367 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 43 ms (506.9 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 733 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 109823 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3655 tokens = 3206 reused + 0 of 449 read in 304 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 733 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 114188 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 18 ms (675.4 tok/s), 16 generated in 59 ms (269.7 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 95.8% (11498 hits / 12000 lookups)
+basalt serve: adaptive swaps: 36 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 744 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 11498 hits this request; since the start RAM 114747 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 43 ms (511.2 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 744 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 115184 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 4082 tokens = 3206 reused + 0 of 876 read in 42 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 744 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 115719 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 20 ms (606.5 tok/s), 16 generated in 101 ms (158.7 tok/s), drafts accepted 17 of 17, 3 checkpoints
+basalt serve: decode expert cache hit rate: 86.2% (12003 hits / 13920 lookups)
+basalt serve: adaptive swaps: 123 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 796 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 12003 hits this request; since the start RAM 117426 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 43 ms (510.8 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 796 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 117848 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 4082 tokens = 3206 reused + 0 of 876 read in 316 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 796 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 121949 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 20 ms (609.2 tok/s), 16 generated in 67 ms (240.4 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 93.5% (11217 hits / 12000 lookups)
+basalt serve: adaptive swaps: 42 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 813 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 11217 hits this request; since the start RAM 122757 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 43 ms (514.6 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 813 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 123187 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 4960 tokens = 3206 reused + 0 of 1754 read in 55 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 813 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 123803 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 21 ms (580.5 tok/s), 16 generated in 82 ms (195.3 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 91.8% (11022 hits / 12000 lookups)
+basalt serve: adaptive swaps: 37 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 821 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 11022 hits this request; since the start RAM 124827 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 42 ms (522.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 821 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 125251 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 4960 tokens = 3206 reused + 0 of 1754 read in 312 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 821 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 129184 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 22 ms (546.0 tok/s), 16 generated in 81 ms (198.3 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 92.1% (11057 hits / 12000 lookups)
+basalt serve: adaptive swaps: 42 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 833 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 11057 hits this request; since the start RAM 130184 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 43 ms (517.2 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 833 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 130609 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 6788 tokens = 3206 reused + 0 of 3582 read in 51 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 833 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 131052 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 24 ms (508.6 tok/s), 16 generated in 94 ms (169.6 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 88.9% (10666 hits / 12000 lookups)
+basalt serve: adaptive swaps: 17 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 837 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 10666 hits this request; since the start RAM 132448 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 43 ms (514.8 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 837 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 132875 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 6788 tokens = 3206 reused + 0 of 3582 read in 314 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 837 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 136351 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 23 ms (511.0 tok/s), 16 generated in 95 ms (167.9 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 89.2% (10700 hits / 12000 lookups)
+basalt serve: adaptive swaps: 26 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 850 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 10700 hits this request; since the start RAM 137724 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 43 ms (516.1 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 850 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 138146 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 10373 tokens = 3206 reused + 0 of 7167 read in 67 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 850 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 154619 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 27 ms (436.9 tok/s), 16 generated in 90 ms (178.2 tok/s), drafts accepted 12 of 12, 3 checkpoints
+basalt serve: decode expert cache hit rate: 83.3% (9600 hits / 11520 lookups)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 850 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 9600 hits this request; since the start RAM 156456 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 114 ms (193.4 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 850 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 157439 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 10373 tokens = 3206 reused + 0 of 7167 read in 322 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 850 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 173912 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 27 ms (442.8 tok/s), 16 generated in 139 ms (115.4 tok/s), drafts accepted 17 of 18, 3 checkpoints
+basalt serve: decode expert cache hit rate: 77.9% (11219 hits / 14400 lookups)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 850 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 11219 hits this request; since the start RAM 176940 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 86 ms (254.6 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 850 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 177750 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 9 ms (1398.4 tok/s), 16 generated in 54 ms (296.7 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 99.7% (11958 hits / 12000 lookups)
+basalt serve: adaptive swaps: 233 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 918 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 11958 hits this request; since the start RAM 178035 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 41 ms (531.1 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 918 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 178431 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3432 tokens = 3206 reused + 0 of 226 read in 46 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 918 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 179131 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 16 ms (729.7 tok/s), 16 generated in 60 ms (266.7 tok/s), drafts accepted 13 of 15, 3 checkpoints
+basalt serve: decode expert cache hit rate: 96.2% (12469 hits / 12960 lookups)
+basalt serve: adaptive swaps: 45 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 929 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 12469 hits this request; since the start RAM 179691 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 41 ms (539.7 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 929 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 180066 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3432 tokens = 3206 reused + 0 of 226 read in 311 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 929 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 184370 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 17 ms (698.1 tok/s), 16 generated in 59 ms (273.1 tok/s), drafts accepted 13 of 15, 3 checkpoints
+basalt serve: decode expert cache hit rate: 96.2% (12474 hits / 12960 lookups)
+basalt serve: adaptive swaps: 25 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 940 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 12474 hits this request; since the start RAM 184899 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 40 ms (549.8 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 940 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 185260 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3655 tokens = 3206 reused + 0 of 449 read in 46 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 940 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 185970 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 17 ms (701.5 tok/s), 16 generated in 52 ms (310.5 tok/s), drafts accepted 11 of 11, 3 checkpoints
+basalt serve: decode expert cache hit rate: 96.0% (10139 hits / 10560 lookups)
+basalt serve: adaptive swaps: 49 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 957 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 10139 hits this request; since the start RAM 186445 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 41 ms (538.7 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 957 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 186816 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3655 tokens = 3206 reused + 0 of 449 read in 305 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 957 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 191085 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 17 ms (712.8 tok/s), 16 generated in 58 ms (276.1 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 96.5% (11581 hits / 12000 lookups)
+basalt serve: adaptive swaps: 19 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 969 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 11581 hits this request; since the start RAM 191527 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 41 ms (536.6 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 969 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 191903 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 4082 tokens = 3206 reused + 0 of 876 read in 49 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 969 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 192554 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 20 ms (612.9 tok/s), 16 generated in 66 ms (243.0 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 94.0% (11283 hits / 12000 lookups)
+basalt serve: adaptive swaps: 30 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 976 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 11283 hits this request; since the start RAM 193274 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 41 ms (536.9 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 976 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 193646 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 4082 tokens = 3206 reused + 0 of 876 read in 309 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 976 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 197642 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 20 ms (614.5 tok/s), 16 generated in 70 ms (229.9 tok/s), drafts accepted 12 of 14, 3 checkpoints
+basalt serve: decode expert cache hit rate: 93.5% (11668 hits / 12480 lookups)
+basalt serve: adaptive swaps: 46 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 989 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 11668 hits this request; since the start RAM 198467 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 42 ms (528.7 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 989 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 198833 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 4960 tokens = 3206 reused + 0 of 1754 read in 51 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 989 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 199416 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 22 ms (555.2 tok/s), 16 generated in 81 ms (197.2 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 92.5% (11105 hits / 12000 lookups)
+basalt serve: adaptive swaps: 19 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 996 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 11105 hits this request; since the start RAM 200339 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 40 ms (543.8 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 996 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 200695 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 4960 tokens = 3206 reused + 0 of 1754 read in 309 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 996 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 204571 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 20 ms (589.0 tok/s), 16 generated in 83 ms (193.7 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 92.5% (11096 hits / 12000 lookups)
+basalt serve: adaptive swaps: 25 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 1009 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 11096 hits this request; since the start RAM 205509 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 40 ms (544.7 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 1009 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 205869 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 6788 tokens = 3206 reused + 0 of 3582 read in 50 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 1009 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 206298 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 22 ms (535.9 tok/s), 16 generated in 92 ms (173.7 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 89.6% (10755 hits / 12000 lookups)
+basalt serve: adaptive swaps: 14 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 1012 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 10755 hits this request; since the start RAM 207600 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 40 ms (549.9 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 1012 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 207953 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 6788 tokens = 3206 reused + 0 of 3582 read in 307 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 1012 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 211372 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 23 ms (525.7 tok/s), 16 generated in 95 ms (168.9 tok/s), drafts accepted 12 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 88.9% (10668 hits / 12000 lookups)
+basalt serve: adaptive swaps: 22 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 1020 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 10668 hits this request; since the start RAM 212768 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 42 ms (529.5 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 1020 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 213167 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 10373 tokens = 3206 reused + 0 of 7167 read in 67 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 1020 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 229640 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 27 ms (438.5 tok/s), 16 generated in 89 ms (180.6 tok/s), drafts accepted 13 of 13, 3 checkpoints
+basalt serve: decode expert cache hit rate: 83.8% (10053 hits / 12000 lookups)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 1020 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 10053 hits this request; since the start RAM 231482 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3207 tokens = 3184 reused + 22 read in 108 ms (203.8 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 1020 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 232435 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 10373 tokens = 3206 reused + 0 of 7167 read in 329 ms (0.0 tok/s), 0 generated in 0 ms (0.0 tok/s), drafts accepted 0 of 0, 2 checkpoints (cancelled)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 1020 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 0 hits this request; since the start RAM 248908 blobs, files 1 blobs 2.8 MB read
+basalt serve: prompt 3218 tokens = 3206 reused + 12 read in 28 ms (434.4 tok/s), 16 generated in 78 ms (205.0 tok/s), drafts accepted 11 of 11, 3 checkpoints
+basalt serve: decode expert cache hit rate: 82.6% (8723 hits / 10560 lookups)
+basalt serve: adaptive swaps: 0 into the VRAM tier this request, 0 deferred (no free RAM place)
+basalt serve: resident RAM: 56.13 GiB of experts in RAM, 1020 exchanged with the VRAM tier, 1 blob reads from the file
+basalt serve: expert tiers: GPU 8723 hits this request; since the start RAM 250621 blobs, files 1 blobs 2.8 MB read

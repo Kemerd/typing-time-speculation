@@ -1,0 +1,129 @@
+{
+ "args": {
+  "out": "http-server-before.json",
+  "engine_dir": "L:\\models\\basalt-speculative",
+  "config": "L:\\models\\basalt-spec-decode\\configs\\hw\\H1.json",
+  "reps": 2
+ },
+ "rows": [
+  {
+   "rep": 1,
+   "kind": "control",
+   "first_ms": 129.99599998875055
+  },
+  {
+   "rep": 1,
+   "kind": "stopped",
+   "extra_target": 500,
+   "delay_ms": 40,
+   "pred_first_before_close": false,
+   "enter_ms": 139.05369999702089,
+   "error": null
+  },
+  {
+   "rep": 1,
+   "kind": "stopped",
+   "extra_target": 500,
+   "delay_ms": 300,
+   "pred_first_before_close": false,
+   "enter_ms": 986.5561999904457,
+   "error": null
+  },
+  {
+   "rep": 1,
+   "kind": "stopped",
+   "extra_target": 1000,
+   "delay_ms": 40,
+   "pred_first_before_close": false,
+   "enter_ms": 1390.1398000016343,
+   "error": null
+  },
+  {
+   "rep": 1,
+   "kind": "stopped",
+   "extra_target": 1000,
+   "delay_ms": 300,
+   "pred_first_before_close": false,
+   "enter_ms": 1045.161999994889,
+   "error": null
+  },
+  {
+   "rep": 1,
+   "kind": "stopped",
+   "extra_target": 4000,
+   "delay_ms": 40,
+   "pred_first_before_close": false,
+   "enter_ms": 1904.6309999976074,
+   "error": null
+  },
+  {
+   "rep": 1,
+   "kind": "stopped",
+   "extra_target": 4000,
+   "delay_ms": 300,
+   "pred_first_before_close": false,
+   "enter_ms": 1414.1918999957852,
+   "error": null
+  },
+  {
+   "rep": 2,
+   "kind": "control",
+   "first_ms": 61.75529999018181
+  },
+  {
+   "rep": 2,
+   "kind": "stopped",
+   "extra_target": 500,
+   "delay_ms": 40,
+   "pred_first_before_close": false,
+   "enter_ms": 1150.9117999958107,
+   "error": null
+  },
+  {
+   "rep": 2,
+   "kind": "stopped",
+   "extra_target": 500,
+   "delay_ms": 300,
+   "pred_first_before_close": false,
+   "enter_ms": 827.6942000084091,
+   "error": null
+  },
+  {
+   "rep": 2,
+   "kind": "stopped",
+   "extra_target": 1000,
+   "delay_ms": 40,
+   "pred_first_before_close": false,
+   "enter_ms": 1280.170600002748,
+   "error": null
+  },
+  {
+   "rep": 2,
+   "kind": "stopped",
+   "extra_target": 1000,
+   "delay_ms": 300,
+   "pred_first_before_close": false,
+   "enter_ms": 986.7484999995213,
+   "error": null
+  },
+  {
+   "rep": 2,
+   "kind": "stopped",
+   "extra_target": 4000,
+   "delay_ms": 40,
+   "pred_first_before_close": false,
+   "enter_ms": 1789.0929999994114,
+   "error": null
+  },
+  {
+   "rep": 2,
+   "kind": "stopped",
+   "extra_target": 4000,
+   "delay_ms": 300,
+   "pred_first_before_close": false,
+   "enter_ms": 1492.5859000068158,
+   "error": null
+  }
+ ],
+ "started": "2026-12-02 02:31:11"
+}

@@ -498,3 +498,125 @@ First request of the first turn after a workspace switch (mean; 14 sessions per 
   examined.
 - B0C raises the median first-token time again (627 against 409 ms), as in
   both earlier runs. Not examined.
+
+## 2026-12-02 03:55 PST: cancelling a speculative request, from seconds to tens of milliseconds
+
+Raw: `results/stop-latency-2026-12-02/` (`stoplat.py` drives the engine's pipe,
+`httpstop.py` the real server; `summarize.py` prints the tables below; each
+`*.json` has its engine or server log beside it). Engine commits on
+`basalt-speculative`: `0686b099`, `ca7417d2`, `a64de6ee`; server: `52478e9c`,
+`8827b750`.
+
+**Why this was looked at.** In the clean matrix, read-ahead + prediction had the
+best median first-token time (126 ms) and the best decode rate, but a slow tail:
+in 7 of 56 turns a speculator request was still running at Enter and the first
+token came after 876 to 1,159 ms, of which the prompt read was about 50 ms. The
+rest was waiting for the speculator to let go of the engine. Every prediction
+result so far (S123 and FULL in all three matrices) was taken with that wait in
+it.
+
+**What was slow.** Three separate things, found one after the other:
+
+1. The engine looked at a STOP only between prompt chunks. A chunk is up to
+   8,192 tokens, so a stopped read ran its chunk to the end, generated one
+   token, and only then answered. Measured: 242 ms for 226 new tokens up to
+   3.2 s for 7,167.
+2. Before answering, the engine copied back the experts whose VRAM slots the
+   read had borrowed as scratch space (45 ms for 382 slots, 129 ms for 1,106).
+3. The server noticed a client that hung up only at its next half-second look,
+   in two places (the socket watcher and the loop reading the engine's lines).
+
+**What was changed.**
+
+- The read checks for a stop before every layer of a chunk and abandons the
+  chunk (`0686b099`).
+- A stopped read answers without filling the borrowed slots; a request that
+  follows within 20 ms reads on in them, and an idle engine fills them. When a
+  reply starts, the slots are filled by a thread beside the decode windows, one
+  expert at a time, and their experts are computed from their RAM copies until
+  they land at a fixed window (`ca7417d2`). Queuing all the copies at once did
+  not work: the window's own small uploads waited behind them in the card's
+  copy queue and the first token came later, not sooner (first row of the
+  third block below against the fourth).
+- A stop is also seen while a layer waits for the card, and the expert kernels
+  still queued read a flag on the card and return at once (`a64de6ee`).
+- The server passes a hang-up to the engine the moment the socket reports it
+  (`52478e9c` for engines with batch slots, `8827b750` for the loop a
+  one-request engine uses, which is the one the benchmark server runs; the
+  first commit alone changed nothing measurable, which the end-to-end run
+  showed).
+
+**Engine, STOP written on the pipe** (median ms over 2 to 3 repetitions and two
+STOP delays; "next" is the first token of the request sent at DONE, which reads
+12 new tokens; "sum" is what the user waits after Enter):
+
+| New tokens being read | Before: stop / next / sum | Layer stop | + loan kept | + filled beside the reply | + in-layer stop, kernel flag |
+| --- | --- | --- | --- | --- | --- |
+| 226 | 242 / 43 / 285 | 25 / 30 / 56 | 10 / 46 / 54 | 9 / 42 / 49 | 6 / 39 / 44 |
+| 449 | 318 / 34 / 352 | 33 / 29 / 62 | 12 / 51 / 63 | 9 / 41 / 53 | 6 / 40 / 45 |
+| 876 | 545 / 34 / 579 | 49 / 32 / 77 | 16 / 60 / 79 | 17 / 47 / 65 | 10 / 46 / 54 |
+| 1,754 | 778 / 34 / 812 | 61 / 28 / 89 | 25 / 78 / 104 | 22 / 55 / 75 | 12 / 52 / 64 |
+| 3,582 | 1,075 / 36 / 1,111 | 90 / 29 / 117 | 34 / 93 / 127 | 30 / 55 / 83 | 11 / 56 / 67 |
+| 7,167 | 3,238 / 266 / 3,504 | 172 / 29 / 202 | 48 / 166 / 214 | 42 / 67 / 110 | 28 / 64 / 91 |
+
+With nothing to stop, the same request's first token takes 27 to 38 ms. Keeping
+the loan alone only moved the copy from the stop into the next request (sum
+unchanged); filling it beside the reply is what removed it.
+
+**Server, the client hangs up and sends the real request at once** (ms from the
+hang-up to the real request's first token; the predictor adds 500 to 4,000
+tokens to a 3,200-token conversation and is hung up 40 or 300 ms after it was
+sent):
+
+| Predictor's extra tokens | Upstream, 40 / 300 ms | Engine changes only | Engine and server changes |
+| --- | --- | --- | --- |
+| none (control) | 88 | 55 | 52 |
+| 500 | 589 / 284 | 560 / 305 | 79 / 74 |
+| 1,000 | 776 / 510 | 572 / 309 | 88 / 87 |
+| 4,000 | 1,293 / 970 | 606 / 339 | 112 / 113 |
+
+**Checks.** `prompt_stop_test` (new, in the engine tree): a request stopped at
+its first layers and well inside a 6,000-token chunk ends as cancelled, and the
+request after it (a short one at once, the long one at once, a short one after
+an idle engine) reuses the same conversation; with pinned tiers it also
+generates the same greedy tokens as before any stop. `prompt_read_test`,
+`draft_checkpoint_test`, `expert_index_test` pass. With the adaptive tier a
+reply's first windows compute the borrowed experts on the CPU, which rounds
+differently from the GPU, so its tokens are not compared; with pinned tiers the
+slots are filled before the reply, as before.
+
+**What is left.** 28 ms at 7,167 tokens is the attention kernels in flight
+(they do not read the flag) and the copy stream's last copies. The first stop of
+a long text can take 100 to 170 ms (first rows of each `gpu-flag.json`
+repetition): the request had not reached its first layer yet. Neither was
+pursued.
+
+**Odd things, stated plainly.**
+
+- The first version of `httpstop.py` did not hang up at all: once a streamed
+  reply's headers are read, `http.client` hands the socket to the response, and
+  closing the connection object closes nothing. Its runs are kept as
+  `http-no-hangup*.json`; they measure a predictor that runs to its end (0.8 to
+  1.9 s) and nothing else. The benchmark harness is not affected (it shuts its
+  own socket).
+- `batch_stop_test` fails on this machine in 4 of 4 runs of the untouched
+  upstream build and in 3 of 6 of this branch ("continuation reused 31 of 78").
+  `prompt_cancel_test`, `reply_checkpoint_test` and `prompt_yield_test` also
+  fail on upstream. None is counted against the branch; none was examined.
+- Eleven server tests fail on Windows with and without the server change
+  (signal names, temp-file cleanup, path case). One other
+  (`test_a_failed_window_names_its_error`) failed once in a long run and passed
+  alone and with its file three times.
+- Correction to the 01:30 entry: the "device wait timed out" fault in S123 r2
+  was attributed there to the desktop waking on the same card. That is not
+  established. It happened once, during a speculator request, about when the
+  desktop woke; in today's several hundred stops on an idle desktop it did not
+  happen. Cause undetermined.
+- The fixed cost of a read above 64 tokens (226 tokens in 420 ms against 12 in
+  16 ms) is the batched prompt path streaming, over PCIe, every expert the
+  chunk routes to that is not in VRAM, plus the loan (the engine's own comment
+  in `prompt_windows.cpp` says so). Experts placed ahead of a read would cut
+  it, which is what the per-file index is for; the loan's part is gone for
+  replies as of `ca7417d2`. That commit changes every config, the baseline
+  included, so earlier matrices are not comparable with later ones on
+  first-token time.
