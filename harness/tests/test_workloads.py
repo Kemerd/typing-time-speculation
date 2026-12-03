@@ -160,6 +160,22 @@ class ValidationTests(Base):
         self.edit_json("sessions.json", lambda s: s["sessions"].pop())
         self.assertProblem("1 non-core sessions")
 
+    def test_an_extra_workspace_may_hold_more_sessions(self):
+        # the shipped one: the cpp library with a handbook, more than two sessions past the core pair
+        ws = workloads.load("mixed")
+        self.assertEqual(ws.id, "mixed")
+        self.assertIn(ws.id, workloads.EXTRA_WORKSPACE_IDS)
+        self.assertNotIn(ws.id, workloads.WORKSPACE_IDS)
+        self.assertEqual(len(ws.core_sessions()), 2)
+        self.assertGreater(len(ws.sessions) - len(ws.core_sessions()), 2)
+        # one of the seven is still held to exactly two
+        def add(s):
+            more = json.loads(json.dumps(s["sessions"][-1]))
+            more["id"] = "cpp-qa-3"
+            s["sessions"].append(more)
+        self.edit_json("sessions.json", add)
+        self.assertProblem("3 non-core sessions")
+
     def test_turn_rules(self):
         def bad(s):
             t = s["sessions"][0]["turns"][0]

@@ -35,6 +35,16 @@ Features (docs/PLAN.md), each switched on its own by ``SpecConfig``:
                   leaves a checkpoint at the draft's end, so the next ahead
                   read (or the real request) resumes from there: no second
                   conversation, nothing parked.
+    S7 rehearse   Prediction++, in place of the speculator: the real request
+                  for the draft, sent ahead in the MAIN session as it would be
+                  sent at Enter (the same messages, tools and parameters) but
+                  as a fork and with its own token cap.  Nothing is appended
+                  to the draft, so the run reads nothing the ahead read did
+                  not, and its reply is the opening reply the turn would get
+                  if Enter came now.  The server takes where that reply routed
+                  as the session's prediction (the expert index's lookup by
+                  kind of work places it), and the reply's read-only tool
+                  calls are run ahead with their exact arguments (S3).
     S3 tool cache predicted read and grep calls run ahead through a read-only
                   Toolbox; results wait in a ToolCache the agent consults
     S4 context    confident files that held still across two speculator
@@ -59,10 +69,10 @@ Features (docs/PLAN.md), each switched on its own by ``SpecConfig``:
 One draft cycle, in order, on the single worker:
 
     (a) the ahead read of the draft with the current context block (S1)
-    (b) the speculator riding it, when the draft is long enough and changed
-        enough since the last run; never once Enter has come, never started
-        while a newer draft waits, and cut by a newer draft unless it is
-        already decoding
+    (b) the speculator riding it (or, with S7 on, the rehearsal of the real
+        request), when the draft is long enough and changed enough since the
+        last run; never once Enter has come, never started while a newer
+        draft waits, and cut by a newer draft unless it is already decoding
     (c) tool-cache fills for confident predictions and the context block
         update (no GPU)
     (d) when (c) grew the context block, one more ahead read, so the block and
@@ -143,7 +153,7 @@ from typing import Callable
 from specbench.agent import CONTEXT_CLOSE, CONTEXT_OPEN
 from specbench.client import (CANCEL_POLL_S, CHAT_PATH, PROJECT_HEADER, RAW_PATH, SESSION_HEADER, ChatClient,
                               ChatResult, _error_text, valid_header_value)
-from specbench.tools import Toolbox, ToolCache, is_error
+from specbench.tools import READ_TOOLS, Toolbox, ToolCache, is_error
 
 try:                                                    # the regex parser: re._parser from 3.11, sre_parse before
     import re._parser as _sre_parse
@@ -248,9 +258,13 @@ NAMED_CONFIGS = {
     # alone, and under read-ahead with prediction and the tool cache.
     "S16F": {"ahead": True, "expert_index": True},
     "S123F": {"ahead": True, "speculator": True, "tool_cache": True, "expert_index": True},
-    # The same two with the index's lookup by kind of work on as well (results.INDEX_KINDS_CONFIGS).
+    # The same two with the index's lookup by kind of work in place of the per-file one (results.INDEX_KINDS_CONFIGS).
     "S16K": {"ahead": True, "expert_index": True},
     "S123K": {"ahead": True, "speculator": True, "tool_cache": True, "expert_index": True},
+    # Prediction++ in place of the speculator: the real request for the draft, run ahead as a fork, with the tool
+    # cache.  Without the index, and with its lookup by kind of work (which places where the rehearsed reply routed).
+    "S137": {"ahead": True, "rehearse": True, "tool_cache": True},
+    "S137K": {"ahead": True, "rehearse": True, "tool_cache": True, "expert_index": True},
 }
 
 # The server's answers to a session-open announce (/v1/project/open) and to an ahead read that placed
@@ -323,6 +337,9 @@ class SpecConfig:
     # The server's expert index: every chat and ahead request names the workspace as its project, and the
     # session's open announces it so the server places the project's experts before the first keystroke.
     expert_index: bool = False
+    # S7, Prediction++: the real request for the draft is sent ahead as a fork, in place of the speculator's
+    # list of guesses (the two cannot both be on: one prediction request rides a draft).
+    rehearse: bool = False
 
     # -- S1 ahead prefill -----------------------------------------------------
     min_new_chars: int = 8              # skip an ahead read unless the draft gained this many characters
@@ -337,6 +354,12 @@ class SpecConfig:
     summary_max_files: int = 120        # file-tree lines in the workspace summary
     summary_max_chars: int = 3000       # cap on the whole summary: it is re-read on every run
     recent_files: int = 10              # recently mentioned files listed per turn
+
+    # -- S7 rehearsal -----------------------------------------------------------
+    # A rehearsal runs under the speculator's rules (min_chars, spec_min_new_chars) and sends the agent's own
+    # request parameters.  Its cap is the smaller of this and the request's own max_tokens, so a long reply
+    # costs no more decode time than a speculator run; 0 leaves the request's own cap in force.
+    rehearse_max_tokens: int = 256
 
     # -- S3 read-only tool cache ----------------------------------------------
     cache_threshold: float = 0.5        # predictions at or above this are read ahead
@@ -375,11 +398,15 @@ class SpecConfig:
         """Every invalid field, as text (empty when the config is usable)."""
         out = []
         # -- switches are real booleans --------------------------------------
-        for name in ("ahead", "speculator", "tool_cache", "context", "warmup", "web", "expert_index"):
+        for name in ("ahead", "speculator", "tool_cache", "context", "warmup", "web", "expert_index", "rehearse"):
             if not isinstance(getattr(self, name), bool):
                 out.append(f"{name} must be true or false")
+        # -- one prediction request rides a draft: the speculator's guesses or the rehearsal, not both --
+        if self.speculator is True and self.rehearse is True:
+            out.append("speculator and rehearse cannot both be on")
         # -- positive integers -----------------------------------------------
         for name in ("min_new_chars", "min_chars", "spec_min_new_chars", "speculator_max_tokens",
+                     "rehearse_max_tokens",
                      "summary_max_files", "summary_max_chars", "recent_files",
                      "context_budget_tokens", "warm_max_tokens", "warm_text_chars", "warm_request_chars",
                      "warm_open_total_chars", "warm_sample_files", "warm_sample_per_ext", "file_cap_bytes",
@@ -429,7 +456,7 @@ class SpecConfig:
 
     def any_on(self) -> bool:
         """True when at least one feature can issue work."""
-        return self.ahead or self.speculator or self.warmup or self.expert_index
+        return self.ahead or self.speculator or self.rehearse or self.warmup or self.expert_index
 
 
 # ===========================================================================
@@ -1319,14 +1346,17 @@ def _sse_post(client: ChatClient, path: str, body: dict, session_id: str | None,
 
 
 def _spec_chat(client, messages: list, tools, max_tokens: int, cancel: threading.Event, params: dict,
-               abort: Callable[[], bool] | None = None):
+               abort: Callable[[], bool] | None = None, keep_calls: bool = False):
     """One cancellable chat request; returns a ChatResult-like object (content, tool_calls, usage, error).
 
     ``tools`` is the agent's tool list, sent so the prompt renders exactly as
     the main conversation's (the tools sit in the rendered prefix).  ``abort``
     is handed to _sse_post: a request still reading its prompt is dropped when
-    it answers True.  Reasoning text is ignored; a streamed tool call is kept
-    only as a marker (``tool_calls``), since the speculator must not call tools.
+    it answers True.  Reasoning text is ignored.  A streamed tool call is kept
+    only as a marker (``tool_calls``), since the speculator must not call
+    tools; with ``keep_calls`` (a rehearsal, whose calls are the point) the
+    calls are put together from their pieces as ChatClient.chat does:
+    [{"id", "type", "function": {"name", "arguments"}}], in index order.
     """
     if not isinstance(client, ChatClient):
         return client.chat(messages, tools=tools, max_tokens=max_tokens, cancel=cancel, abort=abort, **params)
@@ -1336,6 +1366,7 @@ def _spec_chat(client, messages: list, tools, max_tokens: int, cancel: threading
     except ValueError as e:
         result.error = f"bad request arguments: {e}"
         return result
+    merged: dict = {}                                   # index -> the tool call put together so far (keep_calls)
 
     def on_event(obj: dict, t: float) -> None:
         # The visible answer, any tool call (a wrong turn), usage and the end of the stream matter here.
@@ -1356,10 +1387,27 @@ def _spec_chat(client, messages: list, tools, max_tokens: int, cancel: threading
                 result.t_first = t
         if isinstance(c, str) and c:
             result.content += c
-        if isinstance(calls, list) and calls and not result.tool_calls:
-            result.tool_calls = [{"streamed": True}]
+        if not isinstance(calls, list) or not calls:
+            return
+        if not keep_calls:
+            if not result.tool_calls:
+                result.tool_calls = [{"streamed": True}]
+            return
+        # -- a call arrives in pieces (its id and name once, its arguments as fragments): merge by index --
+        for tc in calls:
+            if not isinstance(tc, dict):
+                continue
+            idx = tc.get("index") if isinstance(tc.get("index"), int) else len(merged)
+            cur = merged.setdefault(idx, {"id": None, "type": "function", "function": {"name": "", "arguments": ""}})
+            if tc.get("id"):
+                cur["id"] = tc["id"]
+            fn = tc.get("function") if isinstance(tc.get("function"), dict) else {}
+            cur["function"]["name"] += fn.get("name") or ""
+            cur["function"]["arguments"] += fn.get("arguments") or ""
 
     _sse_post(client, CHAT_PATH, body, client.session_id, cancel, result, on_event, abort=abort)
+    if keep_calls:
+        result.tool_calls = [merged[i] for i in sorted(merged)]
     return result
 
 
@@ -1413,7 +1461,9 @@ class _Turn:
         self.updates: list = []         # parsed predictions, oldest first
         # {"id", "chars", "ms", "status", "error", "prompt_tokens", "reused_tokens", "read_tokens",
         #  "completion_tokens", "ttft_ms", "ahead_left"}: ahead_left is what the ahead read before the
-        #  run left in the slot (its reused + read tokens), which reused_tokens should equal
+        #  run left in the slot (its reused + read tokens), which reused_tokens should equal.  "kind" is
+        #  "speculator" or "rehearsal"; a rehearsal also has "finish" (the reply's finish reason),
+        #  "reply_calls" (tool calls in the reply) and "calls" (those of them that can run ahead)
         self.spec_runs: list = []
         self.last_spec_draft: str | None = None
         # -- S1 ----------------------------------------------------------------
@@ -1623,7 +1673,7 @@ class Speculation:
             # -- a draft after enter starts the next turn (bookkeeping only) -------
             if self._in_turn or self._t.entered:
                 self._finish_turn_locked(None)
-            if not (self.cfg.ahead or self.cfg.speculator):
+            if not (self.cfg.ahead or self.cfg.speculator or self.cfg.rehearse):
                 return                                         # no draft feature on: nothing is queued
             # -- the first draft ends session-open warm-up --------------------------
             if self._drafts_seen == 0:
@@ -2033,12 +2083,15 @@ class Speculation:
     def _index_event_locked(self, t: _Turn, source: str, reply: dict) -> None:
         """Record one answer of the expert index in turn ``t``: the announce's reply, or an ahead read's
         "placement".  The level says what the lookup placed from: "project" (the project's own vector),
-        "files" (named files' vectors blended in), "none" (nothing indexed yet); "" when it was no lookup
+        "files" (named files' vectors blended in), "kinds" (the entries for a turn's opening reply), "none"
+        (nothing indexed yet); "" when it was no lookup
         (the engine was busy, the request was cancelled or failed)."""
         status = reply.get("status") if isinstance(reply.get("status"), str) else "error"
         paths = reply.get("paths") if isinstance(reply.get("paths"), list) else []
         if status in _INDEX_LOOKUP and status != "no_index":
-            level = "files" if paths else "project"
+            # a placement for a turn's opening reply names the entries it took as "parts" (the index's kinds lookup)
+            parts = reply.get("parts")
+            level = "kinds" if isinstance(parts, list) and parts else "files" if paths else "project"
         else:
             level = "none" if status == "no_index" else ""
 
@@ -2086,7 +2139,8 @@ class Speculation:
         _seq, history, draft, paste = job
         cfg = self.cfg
         s1 = cfg.ahead and not self._ahead_unavailable
-        spec_due = cfg.speculator and self._speculator_due(draft, t)
+        # The speculator and the rehearsal (never both on) are due by the same rule and take the same step.
+        spec_due = (cfg.speculator or cfg.rehearse) and self._speculator_due(draft, t)
         block0 = self._current_block(t)[0] if cfg.context else ""
         # The slot holds this draft (and block) up to its end: the condition for the speculator to ride it.
         rideable = True
@@ -2214,19 +2268,38 @@ class Speculation:
         started once Enter has come or while a newer draft waits; a newer draft
         that arrives while it still reads the suffix drops it (status
         "superseded"), one that arrives while it decodes lets it finish.
+
+        With ``rehearse`` on the request is a rehearsal instead: the real
+        request for the draft, with no suffix and no response format, capped
+        at ``rehearse_max_tokens``.  Every rule above holds for it.  Its reply
+        is the opening reply the turn would get now, so it is never
+        "malformed" or a "tool_call" failure: the prediction returned is its
+        read-only tool calls (_rehearsal_prediction).
         """
+        rehearse = self.cfg.rehearse
         client = self._client(self.main_session)
         if client is None:
             return None
         try:
-            messages = self.speculator_messages(history, draft, block)
+            messages = (self.agent.build_messages(history, draft, block) if rehearse
+                        else self.speculator_messages(history, draft, block))
         except Exception as e:
             with self._cond:
                 self._note(f"speculator messages failed: {type(e).__name__}: {e}")
             return None
         tools, params = self._ahead_body_parts()
-        params.pop("max_tokens", None)
-        params["response_format"] = SPECULATOR_RESPONSE_FORMAT
+        own_cap = params.pop("max_tokens", None)
+        if rehearse:
+            # The real request's body but for the cap: the smaller of the request's own and the rehearsal's.
+            own_ok = isinstance(own_cap, int) and not isinstance(own_cap, bool) and own_cap >= 1
+            cap = self.cfg.rehearse_max_tokens
+            if own_ok:
+                max_tokens = min(own_cap, cap) if cap > 0 else own_cap
+            else:
+                max_tokens = cap if cap > 0 else self.cfg.speculator_max_tokens
+        else:
+            max_tokens = self.cfg.speculator_max_tokens
+            params["response_format"] = SPECULATOR_RESPONSE_FORMAT
         # The run continues the draft and must leave the conversation where the ahead read left it: the engine
         # mounts the state the run started from when it ends, so the next draft and the real request read on from
         # the draft instead of falling back to the last turn (a server that does not know the field ignores it).
@@ -2250,7 +2323,7 @@ class Speculation:
         t0 = time.perf_counter()
         self._set_step(STEP_SPECULATOR)
         try:
-            res = _spec_chat(client, messages, tools, self.cfg.speculator_max_tokens, cancel, params, abort=stale)
+            res = _spec_chat(client, messages, tools, max_tokens, cancel, params, abort=stale, keep_calls=rehearse)
             err, content = getattr(res, "error", None), getattr(res, "content", "")
         except Exception as e:                                  # a client must not kill the worker
             res, err, content = None, f"{type(e).__name__}: {e}", ""
@@ -2276,6 +2349,9 @@ class Speculation:
             status = "superseded"
         elif err:
             status = "error"
+        elif rehearse:
+            pred = self._rehearsal_prediction(getattr(res, "tool_calls", None), draft)
+            status = "ok"                                       # any finished reply is the turn's opening reply
         elif getattr(res, "tool_calls", None):
             status = "tool_call"                                # it called a tool instead: unusable
         else:
@@ -2283,6 +2359,11 @@ class Speculation:
             status = "ok" if pred is not None else "malformed"
         with self._cond:
             t.spec_runs.append({
+                "kind": "rehearsal" if rehearse else "speculator",
+                # a rehearsal: how the reply ended, the tool calls it made and how many of them can run ahead
+                "finish": getattr(res, "finish_reason", None) if rehearse and res is not None else None,
+                "reply_calls": pred["reply_calls"] if rehearse and pred is not None else None,
+                "calls": len(pred["calls"]) if rehearse and pred is not None else None,
                 "id": run_id, "chars": len(draft), "ms": ms, "status": status,
                 "error": err if status == "error" else None, "used": False,
                 "prompt_tokens": prompt_tokens, "reused_tokens": reused,
@@ -2297,6 +2378,47 @@ class Speculation:
                 pred["run"] = run_id
                 t.updates.append(pred)
         return pred
+
+    def _rehearsal_prediction(self, tool_calls, draft: str) -> dict:
+        """A rehearsed reply as a prediction, in parse_prediction's shape plus the calls themselves.
+
+        ``tool_calls``: the reply's calls as streamed ([{"function": {"name",
+        "arguments"}}]).  A call is kept, as {"name", "args"} in ``calls``,
+        when it is a read tool whose arguments parse to a JSON object: a write
+        is never run ahead, and a call the token cap cut short has no
+        arguments to run.  ``files`` are the workspace files the kept ``read``
+        calls name, at confidence 1 (the reply did ask for them), so the
+        turn's file score and the context block see a rehearsal as they see
+        the speculator's guesses.  ``reply_calls`` counts every call of the
+        reply, kept or not.
+        """
+        tool_calls = tool_calls if isinstance(tool_calls, list) else []
+        # -- the read tool's path argument, by the agent toolbox's own schema ----------
+        box = getattr(self.agent, "toolbox", None)
+        argmap = self._resolve_tool_args(box) if callable(getattr(box, "schema", None)) else {}
+        path_arg = argmap.get("read", {}).get("path")
+        calls, files = [], []
+        for call in tool_calls:
+            fn = call.get("function") if isinstance(call, dict) and isinstance(call.get("function"), dict) else {}
+            name, raw = fn.get("name"), fn.get("arguments")
+            # -- arguments arrive as JSON text (an empty text is a call without arguments) ----
+            if isinstance(raw, str):
+                try:
+                    args = json.loads(raw) if raw.strip() else {}
+                except ValueError:
+                    args = None
+            else:
+                args = raw
+            if name not in READ_TOOLS or not isinstance(args, dict):
+                continue
+            calls.append({"name": name, "args": args})
+            if name == "read" and path_arg:
+                hit = workspace_file(self.root, args.get(path_arg))
+                if hit is not None and hit[0] not in files:
+                    files.append(hit[0])
+        return {"likely_request": _short_text(draft), "intent": "", "complete": 0.0,
+                "files": [{"path": rel, "confidence": 1.0} for rel in files], "greps": [], "searches": [],
+                "dropped": len(tool_calls) - len(calls), "calls": calls, "reply_calls": len(tool_calls)}
 
     # -- stability rule ----------------------------------------------------------
 
@@ -2414,6 +2536,10 @@ class Speculation:
 
         A result is stored only while ``t`` is still the current turn: the cache
         is emptied when a turn ends, and a late result must not land in the next one.
+
+        A rehearsal's prediction carries the reply's own calls (``calls``):
+        those run as they are, with their exact arguments, since the turn's
+        opening reply will make the same calls if the draft does not change.
         """
         cache = self.tool_cache
         toolbox = self._ro_toolbox(t)
@@ -2422,11 +2548,16 @@ class Speculation:
         argmap = self._resolve_tool_args(toolbox)
         thr = self.cfg.cache_threshold
         calls = []
-        if "read" in argmap:
+        rehearsed = pred.get("calls")
+        if isinstance(rehearsed, list):
+            # -- a rehearsal: the reply's own read-only calls, as it made them ------------------
+            calls = [(c["name"], c["args"]) for c in rehearsed
+                     if isinstance(c, dict) and c.get("name") in READ_TOOLS and isinstance(c.get("args"), dict)]
+        if not isinstance(rehearsed, list) and "read" in argmap:
             for f in pred["files"]:
                 if f["confidence"] >= thr:
                     calls.append(("read", {argmap["read"]["path"]: f["path"]}))
-        if "grep" in argmap:
+        if not isinstance(rehearsed, list) and "grep" in argmap:
             for g in pred["greps"]:
                 if g["confidence"] >= thr:
                     args = {argmap["grep"]["pattern"]: g["pattern"]}

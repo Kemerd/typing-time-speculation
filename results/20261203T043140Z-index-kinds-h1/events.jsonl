@@ -1,0 +1,2 @@
+{"time": "2026-12-03T07:08:10+00:00", "event": "cell_aborted", "cell": "H1-S123K-r1", "kept_as": "H1-S123K-r1.aborted-20261203T070810Z.jsonl"}
+{"time": "2026-12-03T12:36:14+00:00", "event": "turn_failed", "cell": "H1-S123K-r1", "session": "cpp-edit-1", "turn": 0, "errors": ["agent: request 1: server error mid-stream: verify: a device wait timed out (mid chain: kind 2, line 80, block 125); the window is discarded; restart the engine"]}

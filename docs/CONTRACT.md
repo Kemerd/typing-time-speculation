@@ -26,6 +26,14 @@ everything is a CLI flag or a JSON config entry.
 
 Seven ids: `cpp`, `pyml`, `rust`, `book`, `prose`, `planning`, `general`.
 
+One more workspace stands outside the seven (`workloads.EXTRA_WORKSPACE_IDS`):
+`mixed`, the `cpp` library with a prose handbook beside the code, built to ask
+whether a project that mixes kinds of files needs more than one entry in the
+expert index. It has the same layout and is validated by the same rules, except
+that it may hold more than two non-core sessions. `"core"`, `"all"`,
+`validate --all` and the microbench's material are the seven only; a matrix
+reaches an extra workspace's sessions by listing their ids.
+
 ```
 fixtures/workspaces/<id>/
   workspace.json    {"id", "category", "title", "summary", "languages": [...]}
@@ -301,6 +309,27 @@ Named feature configs:
 | `S15` | x | | | | x | | cache |
 | `S16` | x | | | | | learned | base + index |
 | `S16I` | x | | | | | indexed | base + index |
+| `S16F` | x | | | | | learned, per-file lookup | base + index |
+| `S123F` | x | x | x | | | learned, per-file lookup | base + index |
+| `S16K` | x | | | | | learned, lookup by place in the turn | base + index |
+| `S123K` | x | x | x | | | learned, lookup by place in the turn | base + index |
+| `S137` | x | S7 rehearsal instead | x | | | | base |
+| `S137K` | x | S7 rehearsal instead | x | | | learned, lookup by place in the turn | base + index |
+
+S7, the rehearsal ("Prediction++", `SpecConfig.rehearse`), takes the
+speculator's place in a draft cycle and is due by the speculator's rules. It
+sends the real request for the draft (`agent.build_messages(history, draft,
+block)`, the agent's tools and request parameters) with `"fork": true` and
+`max_tokens` the smaller of the request's own and `rehearse_max_tokens` (256).
+Its reply is the opening reply the turn would get if Enter came now. The read
+tools the reply calls (`read`, `grep`, `glob`, `ls`) are run ahead through the
+read-only toolbox with the reply's own arguments, when those parse to a JSON
+object; `edit` and `write` are never run ahead. A run is recorded among the
+speculator runs with `"kind": "rehearsal"`, the reply's finish reason and the
+number of calls it made and of calls that could run ahead; the files its `read`
+calls name are the turn's `predicted` files at confidence 1. The speculator and
+the rehearsal cannot both be on. The two lookups of the index are server
+switches (`expert-index-files`, `expert-index-kinds`, `results.server_overlay`).
 
 Server profiles (`results.SERVER_PROFILES`):
 

@@ -313,7 +313,8 @@ def profile_server_config(hw: str, config: str, base_path: Path, base: dict,
     variant = ""
     if results.index_mode(config):
         more = results.server_overlay(config)
-        variant = "index-kinds" if results.INDEX_KINDS_KEY in more else "index-files" if more else "index"
+        variant = ("index-kinds" if results.INDEX_KINDS_KEY in more else
+                   "index-files" if results.INDEX_FILES_KEY in more else "index")
     return Path(out_dir) / profile_config_name(hw, profile, variant), effective, profile
 
 
@@ -652,19 +653,23 @@ def load_matrix(path, hw_dir: Path | None = None) -> dict:
 def select_sessions(spec, workspaces: dict, order: str = "workspace") -> list[dict]:
     """The sessions a matrix selects, as {"workspace", "session", "core"} in a fixed order.
 
-    Order: workspaces in workloads.WORKSPACE_IDS order, sessions in file
-    order.  "core" takes the core sessions, "all" every session, a list exactly
-    those ids (each must exist once).  ``order`` "listed" keeps a list's own
+    Order: workspaces in workloads.ALL_WORKSPACE_IDS order, sessions in file
+    order.  "core" takes the core sessions and "all" every session of the seven
+    benchmark workspaces, a list exactly those ids (each must exist once; the
+    only way to an extra workspace's sessions).  ``order`` "listed" keeps a list's own
     order instead, so a matrix can come back to a workspace after others (the
     expert index).
     """
     out = []
-    for ws_id in workloads.WORKSPACE_IDS:
+    for ws_id in workloads.ALL_WORKSPACE_IDS:
         ws = workspaces.get(ws_id)
         if ws is None:
             continue
+        # a workspace outside the benchmark's seven is reached by a listed id only: "core" and "all" stay the seven
+        extra = ws_id in workloads.EXTRA_WORKSPACE_IDS
         for s in ws.sessions:
-            if spec == "all" or (spec == "core" and s["core"]) or (isinstance(spec, list) and s["id"] in spec):
+            named = isinstance(spec, list) and s["id"] in spec
+            if named or (not extra and (spec == "all" or (spec == "core" and s["core"]))):
                 out.append({"workspace": ws_id, "session": s["id"], "core": bool(s["core"])})
     if isinstance(spec, list):
         found = {s["session"] for s in out}
@@ -1065,7 +1070,10 @@ class Bench:
             raise BenchError(f"--port must be 1..65535, not {port!r}")
         # -- workspaces and sessions ---------------------------------------------------
         self.workspaces = {}
-        for ws_id in workloads.WORKSPACE_IDS:
+        for ws_id in workloads.ALL_WORKSPACE_IDS:
+            # an extra workspace is optional: a fixtures folder without it runs everything but that workspace's sessions
+            if ws_id in workloads.EXTRA_WORKSPACE_IDS and not workloads.workspace_dir(ws_id, self.fixtures).is_dir():
+                continue
             try:
                 self.workspaces[ws_id] = workloads.load(ws_id, self.fixtures)
             except workloads.WorkloadError as e:

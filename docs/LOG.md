@@ -1110,3 +1110,196 @@ as records (the draft's signature, the reply's routing) and place a blend of
 their routing weighted by how alike their signature is to the draft's. With
 nothing alike it is the project entry, which already works; with a near match it
 is the same-kind entry.
+
+## 2026-12-02 20:35 PST: which entry predicts a reply, measured on traced sessions; the lookup that came out of it
+
+Before building the blend, a check that it would be better than the project
+entry, on real sessions and without a 4.5 hour grid per idea.
+
+**Collection.** A server from the worktree `basalt-speculative-kinds` with a
+temporary trace in the index (never committed): for every learned request, what
+the read of the user's message routed to (its signature, from the drafts) and
+what the reply routed to; in the second cell also every prediction (a `fork`
+request). Two cells of the 28 sessions: `20261203T032351Z-kinds-collect-h1`
+(S16K as it was then, read-ahead + index, 19:23 to 19:46, 231 requests in 56
+turns) and `20261203T034605Z-kinds-collect-predict-h1` (S123K, with prediction,
+19:46 to 20:08, 260 requests and 100 predictions). Traces and the script:
+`results/kinds-2026-12-02/` (`study.py`, `trace-s16k/`, `trace-s123k/`).
+
+**The study.** Each request is a target in the order it ran; every predictor
+sees only what ran before it and names 128 experts a layer; the score is the
+share of the reply's routing on the named experts (1.0: everything the reply
+used was named).
+
+For the reply that opens a turn (49 targets a cell that have an earlier turn in
+their project):
+
+| names the experts of | first cell | second cell | second cell, the 40 turns with a prediction |
+|---|---|---|---|
+| the reply before it in the project (about what the card holds) | .457 | .465 | |
+| the files in play (the per-file lookup's blend) | .736 | .721 | |
+| the speculator's latest reply to the draft | | | .723 |
+| the project entry (every earlier reply, rate 0.2) | .771 | .748 | .756 |
+| the nearest earlier turn by draft signature | .770 | .747 | |
+| the earlier turns of the project, weighted by signature | .790 | .771 | |
+| the opening replies of the project only | .796 | .773 | |
+| the opening replies of every project | .800 | .779 | |
+| the two together over a quarter of the project entry | .815 | .794 | .799 |
+| those and the speculator's latest reply | | | .814 |
+| everything: those, the first replies of every project weighted by signature, the speculator's latest reply where there is one | .822 | .815 | .824 |
+| the reply's own routing | .969 | .967 | .966 |
+
+Paired differences: the two opening entries against the project entry
++.044 ± .009 and +.046 ± .011; the signature blend on top of them +.007 (first
+cell, .815 to .822); the prediction on top of them +.015 and both +.025 (second
+cell, the 40 turns).
+
+For a reply after a tool call (155 and 178 targets): the project entry .732 and
+.736, its own routing .925 and .921, the reply before .673 and .681, and every
+other entry below the project's. At 192 a layer (every slot) the project entry
+names .850; the engine's own placement reaches a hit rate of .85 to .87 on
+these requests in the grid.
+
+Reading:
+
+- The reply that opens a turn routes unlike the reply before it (.46). That is
+  the first-request penalty of the grid (hit .73 against .85 later), and it is
+  why a placement while typing pays.
+- The kind of work that matters in real sessions is the place in the turn. An
+  entry learned from opening replies alone beats the project entry by 4 to 5
+  points and needs no signature.
+- The draft's signature is worth 1 point here. It told reworded asks apart 35 of
+  35 (`sigstudy.py`); real messages are not rewordings of each other.
+- The per-file blend is worse than the project entry by 3 points. (The grid had
+  S16F a little ahead of S16 on the first request, +.016 hit; the server's
+  lookup also falls back to folders and places after tool calls, which this
+  study does not model. Not resolved; the second grid has S123F again.)
+- The speculator's reply does not route like the turn it predicts (.72, below
+  the project entry): it writes a JSON list of guesses, the turn writes prose
+  and a tool call. It adds 1 point in the sum. That prediction lifts the first
+  request in the grid (hit .84) is then mostly the adaptive tier moving during
+  the speculator's decode toward the project's recent work, not toward this turn.
+- No entry reaches the reply's own routing; .82 against .97. The rest is the
+  request itself. The one thing that would know it ahead is the real reply to the
+  draft, run speculatively instead of the JSON prediction: not built, noted.
+- Steering the placement during the reply from index entries cannot win for the
+  requests after a tool call: no entry names more than the adaptive tier already
+  holds. The promised steering step is dropped on this evidence.
+
+**Built** (engine `d6f15e4b`, on `basalt-speculative`; switch
+`--expert-index-kinds`, off by default): the index learns an opening vector per
+project and one over every project (`general/`), keeps the last 64 opening
+replies with their message's signature (a draft's read writes a route file for
+it), and remembers a session's latest `fork` routing. A draft, a session-open
+announce and the end of a `fork` place the "everything" sum above. A placement
+is "kept" when it asks for exactly the experts placed last. The hard kinds of
+the first draft (centred likeness, thresholds) are gone. 57 index tests pass;
+of the whole server suite 8 fail the same way on the tree before (Windows-only
+cases in test_death_note, test_lifeline, test_protocol_facts,
+test_totals_paths) and 3 more failed once under load and were not seen again.
+
+Harness: `S16K` and `S123K` are the index with this lookup and without the
+per-file one; a placement's level can be "kinds". Smoke (S123K, 3 sessions):
+placements of 1,500 to 2,400 experts in 240 to 375 ms.
+
+**Running:** `index-kinds-h1.json`, started 20:31: S1, S16, S16K, S123, S123F,
+S123K on the 28 sessions, 3 reps, about 7 hours.
+
+## 2026-12-03 04:50 PST: the second grid stopped after one repetition; Prediction++ built; a spoiled cell and why
+
+**The second grid** (`20261203T043140Z-index-kinds-h1`) finished repetition 1 of
+five of its six configs (56 turns each, none failed) and was then paused for
+the user's own use of the GPU; the user decided it need not be finished. S123K
+has no clean cell in it (two attempts interrupted by the pause, a third spoiled,
+below). Repetition 1, the request that opens a turn and the rest:
+
+| config | first token, median | first reply | its VRAM hit | later replies | every reply | energy per turn | total, 56 turns |
+|---|---|---|---|---|---|---|---|
+| S1 read-ahead | 178 ms | 167.3 tok/s | .735 | 209.7 tok/s | 202.8 tok/s | 1918 J | 292.1 s |
+| S16 + project entry | 192 ms | 182.8 | .796 | 204.7 | 201.2 | 1785 J | 255.1 s |
+| S16K + lookup by place in the turn | 175 ms | 207.2 | .857 | 206.1 | 206.3 | 1855 J | 262.8 s |
+| S123 read-ahead + prediction | 127 ms | 224.5 | .843 | 202.4 | 205.2 | 2474 J | 240.5 s |
+| S123F + per-file lookup | 123 ms | 230.5 | .870 | 207.3 | 210.3 | 2613 J | 254.6 s |
+
+The lookup by place in the turn does without prediction what the project entry
+did not: the opening reply at 207 tok/s against 183 (project entry) and 167
+(read-ahead), at read-ahead's energy. One repetition: the first grid's two
+repetitions of one config differed by up to 10 tok/s on this figure. Replies
+after a tool call are the same in every config (202 to 210 tok/s), as before.
+Total time over the 56 turns follows the model's tool path more than the
+config (read-ahead alone 292 s here, 4.25 s a turn in the first grid against
+5.22 s here), which is why it is not a headline figure.
+
+Odd and not explained: energy per turn is higher than in the first grid for
+the same configs (S1 1918 J against 1651 J). A suspect, not checked yet: the
+card's idle draw. It read 51 to 55 W with the desktop in use and 18 W some
+minutes after the user left (display asleep, 1162 MiB held by other
+processes); a turn's energy window includes its typing time, so 35 W of idle
+draw is a few hundred joules a turn. `power.csv` of both runs has the idle
+stretches between cells to check this against.
+
+**Per-file entries on top of the lookup** (offline, `study.py` on the first
+trace, a predictor added: the lookup's sum with the entries of the files in
+play laid over it as the per-file lookup weighs them): .821 against .822 for
+the opening reply, .729 against .725 after a tool call. Nothing, on projects
+of one kind of file. A project that mixes kinds (code and a docs folder) is the
+untested case; the user asked for one.
+
+**A spoiled cell, kept as a lesson.** The resume at 04:34 (S123K r1) started
+when the user handed the machine over, and something of theirs was still
+running: other processes held 1773 MiB on the 5090 at launch and 1233 MiB ten
+minutes later, and the CPU log's busiest other process until 04:38 was a
+`grep` filtering another session's job output. The cell's first 17 replies
+decoded at 73 to 142 tok/s (150 to 260 in every earlier cell), then at 04:36:14
+the engine reported `verify: a device wait timed out`, exited, and the server
+restarted it; one turn failed and the next waited 44 s for its first token. At
+04:37:45 Windows started "Optimize drives" (the machine had gone idle), one
+full core. The cell was stopped and its records kept as aborted. Before the
+next launch: maintenance stopped (`MSchedExe.exe Stop`), no process above 0.2
+cores, the 5090 at 1162 MiB and 18 W. Rule added to the routine: read the CPU
+log and the first replies' speed of a cell before trusting it, and check for
+idle-time maintenance when the machine is left alone.
+
+**Prediction++** (the user's name for it; they had assumed prediction already
+worked this way). The speculator answers a draft with a JSON list of guesses,
+and the trace study showed that list routes unlike the turn it predicts (.72,
+under the project entry). Prediction++ sends the real request for the draft
+instead: the same messages, tools and parameters the turn would send at Enter,
+as a `fork` (the conversation is left as it was found), capped at 256 tokens
+like the speculator. Nothing is appended to the draft, so it reads nothing the
+ahead read did not. Three things come of it: the adaptive tier moves toward the
+real opening reply while it decodes; the server takes its routing as the
+session's prediction and the lookup places it (the engine already does this for
+any `fork`); and its read-only tool calls are run ahead with their exact
+arguments into the tool cache (writes are never run, a call cut by the cap has
+no arguments to run, the toolbox's deny rules apply as for the agent). Harness
+only, no engine change: `SpecConfig.rehearse` (S7), configs `S137`
+(read-ahead + Prediction++ + tool cache) and `S137K` (with the lookup). Not
+built: serving the rehearsed reply itself when the final message equals the
+draft; that needs the server and waits for a measurement of this version.
+110 harness tests pass (7 new).
+
+Smoke on the engine as it is (`20261203T124320Z-predictpp-smoke-h1`, S137K, 3
+sessions, 6 turns, none failed; too few for a figure, enough to see it work):
+a rehearsal is 23 to 72 tokens and 150 to 510 ms (a speculator run is 256
+tokens and over a second); 12 rehearsals finished and 1 was cancelled by Enter.
+On the five turns that had a finished rehearsal the opening reply ran at 214 to
+314 tok/s with a hit rate of .92 to .94; on the one that had none, 194 tok/s
+and .862. The tool cache answered 4 of 43 lookups: a rehearsal of a half-typed
+message calls tools the finished message does not. One turn (book-qa-1 turn 1)
+ran into the 16-request limit and failed both checks, where the five cells
+above took 3 to 6 requests and passed; one turn says nothing, the full cells
+will.
+
+**The placement size follows the card** (engine worktree
+`basalt-speculative-kinds`, not committed yet): a placement asks for two thirds
+of the VRAM slots a layer has, rounded up, at most the 128 a vector keeps. The
+5090 has 9179 slots here, 191 a layer, so it still asks for 128; a card with 81
+a layer would ask for 54 where the fixed 128 would have asked for more than it
+holds. Whether two thirds is the right share on a small card is not measured.
+58 index tests pass (1 new).
+
+**Running**, 04:49: `predictpp-priority-h1.json` on the 5090, S123K and S137K,
+2 repetitions each (order S123K, S137K, S137K, S123K), about 92 minutes. Next:
+`predictpp-array-h1.json` (B0, S1, S16K, S123, S137, 2 repetitions), then the
+5060 Ti alone.

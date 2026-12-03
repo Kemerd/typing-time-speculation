@@ -1,0 +1,2 @@
+{"time": "2026-12-03T13:28:02+00:00", "event": "turn_failed", "cell": "H1-S137K-r1", "session": "rust-edit-2", "turn": 1, "errors": ["agent: request 10: HTTP 400: Unterminated string starting at: line 1 column 1799 (char 1798)"]}
+{"time": "2026-12-03T13:52:31+00:00", "event": "turn_failed", "cell": "H1-S137K-r2", "session": "book-write-1", "turn": 1, "errors": ["agent: request 8: HTTP 400: Expecting value: line 1 column 580 (char 579)"]}

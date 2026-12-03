@@ -1,0 +1,2 @@
+{"time": "2026-12-03T03:49:17+00:00", "event": "turn_failed", "cell": "H1-S123K-r1", "session": "pyml-qa-1", "turn": 1, "errors": ["agent: request 5: HTTP 400: Expecting ',' delimiter: line 1 column 361 (char 360)"]}
+{"time": "2026-12-03T04:02:31+00:00", "event": "turn_failed", "cell": "H1-S123K-r1", "session": "rust-edit-2", "turn": 1, "errors": ["agent: request 3: HTTP 400: Unterminated string starting at: line 1 column 53 (char 52)"]}

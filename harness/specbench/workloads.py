@@ -45,6 +45,13 @@ from specbench import FIXTURES_DIR, WORK_DIR
 from specbench import traces
 
 WORKSPACE_IDS = ("cpp", "pyml", "rust", "book", "prose", "planning", "general")
+# Workspaces outside the benchmark's seven: built for one question each, loaded and validated like the others,
+# but never part of "core", "all", --all or the microbench's material, so none of those change when one is added.
+# A matrix reaches their sessions by id.  They may hold more than two non-core sessions.
+#   mixed   the cpp workspace's library with a prose handbook beside the code: does a project that mixes kinds
+#           of files need more than one entry in the expert index?
+EXTRA_WORKSPACE_IDS = ("mixed",)
+ALL_WORKSPACE_IDS = WORKSPACE_IDS + EXTRA_WORKSPACE_IDS
 SESSION_KINDS = ("qa", "edit", "write")
 CHECK_TYPES = ("answer_contains_all", "answer_contains_any", "answer_regex", "file_contains",
                "file_not_contains", "file_exists")
@@ -339,8 +346,11 @@ def _validate_check(chk, where: str, problems: list) -> None:
             values_ok()
 
 
-def _validate_sessions(doc, tree_files: set, root: Path, problems: list) -> list:
-    """sessions.json: two core sessions of two turns, two non-core sessions, every turn well formed."""
+def _validate_sessions(doc, tree_files: set, root: Path, problems: list, extra: bool = False) -> list:
+    """sessions.json: two core sessions of two turns, two non-core sessions, every turn well formed.
+
+    ``extra``: a workspace outside the benchmark's seven (EXTRA_WORKSPACE_IDS) may hold more than two
+    non-core sessions; everything else is held to the same rules."""
     if not _exact_keys(doc, {"sessions"}, "sessions.json", problems):
         return []
     sessions = doc.get("sessions")
@@ -379,7 +389,9 @@ def _validate_sessions(doc, tree_files: set, root: Path, problems: list) -> list
     for s in core:
         if isinstance(s.get("turns"), list) and len(s["turns"]) != 2:
             problems.append(f"sessions.json {s.get('id')}: a core session has exactly 2 turns, not {len(s['turns'])}")
-    if len(other) != 2:
+    if extra and len(other) < 2:
+        problems.append(f"sessions.json: {len(other)} non-core sessions, the contract asks for at least 2")
+    elif not extra and len(other) != 2:
         problems.append(f"sessions.json: {len(other)} non-core sessions, the contract asks for exactly 2")
     return sessions
 
@@ -451,12 +463,12 @@ def _validate_turn(turn, where: str, tree_files: set, root: Path, problems: list
 def workspace_dir(ws: str | os.PathLike, fixtures: str | os.PathLike | None = None) -> Path:
     """The folder of workspace ``ws``: a known id under ``fixtures``, or a path to a workspace folder."""
     base = Path(fixtures) if fixtures is not None else FIXTURES_DIR
-    if isinstance(ws, str) and ws in WORKSPACE_IDS:
+    if isinstance(ws, str) and ws in ALL_WORKSPACE_IDS:
         return base / ws
     p = Path(ws)
     if p.is_dir():
         return p
-    raise WorkloadError(f"unknown workspace {str(ws)!r} (one of {', '.join(WORKSPACE_IDS)}, or a folder)")
+    raise WorkloadError(f"unknown workspace {str(ws)!r} (one of {', '.join(ALL_WORKSPACE_IDS)}, or a folder)")
 
 
 def load(ws: str | os.PathLike, fixtures: str | os.PathLike | None = None) -> Workspace:
@@ -464,8 +476,8 @@ def load(ws: str | os.PathLike, fixtures: str | os.PathLike | None = None) -> Wo
     root = workspace_dir(ws, fixtures).resolve()
     ws_id = root.name
     problems: list[str] = []
-    if ws_id not in WORKSPACE_IDS:
-        problems.append(f"folder name {ws_id!r} is not a workspace id ({', '.join(WORKSPACE_IDS)})")
+    if ws_id not in ALL_WORKSPACE_IDS:
+        problems.append(f"folder name {ws_id!r} is not a workspace id ({', '.join(ALL_WORKSPACE_IDS)})")
     if not root.is_dir():
         raise WorkloadError(f"{root}: workspace folder missing")
     for sub in ("tree", "pre"):
@@ -486,7 +498,8 @@ def load(ws: str | os.PathLike, fixtures: str | os.PathLike | None = None) -> Wo
         _validate_history(history, tree_files, pre_files, root, problems)
     sessions = []
     if sessions_doc is not None:
-        sessions = _validate_sessions(sessions_doc, tree_files, root, problems)
+        sessions = _validate_sessions(sessions_doc, tree_files, root, problems,
+                                      extra=ws_id in EXTRA_WORKSPACE_IDS)
     if problems:
         raise WorkloadError([f"{ws_id}: {p}" for p in problems])
     return Workspace(id=ws_id, root=root, meta=meta, history=history, sessions=sessions)
@@ -785,8 +798,8 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     v = sub.add_parser("validate", help="validate workspaces against docs/CONTRACT.md")
     group = v.add_mutually_exclusive_group(required=True)
-    group.add_argument("--all", action="store_true", help="every workspace id")
-    group.add_argument("id", nargs="?", choices=WORKSPACE_IDS, help="one workspace id")
+    group.add_argument("--all", action="store_true", help="the benchmark's seven workspaces")
+    group.add_argument("id", nargs="?", choices=ALL_WORKSPACE_IDS, help="one workspace id")
     v.add_argument("--fixtures", default=str(FIXTURES_DIR), help="the fixtures/workspaces folder")
     v.add_argument("--materialise", action="store_true",
                    help="also replay each workspace into git twice and check the commit hashes match")

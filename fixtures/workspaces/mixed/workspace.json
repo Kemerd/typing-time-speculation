@@ -1,0 +1,7 @@
+{
+  "id": "mixed",
+  "category": "mixed",
+  "title": "tidewatch with its handbook: a C++ library and a prose guide in one repository",
+  "summary": "The cpp workspace's directory watcher (C++20, three OS backends, a debouncer, a glob filter, a CLI, unit tests, CMake) with a long-form handbook under docs/handbook and prose release notes beside the code, so sessions move between code and writing inside one project.",
+  "languages": ["cpp", "cmake", "yaml", "markdown"]
+}

@@ -234,11 +234,12 @@ class ServerProfileTests(unittest.TestCase):
     def test_profiles_of_the_named_configs(self):
         self.assertEqual(results.FEATURE_CONFIGS,
                          ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL", "S15", "S16", "S16I", "S16F", "S123F",
-                          "S16K", "S123K"))
+                          "S16K", "S123K", "S137", "S137K"))
         self.assertEqual({c: results.server_profile(c) for c in results.FEATURE_CONFIGS},
                          {"B0": "base", "B0C": "cache", "S1": "base", "S23": "base", "S5": "cache",
                           "S123": "base", "FULL": "cache", "S15": "cache", "S16": "base", "S16I": "base",
-                          "S16F": "base", "S123F": "base", "S16K": "base", "S123K": "base"})
+                          "S16F": "base", "S123F": "base", "S16K": "base", "S123K": "base",
+                          "S137": "base", "S137K": "base"})
         self.assertEqual(results.SERVER_PROFILES, {"base": {}, "cache": {"conversation-cache-mib": 8192}})
         with self.assertRaises(results.ResultsError):
             results.server_profile("S9")
@@ -247,7 +248,7 @@ class ServerProfileTests(unittest.TestCase):
         # Only the two index configs carry the index key, and only with an absolute folder.
         self.assertEqual({c: results.index_mode(c) for c in results.FEATURE_CONFIGS if results.index_mode(c)},
                          {"S16": "learned", "S16I": "indexed", "S16F": "learned", "S123F": "learned",
-                          "S16K": "learned", "S123K": "learned"})
+                          "S16K": "learned", "S123K": "learned", "S137K": "learned"})
         folder = str(Path(tempfile.gettempdir()).resolve() / "idx")
         self.assertEqual(results.engine_overlay("S16", folder), {"expert-index": folder})
         self.assertEqual(results.engine_overlay("FULL", folder), {"conversation-cache-mib": 8192})
@@ -266,10 +267,10 @@ class ServerProfileTests(unittest.TestCase):
         with self.assertRaises(results.ResultsError):
             results.effective_server_config(base, "S16")             # no folder given
         # The per-file lookup and the lookup by kind of work are server keys: only their configs get them.
-        both = {"expert-index-files": True, "expert-index-kinds": True}
         self.assertEqual({c: results.server_overlay(c) for c in results.FEATURE_CONFIGS if results.server_overlay(c)},
                          {"S16F": {"expert-index-files": True}, "S123F": {"expert-index-files": True},
-                          "S16K": both, "S123K": both})
+                          "S16K": {"expert-index-kinds": True}, "S123K": {"expert-index-kinds": True},
+                          "S137K": {"expert-index-kinds": True}})
         self.assertNotIn("server", eff)
         base["server"] = {"port": 8090}
         eff = results.effective_server_config(base, "S123F", folder)

@@ -1,0 +1,17 @@
+20261203T124752Z-predictpp-priority-h1: 224 turns; left out of every config because they failed somewhere: book-write-1 turn 1, rust-edit-2 turn 1
+config       n  checks  ttft50  ttft90 ms/token  tok/s  first  later    hit hit 1st read ms  reqs  tokens  wall s J/turn
+S123K r1    54  95/97      107     179     9.77  207.9  284.1  200.9  0.881   0.903      67   232   24817   242.4   2904
+S123K r2    54  94/97      113     189     9.66  203.0  240.3  197.3  0.877   0.898      67   216   23561   227.6   2532
+S123K all  108 189/194     109     184     9.71  205.4  257.6  199.2  0.879   0.901      67   448   48378   470.0   2718
+S137K r1    54  96/97      134     250     9.39  211.2  293.7  202.5  0.879   0.918      83   236   24986   234.5   2029
+S137K r2    54  91/97      109     255     9.96  213.3  284.1  206.4  0.882   0.916      76   259   26092   260.0   2132
+S137K all  108 187/194     115     255     9.68  212.3  289.0  204.5  0.881   0.917      80   495   51078   494.5   2080
+
+config     runs/turn finished  tokens  ms/turn calls ahead     cache opens same
+S123K           2.06     1.25     194     3414        2.94   63/386            
+S137K           1.94     1.83      58      615        1.66   58/406     18/90  
+
+the opening reply of a turn, by whether a finished prediction request came before it
+config      with   tok/s    hit  ttft50   without   tok/s    hit  ttft50
+S123K         77   264.3  0.905     103        31   243.4  0.889     147
+S137K         90   299.9  0.929     105        18   232.8  0.859     168

@@ -1,0 +1,9 @@
+{
+  "hw": ["H1"],
+  "configs": ["S137K"],
+  "reps": 1,
+  "session_order": "listed",
+  "sessions": ["cpp-qa-1", "cpp-edit-1", "book-qa-1"],
+  "max_round_trips": 16,
+  "budget_hours": 0.5
+}

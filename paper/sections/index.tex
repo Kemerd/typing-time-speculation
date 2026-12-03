@@ -136,9 +136,10 @@ and \isFileFirstHit{}. The median first token comes \emph{earlier} too, at
 \isProjectTtft{}\,ms against \isAheadTtft{}: the experts the first tokens route
 to are already on the card.
 
-Prediction has the same effect by another road. The speculator answers the
-draft, and its reply pulls the adaptive placement toward the turn that is about
-to arrive; with prediction and no index the first request already runs at
+Prediction has the same effect, most likely by another road: the speculator
+answers the draft, and its reply pulls the adaptive placement toward the turn
+that is about to arrive (we did not separate this from the tool cache). With
+prediction and no index the first request already runs at
 \isPredictFirstTokS{} tokens per second. The index adds to that:
 \isPredictFileFirstTokS{}. From the baseline to everything on, the first request
 of a turn goes from \isBaseFirstTokS{} to \isPredictFileFirstTokS{} tokens per
@@ -153,12 +154,61 @@ second in every configuration, no placement is made for them, and the
 every-request rate differs between two repetitions of one configuration by as
 much as the configurations differ from each other.
 
+\subsection{What predicts a reply}
+\label{sec:index-predictors}
+
+The session run tested two keys, the project and the file, and the earlier
+sections argued for a third, the kind of work. Rather than build a lookup for
+every idea and spend a night on each, we traced two runs of the 28 sessions
+request by request: for every request, what the read of the user's message
+routed to and what the reply routed to, and in the second run what each of the
+speculator's replies routed to. Any entry an index could build can then be
+replayed offline. Each request becomes a target in the order it ran, an entry
+is built from the requests before it, and the score is the share of the
+reply's routing that falls on the 128 experts per layer the entry names.
+\guardedinput{tables/index_predictors}
+Four things in Table~\ref{tab:index-predictors} were not what we expected.
+
+The reply that opens a turn routes unlike the reply before it: the experts of
+the previous reply hold \ipLast{} of its routing. That is the cost the session
+run showed on the first request of a turn, and the reason a placement made
+while typing pays at all.
+
+The kind of work that matters in real sessions is the reply's place in the
+turn. An entry learned only from replies that open a turn, in this project and
+in every project, holds \ipOpening{} against the project entry's \ipProject{},
+\ipOpeningGain{} points more, and needs nothing from the draft. Weighting past
+opening replies by how alike their message's read was to the draft's, the
+signature of Section~\ref{sec:index} that told reworded requests apart without
+an error, adds \ipAlikeGain{} point: real messages are not rewordings of each
+other. The per-file blend holds \ipFiles{}, less than the project's entry. (In
+the session run the per-file lookup was a little ahead of the project's entry
+on the first request. The server's lookup also falls back to a file's folder
+and places again after tool calls, which the replay does not model; we have not
+resolved the difference.)
+
+The speculator's own reply is a poor guide to the turn it predicts
+(\ipGuess{}, against \ipGuessProject{} for the project's entry on the same
+turns): it writes a list of guesses, and the turn writes prose and a tool call.
+
+And nothing an index holds comes near the reply's own routing (\ipOwn{}). The
+best sum of entries reaches \ipEverything{}; the rest belongs to the request.
+For the replies after a tool call the picture is plainer still. The project's
+entry holds \ipAfterProject{} at 128 experts per layer and
+\ipAfterProjectAll{} when it fills every slot, which is the hit rate the
+adaptive placement reaches on those requests by itself, and no other entry
+holds more. Steering the placement during a reply from an index, which we had
+planned as the next step, cannot gain anything there, and we did not build it.
+
 \subsection{What this leaves}
 
 The index is a typing-time mechanism in the same sense as the read-ahead: it
 moves a cost out of the reply and into time nobody is waiting for, and it pays
 on the request that follows the typing. What remains is the larger part of a
 turn's tokens, written after tool calls, where no idle time precedes the
-request. Two things could reach them and are not covered here: steering the
-adaptive placement during a decode from the entry for the kind of work under
-way, and placement across a second card.
+request and no stored entry knows more than the adaptive placement does. The
+one source that would know a reply's routing ahead of time is the reply: the
+real answer to the draft, run speculatively in place of the speculator's list
+of guesses, whose routing could be placed and whose tool calls could be run
+before Enter. We have not built that. Placement across a second card is also
+untested.

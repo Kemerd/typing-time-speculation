@@ -225,7 +225,7 @@ class TestExpertIndexTable(unittest.TestCase):
         s = report.index_stats(turns[:2])
         self.assertEqual((s["n"], s["lookups_per_turn"], s["moved_per_turn"], s["place_ms_per_turn"]),
                          (2, 0.5, 15.0, 4.5))
-        self.assertEqual(s["levels"], {"none": 0, "project": 1, "files": 0})
+        self.assertEqual(s["levels"], {"none": 0, "project": 1, "files": 0, "kinds": 0})
         passes = [{"kind": "pass", "hw": "H1", "config": "S16I", "status": "ok", "read_s": 12.0,
                    "workspaces": [{"done": 10, "skipped": 2, "tokens": 5000}]},
                   {"kind": "pass", "hw": "H1", "config": "S16I", "status": "failed", "read_s": 1.0,

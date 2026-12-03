@@ -1,0 +1,3 @@
+{"time": "2026-12-03T12:43:20+00:00", "event": "cell_start", "hw": "H1", "config": "S137K", "rep": 1}
+{"time": "2026-12-03T12:46:49+00:00", "event": "cell_done", "hw": "H1", "config": "S137K", "rep": 1, "status": "ok", "start_s": 47.44381790002808, "load_s": 38.48007260001032, "stop_s": 8.963745300017763, "duration_s": 208.264, "turns": 6, "failed_turns": 0, "turn_overheads_s": [4.842, 2.57, 12.193, 7.182, 5.815, 17.998], "session_overheads_s": [1.568, 0.262, 0.447], "started": "2026-12-03T12:43:20+00:00", "ended": "2026-12-03T12:46:49+00:00"}
+{"time": "2026-12-03T12:46:49+00:00", "event": "run_done"}

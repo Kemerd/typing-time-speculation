@@ -1,0 +1,25 @@
+{
+  "hw": [
+    "H1"
+  ],
+  "configs": [
+    "S1",
+    "S16",
+    "S16F",
+    "S16K"
+  ],
+  "reps": 2,
+  "session_order": "listed",
+  "sessions": [
+    "mixed-qa-1",
+    "mixed-edit-1",
+    "mixed-qa-2",
+    "mixed-edit-2",
+    "mixed-write-1",
+    "mixed-qa-3",
+    "mixed-edit-3",
+    "mixed-write-2"
+  ],
+  "max_round_trips": 16,
+  "budget_hours": 3.0
+}

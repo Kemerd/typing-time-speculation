@@ -180,9 +180,12 @@ class FakeClient:
             replies = self.hub.spec_replies
             text = replies[min(self.hub.spec_index, len(replies) - 1)]
             self.hub.spec_index += 1
+        # A scripted reply is its text, or (text, tool calls) for a reply that calls tools (a rehearsal's).
+        text, calls = text if isinstance(text, tuple) else (text, [])
         # The usage a real stream reports: the run reused what the ahead read left (the fake's 100).
         usage = {"prompt_tokens": 140, "completion_tokens": 30, "prompt_tokens_details": {"cached_tokens": 100}}
-        return types.SimpleNamespace(content=text, error=None, usage=usage, tool_calls=[], t_send=0.0, t_first=0.01)
+        return types.SimpleNamespace(content=text, error=None, usage=usage, tool_calls=list(calls), t_send=0.0,
+                                     t_first=0.01, finish_reason="tool_calls" if calls else "stop")
 
     def raw_complete(self, prompt, max_tokens, cancel=None):
         if self.hub._enter("raw", self.session_id, {"prompt": prompt, "max_tokens": max_tokens}, cancel):
@@ -791,6 +794,7 @@ class InertTests(SpecTestBase):
         cases = {
             "ahead": (SpecConfig(ahead=True), {"ahead"}),
             "speculator": (SpecConfig(speculator=True), {"chat"}),
+            "rehearse": (SpecConfig(rehearse=True), {"chat"}),
             "warmup": (SpecConfig(warmup=True), {"raw"}),
             "expert_index": (SpecConfig(expert_index=True), {"announce"}),
             # these need the speculator; alone they do nothing
@@ -973,6 +977,139 @@ class SpeculatorPromptTests(SpecTestBase):
         self.assertEqual([r["status"] for r in st["speculator"]["runs"]], ["malformed"])
         self.assertEqual(st["speculator"]["updates"], 0)
         self.assertEqual(st["predicted"], [])
+
+
+def tool_call(name: str, arguments, cid: str) -> dict:
+    """A streamed tool call as the client reports it; ``arguments`` is a dict or the raw JSON text."""
+    text = arguments if isinstance(arguments, str) else json.dumps(arguments)
+    return {"id": cid, "type": "function", "function": {"name": name, "arguments": text}}
+
+
+class RehearsalTests(SpecTestBase):
+    """S7, Prediction++: the real request for the draft, sent ahead as a fork in place of the speculator."""
+
+    def test_named_configs_and_the_one_prediction_rule(self):
+        c = SpecConfig.named("S137")
+        self.assertEqual((c.ahead, c.rehearse, c.tool_cache, c.speculator, c.expert_index),
+                         (True, True, True, False, False))
+        k = SpecConfig.named("S137K")
+        self.assertEqual((k.ahead, k.rehearse, k.tool_cache, k.speculator, k.expert_index),
+                         (True, True, True, False, True))
+        self.assertFalse(SpecConfig().rehearse)
+        self.assertTrue(SpecConfig(rehearse=True).any_on())
+        # one prediction request rides a draft: the guesses or the rehearsal
+        with self.assertRaises(ValueError):
+            SpecConfig(speculator=True, rehearse=True)
+        for bad in ({"rehearse": 1}, {"rehearse_max_tokens": -1}, {"rehearse_max_tokens": 2.5}):
+            with self.assertRaises(ValueError):
+                SpecConfig(**bad)
+
+    def test_it_is_the_real_request_sent_as_a_fork(self):
+        hub = Hub(spec_replies=[("I will read the file.", [read_call("src/a.cpp", "c1")])])
+        agent = FakeAgent()
+        agent.toolbox = Toolbox(str(self.root))
+        spec = self.make(SpecConfig(ahead=True, rehearse=True, min_new_chars=8, spec_min_new_chars=24), hub, agent)
+        base = "what does alpha return in a.cpp"
+        self.drive(spec, [base])
+        self.drive(spec, [base + " x"])                 # too little for a read or a run: nothing
+        self.drive(spec, [base + " and who calls it from main"])
+        self.assertEqual(hub.kinds(), ["ahead", "chat", "ahead", "chat"])
+        for (sid_a, a), (sid_c, c) in zip(hub.of("ahead"), hub.of("chat")):
+            # The very messages and tools of the ahead read (and so of the request Enter would send): no suffix.
+            self.assertEqual((sid_a, sid_c), ("main", "main"))
+            self.assertEqual(c["messages"], a["messages"])
+            self.assertEqual(c["tools"], agent.tools)
+            # The agent's parameters, a fork, no response format; the cap is the request's own (64 < 256).
+            self.assertEqual(c["params"], {"temperature": 0, "seed": 1, "fork": True})
+            self.assertEqual(c["max_tokens"], 64)
+        st = spec.stats()
+        runs = st["speculator"]["runs"]
+        self.assertEqual([(r["kind"], r["status"], r["finish"], r["reply_calls"], r["calls"]) for r in runs],
+                         [("rehearsal", "ok", "tool_calls", 1, 1)] * 2)
+        self.assertEqual([r["ahead_left"] for r in runs], [100, 100])      # each rode its ahead read
+        self.assertEqual((st["speculator_runs"], st["speculator"]["updates"]), (2, 2))
+        # The file the reply asked for is the turn's predicted file, at full confidence.
+        self.assertEqual(st["predicted"], [{"path": "src/a.cpp", "confidence": 1.0}])
+
+    def test_the_cap_is_the_smaller_of_the_two(self):
+        for cap, sent in ((32, 32), (256, 64), (0, 64)):
+            with self.subTest(cap=cap):
+                hub = Hub(spec_replies=[("alpha returns 1", [])])
+                spec = self.make(SpecConfig(rehearse=True, rehearse_max_tokens=cap), hub)
+                self.drive(spec, ["what does alpha return"])
+                self.assertEqual(hub.of("chat")[0][1]["max_tokens"], sent)
+
+    def test_a_reply_without_tool_calls_is_a_finished_run(self):
+        hub = Hub(spec_replies=[("alpha returns 1", [])])
+        spec = self.make(SpecConfig(rehearse=True, tool_cache=True), hub, toolbox=SpyToolbox(self.root))
+        self.drive(spec, ["what does alpha return"])
+        st = spec.stats()
+        run = st["speculator"]["runs"][0]
+        self.assertEqual((run["kind"], run["status"], run["finish"], run["reply_calls"], run["calls"]),
+                         ("rehearsal", "ok", "stop", 0, 0))
+        self.assertEqual((st["speculator"]["updates"], st["predicted"], len(spec.tool_cache)), (1, [], 0))
+
+    def test_only_its_read_only_calls_run_ahead_with_their_own_arguments(self):
+        calls = [tool_call("read", {"path": "src/a.cpp", "offset": 2, "limit": 1}, "c1"),
+                 tool_call("grep", {"pattern": "alpha", "glob": "*.cpp"}, "c2"),
+                 tool_call("edit", {"path": "src/a.cpp", "old_string": "return 1", "new_string": "return 2"},
+                           "c3"),                                                          # a write: never run
+                 tool_call("read", '{"path": "src/b', "c4"),                                # cut short by the cap
+                 tool_call("read", {"path": ".env"}, "c5"),                                 # refused by the toolbox
+                 tool_call("shell", {"cmd": "ls"}, "c6")]                                   # not a tool at all
+        hub = Hub(spec_replies=[("", calls)])
+        tb = SpyToolbox(self.root)
+        agent = FakeAgent()
+        agent.toolbox = Toolbox(str(self.root))
+        spec = self.make(SpecConfig(rehearse=True, tool_cache=True), hub, agent, toolbox=tb)
+        self.drive(spec, ["what does alpha return in a.cpp"])
+        before = (self.root / "src" / "a.cpp").read_text(encoding="utf-8")
+        self.assertEqual(tb.calls, [("read", {"path": "src/a.cpp", "offset": 2, "limit": 1}),
+                                    ("grep", {"pattern": "alpha", "glob": "*.cpp"}),
+                                    ("read", {"path": ".env"})])
+        self.assertEqual(before, FILES["src/a.cpp"])                 # the edit was not carried out
+        st = spec.stats()
+        run = st["speculator"]["runs"][0]
+        self.assertEqual((run["reply_calls"], run["calls"]), (6, 3))
+        # the refusal is not kept: two results wait, and no secret is among the calls' records
+        self.assertEqual(len(spec.tool_cache), 2)
+        self.assertEqual([c["stored"] for c in st["tool_cache"]["prefetch_calls"]], [True, True, False])
+        self.assertNotIn(SECRET_MARK, json.dumps(st, ensure_ascii=False, default=str))
+        # the denied file is not a predicted file either
+        self.assertEqual(st["predicted"], [{"path": "src/a.cpp", "confidence": 1.0}])
+
+    def test_the_turn_finds_its_calls_answered(self):
+        first = [read_call("src/a.cpp", "c1"), tool_call("grep", {"pattern": "alpha"}, "c2")]
+        hub = Hub(spec_replies=[("", first)])
+        chat = FakeChat([("", first), ("alpha returns 1", [])])
+        agent = Agent(chat, Toolbox(str(self.root)), "You are a test agent.")
+        spec = self.make(SpecConfig(rehearse=True, tool_cache=True), hub, agent)
+        self.drive(spec, ["what does alpha return in a.cpp"])
+        st = spec.on_enter([], "what does alpha return in a.cpp")
+        tr = agent.run_turn([], "what does alpha return in a.cpp", st.context_block)
+        self.assertIsNone(tr.error)
+        self.assertEqual([c["cached"] for c in tr.tool_calls], [True, True])
+        stats = spec.stats()
+        self.assertEqual((stats["cache_hits"], stats["cache_misses"], stats["tool_cache"]["unused"]), (2, 0, 0))
+        self.assertEqual(stats["wasted_ms"], 0.0)                    # the rehearsal's calls were the turn's
+        # the answers are the agent's own toolbox's, word for word
+        own = Toolbox(str(self.root))
+        self.assertEqual(chat.sent[1][-2]["content"], own.call("read", {"path": "src/a.cpp"}))
+        done = spec.on_turn_end(tr)
+        self.assertEqual((done["score"]["precision"], done["score"]["recall"]), (1.0, 1.0))
+
+    def test_enter_cancels_a_rehearsal_like_any_request(self):
+        hub = Hub(spec_replies=[("", [read_call("src/a.cpp", "c1")])])
+        tb = SpyToolbox(self.root)
+        spec = self.make(SpecConfig(rehearse=True, tool_cache=True), hub, toolbox=tb)
+        hub.gates[1] = threading.Event()                       # the rehearsal hangs reading
+        spec.on_draft([], "what does alpha return in a.cpp")
+        self.assertTrue(hub.started_event(1).wait(5))
+        st = spec.on_enter([], "what does alpha return in a.cpp")
+        self.assertEqual(hub.cancelled, [("chat", 1)])
+        self.assertEqual(st.cancelled, "draft")
+        self.assertEqual([r["status"] for r in st.stats["speculator"]["runs"]], ["cancelled"])
+        self.assertEqual((tb.calls, len(spec.tool_cache)), ([], 0))
 
 
 class WebHookTests(SpecTestBase):

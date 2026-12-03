@@ -5,10 +5,11 @@ People are slow language models. The average typist, in a study of 168,000
 volunteers, produces 52 words per minute \citep{dhakal2018typing}; at the usual
 four tokens for every three words of English, that is a decode rate of a little
 over one token per second. Speaking helps: dictation runs at about 150 words per
-minute \citep{ruan2017speech}, some three and a half tokens per second. Practice
+minute \citep{ruan2017speech}, a little over three tokens per second. Practice
 helps too. The fastest typists in that study reached 120 words per minute, and
 the author of this paper has been timed at 164, a personal best of 3.6 tokens
-per second. The engine studied here decodes about \hlBaseTokS{} tokens per
+per second and, to the author's surprise, faster than the dictation. The engine
+studied here decodes about \hlBaseTokS{} tokens per
 second and reads a prompt faster still. Whatever the human does, the machine
 spends the typing part of every turn waiting for the slowest model in the loop
 to finish its output.
@@ -60,5 +61,6 @@ the token-level layer; no result here is a claim about draft-and-verify itself.
   \item A design for five features, \feat{S1} to \feat{S5}, that spend idle time on prompt reads, speculator runs, read-only tool calls, predicted context and expert warm-up (Section~\ref{sec:design}).
   \item The one engine primitive they need, a prefill-only request (Section~\ref{sec:impl}), and what it takes to cancel one within tens of milliseconds instead of seconds once the user presses enter (Section~\ref{sec:cancel}).
   \item A benchmark harness that replays typing in real time, pairs every configuration against a baseline turn by turn, and records power and energy (Section~\ref{sec:method}).
+  \item An index of the experts a project's work routes to, placed in VRAM while the user types: what it gains on the request that follows the typing, how large a placement should be, what it should be keyed by, and why its first test misled us (Section~\ref{sec:index}).
   \item Kill criteria fixed before the runs, evaluated automatically from the raw files, with every table and figure generated rather than typed (Section~\ref{sec:results}).
 \end{itemize}

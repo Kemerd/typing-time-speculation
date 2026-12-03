@@ -1,0 +1,83 @@
+# Build and test tidewatch on the three supported operating systems.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A newer push to the same ref cancels the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: linux-gcc
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build g++-12
+      - name: Configure
+        run: cmake --preset linux-gcc -DCMAKE_CXX_COMPILER=g++-12
+      - name: Build
+        run: cmake --build --preset linux-gcc
+      - name: Test
+        run: ctest --preset linux-gcc
+      # Create a burst of files while the CLI watches; any overflow event is a failure.
+      - name: Smoke test (burst of file creations)
+        run: |
+          mkdir -p "$RUNNER_TEMP/churn"
+          ./build/linux-gcc/bin/tidewatch "$RUNNER_TEMP/churn" --duration-ms 4000 > "$RUNNER_TEMP/smoke.out" &
+          sleep 1
+          for i in $(seq 1 20000); do : > "$RUNNER_TEMP/churn/f$i.txt"; done
+          wait
+          if grep -q '^overflow' "$RUNNER_TEMP/smoke.out"; then
+            echo "smoke: expected no overflow events"
+            exit 1
+          fi
+
+  macos:
+    name: macos-clang
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: brew install ninja
+      - name: Configure
+        run: cmake --preset macos-clang
+      - name: Build
+        run: cmake --build --preset macos-clang
+      - name: Test
+        run: ctest --preset macos-clang
+
+  windows:
+    name: windows-msvc
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      # Ninja needs the MSVC environment variables from vcvars.
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Install Ninja
+        run: choco install ninja -y
+      - name: Configure
+        run: cmake --preset windows-msvc
+      - name: Build
+        run: cmake --build --preset windows-msvc
+      - name: Test
+        run: ctest --preset windows-msvc
+
+  format:
+    name: clang-format
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check formatting
+        run: |
+          sudo apt-get install -y clang-format
+          git ls-files '*.cpp' '*.hpp' | xargs clang-format --dry-run --Werror

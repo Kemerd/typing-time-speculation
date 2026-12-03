@@ -162,7 +162,7 @@ SPECULATION_KEYS = {
 }
 
 # The values of index_level (SPECULATION_KEYS).
-INDEX_LEVELS = ("", "none", "project", "files")
+INDEX_LEVELS = ("", "none", "project", "files", "kinds")
 
 # ---------------------------------------------------------------------------
 # Speculation keys that joined the schema after runs had already been
@@ -184,7 +184,7 @@ CHECKS_KEYS = {"passed": ("int", False), "total": ("int", False), "failed": ("li
 TYPING_VARIANTS = ("typed", "paste_then_instruct", "instant", "backspace", "mid_edit")
 
 FEATURE_CONFIGS = ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL", "S15", "S16", "S16I", "S16F", "S123F",
-                   "S16K", "S123K")
+                   "S16K", "S123K", "S137", "S137K")
 
 # ---------------------------------------------------------------------------
 # Server profiles.  A cell's server runs the hardware profile's config
@@ -196,7 +196,8 @@ FEATURE_CONFIGS = ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL", "S15", "S16",
 # second session id (the warm-up reads' "-warm": S5, S15 and FULL) runs with the
 # cache, and B0C is the baseline on that same server, which measures what the
 # cache alone does.  The speculator rides the draft in the main session, so a
-# config with the speculator but no warm-up (S23, S123) runs on base.  The key and its unit (MiB, engine section) are
+# config with the speculator but no warm-up (S23, S123) runs on base, and so does one with the rehearsal (S137),
+# which is sent in the main session too.  The key and its unit (MiB, engine section) are
 # the engine's own: serve/config.py ENGINE_NAMES, docs/configuration/index.md.
 # ---------------------------------------------------------------------------
 SERVER_PROFILES = {
@@ -207,6 +208,7 @@ SERVER_PROFILES = {
 CONFIG_SERVER_PROFILE = {
     "B0": "base", "B0C": "cache", "S1": "base", "S23": "base", "S5": "cache", "S123": "base", "FULL": "cache",
     "S15": "cache", "S16": "base", "S16I": "base", "S16F": "base", "S123F": "base", "S16K": "base", "S123K": "base",
+    "S137": "base", "S137K": "base",
 }
 
 # ---------------------------------------------------------------------------
@@ -223,16 +225,18 @@ CONFIG_SERVER_PROFILE = {
 # and both index configs measure on the same server.
 # ---------------------------------------------------------------------------
 EXPERT_INDEX_CONFIGS = {"S16": "learned", "S16I": "indexed", "S16F": "learned", "S123F": "learned",
-                        "S16K": "learned", "S123K": "learned"}
+                        "S16K": "learned", "S123K": "learned", "S137K": "learned"}
 INDEX_KEY = "expert-index"
 # The configs whose index also places the entries of the files a draft or a reply's tool calls name (else the
 # project's entry alone), and the server switch that turns that on.  It is a server option, not an engine key, so
 # it goes into the "server" section of the cell's config (server_overlay).
-INDEX_FILES_CONFIGS = ("S16F", "S123F", "S16K", "S123K")
+INDEX_FILES_CONFIGS = ("S16F", "S123F")
 INDEX_FILES_KEY = "expert-index-files"
-# The configs whose index also tells the kind of work from the draft (what reading the message routed to) and
-# places what the past turns most like it routed to, and that server switch.  They keep the per-file lookup.
-INDEX_KINDS_CONFIGS = ("S16K", "S123K")
+# The configs whose index places, while a message is typed, for the reply that will open the turn: what opening
+# replies routed to (in the project and in every project), the ones whose messages read like the draft, and the
+# routing of the latest prediction (the speculator's reply, or under S137K the rehearsed reply itself); and that
+# server switch.  They run without the per-file lookup.
+INDEX_KINDS_CONFIGS = ("S16K", "S123K", "S137K")
 INDEX_KINDS_KEY = "expert-index-kinds"
 INDEXER_OVERLAY = dict(SERVER_PROFILES["cache"])          # the cache profile's conversation cache
 

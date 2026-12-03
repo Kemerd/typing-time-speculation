@@ -76,7 +76,7 @@ from specbench.speculate import SpecConfig
 HW_DEFAULT = ("H1", "H2")                 # profiles always present in the output
 BASELINE = "B0"
 CONFIG_ORDER = ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL", "S15", "S16", "S16I", "S16F", "S123F",
-                "S16K", "S123K")
+                "S16K", "S123K", "S137", "S137K")
 BOOT_N = 4000                             # bootstrap resamples
 BOOT_SEED = 20261201                      # fixed so a table is reproducible
 # The speculation layer's own defaults, so the report judges the run by the
@@ -98,8 +98,8 @@ PCT = "\\%"                          # a literal percent sign inside generated L
 PALETTE = {"B0": "#7f7f7f", "S1": "#0072B2", "S23": "#E69F00", "S5": "#009E73",
            "S123": "#D55E00", "FULL": "#CC79A7", "B0C": "#000000", "S15": "#56B4E9",
            "S16": "#F0E442", "S16I": "#999999", "S16F": "#882255", "S123F": "#44AA99",
-           "S16K": "#332288", "S123K": "#AA4499"}
-EXTRA_COLOURS = ["#117733", "#DDCC77"]
+           "S16K": "#332288", "S123K": "#AA4499", "S137": "#117733", "S137K": "#DDCC77"}
+EXTRA_COLOURS = ["#88CCEE", "#661100"]
 
 
 # ===========================================================================

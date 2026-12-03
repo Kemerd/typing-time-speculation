@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8090,
+    "totals-file": "none",
+    "expert-index-files": true
+  },
+  "engine": {
+    "max-context": 65536,
+    "resident-experts": true,
+    "vram-reserve-mib": 768,
+    "ram-reserve-mib": 4096,
+    "expert-index": "L:\\models\\basalt-spec-decode\\work\\expert-index\\20261203T043140Z-index-kinds-h1\\engine"
+  },
+  "models": [
+    {
+      "model": "L:/models/Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt",
+      "alias": "flash-next",
+      "gpu": "1",
+      "kv": "int8"
+    }
+  ]
+}

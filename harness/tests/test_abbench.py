@@ -422,8 +422,8 @@ class ServerProfileTests(unittest.TestCase):
         # The lookup by kind of work adds its server key and takes a config file of its own again.
         path, eff, profile = abbench.write_profile_config("H1", "S16K", self.base_path, self.base, out, index_dir)
         self.assertEqual((path, profile), (out / "H1-base-index-kinds.json", "base"))
-        self.assertEqual((eff["server"]["expert-index-files"], eff["server"]["expert-index-kinds"]), (True, True))
-        self.assertEqual(abbench.profile_text("S123K"), "base + expert-index (learned, per file, by kind of work)")
+        self.assertEqual((eff["server"].get("expert-index-files"), eff["server"]["expert-index-kinds"]), (None, True))
+        self.assertEqual(abbench.profile_text("S123K"), "base + expert-index (learned, by kind of work)")
         self.assertEqual(abbench.profile_text("S5"), "cache (conversation-cache-mib 8192)")
 
     def test_shipped_hardware_profiles_take_the_overlay(self):
@@ -490,6 +490,32 @@ class MatrixTests(unittest.TestCase):
         # The default keeps workspace order, as every older matrix ran.
         self.assertEqual([s["session"] for s in select_sessions(listed, ws)],
                          ["cpp-qa-1", "cpp-qa-2", "book-qa-1", "book-qa-2"])
+
+    def test_an_extra_workspace_is_reached_by_listed_ids_only(self):
+        ws = load_all()
+        ws["mixed"] = workloads.load("mixed")
+        # "core" and "all" are the seven benchmark workspaces whether or not an extra one is loaded
+        self.assertEqual(len(select_sessions("core", ws)), 14)
+        self.assertNotIn("mixed", {s["workspace"] for s in select_sessions("all", ws)})
+        # a list reaches it, alone or among the others, in the listed order
+        listed = ["mixed-qa-1", "cpp-qa-1", "mixed-edit-1"]
+        refs = select_sessions(listed, ws, "listed")
+        self.assertEqual([(r["workspace"], r["session"]) for r in refs],
+                         [("mixed", "mixed-qa-1"), ("cpp", "cpp-qa-1"), ("mixed", "mixed-edit-1")])
+        # without the workspace loaded its ids are unknown sessions, like any other
+        with self.assertRaises(BenchError):
+            select_sessions(["mixed-qa-1"], load_all())
+
+    def test_mixed_matrix(self):
+        ws = load_all()
+        ws["mixed"] = workloads.load("mixed")
+        m = abbench.load_matrix(MATRIX_DIR / "mixed-h1.json")
+        self.assertEqual((m["hw"], m["configs"], m["reps"], m["session_order"]),
+                         (["H1"], ["S1", "S16", "S16F", "S16K"], 2, "listed"))
+        refs = select_sessions(m["sessions"], ws, m["session_order"])
+        # every session of the one project, in the file's order: docs and code turns alternate inside each
+        self.assertEqual([r["session"] for r in refs], [s["id"] for s in ws["mixed"].sessions])
+        self.assertEqual({r["workspace"] for r in refs}, {"mixed"})
 
     def test_index_matrices(self):
         ws = load_all()

@@ -1,0 +1,165 @@
+{"sessions": [
+  {"id": "mixed-qa-1", "core": true, "kind": "qa",
+   "turns": [
+     {"user": "What quiet window does the handbook recommend for a build tool that watches a source tree?",
+      "typing": "typed",
+      "wpm": 90,
+      "paste_file": null,
+      "max_tokens": 400,
+      "expect_files": ["docs/handbook/03-tuning-the-debouncer.md"],
+      "checks": [{"type": "answer_contains_all", "values": ["150"]}]},
+     {"user": "and what is the library's own default for it, and which constant sets that?",
+      "typing": "backspace",
+      "wpm": 85,
+      "paste_file": null,
+      "max_tokens": 400,
+      "expect_files": ["include/tidewatch/options.hpp"],
+      "checks": [{"type": "answer_contains_all", "values": ["kDefaultQuietMs", "75"]}]}
+   ]},
+  {"id": "mixed-edit-1", "core": true, "kind": "edit",
+   "turns": [
+     {"user": "Add a --version flag to tools/tidewatch_cli.cpp that prints kVersion from tidewatch/version.hpp and exits 0.",
+      "typing": "instant",
+      "wpm": 90,
+      "paste_file": null,
+      "max_tokens": 700,
+      "expect_files": ["tools/tidewatch_cli.cpp", "include/tidewatch/version.hpp"],
+      "checks": [{"type": "file_contains", "path": "tools/tidewatch_cli.cpp", "values": ["--version", "kVersion"]}]},
+     {"user": "Now add the --version flag to the command line section of the handbook's getting started chapter.",
+      "typing": "typed",
+      "wpm": 90,
+      "paste_file": null,
+      "max_tokens": 700,
+      "expect_files": ["docs/handbook/01-getting-started.md"],
+      "checks": [{"type": "file_contains", "path": "docs/handbook/01-getting-started.md", "values": ["--version"]}]}
+   ]},
+  {"id": "mixed-qa-2", "core": false, "kind": "qa",
+   "turns": [
+     {"user": "Which FILE_NOTIFY_CHANGE flags does the Windows backend pass to ReadDirectoryChangesW?",
+      "typing": "typed",
+      "wpm": 100,
+      "paste_file": null,
+      "max_tokens": 500,
+      "expect_files": ["src/platform/win32_backend.cpp"],
+      "checks": [{"type": "answer_contains_all", "values": [
+        "FILE_NOTIFY_CHANGE_FILE_NAME", "FILE_NOTIFY_CHANGE_DIR_NAME",
+        "FILE_NOTIFY_CHANGE_LAST_WRITE", "FILE_NOTIFY_CHANGE_SIZE",
+        "FILE_NOTIFY_CHANGE_CREATION"]}]},
+     {"user": "and what does the troubleshooting chapter tell me to do when events go missing on Linux?",
+      "typing": "mid_edit",
+      "wpm": 70,
+      "paste_file": null,
+      "max_tokens": 500,
+      "expect_files": ["docs/handbook/05-troubleshooting.md"],
+      "checks": [{"type": "answer_contains_any", "values": ["max_user_watches"]}]}
+   ]},
+  {"id": "mixed-edit-2", "core": false, "kind": "edit",
+   "turns": [
+     {"user": "The handbook's tuning chapter should recommend 200 ms for build tools, not 150 ms. Fix it everywhere in that chapter.",
+      "typing": "typed",
+      "wpm": 90,
+      "paste_file": null,
+      "max_tokens": 700,
+      "expect_files": ["docs/handbook/03-tuning-the-debouncer.md"],
+      "checks": [
+        {"type": "file_contains", "path": "docs/handbook/03-tuning-the-debouncer.md", "values": ["200 ms"]},
+        {"type": "file_not_contains", "path": "docs/handbook/03-tuning-the-debouncer.md", "values": ["150 ms"]}
+      ]},
+     {"user": "Now set the inotify read buffer constant in the Linux backend to 65536 bytes.",
+      "typing": "typed",
+      "wpm": 90,
+      "paste_file": null,
+      "max_tokens": 600,
+      "expect_files": ["src/platform/inotify_backend.cpp"],
+      "checks": [
+        {"type": "file_contains", "path": "src/platform/inotify_backend.cpp", "values": ["65536"]},
+        {"type": "file_not_contains", "path": "src/platform/inotify_backend.cpp", "values": ["= 4096"]}
+      ]}
+   ]},
+  {"id": "mixed-write-1", "core": false, "kind": "write",
+   "turns": [
+     {"user": "Write docs/handbook/07-faq.md: five questions and answers about debouncing for new users, in the handbook's voice.",
+      "typing": "typed",
+      "wpm": 85,
+      "paste_file": null,
+      "max_tokens": 900,
+      "expect_files": ["docs/handbook/03-tuning-the-debouncer.md"],
+      "checks": [
+        {"type": "file_exists", "path": "docs/handbook/07-faq.md"},
+        {"type": "file_contains", "path": "docs/handbook/07-faq.md", "values": ["?"]}
+      ]},
+     {"user": "Bump kVersion to 0.4.1 and add a 0.4.1 entry to docs/release-notes.md saying the FAQ chapter was added.",
+      "typing": "instant",
+      "wpm": 90,
+      "paste_file": null,
+      "max_tokens": 700,
+      "expect_files": ["include/tidewatch/version.hpp", "docs/release-notes.md"],
+      "checks": [
+        {"type": "file_contains", "path": "include/tidewatch/version.hpp", "values": ["0.4.1"]},
+        {"type": "file_contains", "path": "docs/release-notes.md", "values": ["0.4.1"]}
+      ]}
+   ]},
+  {"id": "mixed-qa-3", "core": false, "kind": "qa",
+   "turns": [
+     {"user": "What does the handbook say about watching a folder on a network share?",
+      "typing": "typed",
+      "wpm": 95,
+      "paste_file": null,
+      "max_tokens": 500,
+      "expect_files": ["docs/handbook/02-choosing-a-backend.md"],
+      "checks": [{"type": "answer_contains_any", "values": ["30 seconds", "rescan"]}]},
+     {"user": "and in the code, what happens on macOS when FSEvents fails to start?",
+      "typing": "typed",
+      "wpm": 90,
+      "paste_file": null,
+      "max_tokens": 500,
+      "expect_files": ["src/platform/backend_factory.cpp"],
+      "checks": [{"type": "answer_contains_all", "values": ["kqueue", "FallbackBackend"]}]}
+   ]},
+  {"id": "mixed-edit-3", "core": false, "kind": "edit",
+   "turns": [
+     {"user": "Change the default max_wait to 1500 ms in the options header.",
+      "typing": "typed",
+      "wpm": 90,
+      "paste_file": null,
+      "max_tokens": 600,
+      "expect_files": ["include/tidewatch/options.hpp"],
+      "checks": [
+        {"type": "file_contains", "path": "include/tidewatch/options.hpp", "values": ["1500"]},
+        {"type": "file_not_contains", "path": "include/tidewatch/options.hpp", "values": ["kDefaultMaxWaitMs{1000}"]}
+      ]},
+     {"user": "now update the handbook's tuning chapter and the README where they still say 1000 ms for the maximum wait",
+      "typing": "backspace",
+      "wpm": 85,
+      "paste_file": null,
+      "max_tokens": 700,
+      "expect_files": ["docs/handbook/03-tuning-the-debouncer.md", "README.md"],
+      "checks": [
+        {"type": "file_contains", "path": "docs/handbook/03-tuning-the-debouncer.md", "values": ["1500"]},
+        {"type": "file_contains", "path": "README.md", "values": ["1500"]}
+      ]}
+   ]},
+  {"id": "mixed-write-2", "core": false, "kind": "write",
+   "turns": [
+     {"user": "Write tests/test_options.cpp with mini_test cases that check the three defaults in options.hpp.",
+      "typing": "typed",
+      "wpm": 90,
+      "paste_file": null,
+      "max_tokens": 900,
+      "expect_files": ["include/tidewatch/options.hpp", "tests/mini_test.hpp"],
+      "checks": [
+        {"type": "file_exists", "path": "tests/test_options.cpp"},
+        {"type": "file_contains", "path": "tests/test_options.cpp", "values": ["kDefaultQuietMs"]}
+      ]},
+     {"user": "Write a short handbook chapter, docs/handbook/08-testing.md, on how the unit tests are laid out and run.",
+      "typing": "typed",
+      "wpm": 90,
+      "paste_file": null,
+      "max_tokens": 900,
+      "expect_files": ["tests/mini_test.hpp"],
+      "checks": [
+        {"type": "file_exists", "path": "docs/handbook/08-testing.md"},
+        {"type": "file_contains", "path": "docs/handbook/08-testing.md", "values": ["mini_test"]}
+      ]}
+   ]}
+]}

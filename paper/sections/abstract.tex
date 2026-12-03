@@ -1,8 +1,9 @@
 \begin{abstract}
 A single-user inference box spends most of a session idle. While the user types a
-message, and between the steps of an agent, the GPU waits. We ask how much of
-the work on the critical path of the next turn can be moved into that idle
-time, and we study four kinds of work: reading the typed part of the draft into
+message, and between the steps of an agent, the GPU waits. \emph{Typing time
+speculation} moves work from the critical path of the next turn into that idle
+time. We ask how much of it can be moved, and study four kinds of work:
+reading the typed part of the draft into
 the context slot before the user presses enter, running the main model on the
 unfinished draft to predict which files and searches the turn will need,
 executing read-only tool calls ahead of time, and warming the expert placement
