@@ -934,8 +934,9 @@ Whole-reply tok/s, mean of 18 requests (6 files, 3 runs), base of the same run:
 | own, 128 | 226 | 197 | 169 | 153 |
 | own, 192 (every slot) | 220 | 179 | 180 | 136 |
 
-128 a layer is the best size in three of four columns; filling the card costs
-in two. Hit rate at 128: code .860 to .906 and .781 to .851.
+128 a layer is the best size for code in both sets and beats 192 in three of the
+four columns; for prose the best size is 192 in set 1 and 64 in set 2, within
+the spread of each other. Hit rate at 128: code .860 to .906 and .781 to .851.
 
 **Entries an index can hold, at 128 a layer** (a run of their own, 13:50 to
 14:31, with its own base; whole-reply tok/s, mean of 18; in brackets the mean
@@ -1003,3 +1004,109 @@ Done on this evidence:
   S16, S16F, S123, S123F on the 28 sessions, 2 reps, started 14:41.
 - Next: signatures of the benchmark's own messages read inside a conversation
   (`sigstudy.py`), then kinds of work in the server's index.
+
+## 2026-12-02 19:25 PST: whole sessions with the index, alone and under prediction
+
+Run `20261202T224155Z-index-files-h1` (14:41 to 19:14, engine `c1177955`, the
+index at 128 a layer). Six configs on the 28 sessions (each workspace visited
+twice), 2 reps in mirrored order: B0, S1 (read-ahead), S16 (S1 + the index,
+project entry), S16F (S1 + the index with its per-file lookup), S123
+(read-ahead, prediction, tool cache), S123F (S123 + the index with its per-file
+lookup). Other processes used a median 1.0 core (p90 1.9): the quietest run so
+far. `summarize.py` in the run folder prints everything below.
+
+672 turns ran. 7 failed, each on a tool call the model wrote as broken JSON
+(HTTP 400; one in a baseline cell too). The 4 (session, turn) pairs that failed
+anywhere are left out of every config: 104 turns per config.
+
+| | B0 | S1 | S16 | S16F | S123 | S123F |
+|---|---|---|---|---|---|---|
+| first token, median ms | 352 | 218 | 176 | 182 | 124 | 120 |
+| first token, 90th pct ms | 1483 | 339 | 306 | 310 | 248 | 210 |
+| first request of a turn, tok/s | 164 | 176 | 192 | 200 | 216 | 230 |
+| first request, VRAM hit rate | .725 | .730 | .792 | .808 | .842 | .868 |
+| requests after a tool call, tok/s | 207 | 207 | 210 | 206 | 206 | 204 |
+| every request, tok/s | 199 | 202 | 207 | 205 | 207 | 208 |
+| every request, tok/s, rep 1 / rep 2 | 202 / 196 | 204 / 200 | 203 / 211 | 208 / 202 | 212 / 203 | 205 / 211 |
+| wall per turn, s | 4.65 | 4.16 | 4.01 | 4.06 | 4.15 | 4.07 |
+| energy per turn, J | 1548 | 1651 | 1637 | 1647 | 2387 | 2414 |
+| checks passed of 186 | 184 | 184 | 183 | 182 | 183 | 184 |
+
+Differences with a 95% interval from resampling the 52 (session, turn) pairs:
+
+| | first request tok/s | first request hit rate | first token ms | every request tok/s |
+|---|---|---|---|---|
+| S16 against S1 | +15 [6, 26] | +.061 [.038, .087] | -41 [-67, -12] | +5 [-1, 12] |
+| S16F against S1 | +24 [14, 34] | +.078 [.056, .100] | -36 [-59, -3] | +3 [-2, 9] |
+| S16F against S16 | +9 [1, 15] | +.016 [.006, .026] | +6 [-18, 34] | -2 [-8, 4] |
+| S123 against S1 | +40 [19, 68] | +.112 [.085, .140] | -94 [-121, -60] | +5 [-3, 14] |
+| S123F against S123 | +14 [3, 26] | +.026 [.012, .044] | -6 [-14, 4] | +1 [-7, 6] |
+| S123F against B0 | +67 [45, 94] | +.143 [.115, .169] | -234 [-277, -190] | +9 [2, 15] |
+
+Reading:
+
+- The index does what it was built for on the request it can reach. A placement
+  made while the user types serves the first request of the turn: 176 to 192
+  tok/s with the project entry, 200 with the per-file lookup, and the hit rate of
+  that request from .730 to .792 and .808. It also takes about 40 ms off the
+  first token: the experts the first tokens need are already on the card.
+- It stacks with prediction. Prediction alone lifts the first request to 216
+  tok/s at a hit rate of .842 (the likely reason: the speculator's reply to the
+  draft drags the adaptive placement toward the coming turn; not tested apart
+  from the tool cache); the index on top gives
+  230 and .868. From the baseline to everything on, the first request of a turn
+  goes from 164 to 230 tok/s and its first token from 352 to 120 ms.
+- The per-file lookup is a little better than the project entry on the first
+  request (+9 tok/s, +.016 hit) and not on anything else.
+- Over a whole turn none of it shows. The first request is 14 to 16% of a turn's
+  tokens; the requests after a tool call run at 204 to 210 tok/s in every config
+  with a hit rate of .85 to .87, and no placement is made for them. Every-request
+  tok/s differs between repetitions of one config by 4 to 9, as much as the
+  configs differ from each other.
+- By kind of session, first request: qa 155 / 169 / 183 / 186 / 246 / 243, edit
+  176 / 187 / 213 / 219 / 212 / 249, write 156 / 171 / 189 / 204 / 215 / 217
+  (B0 to S123F). The index gives edits the most without prediction.
+- On the second visit to a workspace the index has more to go on: first request
+  160 (S1) against 191 (S16) and 210 (S16F); first visit 182 against 192 and 197.
+- The index costs no measurable energy (1637 and 1647 J a turn against 1651);
+  prediction is where the energy goes.
+- Placement work: S16 made 21 placements a cell (33,600 experts, 5.3 s); S16F
+  182 to 201 (73,700, 11.8 s, 127 to 145 of them cut short by the next request);
+  S123F 230 to 257 (141,000, 22.4 s).
+
+Odd:
+
+- Baseline energy per turn: 1733 J in rep 1 (first cell, 14:41) and 1363 in
+  rep 2 (last cell, 18:50). The other configs' repetitions agree to within 130 J.
+  Not examined; the card also drives the desktop, and its idle draw is in every
+  turn's energy.
+- Wall time per generated token says S123F is slower than S123 (9.90 against
+  9.26 ms) while its wall per turn is lower. S123 happened to write longer
+  replies (46,600 tokens against 42,800); wall per token is not comparable
+  across configs whose replies differ in length, and wall per turn is given
+  above instead.
+- The one session with no file gives 4 turns a config: its row is noise.
+
+**Signatures of the benchmark's own messages** (`sigstudy.py`, 19:15;
+each of the 56 session messages and the 35 asks of `kindsig.py` read as a draft
+inside a conversation whose system prompt is already read, whole and cut to its
+first half). `draft=1 route=NAME` works on the engine as it is.
+
+- The asks, now read inside a conversation: nearest other ask is of its kind in
+  35 of 35 (likeness, same kind against other kind, median .862 against .703).
+- Session messages, with the session's label (qa, edit, write, nofile) as the
+  kind: same kind .645 against .580 at the median, heavily overlapping; the
+  nearest other message has the same label for 88%, and is from the same
+  workspace for 45%. The labels are coarse, so this bounds nothing, but real
+  messages do not fall into tight groups the way reworded asks do.
+- A half-typed message's nearest whole message is itself for 98% (likeness to
+  itself .87 at the median): the signature settles early in the typing.
+- With the mean taken out, same-label session messages sit at .075 against
+  -.085: a fixed threshold on that scale (the .30 the first draft of the kinds
+  lookup used) would match almost nothing but rewordings.
+
+What follows for the lookup: no hard kinds. Keep the last requests of a project
+as records (the draft's signature, the reply's routing) and place a blend of
+their routing weighted by how alike their signature is to the draft's. With
+nothing alike it is the project entry, which already works; with a near match it
+is the same-kind entry.

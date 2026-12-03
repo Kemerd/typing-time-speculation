@@ -18,10 +18,14 @@ Prediction and the tool cache add to it (\hlFullTtft{}~ms, and \hlFullTokenChang
 less wall time per generated token) for about \hlFullEnergyRatio{} times the energy,
 and only once a speculative request can be stopped in tens of milliseconds
 (Section~\ref{sec:cancel}); before that the combination had slow turns of its own.
-The expert index (Section~\ref{sec:index}) did not earn its place on this machine:
-the engine's reactive placement already serves most of a reply from VRAM, and
-what a placement before the request can add is a few percent at the start of the
-reply, for entries keyed by the kind of work and not by the file.
+The expert index (Section~\ref{sec:index}) earned a smaller place than we hoped
+and a larger one than we first reported. Placed while the user types, it raises
+the decode rate of a turn's first request from \isAheadFirstTokS{} to
+\isFileFirstTokS{} tokens per second under read-ahead and from
+\isPredictFirstTokS{} to \isPredictFileFirstTokS{} under prediction, brings that
+request's first token earlier, and costs no energy we could measure. It does
+nothing for the requests after a tool call, which write most of a turn's tokens,
+and its entries should be keyed by the kind of work and not by the file.
 
 Speculative work has to be cheap to abandon in two senses, and both had to be
 built: a speculative request must stop at once (Section~\ref{sec:cancel}), and one

@@ -6,7 +6,12 @@ computed from its copy in system memory, and the adaptive placement moves it ont
 the card afterwards if it keeps being used. A request therefore pays for what the
 previous requests did not need. The idea examined here is to stop reacting: keep
 a record of which experts work on a project routes to, and move them onto the
-card before the request that needs them, in time nobody is waiting for.
+card before the request that needs them, in time nobody is waiting for. Typing
+time is that time: a placement takes a few hundred milliseconds, and the draft
+says which entry to place.
+
+This section is told in the order it happened, because the first answer was
+wrong and the reason is instructive.
 
 \subsection{What was built}
 
@@ -20,21 +25,23 @@ for each file and for the project from the replies of real requests that had it
 in play, and folder entries as means of their files, so that a new file has an
 entry before it has a history. The index is built as the project is used, or
 ahead of time by an indexer that reads the project's files while the engine is
-idle; it is a few sparse vectors per file on disk.
+idle; it is a few sparse vectors per file on disk. A speculator's request
+(Section~\ref{sec:cancel-rider}) teaches the index nothing: its reply is a
+prediction, not the project's work.
 
 \subsection{Reads}
 
 Table~\ref{tab:index-read} gives the best case for the read side: a file is read
 after the experts its own earlier read routed to have been placed.
 \guardedinput{tables/index_read}
-The gain is small, and a folder entry gets most of it. The reason is in the
-fourth column. Reading a file of a few thousand tokens routes to most of the
+The gain is real and small, and a folder entry gets most of it. The reason is in
+the fourth column. Reading a file of a few thousand tokens routes to most of the
 model's experts, far more than fit on the card, so whichever experts are placed,
 the read streams the larger part of what it uses across the link, and that
 transfer is most of its time. Placement cannot remove a cost that comes from the
 read being wider than the card.
 
-\subsection{Decode}
+\subsection{Decode: a first test, and why it misled}
 
 For the reply the engine's own placement is already good: with no index at all,
 most of a reply's routing is served from VRAM. Table~\ref{tab:index-decode} gives
@@ -42,27 +49,116 @@ what an entry placed before the request adds, for entries built in the ways an
 index could build them and, as a ceiling, for the request's own routing recorded
 in an earlier run of the same request.
 \guardedinput{tables/index_decode}
-The ceiling is real and modest, and most of it is at the start of the reply,
-before the adaptive placement has caught up. The entries keyed by file, by folder
-or by project, built from a \emph{different} kind of request, recover none of it.
-Entries built from the same kind of request recover part of it for code.
-
-Table~\ref{tab:index-overlap} shows why.
+We read this table as a verdict: the ceiling is modest, and the entries keyed by
+file, folder or project recover none of it. Table~\ref{tab:index-overlap} seemed
+to say why.
 \guardedinput{tables/index_overlap}
-Where a reply routes follows what is being written much more than which file was
-read. The same kind of request on a project in another programming language
-predicts a reply's routing better than a different request on the same file, and
-a file's own read predicts it worst of all the related candidates. An index
-keyed by file is keyed by the wrong thing for the decode; the useful key is the
-kind of work, with the project a distant second.
+The second table holds up. Where a reply routes follows what is being written
+much more than which file was read: the same kind of request on a project in
+another programming language predicts a reply's routing better than a different
+request on the same file, and a file's own read predicts it worst of all the
+related candidates.
+
+The first table does not hold up as a ceiling. Every row of it places 32 experts
+per layer, and the card holds 192 per layer. Table~\ref{tab:index-overlap}
+already shows the problem in its first row: a reply's own top 32 experts per
+layer carry only half of its routing. The test bounded what a small placement
+can do and was reported as what knowing the routing in advance can do. It also
+had no edit in it for code, the case a per-file entry was meant for.
+
+\subsection{How much to place}
+
+Table~\ref{tab:index-size} repeats the ceiling at four sizes, on the first test's
+requests and on a second set in which a file is edited after a different edit of
+the same file.
+\guardedinput{tables/index_size}
+Knowing the routing in advance is worth far more than the first test said. With
+128 experts per layer placed, a code reply goes from \ixCodeTaskBase{} to
+\ixCodeTaskOwn{} tokens per second on a new task and from \ixCodeEditBase{} to
+\ixCodeEditOwn{} on a second edit. For code, 128 per layer is the best of the
+four sizes in both sets, and filling every slot is worse: the placement then
+evicts experts the adaptive tier still needed. Prose gains less at every size
+and has no clear best one. An edit has the most room: with nothing placed, the
+VRAM hit rate of a code edit is \ixCodeEditHit{}, against \ixCodeTaskHit{} for a
+new task on the same files.
+
+\subsection{Which entry}
+
+Table~\ref{tab:index-entries} places, at 128 per layer, the entries an index
+could hold.
+\guardedinput{tables/index_entries}
+For code, an entry learned from the same kind of request on other files gains
+\ixCodeTaskKindGain{} and \ixCodeEditKindGain{} tokens per second, against
+\ixCodeTaskOwnGain{} and \ixCodeEditOwnGain{} for the request's own routing in
+Table~\ref{tab:index-size}. The project's and the folder's entries, learned
+from a different request, come close to it. The file's own entry, learned from a
+different request on that very file, gains \ixCodeTaskFileGain{} and
+\ixCodeEditFileGain{}: it is not better than the folder's or the project's in
+either set. For prose no entry gains more than the spread on a new task, and the
+same-kind entry gains the most on a second edit.
+
+So the per-file index, as first built, was keyed by the wrong thing for the
+decode, and the size was a quarter of what it should have been. The key that
+works is the kind of work; the file, the folder and the project are levels at
+which to keep it.
+
+\subsection{Telling the kind of work from a draft}
+
+An index keyed by the kind of work is only usable if the kind can be told before
+the reply exists. The draft is the evidence available. We read each of the seven
+requests of the two sets, and four rewordings of each, as a draft with no file,
+and compared what the reads routed to. A reworded request's nearest original was
+the request it rewords in \ixKindRoutingRight{} of \ixKindRoutingTotal{} cases by
+the cosine of the two reads' routing, and in \ixKindWordsRight{} by counts of
+shared words and word pairs. The routing of a draft's read is therefore a usable
+signature of the kind of work, and it costs nothing extra: the read-ahead makes
+that read anyway. Seven kinds, with rewordings written by the experimenter, show
+that the signal exists, not how well real messages fall into kinds.
+
+\subsection{Whole sessions}
+
+The tests above drive the engine directly, one request at a time, and are
+noisier than the rest of the paper (the standard errors in
+Table~\ref{tab:index-entries} are the size of some of its differences).
+Table~\ref{tab:index-sessions} puts the index, as the server builds and uses
+it, into the benchmark's sessions: an agent that reads and edits files through
+tools, in 28 sessions over seven workspaces, each workspace visited twice. The
+index starts empty in every cell and learns from that cell's own requests. It
+runs under read-ahead alone, with the project's entry and with the per-file
+lookup, and under read-ahead with prediction.
+\guardedinput{tables/index_sessions}
+A placement is made while the user types, so the request it serves is the first
+one of the turn. On that request the index does what it was built for. Under
+read-ahead it goes from \isAheadFirstTokS{} to \isProjectFirstTokS{} tokens per
+second with the project's entry and to \isFileFirstTokS{} with the per-file
+lookup, and its VRAM hit rate from \isAheadFirstHit{} to \isProjectFirstHit{}
+and \isFileFirstHit{}. The median first token comes \emph{earlier} too, at
+\isProjectTtft{}\,ms against \isAheadTtft{}: the experts the first tokens route
+to are already on the card.
+
+Prediction has the same effect by another road. The speculator answers the
+draft, and its reply pulls the adaptive placement toward the turn that is about
+to arrive; with prediction and no index the first request already runs at
+\isPredictFirstTokS{} tokens per second. The index adds to that:
+\isPredictFileFirstTokS{}. From the baseline to everything on, the first request
+of a turn goes from \isBaseFirstTokS{} to \isPredictFileFirstTokS{} tokens per
+second and its first token from \isBaseTtft{} to \isPredictFileTtft{}\,ms. The
+index costs no energy that this run can measure; prediction is where the energy
+goes.
+
+Over a whole turn none of this shows. The first request writes
+\isFirstShareLow{} to \isFirstShareHigh{} percent of a turn's tokens. The
+requests after a tool call run at \isLaterLow{} to \isLaterHigh{} tokens per
+second in every configuration, no placement is made for them, and the
+every-request rate differs between two repetitions of one configuration by as
+much as the configurations differ from each other.
 
 \subsection{What this leaves}
 
-A placement before the request can at best give back what the first windows of a
-reply lose, which on this machine is a few percent of a short reply. It does not
-turn a reactive engine into one that knows: the routing of a reply is decided by
-its own text as it is written, and the part of it that is predictable from
-outside is the part the adaptive placement already holds. Two things are not
-covered by these tests and remain open: steering the adaptive placement during a
-long decode from an entry for the kind of work under way, and placement across a
-second card.
+The index is a typing-time mechanism in the same sense as the read-ahead: it
+moves a cost out of the reply and into time nobody is waiting for, and it pays
+on the request that follows the typing. What remains is the larger part of a
+turn's tokens, written after tool calls, where no idle time precedes the
+request. Two things could reach them and are not covered here: steering the
+adaptive placement during a decode from the entry for the kind of work under
+way, and placement across a second card.

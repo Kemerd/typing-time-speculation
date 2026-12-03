@@ -3,9 +3,11 @@
 
     python textables.py ../../paper/tables
 
-Writes index_read.tex (readplace.json), index_decode.tex (workplace.json and workplace-task.json) and
-index_overlap.tex (the route files under work/, as overlap.py reads them). Every number is computed here from the raw
-files; nothing is typed in.
+Writes index_read.tex (readplace.json), index_decode.tex (workplace.json and workplace-task.json),
+index_overlap.tex (the route files under work/, as overlap.py reads them), index_size.tex (the request's own entry at
+four sizes, workplace-top192.json and editplace-top192.json), index_entries.tex (the entries an index can hold at 128
+experts per layer, the two *-top128.json) and index_numbers.tex (one macro per number of these runs and of
+kindsig.json that the prose quotes). Every number is computed here from the raw files; nothing is typed in.
 """
 from __future__ import annotations
 
@@ -170,13 +172,107 @@ def overlap_table() -> str:
                  ["Predictor", "Code, 32", "Code, 64", "Prose, 32", "Prose, 64"], rows)
 
 
+# The two request sets of workplace.py, in the tables' column order: (file prefix, what request B is)
+SETS = (("workplace", "new task"), ("editplace", "second edit"))
+COLUMNS = [(prefix, kind) for kind in ("code", "prose") for prefix, _ in SETS]
+
+
+def placed_runs(suffix: str) -> dict:
+    """{file prefix: the measured rows of <prefix>-<suffix>.json}."""
+    out = {}
+    for prefix, _ in SETS:
+        path = HERE / f"{prefix}-{suffix}.json"
+        if not path.is_file():
+            raise SystemExit(f"{path} is missing")
+        out[prefix] = [r for r in json.loads(path.read_text())["runs"] if r["mode"] != "record"]
+    return out
+
+
+def speed(runs: list[dict], mode: str, kind: str) -> tuple[float, float, float, int]:
+    """(mean whole-reply tok/s, mean paired difference against the base of the same repetition, its standard error,
+    requests) of one mode on one kind of text."""
+    base = {(r["rep"], r["ws"], r["file"]): r for r in runs if r["mode"] == "base"}
+    sel = [r for r in runs if r["mode"] == mode and KIND[r["ws"]] == kind]
+    if not sel:
+        raise SystemExit(f"no rows for mode {mode} on {kind}")
+    diff = [r["tok_s"] - base[(r["rep"], r["ws"], r["file"])]["tok_s"] for r in sel]
+    se = statistics.stdev(diff) / len(diff) ** 0.5 if len(diff) > 1 else float("nan")
+    return statistics.mean([r["tok_s"] for r in sel]), statistics.mean(diff), se, len(sel)
+
+
+SET_HEAD = ["Code, new task", "Code, second edit", "Prose, new task", "Prose, second edit"]
+
+
+def size_table() -> str:
+    runs = placed_runs("top192")
+    rows = []
+    for mode, label in (("base", "Nothing placed"), ("own32", "Own routing, 32 per layer"),
+                        ("own64", "Own routing, 64"), ("own128", "Own routing, 128"),
+                        ("own", "Own routing, 192 (every slot)")):
+        rows.append(" & ".join([label] + [num(speed(runs[p], mode, k)[0]) for p, k in COLUMNS]))
+    n = speed(runs["workplace"], "base", "code")[3]
+    return table(wide("5.0cm") + wide("2.2cm", right=True) * 4,
+                 "How much to place. A request's own decode routing, recorded in an earlier run, placed before it at "
+                 "four sizes: tokens per second over the whole 256-token reply, mean of " + str(n) + " requests per "
+                 "cell. A new task is a request on a file after a different request on it; a second edit is an edit "
+                 "after a different edit of the same file.",
+                 "tab:index-size", ["Placed before the request"] + SET_HEAD, rows)
+
+
+def entries_table() -> str:
+    runs = placed_runs("top128")
+    rows = [" & ".join(["Nothing placed"] + [num(speed(runs[p], "base", k)[0]) for p, k in COLUMNS])]
+    for mode, label in (("project", "Project: the other request on the project's other files"),
+                        ("folder", "Folder: the same, the file's folder only"),
+                        ("work", "File: the other request on this file"),
+                        ("task", "Kind of work: the same request on the project's other files")):
+        cells = []
+        for p, k in COLUMNS:
+            mean, diff, se, _ = speed(runs[p], mode, k)
+            cells.append(f"{num(mean)} (${diff:+.0f} " + tex("pm") + f" {se:.0f}$)")
+        rows.append(" & ".join([label] + cells))
+    return table(wide("4.2cm") + wide("2.6cm", right=True) * 4,
+                 "Entries an index can hold, placed before the request at 128 experts per layer: tokens per second "
+                 "over the whole reply, with the mean paired difference against nothing placed in the same repetition "
+                 "and its standard error in brackets.",
+                 "tab:index-entries", ["Placed before the request"] + SET_HEAD, rows)
+
+
+def numbers() -> str:
+    """One macro per number the index section's prose quotes."""
+    sized, held = placed_runs("top192"), placed_runs("top128")
+    lines = [HEADER]
+
+    def macro(name: str, value: str) -> None:
+        lines.append(tex("newcommand") + "{" + tex(name) + "}{" + value + "}")
+
+    words = {"workplace": "Task", "editplace": "Edit"}
+    for p, k in COLUMNS:
+        tag = ("Code" if k == "code" else "Prose") + words[p]
+        base = speed(sized[p], "base", k)[0]
+        macro(f"ix{tag}Base", num(base))
+        macro(f"ix{tag}Own", num(speed(sized[p], "own128", k)[0]))
+        macro(f"ix{tag}OwnGain", num(speed(sized[p], "own128", k)[1]))
+        macro(f"ix{tag}KindGain", num(speed(held[p], "task", k)[1]))
+        macro(f"ix{tag}FileGain", num(speed(held[p], "work", k)[1]))
+        hit = [r["hit"] for r in sized[p] if r["mode"] == "base" and KIND[r["ws"]] == k]
+        macro(f"ix{tag}Hit", f"{statistics.mean(hit):.2f}")
+    kind = json.loads((HERE / "kindsig.json").read_text(encoding="utf-8"))["scores"]
+    for name, key in (("Routing", "routing / all"), ("Words", "words / all")):
+        macro(f"ixKind{name}Right", str(kind[key]["right"]))
+        macro(f"ixKind{name}Total", str(kind[key]["total"]))
+    lines.append("")
+    return "\n".join(lines)
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__)
         return 2
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    for name, make in (("index_read", read_table), ("index_decode", decode_table), ("index_overlap", overlap_table)):
+    for name, make in (("index_read", read_table), ("index_decode", decode_table), ("index_overlap", overlap_table),
+                       ("index_size", size_table), ("index_entries", entries_table), ("index_numbers", numbers)):
         (out / f"{name}.tex").write_text(make(), encoding="utf-8", newline="\n")
         print(f"wrote {out / (name + '.tex')}")
     return 0

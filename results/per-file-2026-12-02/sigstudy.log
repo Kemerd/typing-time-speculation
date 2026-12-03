@@ -1,0 +1,105 @@
+loaded in 32 s
+conversation opened: 2575 tokens
+book-qa-1-t0: whole 25 rows (reused 2574), half 13 rows
+book-qa-1-t1: whole 26 rows (reused 2573), half 15 rows
+book-edit-1-t0: whole 23 rows (reused 2573), half 15 rows
+book-edit-1-t1: whole 22 rows (reused 2573), half 10 rows
+book-write-1-t0: whole 23 rows (reused 2573), half 14 rows
+book-write-1-t1: whole 20 rows (reused 2573), half 9 rows
+book-qa-2-t0: whole 20 rows (reused 2573), half 9 rows
+book-qa-2-t1: whole 17 rows (reused 2573), half 10 rows
+cpp-qa-1-t0: whole 14 rows (reused 2573), half 7 rows
+cpp-qa-1-t1: whole 18 rows (reused 2573), half 8 rows
+cpp-edit-1-t0: whole 29 rows (reused 2573), half 12 rows
+cpp-edit-1-t1: whole 19 rows (reused 2573), half 11 rows
+cpp-qa-2-t0: whole 13 rows (reused 2573), half 8 rows
+cpp-qa-2-t1: whole 14 rows (reused 2573), half 7 rows
+cpp-edit-2-t0: whole 27 rows (reused 2573), half 15 rows
+cpp-edit-2-t1: whole 29 rows (reused 2573), half 15 rows
+general-qa-1-t0: whole 14 rows (reused 2573), half 7 rows
+general-qa-1-t1: whole 28 rows (reused 2573), half 14 rows
+general-edit-1-t0: whole 28 rows (reused 2573), half 16 rows
+general-edit-1-t1: whole 19 rows (reused 2573), half 9 rows
+general-nofile-1-t0: whole 13 rows (reused 2573), half 6 rows
+general-nofile-1-t1: whole 17 rows (reused 2573), half 10 rows
+general-write-1-t0: whole 26 rows (reused 2573), half 16 rows
+general-write-1-t1: whole 17 rows (reused 2573), half 8 rows
+planning-qa-1-t0: whole 17 rows (reused 2573), half 8 rows
+planning-qa-1-t1: whole 33 rows (reused 2573), half 17 rows
+planning-edit-1-t0: whole 38 rows (reused 2573), half 18 rows
+planning-edit-1-t1: whole 18 rows (reused 2573), half 10 rows
+planning-write-1-t0: whole 28 rows (reused 2573), half 14 rows
+planning-write-1-t1: whole 27 rows (reused 2573), half 12 rows
+planning-qa-2-t0: whole 15 rows (reused 2573), half 8 rows
+planning-qa-2-t1: whole 21 rows (reused 2573), half 9 rows
+prose-qa-1-t0: whole 27 rows (reused 2573), half 10 rows
+prose-qa-1-t1: whole 25 rows (reused 2573), half 15 rows
+prose-edit-1-t0: whole 17 rows (reused 2573), half 9 rows
+prose-edit-1-t1: whole 19 rows (reused 2573), half 9 rows
+prose-write-1-t0: whole 20 rows (reused 2573), half 9 rows
+prose-write-1-t1: whole 24 rows (reused 2573), half 14 rows
+prose-qa-2-t0: whole 17 rows (reused 2573), half 8 rows
+prose-qa-2-t1: whole 17 rows (reused 2573), half 8 rows
+pyml-qa-1-t0: whole 26 rows (reused 2573), half 14 rows
+pyml-qa-1-t1: whole 27 rows (reused 2573), half 14 rows
+pyml-edit-1-t0: whole 44 rows (reused 2573), half 21 rows
+pyml-edit-1-t1: whole 24 rows (reused 2573), half 11 rows
+pyml-qa-2-t0: whole 16 rows (reused 2573), half 8 rows
+pyml-qa-2-t1: whole 15 rows (reused 2573), half 7 rows
+pyml-write-1-t0: whole 33 rows (reused 2573), half 15 rows
+pyml-write-1-t1: whole 28 rows (reused 2573), half 9 rows
+rust-qa-1-t0: whole 23 rows (reused 2573), half 12 rows
+rust-qa-1-t1: whole 21 rows (reused 2573), half 10 rows
+rust-edit-1-t0: whole 19 rows (reused 2573), half 9 rows
+rust-edit-1-t1: whole 34 rows (reused 2573), half 17 rows
+rust-qa-2-t0: whole 23 rows (reused 2573), half 13 rows
+rust-qa-2-t1: whole 17 rows (reused 2573), half 9 rows
+rust-edit-2-t0: whole 13 rows (reused 2573), half 6 rows
+rust-edit-2-t1: whole 19 rows (reused 2573), half 11 rows
+ask-explain-0: whole 20 rows (reused 2573), half 11 rows
+ask-explain-1: whole 15 rows (reused 2573), half 8 rows
+ask-explain-2: whole 20 rows (reused 2573), half 10 rows
+ask-explain-3: whole 16 rows (reused 2573), half 9 rows
+ask-explain-4: whole 20 rows (reused 2573), half 9 rows
+ask-tests-0: whole 21 rows (reused 2573), half 9 rows
+ask-tests-1: whole 16 rows (reused 2573), half 8 rows
+ask-tests-2: whole 16 rows (reused 2573), half 8 rows
+ask-tests-3: whole 16 rows (reused 2573), half 7 rows
+ask-tests-4: whole 19 rows (reused 2573), half 10 rows
+ask-validate-0: whole 24 rows (reused 2573), half 12 rows
+ask-validate-1: whole 22 rows (reused 2573), half 12 rows
+ask-validate-2: whole 24 rows (reused 2573), half 12 rows
+ask-validate-3: whole 17 rows (reused 2573), half 8 rows
+ask-validate-4: whole 22 rows (reused 2573), half 11 rows
+ask-split-0: whole 22 rows (reused 2573), half 11 rows
+ask-split-1: whole 23 rows (reused 2573), half 11 rows
+ask-split-2: whole 17 rows (reused 2573), half 8 rows
+ask-split-3: whole 18 rows (reused 2573), half 10 rows
+ask-split-4: whole 25 rows (reused 2573), half 12 rows
+ask-continue-0: whole 19 rows (reused 2573), half 10 rows
+ask-continue-1: whole 17 rows (reused 2573), half 9 rows
+ask-continue-2: whole 15 rows (reused 2573), half 8 rows
+ask-continue-3: whole 18 rows (reused 2573), half 9 rows
+ask-continue-4: whole 18 rows (reused 2573), half 8 rows
+ask-editweak-0: whole 20 rows (reused 2573), half 9 rows
+ask-editweak-1: whole 16 rows (reused 2573), half 7 rows
+ask-editweak-2: whole 15 rows (reused 2573), half 8 rows
+ask-editweak-3: whole 16 rows (reused 2573), half 9 rows
+ask-editweak-4: whole 20 rows (reused 2573), half 11 rows
+ask-tighten-0: whole 22 rows (reused 2573), half 11 rows
+ask-tighten-1: whole 16 rows (reused 2573), half 7 rows
+ask-tighten-2: whole 14 rows (reused 2573), half 8 rows
+ask-tighten-3: whole 20 rows (reused 2573), half 12 rows
+ask-tighten-4: whole 17 rows (reused 2573), half 8 rows
+
+session messages: 56 messages, kinds [np.str_('edit'), np.str_('nofile'), np.str_('qa'), np.str_('write')]
+  plain           same kind p5/25/50/75/95 [0.501, 0.586, 0.645, 0.697, 0.767]  other kind [0.441, 0.524, 0.58, 0.625, 0.689]
+                  nearest other message: same kind 0.88, same workspace 0.45; a half-typed message: nearest whole one is itself 0.98 (likeness to itself [0.788, 0.843, 0.869, 0.892, 0.917]), nearest other whole one is its kind 0.79
+  mean taken out  same kind p5/25/50/75/95 [-0.128, -0.031, 0.075, 0.182, 0.352]  other kind [-0.251, -0.167, -0.085, 0.006, 0.163]
+                  nearest other message: same kind 0.86, same workspace 0.57; a half-typed message: nearest whole one is itself 0.98 (likeness to itself [0.484, 0.565, 0.645, 0.722, 0.833]), nearest other whole one is its kind 0.70
+
+kindsig asks: 35 messages, kinds [np.str_('continue'), np.str_('editweak'), np.str_('explain'), np.str_('split'), np.str_('tests'), np.str_('tighten'), np.str_('validate')]
+  plain           same kind p5/25/50/75/95 [0.812, 0.842, 0.862, 0.887, 0.907]  other kind [0.621, 0.662, 0.703, 0.765, 0.83]
+                  nearest other message: same kind 1.00, same workspace 1.00; a half-typed message: nearest whole one is itself 0.97 (likeness to itself [0.818, 0.859, 0.883, 0.889, 0.915]), nearest other whole one is its kind 0.71
+  mean taken out  same kind p5/25/50/75/95 [0.312, 0.394, 0.475, 0.556, 0.63]  other kind [-0.384, -0.301, -0.159, 0.094, 0.331]
+                  nearest other message: same kind 1.00, same workspace 1.00; a half-typed message: nearest whole one is itself 0.97 (likeness to itself [0.409, 0.514, 0.595, 0.637, 0.711]), nearest other whole one is its kind 0.66

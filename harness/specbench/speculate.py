@@ -248,6 +248,9 @@ NAMED_CONFIGS = {
     # alone, and under read-ahead with prediction and the tool cache.
     "S16F": {"ahead": True, "expert_index": True},
     "S123F": {"ahead": True, "speculator": True, "tool_cache": True, "expert_index": True},
+    # The same two with the index's lookup by kind of work on as well (results.INDEX_KINDS_CONFIGS).
+    "S16K": {"ahead": True, "expert_index": True},
+    "S123K": {"ahead": True, "speculator": True, "tool_cache": True, "expert_index": True},
 }
 
 # The server's answers to a session-open announce (/v1/project/open) and to an ahead read that placed

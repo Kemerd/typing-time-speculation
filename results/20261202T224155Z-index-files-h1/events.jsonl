@@ -1,0 +1,7 @@
+{"time": "2026-12-02T22:58:51+00:00", "event": "turn_failed", "cell": "H1-B0-r1", "session": "rust-edit-2", "turn": 1, "errors": ["agent: request 12: HTTP 400: Expecting ',' delimiter: line 1 column 526 (char 525)"]}
+{"time": "2026-12-02T23:46:23+00:00", "event": "turn_failed", "cell": "H1-S16-r1", "session": "planning-write-1", "turn": 0, "errors": ["agent: request 11: HTTP 400: Unterminated string starting at: line 1 column 39 (char 38)"]}
+{"time": "2026-12-02T23:46:49+00:00", "event": "turn_failed", "cell": "H1-S16-r1", "session": "planning-write-1", "turn": 1, "errors": ["agent: request 1: HTTP 400: Unterminated string starting at: line 1 column 39 (char 38)"]}
+{"time": "2026-12-03T01:01:10+00:00", "event": "turn_failed", "cell": "H1-S123F-r2", "session": "pyml-qa-1", "turn": 1, "errors": ["agent: request 5: HTTP 400: Expecting ',' delimiter: line 1 column 364 (char 363)"]}
+{"time": "2026-12-03T02:03:50+00:00", "event": "turn_failed", "cell": "H1-S16F-r2", "session": "planning-write-1", "turn": 1, "errors": ["agent: request 7: HTTP 400: Unterminated string starting at: line 1 column 1967 (char 1966)"]}
+{"time": "2026-12-03T02:22:24+00:00", "event": "turn_failed", "cell": "H1-S16-r2", "session": "rust-edit-2", "turn": 1, "errors": ["agent: request 15: HTTP 400: Unterminated string starting at: line 1 column 121 (char 120)"]}
+{"time": "2026-12-03T03:08:33+00:00", "event": "turn_failed", "cell": "H1-B0-r2", "session": "rust-edit-2", "turn": 1, "errors": ["agent: request 8: HTTP 400: Unterminated string starting at: line 1 column 15 (char 14)"]}

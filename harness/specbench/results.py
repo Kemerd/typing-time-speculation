@@ -183,7 +183,8 @@ CHECKS_KEYS = {"passed": ("int", False), "total": ("int", False), "failed": ("li
 
 TYPING_VARIANTS = ("typed", "paste_then_instruct", "instant", "backspace", "mid_edit")
 
-FEATURE_CONFIGS = ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL", "S15", "S16", "S16I", "S16F", "S123F")
+FEATURE_CONFIGS = ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL", "S15", "S16", "S16I", "S16F", "S123F",
+                   "S16K", "S123K")
 
 # ---------------------------------------------------------------------------
 # Server profiles.  A cell's server runs the hardware profile's config
@@ -205,7 +206,7 @@ SERVER_PROFILES = {
 
 CONFIG_SERVER_PROFILE = {
     "B0": "base", "B0C": "cache", "S1": "base", "S23": "base", "S5": "cache", "S123": "base", "FULL": "cache",
-    "S15": "cache", "S16": "base", "S16I": "base", "S16F": "base", "S123F": "base",
+    "S15": "cache", "S16": "base", "S16I": "base", "S16F": "base", "S123F": "base", "S16K": "base", "S123K": "base",
 }
 
 # ---------------------------------------------------------------------------
@@ -221,13 +222,18 @@ CONFIG_SERVER_PROFILE = {
 # INDEXER_OVERLAY.  The cell's server then loads the index from the folder,
 # and both index configs measure on the same server.
 # ---------------------------------------------------------------------------
-EXPERT_INDEX_CONFIGS = {"S16": "learned", "S16I": "indexed", "S16F": "learned", "S123F": "learned"}
+EXPERT_INDEX_CONFIGS = {"S16": "learned", "S16I": "indexed", "S16F": "learned", "S123F": "learned",
+                        "S16K": "learned", "S123K": "learned"}
 INDEX_KEY = "expert-index"
 # The configs whose index also places the entries of the files a draft or a reply's tool calls name (else the
 # project's entry alone), and the server switch that turns that on.  It is a server option, not an engine key, so
 # it goes into the "server" section of the cell's config (server_overlay).
-INDEX_FILES_CONFIGS = ("S16F", "S123F")
+INDEX_FILES_CONFIGS = ("S16F", "S123F", "S16K", "S123K")
 INDEX_FILES_KEY = "expert-index-files"
+# The configs whose index also tells the kind of work from the draft (what reading the message routed to) and
+# places what the past turns most like it routed to, and that server switch.  They keep the per-file lookup.
+INDEX_KINDS_CONFIGS = ("S16K", "S123K")
+INDEX_KINDS_KEY = "expert-index-kinds"
 INDEXER_OVERLAY = dict(SERVER_PROFILES["cache"])          # the cache profile's conversation cache
 
 
@@ -262,10 +268,13 @@ def engine_overlay(config: str, index_dir=None) -> dict:
 
 
 def server_overlay(config: str) -> dict:
-    """The keys laid over the "server" section of the hardware profile for ``config``: the per-file lookup of the
-    expert index for the configs that run with it, nothing for any other."""
+    """The keys laid over the "server" section of the hardware profile for ``config``: the expert index's per-file
+    lookup and its lookup by kind of work for the configs that run with them, nothing for any other."""
     server_profile(config)                               # an unknown config is an error, not {}
-    return {INDEX_FILES_KEY: True} if config in INDEX_FILES_CONFIGS else {}
+    out = {INDEX_FILES_KEY: True} if config in INDEX_FILES_CONFIGS else {}
+    if config in INDEX_KINDS_CONFIGS:
+        out[INDEX_KINDS_KEY] = True
+    return out
 
 
 def indexer_overlay(config: str, index_dir=None) -> dict | None:

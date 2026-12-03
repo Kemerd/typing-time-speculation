@@ -20,10 +20,13 @@ time per generated token down by \hlFullTokenChange{}\%, at
 \hlFullEnergyRatio{} times the energy per turn. Three findings were not planned.
 Speculative work is only free if it can be thrown away at once, and it could
 not: stopping a speculative request took up to seconds, for three separate
-reasons, and is now tens of milliseconds. An index of the experts each file and
-project routes to, placed in VRAM before the request that needs them, gains
-little: a read uses more experts than the card holds, and where a reply routes
-follows the kind of work far more than the file. And a prediction that rides
+reasons, and is now tens of milliseconds. An index of the experts a project's
+work routes to, placed in VRAM while the user types, raises the decode rate of
+a turn's first request from \isAheadFirstTokS{} to \isFileFirstTokS{} tokens
+per second, and from \isPredictFirstTokS{} to \isPredictFileFirstTokS{} on top
+of prediction; our first test of it placed a sixth of the card and reported a
+ceiling that was not one, and where a reply routes turned out to follow the
+kind of work far more than the file. And a prediction that rides
 the draft pushed the draft's own checkpoint out of the engine's cache, which
 undid the read-ahead for large messages until such a request was made to leave
 the conversation as it found it. Every number is generated from the raw result

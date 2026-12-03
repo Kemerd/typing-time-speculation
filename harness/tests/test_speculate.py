@@ -405,6 +405,9 @@ class SpecConfigTests(unittest.TestCase):
         self.assertEqual((c.ahead, c.expert_index, c.speculator, c.tool_cache), (True, True, False, False))
         c = SpecConfig.named("S123F")
         self.assertEqual((c.ahead, c.expert_index, c.speculator, c.tool_cache, c.warmup), (True, True, True, True, False))
+        # the lookup by kind of work is a server switch: the client side is that of the per-file configs
+        self.assertEqual(SpecConfig.named("S16K"), SpecConfig.named("S16F"))
+        self.assertEqual(SpecConfig.named("S123K"), SpecConfig.named("S123F"))
         with self.assertRaises(ValueError):
             SpecConfig(expert_index=1)
 
