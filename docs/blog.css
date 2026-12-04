@@ -279,7 +279,7 @@ td,
 .margin-toc {
   position: fixed;
   top: 96px;
-  left: max(20px, calc(50% - 620px));
+  left: max(20px, calc(50% - 648px));
   width: 176px;
   z-index: 200;
   font-family: var(--font-sans);
@@ -324,7 +324,7 @@ td,
   font-weight: 500;
 }
 
-@media (max-width: 1260px) {
+@media (max-width: 1340px) {
   .margin-toc {
     display: none;
   }
@@ -843,7 +843,12 @@ table.booktabs {
 
 .booktabs td.wrap {
   white-space: normal;
-  min-width: 210px;
+  min-width: 180px;
+}
+
+.booktabs td.wrap-sm {
+  white-space: normal;
+  min-width: 140px;
 }
 
 .booktabs .num {
@@ -913,10 +918,30 @@ table.booktabs {
 }
 
 /* --------------------------------------------------------------------------
-   9. Future Work Memory-Hierarchy Strip (Clean Typographic Table)
+   9. Future Work Memory-Hierarchy Table (Centered + Clean Wrapping)
    -------------------------------------------------------------------------- */
 .tier-compare {
-  margin: 22px 0 24px;
+  margin-block: 24px 28px;
+}
+
+.tier-compare .booktabs {
+  table-layout: fixed;
+}
+
+.tier-compare .booktabs th:nth-child(1),
+.tier-compare .booktabs td:nth-child(1) { width: 20%; }
+.tier-compare .booktabs th:nth-child(2),
+.tier-compare .booktabs td:nth-child(2) { width: 26%; }
+.tier-compare .booktabs th:nth-child(3),
+.tier-compare .booktabs td:nth-child(3) { width: 23%; }
+.tier-compare .booktabs th:nth-child(4),
+.tier-compare .booktabs td:nth-child(4) { width: 31%; }
+
+.tier-compare .booktabs th,
+.tier-compare .booktabs td {
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 /* --------------------------------------------------------------------------
@@ -1123,6 +1148,11 @@ table.booktabs {
   body {
     font-size: 1.02rem;
     line-height: 1.72;
+  }
+
+  .tier-compare .booktabs {
+    table-layout: auto;
+    min-width: 540px;
   }
 
   .topbar-inner,

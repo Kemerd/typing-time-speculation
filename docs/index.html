@@ -1045,19 +1045,19 @@
                   <td>Dual-GPU Peer (<code>H2</code>)</td>
                   <td class="wrap">Secondary GPU VRAM + pinned host DRAM</td>
                   <td class="wrap">Peer compute / fast PCIe transfer</td>
-                  <td>Measured (&sect;8.4; 287.3 &rarr; 396.9&nbsp;tok/s opening; 343.0 every-reply base)</td>
+                  <td class="wrap">Measured (&sect;8.4; 287.3 &rarr; 396.9&nbsp;tok/s opening; 343.0 every-reply base)</td>
                 </tr>
                 <tr>
                   <td>Single-GPU Offload (<code>H1</code> / 16&nbsp;GB)</td>
                   <td class="wrap">Pinned host DRAM (+ ~5&nbsp;GiB OS page cache on 16&nbsp;GB)</td>
                   <td class="wrap">Tens to hundreds of milliseconds over PCIe</td>
-                  <td>Measured (&sect;7&ndash;&sect;8.4; +74% / +33% opening)</td>
+                  <td class="wrap">Measured (&sect;7&ndash;&sect;8.4; +74% / +33% opening)</td>
                 </tr>
                 <tr class="row-emphasis">
                   <td>Ultra-Large MoE (100B&ndash;1T+)</td>
                   <td class="wrap">NVMe/SSD arrays, CXL expanders, or networked storage</td>
                   <td class="wrap">Seconds for cold multi-layer expert working sets</td>
-                  <td><span class="disp disp-future">Future work (&sect;9.2; unmeasured)</span></td>
+                  <td class="wrap"><span class="disp disp-future">Future work (&sect;9.2; unmeasured)</span></td>
                 </tr>
               </tbody>
             </table>
