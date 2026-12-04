@@ -1,0 +1,1132 @@
+{
+ "requests": 231,
+ "turns": 56,
+ "top": 192,
+ "groups": {
+  "opens a turn": {
+   "requests": 49,
+   "own": {
+    "mean": 0.9950466776380733,
+    "against": "project",
+    "difference": 0.12562768678275907,
+    "se": 0.0062994399187555035
+   },
+   "last": {
+    "mean": 0.5999064865160961,
+    "against": "project",
+    "difference": -0.26951250433921814,
+    "se": 0.016115919345835828
+   },
+   "project": {
+    "mean": 0.8694189908553143,
+    "against": "project",
+    "difference": 0.0,
+    "se": 0.0
+   },
+   "same place": {
+    "mean": 0.8670157893579833,
+    "against": "project",
+    "difference": -0.0024032014973309574,
+    "se": 0.012333641977966641
+   },
+   "same place, all": {
+    "mean": 0.880827402581974,
+    "against": "project",
+    "difference": 0.011408411726659658,
+    "se": 0.010083946967619262
+   },
+   "place + project": {
+    "mean": 0.8930881558632364,
+    "against": "project",
+    "difference": 0.023669165007922113,
+    "se": 0.006185532608958601
+   },
+   "files": {
+    "mean": 0.848098447128218,
+    "against": "project",
+    "difference": -0.021320543727096245,
+    "se": 0.005162962065480002
+   },
+   "blend 0.01 turn": {
+    "mean": 0.8710003361410025,
+    "against": "project",
+    "difference": 0.0015813452856881277,
+    "se": 0.0053991397729490865
+   },
+   "blend 0.01 turn, all": {
+    "mean": 0.8619215585747544,
+    "against": "project",
+    "difference": -0.007497432280559929,
+    "se": 0.007156283220431656
+   },
+   "blend 0.01 first": {
+    "mean": 0.8635322816517889,
+    "against": "project",
+    "difference": -0.005886709203525465,
+    "se": 0.012013307055745878
+   },
+   "blend 0.01 first, all": {
+    "mean": 0.8818062677675363,
+    "against": "project",
+    "difference": 0.012387276912222103,
+    "se": 0.010525596638824573
+   },
+   "blend 0.01 turn + files": {
+    "mean": 0.8738543500705641,
+    "against": "project",
+    "difference": 0.00443535921524982,
+    "se": 0.00401870492690782
+   },
+   "blend 0.01 first + files": {
+    "mean": 0.8831151930653319,
+    "against": "project",
+    "difference": 0.013696202210017614,
+    "se": 0.00484775025797281
+   },
+   "blend 0.02 turn": {
+    "mean": 0.875808804619069,
+    "against": "project",
+    "difference": 0.006389813763754708,
+    "se": 0.004636954515076134
+   },
+   "blend 0.02 turn, all": {
+    "mean": 0.8705777757021845,
+    "against": "project",
+    "difference": 0.0011587848468702666,
+    "se": 0.005918876334536226
+   },
+   "blend 0.02 first": {
+    "mean": 0.8644775815156042,
+    "against": "project",
+    "difference": -0.0049414093397101575,
+    "se": 0.012071911562560388
+   },
+   "blend 0.02 first, all": {
+    "mean": 0.8866856019107663,
+    "against": "project",
+    "difference": 0.017266611055451995,
+    "se": 0.0103133536364658
+   },
+   "blend 0.02 turn + files": {
+    "mean": 0.8758572461653729,
+    "against": "project",
+    "difference": 0.006438255310058594,
+    "se": 0.0038042059685717924
+   },
+   "blend 0.02 first + files": {
+    "mean": 0.8858196054186139,
+    "against": "project",
+    "difference": 0.016400614563299686,
+    "se": 0.004911178208407308
+   },
+   "blend 0.05 turn": {
+    "mean": 0.881401886745375,
+    "against": "project",
+    "difference": 0.011982895890060736,
+    "se": 0.0037497968385128626
+   },
+   "blend 0.05 turn, all": {
+    "mean": 0.8790231566039883,
+    "against": "project",
+    "difference": 0.009604165748674042,
+    "se": 0.004610381702708342
+   },
+   "blend 0.05 first": {
+    "mean": 0.8660934987116833,
+    "against": "project",
+    "difference": -0.0033254921436309814,
+    "se": 0.012144095342120267
+   },
+   "blend 0.05 first, all": {
+    "mean": 0.8935550384375514,
+    "against": "project",
+    "difference": 0.02413604758223709,
+    "se": 0.009965660144009148
+   },
+   "blend 0.05 turn + files": {
+    "mean": 0.8781457385238336,
+    "against": "project",
+    "difference": 0.008726747668519313,
+    "se": 0.003482874884706668
+   },
+   "blend 0.05 first + files": {
+    "mean": 0.8893526293793503,
+    "against": "project",
+    "difference": 0.01993363852403602,
+    "se": 0.005110633981243634
+   },
+   "blend 0.1 turn": {
+    "mean": 0.882032187617555,
+    "against": "project",
+    "difference": 0.012613196762240663,
+    "se": 0.003344832035952021
+   },
+   "blend 0.1 turn, all": {
+    "mean": 0.8776800328371476,
+    "against": "project",
+    "difference": 0.008261041981833321,
+    "se": 0.003802982724798232
+   },
+   "blend 0.1 first": {
+    "mean": 0.8670595738352561,
+    "against": "project",
+    "difference": -0.002359417020058145,
+    "se": 0.012194278472173236
+   },
+   "blend 0.1 first, all": {
+    "mean": 0.8939041051329398,
+    "against": "project",
+    "difference": 0.02448511427762557,
+    "se": 0.009678438747887971
+   },
+   "blend 0.1 turn + files": {
+    "mean": 0.8779868982276138,
+    "against": "project",
+    "difference": 0.008567907372299505,
+    "se": 0.0032240347766325284
+   },
+   "blend 0.1 first + files": {
+    "mean": 0.890089999656288,
+    "against": "project",
+    "difference": 0.020671008800973698,
+    "se": 0.005536680259387298
+   },
+   "place both": {
+    "mean": 0.8990960674626487,
+    "against": "project",
+    "difference": 0.02967707660733437,
+    "se": 0.00758274289819784
+   },
+   "blend + place": {
+    "mean": 0.905133807537507,
+    "against": "project",
+    "difference": 0.03571481668219274,
+    "se": 0.0070141404533887826
+   },
+   "everything": {
+    "mean": 0.9030864846949674,
+    "against": "project",
+    "difference": 0.03366749383965317,
+    "se": 0.007653268686102779
+   },
+   "everything + files": {
+    "mean": 0.9018878292064277,
+    "against": "project",
+    "difference": 0.03246883835111346,
+    "se": 0.0073552784387166045
+   },
+   "nearest turn": {
+    "mean": 0.8637932502493566,
+    "against": "project",
+    "difference": -0.0056257406059576544,
+    "se": 0.006902058386456224
+   },
+   "nearest first": {
+    "mean": 0.7797682385663597,
+    "against": "project",
+    "difference": -0.0896507522889546,
+    "se": 0.015112290543914842
+   }
+  },
+  "after a tool call": {
+   "requests": 155,
+   "own": {
+    "mean": 0.9793133762574965,
+    "against": "project",
+    "difference": 0.12932260651742258,
+    "se": 0.004840775674308895
+   },
+   "last": {
+    "mean": 0.7222761083033777,
+    "against": "project",
+    "difference": -0.12771466143669621,
+    "se": 0.00816346995553214
+   },
+   "project": {
+    "mean": 0.8499907697400739,
+    "against": "project",
+    "difference": 0.0,
+    "se": 0.0
+   },
+   "same place": {
+    "mean": 0.8425556478961822,
+    "against": "project",
+    "difference": -0.007435121843891759,
+    "se": 0.0024290700325495106
+   },
+   "same place, all": {
+    "mean": 0.8386282941987437,
+    "against": "project",
+    "difference": -0.011362475541330153,
+    "se": 0.0038463585487155238
+   },
+   "place + project": {
+    "mean": 0.84729159608964,
+    "against": "project",
+    "difference": -0.0026991736504339402,
+    "se": 0.0015574825511647686
+   },
+   "files": {
+    "mean": 0.8402724719816639,
+    "against": "project",
+    "difference": -0.009718297758410054,
+    "se": 0.002723320804475693
+   },
+   "blend 0.01 turn": {
+    "mean": 0.813201218651187,
+    "against": "project",
+    "difference": -0.036789551088886874,
+    "se": 0.003975639525673243
+   },
+   "blend 0.01 turn, all": {
+    "mean": 0.8131724869051288,
+    "against": "project",
+    "difference": -0.03681828283494518,
+    "se": 0.004245340091984275
+   },
+   "blend 0.01 first": {
+    "mean": 0.7422798249029344,
+    "against": "project",
+    "difference": -0.1077109448371395,
+    "se": 0.008346490250513962
+   },
+   "blend 0.01 first, all": {
+    "mean": 0.7460120962512109,
+    "against": "project",
+    "difference": -0.10397867348886305,
+    "se": 0.0074649646889222735
+   },
+   "blend 0.01 turn + files": {
+    "mean": 0.8429818664827654,
+    "against": "project",
+    "difference": -0.007008903257308467,
+    "se": 0.0022443049152231637
+   },
+   "blend 0.01 first + files": {
+    "mean": 0.8221116915825875,
+    "against": "project",
+    "difference": -0.027879078157486453,
+    "se": 0.003508702245637999
+   },
+   "blend 0.02 turn": {
+    "mean": 0.8172365526999197,
+    "against": "project",
+    "difference": -0.03275421704015424,
+    "se": 0.003866321551731022
+   },
+   "blend 0.02 turn, all": {
+    "mean": 0.8188013347887224,
+    "against": "project",
+    "difference": -0.031189434951351534,
+    "se": 0.004210966760468668
+   },
+   "blend 0.02 first": {
+    "mean": 0.7435857974713849,
+    "against": "project",
+    "difference": -0.10640497226868906,
+    "se": 0.008375742555508747
+   },
+   "blend 0.02 first, all": {
+    "mean": 0.7500763133648903,
+    "against": "project",
+    "difference": -0.09991445637518359,
+    "se": 0.007500565080280714
+   },
+   "blend 0.02 turn + files": {
+    "mean": 0.8443666996494417,
+    "against": "project",
+    "difference": -0.005624070090632285,
+    "se": 0.002185090509586116
+   },
+   "blend 0.02 first + files": {
+    "mean": 0.8221513098286044,
+    "against": "project",
+    "difference": -0.02783945991146949,
+    "se": 0.0035195745924181477
+   },
+   "blend 0.05 turn": {
+    "mean": 0.8253754560024508,
+    "against": "project",
+    "difference": -0.024615313737623153,
+    "se": 0.0035876502692597716
+   },
+   "blend 0.05 turn, all": {
+    "mean": 0.8277956645334921,
+    "against": "project",
+    "difference": -0.022195105206581855,
+    "se": 0.00392857615705193
+   },
+   "blend 0.05 first": {
+    "mean": 0.7469313886857802,
+    "against": "project",
+    "difference": -0.10305938105429373,
+    "se": 0.00843269232681428
+   },
+   "blend 0.05 first, all": {
+    "mean": 0.7592910243618873,
+    "against": "project",
+    "difference": -0.09069974537818662,
+    "se": 0.007682865341909353
+   },
+   "blend 0.05 turn + files": {
+    "mean": 0.8473175383383228,
+    "against": "project",
+    "difference": -0.0026732314017511184,
+    "se": 0.00207651952669518
+   },
+   "blend 0.05 first + files": {
+    "mean": 0.8227312414876876,
+    "against": "project",
+    "difference": -0.027259528252386277,
+    "se": 0.0035792121356795605
+   },
+   "blend 0.1 turn": {
+    "mean": 0.8291212064604605,
+    "against": "project",
+    "difference": -0.02086956327961337,
+    "se": 0.00349453556119054
+   },
+   "blend 0.1 turn, all": {
+    "mean": 0.8271405300786419,
+    "against": "project",
+    "difference": -0.02285023966143208,
+    "se": 0.003858009420876206
+   },
+   "blend 0.1 first": {
+    "mean": 0.7492269237195291,
+    "against": "project",
+    "difference": -0.10076384602054472,
+    "se": 0.008463063150011359
+   },
+   "blend 0.1 first, all": {
+    "mean": 0.7619766973680066,
+    "against": "project",
+    "difference": -0.08801407237206736,
+    "se": 0.007783262853637863
+   },
+   "blend 0.1 turn + files": {
+    "mean": 0.8486969563268846,
+    "against": "project",
+    "difference": -0.0012938134131893035,
+    "se": 0.002009828512775829
+   },
+   "blend 0.1 first + files": {
+    "mean": 0.8232429400567085,
+    "against": "project",
+    "difference": -0.02674782968336536,
+    "se": 0.0036195523329965945
+   },
+   "place both": {
+    "mean": 0.8474574542814686,
+    "against": "project",
+    "difference": -0.0025333154586053663,
+    "se": 0.0022052776245391837
+   },
+   "blend + place": {
+    "mean": 0.8356612240114519,
+    "against": "project",
+    "difference": -0.014329545728621945,
+    "se": 0.001898614550704541
+   },
+   "everything": {
+    "mean": 0.8433206554382078,
+    "against": "project",
+    "difference": -0.0066701143018661,
+    "se": 0.0014931212141029073
+   },
+   "everything + files": {
+    "mean": 0.8456348073097968,
+    "against": "project",
+    "difference": -0.004355962430277178,
+    "se": 0.0017551228224469866
+   },
+   "nearest turn": {
+    "mean": 0.8059933495136999,
+    "against": "project",
+    "difference": -0.04399742022637398,
+    "se": 0.004068136500747696
+   },
+   "nearest first": {
+    "mean": 0.6267153359228564,
+    "against": "project",
+    "difference": -0.22327543381721743,
+    "se": 0.010991395254311658
+   }
+  },
+  "opens a turn, code": {
+   "requests": 21,
+   "own": {
+    "mean": 0.9941927450043815,
+    "against": "project",
+    "difference": 0.11532047816685267,
+    "se": 0.007840681595738096
+   },
+   "last": {
+    "mean": 0.6287110703332084,
+    "against": "project",
+    "difference": -0.2501611965043204,
+    "se": 0.015549244761655307
+   },
+   "project": {
+    "mean": 0.8788722668375287,
+    "against": "project",
+    "difference": 0.0,
+    "se": 0.0
+   },
+   "same place": {
+    "mean": 0.8822789589564005,
+    "against": "project",
+    "difference": 0.00340669211887178,
+    "se": 0.018777509734705308
+   },
+   "same place, all": {
+    "mean": 0.8822589005742755,
+    "against": "project",
+    "difference": 0.003386633736746652,
+    "se": 0.015847263999249565
+   },
+   "place + project": {
+    "mean": 0.9066610989116487,
+    "against": "project",
+    "difference": 0.027788832074119932,
+    "se": 0.008676296149559453
+   },
+   "files": {
+    "mean": 0.8544012109438578,
+    "against": "project",
+    "difference": -0.024471055893670945,
+    "se": 0.0071511390749238015
+   },
+   "blend 0.01 turn": {
+    "mean": 0.8745635180246263,
+    "against": "project",
+    "difference": -0.0043087488129025416,
+    "se": 0.011166641738319967
+   },
+   "blend 0.01 turn, all": {
+    "mean": 0.8697659912563506,
+    "against": "project",
+    "difference": -0.00910627558117821,
+    "se": 0.012124931002562976
+   },
+   "blend 0.01 first": {
+    "mean": 0.8767347903478713,
+    "against": "project",
+    "difference": -0.0021374764896574475,
+    "se": 0.018088658057855374
+   },
+   "blend 0.01 first, all": {
+    "mean": 0.8920686841011047,
+    "against": "project",
+    "difference": 0.013196417263575963,
+    "se": 0.017398323489557006
+   },
+   "blend 0.01 turn + files": {
+    "mean": 0.8822557017916725,
+    "against": "project",
+    "difference": 0.0033834349541437057,
+    "se": 0.007765939356364813
+   },
+   "blend 0.01 first + files": {
+    "mean": 0.8929866467203412,
+    "against": "project",
+    "difference": 0.0141143798828125,
+    "se": 0.009074574748388853
+   },
+   "blend 0.02 turn": {
+    "mean": 0.8805938419841585,
+    "against": "project",
+    "difference": 0.0017215751466296968,
+    "se": 0.009416139565048694
+   },
+   "blend 0.02 turn, all": {
+    "mean": 0.8777582191285633,
+    "against": "project",
+    "difference": -0.001114047708965483,
+    "se": 0.011110617188205395
+   },
+   "blend 0.02 first": {
+    "mean": 0.8774005770683289,
+    "against": "project",
+    "difference": -0.0014716897691999162,
+    "se": 0.01812148621211935
+   },
+   "blend 0.02 first, all": {
+    "mean": 0.8949523993900844,
+    "against": "project",
+    "difference": 0.01608013255255563,
+    "se": 0.017492919467569496
+   },
+   "blend 0.02 turn + files": {
+    "mean": 0.8841163970175243,
+    "against": "project",
+    "difference": 0.005244130179995582,
+    "se": 0.0071975485555795735
+   },
+   "blend 0.02 first + files": {
+    "mean": 0.8948922412736076,
+    "against": "project",
+    "difference": 0.016019974436078752,
+    "se": 0.008879981372824964
+   },
+   "blend 0.05 turn": {
+    "mean": 0.8873789026623681,
+    "against": "project",
+    "difference": 0.008506635824839274,
+    "se": 0.007468356578091879
+   },
+   "blend 0.05 turn, all": {
+    "mean": 0.8871039095379057,
+    "against": "project",
+    "difference": 0.008231642700376966,
+    "se": 0.009178230647342859
+   },
+   "blend 0.05 first": {
+    "mean": 0.8799022975422087,
+    "against": "project",
+    "difference": 0.0010300307046799432,
+    "se": 0.018199188392216892
+   },
+   "blend 0.05 first, all": {
+    "mean": 0.9003714919090271,
+    "against": "project",
+    "difference": 0.021499225071498325,
+    "se": 0.01725904134341285
+   },
+   "blend 0.05 turn + files": {
+    "mean": 0.88641718739555,
+    "against": "project",
+    "difference": 0.007544920558021182,
+    "se": 0.006659737031144901
+   },
+   "blend 0.05 first + files": {
+    "mean": 0.8990274781272525,
+    "against": "project",
+    "difference": 0.020155211289723713,
+    "se": 0.008796019390591
+   },
+   "blend 0.1 turn": {
+    "mean": 0.889555485475631,
+    "against": "project",
+    "difference": 0.010683218638102213,
+    "se": 0.006640790434107073
+   },
+   "blend 0.1 turn, all": {
+    "mean": 0.8881306506338573,
+    "against": "project",
+    "difference": 0.00925838379632859,
+    "se": 0.007354660819285085
+   },
+   "blend 0.1 first": {
+    "mean": 0.8818318247795105,
+    "against": "project",
+    "difference": 0.002959557941981724,
+    "se": 0.01834675933085241
+   },
+   "blend 0.1 first, all": {
+    "mean": 0.9015460241408575,
+    "against": "project",
+    "difference": 0.02267375730332874,
+    "se": 0.016872835016062637
+   },
+   "blend 0.1 turn + files": {
+    "mean": 0.8867369379316058,
+    "against": "project",
+    "difference": 0.007864671094076974,
+    "se": 0.006228062828975409
+   },
+   "blend 0.1 first + files": {
+    "mean": 0.9011185822032747,
+    "against": "project",
+    "difference": 0.02224631536574591,
+    "se": 0.00884030606546461
+   },
+   "place both": {
+    "mean": 0.910304932367234,
+    "against": "project",
+    "difference": 0.03143266552970523,
+    "se": 0.009285353107269242
+   },
+   "blend + place": {
+    "mean": 0.9171609651474726,
+    "against": "project",
+    "difference": 0.03828869830994379,
+    "se": 0.009142665582347165
+   },
+   "everything": {
+    "mean": 0.9160429551487878,
+    "against": "project",
+    "difference": 0.03717068831125895,
+    "se": 0.00921640892314274
+   },
+   "everything + files": {
+    "mean": 0.9134698737235296,
+    "against": "project",
+    "difference": 0.03459760688600086,
+    "se": 0.009121240058508968
+   },
+   "nearest turn": {
+    "mean": 0.8673923867089408,
+    "against": "project",
+    "difference": -0.011479880128587996,
+    "se": 0.013216694940225203
+   },
+   "nearest first": {
+    "mean": 0.8082081703912645,
+    "against": "project",
+    "difference": -0.07066409644626435,
+    "se": 0.020655996410840337
+   }
+  },
+  "opens a turn, prose": {
+   "requests": 28,
+   "own": {
+    "mean": 0.9956871271133423,
+    "against": "project",
+    "difference": 0.13335809324468886,
+    "se": 0.00917279557112219
+   },
+   "last": {
+    "mean": 0.578303048653262,
+    "against": "project",
+    "difference": -0.2840259852153914,
+    "se": 0.025602762279476242
+   },
+   "project": {
+    "mean": 0.8623290338686534,
+    "against": "project",
+    "difference": 0.0,
+    "se": 0.0
+   },
+   "same place": {
+    "mean": 0.8555684121591705,
+    "against": "project",
+    "difference": -0.00676062170948301,
+    "se": 0.01660516041686178
+   },
+   "same place, all": {
+    "mean": 0.8797537790877479,
+    "against": "project",
+    "difference": 0.01742474521909441,
+    "se": 0.013179850301562606
+   },
+   "place + project": {
+    "mean": 0.8829084485769272,
+    "against": "project",
+    "difference": 0.020579414708273753,
+    "se": 0.00873999178861353
+   },
+   "files": {
+    "mean": 0.8433713742664882,
+    "against": "project",
+    "difference": -0.018957659602165222,
+    "se": 0.007351012842081318
+   },
+   "blend 0.01 turn": {
+    "mean": 0.8683279497282845,
+    "against": "project",
+    "difference": 0.00599891585963113,
+    "se": 0.004441873613504238
+   },
+   "blend 0.01 turn, all": {
+    "mean": 0.8560382340635572,
+    "against": "project",
+    "difference": -0.006290799805096218,
+    "se": 0.008804952728431514
+   },
+   "blend 0.01 first": {
+    "mean": 0.8536304001297269,
+    "against": "project",
+    "difference": -0.008698633738926478,
+    "se": 0.016325847677899245
+   },
+   "blend 0.01 first, all": {
+    "mean": 0.8741094555173602,
+    "against": "project",
+    "difference": 0.011780421648706709,
+    "se": 0.013284386963051759
+   },
+   "blend 0.01 turn + files": {
+    "mean": 0.8675533362797329,
+    "against": "project",
+    "difference": 0.005224302411079407,
+    "se": 0.0040847482771477275
+   },
+   "blend 0.01 first + files": {
+    "mean": 0.8757116028240749,
+    "against": "project",
+    "difference": 0.013382568955421448,
+    "se": 0.0052302864879553435
+   },
+   "blend 0.02 turn": {
+    "mean": 0.8722200265952519,
+    "against": "project",
+    "difference": 0.009890992726598467,
+    "se": 0.004071378441126734
+   },
+   "blend 0.02 turn, all": {
+    "mean": 0.8651924431324005,
+    "against": "project",
+    "difference": 0.0028634092637470792,
+    "se": 0.006337170967487018
+   },
+   "blend 0.02 first": {
+    "mean": 0.8547853348510606,
+    "against": "project",
+    "difference": -0.007543699017592839,
+    "se": 0.01644269851693481
+   },
+   "blend 0.02 first, all": {
+    "mean": 0.8804855038012777,
+    "against": "project",
+    "difference": 0.01815646993262427,
+    "se": 0.012682447759497955
+   },
+   "blend 0.02 turn + files": {
+    "mean": 0.8696628830262593,
+    "against": "project",
+    "difference": 0.007333849157605853,
+    "se": 0.004021720926568229
+   },
+   "blend 0.02 first + files": {
+    "mean": 0.8790151285273688,
+    "against": "project",
+    "difference": 0.016686094658715383,
+    "se": 0.0055878545388131345
+   },
+   "blend 0.05 turn": {
+    "mean": 0.8769191248076302,
+    "against": "project",
+    "difference": 0.014590090938976832,
+    "se": 0.0034886907658538847
+   },
+   "blend 0.05 turn, all": {
+    "mean": 0.8729625919035503,
+    "against": "project",
+    "difference": 0.01063355803489685,
+    "se": 0.004386007857473967
+   },
+   "blend 0.05 first": {
+    "mean": 0.8557368995887893,
+    "against": "project",
+    "difference": -0.006592134279864175,
+    "se": 0.01654979532564022
+   },
+   "blend 0.05 first, all": {
+    "mean": 0.8884426983339446,
+    "against": "project",
+    "difference": 0.026113664465291158,
+    "se": 0.011964708725989018
+   },
+   "blend 0.05 turn + files": {
+    "mean": 0.8719421518700463,
+    "against": "project",
+    "difference": 0.009613118001392909,
+    "se": 0.003609865177206149
+   },
+   "blend 0.05 first + files": {
+    "mean": 0.8820964928184237,
+    "against": "project",
+    "difference": 0.019767458949770247,
+    "se": 0.006186445460205949
+   },
+   "blend 0.1 turn": {
+    "mean": 0.8763897142239979,
+    "against": "project",
+    "difference": 0.0140606803553445,
+    "se": 0.0031820877669381754
+   },
+   "blend 0.1 turn, all": {
+    "mean": 0.8698420694896153,
+    "against": "project",
+    "difference": 0.007513035620961871,
+    "se": 0.003859542530901151
+   },
+   "blend 0.1 first": {
+    "mean": 0.8559803856270654,
+    "against": "project",
+    "difference": -0.0063486482415880474,
+    "se": 0.016560382947009195
+   },
+   "blend 0.1 first, all": {
+    "mean": 0.8881726658770016,
+    "against": "project",
+    "difference": 0.025843632008348192,
+    "se": 0.011537006609868505
+   },
+   "blend 0.1 turn + files": {
+    "mean": 0.8714243684496198,
+    "against": "project",
+    "difference": 0.009095334580966405,
+    "se": 0.003280972280273618
+   },
+   "blend 0.1 first + files": {
+    "mean": 0.881818562746048,
+    "against": "project",
+    "difference": 0.01948952887739454,
+    "se": 0.007199494115195765
+   },
+   "place both": {
+    "mean": 0.8906894187842097,
+    "against": "project",
+    "difference": 0.028360384915556227,
+    "se": 0.011438270989184738
+   },
+   "blend + place": {
+    "mean": 0.8961134393300328,
+    "against": "project",
+    "difference": 0.03378440546137946,
+    "se": 0.010310235515635317
+   },
+   "everything": {
+    "mean": 0.8933691318546023,
+    "against": "project",
+    "difference": 0.031040097985948836,
+    "se": 0.011594780792141521
+   },
+   "everything + files": {
+    "mean": 0.8932012958186013,
+    "against": "project",
+    "difference": 0.030872261949947903,
+    "se": 0.011039503235674807
+   },
+   "nearest turn": {
+    "mean": 0.8610938979046685,
+    "against": "project",
+    "difference": -0.0012351359639848983,
+    "se": 0.007035440545459325
+   },
+   "nearest first": {
+    "mean": 0.7584382896976811,
+    "against": "project",
+    "difference": -0.10389074417097229,
+    "se": 0.021353142999545792
+   }
+  },
+  "opens a turn, 3+ earlier turns": {
+   "requests": 35,
+   "own": {
+    "mean": 0.9932505590575081,
+    "against": "project",
+    "difference": 0.13273806742259434,
+    "se": 0.008236300609635538
+   },
+   "last": {
+    "mean": 0.5966902077198029,
+    "against": "project",
+    "difference": -0.263822283915111,
+    "se": 0.021350124298903397
+   },
+   "project": {
+    "mean": 0.8605124916349138,
+    "against": "project",
+    "difference": 0.0,
+    "se": 0.0
+   },
+   "same place": {
+    "mean": 0.8846614216055189,
+    "against": "project",
+    "difference": 0.024148929970605033,
+    "se": 0.011571341116931944
+   },
+   "same place, all": {
+    "mean": 0.8748783213751656,
+    "against": "project",
+    "difference": 0.014365829740251813,
+    "se": 0.011545617505596796
+   },
+   "place + project": {
+    "mean": 0.8912707669394356,
+    "against": "project",
+    "difference": 0.030758275304521833,
+    "se": 0.00830123844320521
+   },
+   "files": {
+    "mean": 0.8416603360857282,
+    "against": "project",
+    "difference": -0.018852155549185616,
+    "se": 0.006114017253401944
+   },
+   "blend 0.01 turn": {
+    "mean": 0.8671806216239929,
+    "against": "project",
+    "difference": 0.006668129989079067,
+    "se": 0.006554253967859239
+   },
+   "blend 0.01 turn, all": {
+    "mean": 0.8544152464185443,
+    "against": "project",
+    "difference": -0.006097245216369629,
+    "se": 0.00928091842012491
+   },
+   "blend 0.01 first": {
+    "mean": 0.8800767404692513,
+    "against": "project",
+    "difference": 0.019564248834337508,
+    "se": 0.011206841681119094
+   },
+   "blend 0.01 first, all": {
+    "mean": 0.8778999720300947,
+    "against": "project",
+    "difference": 0.01738748039518084,
+    "se": 0.012403386497256672
+   },
+   "blend 0.01 turn + files": {
+    "mean": 0.8702092119625636,
+    "against": "project",
+    "difference": 0.009696720327649797,
+    "se": 0.005162945050503945
+   },
+   "blend 0.01 first + files": {
+    "mean": 0.8822715486798968,
+    "against": "project",
+    "difference": 0.02175905704498291,
+    "se": 0.006017804403983599
+   },
+   "blend 0.02 turn": {
+    "mean": 0.8720936962536403,
+    "against": "project",
+    "difference": 0.011581204618726458,
+    "se": 0.006008152154582468
+   },
+   "blend 0.02 turn, all": {
+    "mean": 0.8641483392034258,
+    "against": "project",
+    "difference": 0.003635847568511963,
+    "se": 0.007848805809934611
+   },
+   "blend 0.02 first": {
+    "mean": 0.8813992542879922,
+    "against": "project",
+    "difference": 0.02088676265307835,
+    "se": 0.011242795149672882
+   },
+   "blend 0.02 first, all": {
+    "mean": 0.8839017552988869,
+    "against": "project",
+    "difference": 0.023389263663973127,
+    "se": 0.01194527034405735
+   },
+   "blend 0.02 turn + files": {
+    "mean": 0.8723470790045602,
+    "against": "project",
+    "difference": 0.011834587369646345,
+    "se": 0.004930620138864489
+   },
+   "blend 0.02 first + files": {
+    "mean": 0.8859413555690221,
+    "against": "project",
+    "difference": 0.02542886393410819,
+    "se": 0.005979343854336672
+   },
+   "blend 0.05 turn": {
+    "mean": 0.8788422516414097,
+    "against": "project",
+    "difference": 0.018329760006495884,
+    "se": 0.00474628291273822
+   },
+   "blend 0.05 turn, all": {
+    "mean": 0.8740687353270394,
+    "against": "project",
+    "difference": 0.013556243692125594,
+    "se": 0.006057249401378912
+   },
+   "blend 0.05 first": {
+    "mean": 0.8835879402501242,
+    "against": "project",
+    "difference": 0.0230754486152104,
+    "se": 0.01124433173124212
+   },
+   "blend 0.05 first, all": {
+    "mean": 0.8928006947040558,
+    "against": "project",
+    "difference": 0.03228820306914193,
+    "se": 0.011164223539828898
+   },
+   "blend 0.05 turn + files": {
+    "mean": 0.8749972701072692,
+    "against": "project",
+    "difference": 0.014484778472355435,
+    "se": 0.0044433356485263625
+   },
+   "blend 0.05 first + files": {
+    "mean": 0.8905433535575866,
+    "against": "project",
+    "difference": 0.030030861922672816,
+    "se": 0.0061191861899148985
+   },
+   "blend 0.1 turn": {
+    "mean": 0.8790487442697797,
+    "against": "project",
+    "difference": 0.018536252634865896,
+    "se": 0.004229256226392439
+   },
+   "blend 0.1 turn, all": {
+    "mean": 0.8717635188783918,
+    "against": "project",
+    "difference": 0.011251027243477957,
+    "se": 0.004957540116248799
+   },
+   "blend 0.1 first": {
+    "mean": 0.8847964116505214,
+    "against": "project",
+    "difference": 0.02428392001560756,
+    "se": 0.011270071083522896
+   },
+   "blend 0.1 first, all": {
+    "mean": 0.8926932718072619,
+    "against": "project",
+    "difference": 0.032180780172348024,
+    "se": 0.010687062718756898
+   },
+   "blend 0.1 turn + files": {
+    "mean": 0.8745122126170567,
+    "against": "project",
+    "difference": 0.013999720982142857,
+    "se": 0.004090340718261892
+   },
+   "blend 0.1 first + files": {
+    "mean": 0.8907121181488037,
+    "against": "project",
+    "difference": 0.030199626513889858,
+    "se": 0.006843171460188687
+   },
+   "place both": {
+    "mean": 0.8924962563174111,
+    "against": "project",
+    "difference": 0.0319837646824973,
+    "se": 0.010420497408614322
+   },
+   "blend + place": {
+    "mean": 0.8998177417687008,
+    "against": "project",
+    "difference": 0.039305250133786884,
+    "se": 0.009613184721694335
+   },
+   "everything": {
+    "mean": 0.8961125799587795,
+    "against": "project",
+    "difference": 0.03560008832386562,
+    "se": 0.010562728810977086
+   },
+   "everything + files": {
+    "mean": 0.8965172546250479,
+    "against": "project",
+    "difference": 0.0360047629901341,
+    "se": 0.00996126778255659
+   },
+   "nearest turn": {
+    "mean": 0.8596593516213553,
+    "against": "project",
+    "difference": -0.000853140013558524,
+    "se": 0.008460274827805422
+   },
+   "nearest first": {
+    "mean": 0.7826345107385091,
+    "against": "project",
+    "difference": -0.07787798089640481,
+    "se": 0.019537416935215303
+   }
+  }
+ }
+}

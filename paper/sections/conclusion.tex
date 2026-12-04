@@ -27,6 +27,21 @@ request's first token earlier, and costs no energy we could measure. It does
 nothing for the requests after a tool call, which write most of a turn's tokens,
 and its entries should be keyed by the kind of work and not by the file.
 
+Followed to its end (Section~\ref{sec:opening}), the index became a lookup by a
+reply's place in the turn and the prediction a rehearsal of the real reply.
+With read-ahead they take the reply that opens a turn from \fn{one-base-open} to
+\fn{one-lookreh-open} tokens per second and its first token from
+\fn{one-base-ttft} to \fn{one-lookreh-ttft}\,ms on one card, for
+\fn{one-lookreh-joules}\,J per turn against the baseline's \fn{one-base-joules}
+and the speculator's \fn{one-lookpred-joules}. The same stack is the best we
+measured on a 16 GB card (\fn{small-base-open} to \fn{small-lookreh-open}) and
+beside a second card (\fn{pair-base-open} to \fn{pair-lookreh-open}). Two limits
+stand. The replies after a tool call are out of reach of anything done while
+typing, and on the small card they pay a little for it. And capacity beats
+cleverness: the second card takes the unassisted model from \fn{one-base-every}
+to \fn{pair-base-every} tokens per second over every reply, more than the whole
+stack does on one card.
+
 Speculative work has to be cheap to abandon in two senses, and both had to be
 built: a speculative request must stop at once (Section~\ref{sec:cancel}), and one
 that rides the user's draft must leave the conversation as it found it

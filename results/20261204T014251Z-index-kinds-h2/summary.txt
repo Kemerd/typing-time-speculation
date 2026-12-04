@@ -1,0 +1,23 @@
+20261204T014251Z-index-kinds-h2: 336 turns; failed somewhere in it: rust-edit-1 turn 1
+left out of every config: 1 turn(s); 330 of 336 turns kept
+config       n  checks  ttft50  ttft90 ms/token  tok/s  first  later    hit hit 1st read ms  reqs  tokens  wall s J/turn
+B0 r1       55  89/94      342    1985     8.76  348.0  291.4  359.2  0.941   0.900     641   261   25378   222.3   1606
+B0 r2       55  92/94      364    2021     8.60  338.2  283.3  348.7  0.939   0.902     629   249   25681   221.0   1594
+B0 all     110 181/188     356    2068     8.68  343.0  287.3  353.8  0.940   0.901     635   510   51059   443.3   1600
+S16K r1     55  93/94      189     307     7.26  336.6  323.3  338.8  0.945   0.936      97   227   24203   175.8   1958
+S16K r2     55  93/94      176     286     7.56  338.5  313.9  342.7  0.946   0.936      87   247   25656   193.9   2071
+S16K all   110 186/188     185     297     7.41  337.6  318.4  340.8  0.946   0.936      92   474   49859   369.7   2015
+S137K r1    55  92/94      111     293     7.20  343.3  384.7  337.2  0.952   0.966      86   236   25733   185.2   2279
+S137K r2    55  91/94      118     266     6.79  351.1  412.1  344.5  0.952   0.964      69   251   27714   188.2   2301
+S137K all  110 183/188     115     274     6.99  347.3  396.9  341.0  0.952   0.965      78   487   53447   373.4   2290
+
+config     runs/turn finished  tokens  ms/turn calls ahead     cache opens same
+B0              0.00     0.00     nan        0        0.00    0/0              
+S16K            0.00     0.00     nan        0        0.00    0/0              
+S137K           1.99     1.86      52      441        1.58   51/369     26/94  
+
+the opening reply of a turn, by whether a finished prediction request came before it
+config      with   tok/s    hit  ttft50   without   tok/s    hit  ttft50
+B0             0                              110   287.3  0.901     356
+S16K           0                              110   318.4  0.936     185
+S137K         94   423.4  0.972     100        16   292.4  0.926     139

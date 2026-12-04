@@ -1,4 +1,5 @@
-20261203T124752Z-predictpp-priority-h1: 224 turns; left out of every config because they failed somewhere: book-write-1 turn 1, rust-edit-2 turn 1
+20261203T124752Z-predictpp-priority-h1: 224 turns; failed somewhere in it: book-write-1 turn 1, rust-edit-2 turn 1
+left out of every config: 2 turn(s); 216 of 224 turns kept
 config       n  checks  ttft50  ttft90 ms/token  tok/s  first  later    hit hit 1st read ms  reqs  tokens  wall s J/turn
 S123K r1    54  95/97      107     179     9.77  207.9  284.1  200.9  0.881   0.903      67   232   24817   242.4   2904
 S123K r2    54  94/97      113     189     9.66  203.0  240.3  197.3  0.877   0.898      67   216   23561   227.6   2532

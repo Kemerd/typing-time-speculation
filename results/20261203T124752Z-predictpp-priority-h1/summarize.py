@@ -5,8 +5,8 @@
 
 The figures and their definitions are those of results/20261202T224155Z-index-files-h1/summarize.py (its functions
 are used as they are, so two runs are always summarized the same way). With no folder given, this one. Several
-folders are pooled: a config's cells from every folder, each folder's turns kept only if they failed in none of its
-cells.
+folders are pooled: a config's cells from every folder, and a turn that failed in any cell of any of them is left
+out of all, so every config of the pooled table is measured on the same turns.
 
 Added here, per config, what the prediction requests did (the speculator's guesses, or the rehearsed replies):
 
@@ -75,21 +75,26 @@ def main() -> int:
     ap.add_argument("--json", help="also write the figures here")
     args = ap.parse_args()
     folders = [Path(f).resolve() for f in args.folders] or [HERE]
-    kept, details, left = [], {}, []
+    every, details, left = [], {}, []
+    key = lambda t: (t["session"], t["turn"])
     for folder in folders:
         turns = load(folder / "turns.jsonl")
         if not turns:
             print(f"{folder.name}: no turns.jsonl")
             return 1
-        key = lambda t: (t["session"], t["turn"])
         failed = sorted({key(t) for t in turns if t.get("ttft_ms") is None or t.get("wall_ms") is None
                          or not t.get("requests")})
-        kept += [t for t in turns if key(t) not in failed]
-        left += [f"{folder.name}: {s} turn {n}" for s, n in failed]
+        every += turns
+        left += [(folder.name, s, n) for s, n in failed]
         for d in load(folder / "speculation.jsonl"):
             details[(d["config"], d["rep"], d["session"], d["turn"])] = d
-        print(f"{folder.name}: {len(turns)} turns; left out of every config because they failed somewhere: "
+        print(f"{folder.name}: {len(turns)} turns; failed somewhere in it: "
               f"{', '.join(f'{s} turn {n}' for s, n in failed) or 'none'}")
+    # one set of turns for every config: whatever failed in any cell of any folder is out of all of them
+    out_of_all = {(s, n) for _, s, n in left}
+    kept = [t for t in every if key(t) not in out_of_all]
+    left = [f"{name}: {s} turn {n}" for name, s, n in left]
+    print(f"left out of every config: {len(out_of_all)} turn(s); {len(kept)} of {len(every)} turns kept")
     configs = list(dict.fromkeys(t["config"] for t in kept))
     reps = sorted({t["rep"] for t in kept})
     out = {"left_out": left, "configs": {}, "prediction": {}}

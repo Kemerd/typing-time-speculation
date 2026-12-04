@@ -1,6 +1,6 @@
 \begingroup\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{llrrrlr}
-\caption{Hardware profile H2, split by workspace category. Median TTFT and wall time in ms, the median paired wall-time difference against B0 with a bootstrap 95 percent interval, and the mean check pass rate in percent. \emph{Source.} Runs: none. Engine commit: not recorded. GPU power limit: not recorded.}\label{tab:category-H2}\\
+\caption{Hardware profile H2, split by workspace category. Median TTFT and wall time in ms (for configs other than B0, over the turns B0 also ran), the median paired wall-time difference against B0 with a cluster-bootstrap 95 percent interval (whole sessions resampled), and the mean check pass rate in percent. The server profile each config ran on is in parentheses: base is the hardware profile's server config unchanged; cache is the hardware profile's server config with conversation-cache-mib 8192. Configs that send requests under a second session id (the warm-up reads of S5 and FULL) run on the cache profile, and B0C is the baseline on that server; the speculator rides the main session. \emph{Source.} Runs: none. Engine commit: not recorded. GPU power limit: not recorded.}\label{tab:category-H2}\\
 \toprule
 \textbf{Workspace} & \textbf{Config} & \textbf{n} & \textbf{TTFT} & \textbf{Wall} & \textbf{Wall diff vs B0} & \textbf{Pass (\%)} \\ \midrule
 \endfirsthead

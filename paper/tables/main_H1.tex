@@ -1,6 +1,6 @@
 \begingroup\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{llrrrrl}
-\caption{Hardware profile H1: each config against B0. Median, 5th and 95th percentile over turns; the last column is the median paired difference (config minus B0, percentage points for rates) with a paired bootstrap 95 percent interval, pairs matched on workspace, session, turn and repetition. \emph{Source.} Runs: none. Engine commit: not recorded. GPU power limit: not recorded.}\label{tab:main-H1}\\
+\caption{Hardware profile H1: each config against B0. Median, 5th and 95th percentile over turns (for configs other than B0, over the turns B0 also ran; failed turns carry no latency or energy); the last column is the median paired difference (config minus B0, percentage points for rates) with a 95 percent interval from a cluster bootstrap that resamples whole sessions, pairs matched on workspace, session, turn and repetition within one run. The server profile each config ran on is in parentheses: base is the hardware profile's server config unchanged; cache is the hardware profile's server config with conversation-cache-mib 8192. Configs that send requests under a second session id (the warm-up reads of S5 and FULL) run on the cache profile, and B0C is the baseline on that server; the speculator rides the main session. \emph{Source.} Runs: 20261202T060454Z-clean-h1. Engine commit: a3f6464212. GPU power limit: GPU 1 575 W.}\label{tab:main-H1}\\
 \toprule
 \textbf{Metric} & \textbf{Config} & \textbf{n} & \textbf{Median} & \textbf{p5} & \textbf{p95} & \textbf{Difference vs B0} \\ \midrule
 \endfirsthead
@@ -9,20 +9,94 @@
 \endhead
 \bottomrule
 \endlastfoot
-\multicolumn{7}{l}{TTFT (ms): not measured} \\
+TTFT (ms) & B0 (base) & 56 & 409.5 & 168.6 & 2578.7 & baseline \\
+TTFT (ms) & B0C (cache) & 56 & 627.1 & 187.3 & 2624.3 & +78.7 [+38.0, +123.3] \\
+TTFT (ms) & S1 (base) & 56 & 182.7 & 85.7 & 372.2 & $-$161.3 [$-$265.6, $-$128.8] \\
+TTFT (ms) & S23 (base) & 0 & not measured &  &  &  \\
+TTFT (ms) & S5 (cache) & 56 & 494.2 & 188.4 & 3872.0 & +44.8 [+18.6, +67.3] \\
+TTFT (ms) & S123 (base) & 56 & 125.9 & 74.6 & 1474.5 & $-$188.8 [$-$332.6, $-$142.2] \\
+TTFT (ms) & FULL (cache) & 56 & 194.4 & 79.1 & 953.4 & $-$212.8 [$-$375.4, $-$84.2] \\
+TTFT (ms) & S15 (cache) & 56 & 161.7 & 80.2 & 315.3 & $-$211.4 [$-$338.6, $-$152.9] \\
 \midrule
-\multicolumn{7}{l}{Wall time (ms): not measured} \\
+Wall time (ms) & B0 (base) & 56 & 4050 & 1295 & 10611 & baseline \\
+Wall time (ms) & B0C (cache) & 56 & 4082 & 1548 & 12059 & +147 [+96, +211] \\
+Wall time (ms) & S1 (base) & 56 & 3577 & 1176 & 8383 & $-$224 [$-$499, +22] \\
+Wall time (ms) & S23 (base) & 0 & not measured &  &  &  \\
+Wall time (ms) & S5 (cache) & 56 & 4492 & 1454 & 9823 & +282 [+36, +562] \\
+Wall time (ms) & S123 (base) & 56 & 3433 & 1154 & 10100 & $-$487 [$-$638, $-$32] \\
+Wall time (ms) & FULL (cache) & 56 & 3608 & 1084 & 11229 & $-$464 [$-$1039, +28] \\
+Wall time (ms) & S15 (cache) & 56 & 3609 & 1177 & 8284 & $-$113 [$-$369, +93] \\
 \midrule
-\multicolumn{7}{l}{Round trips: not measured} \\
+Round trips & B0 (base) & 56 & 3.5 & 2.0 & 7.0 & baseline \\
+Round trips & B0C (cache) & 56 & 3.0 & 2.0 & 9.0 & +0.0 [+0.0, +0.0] \\
+Round trips & S1 (base) & 56 & 4.0 & 2.0 & 8.0 & +0.0 [+0.0, +0.0] \\
+Round trips & S23 (base) & 0 & not measured &  &  &  \\
+Round trips & S5 (cache) & 56 & 4.0 & 2.0 & 7.2 & +0.0 [+0.0, +0.0] \\
+Round trips & S123 (base) & 56 & 3.0 & 2.0 & 9.0 & +0.0 [+0.0, +0.0] \\
+Round trips & FULL (cache) & 56 & 3.0 & 1.0 & 9.0 & +0.0 [$-$0.5, +0.0] \\
+Round trips & S15 (cache) & 56 & 4.0 & 2.0 & 8.0 & +0.0 [+0.0, +0.0] \\
 \midrule
-\multicolumn{7}{l}{Decode (tok/s): not measured} \\
+Decode (tok/s) & B0 (base) & 56 & 194.8 & 155.2 & 219.0 & baseline \\
+Decode (tok/s) & B0C (cache) & 56 & 191.8 & 155.0 & 220.2 & $-$1.4 [$-$1.6, $-$1.0] \\
+Decode (tok/s) & S1 (base) & 56 & 184.0 & 159.2 & 225.6 & $-$2.3 [$-$9.1, +2.2] \\
+Decode (tok/s) & S23 (base) & 0 & not measured &  &  &  \\
+Decode (tok/s) & S5 (cache) & 56 & 181.6 & 152.8 & 219.5 & $-$5.2 [$-$9.9, $-$0.2] \\
+Decode (tok/s) & S123 (base) & 56 & 197.4 & 164.5 & 230.7 & +8.7 [+0.0, +18.3] \\
+Decode (tok/s) & FULL (cache) & 56 & 198.0 & 153.9 & 241.1 & +8.5 [$-$1.9, +14.5] \\
+Decode (tok/s) & S15 (cache) & 56 & 186.2 & 157.1 & 220.3 & $-$6.9 [$-$11.0, +0.3] \\
 \midrule
-\multicolumn{7}{l}{Decode p5 roll32 (tok/s): not measured} \\
+First-request decode (tok/s) & B0 (base) & 56 & 145.4 & 97.6 & 213.4 & baseline \\
+First-request decode (tok/s) & B0C (cache) & 56 & 135.9 & 98.7 & 221.7 & $-$0.8 [$-$1.0, +0.3] \\
+First-request decode (tok/s) & S1 (base) & 56 & 129.2 & 98.2 & 208.9 & $-$6.1 [$-$13.7, $-$0.3] \\
+First-request decode (tok/s) & S23 (base) & 0 & not measured &  &  &  \\
+First-request decode (tok/s) & S5 (cache) & 56 & 140.2 & 103.5 & 210.3 & $-$1.6 [$-$8.4, +5.7] \\
+First-request decode (tok/s) & S123 (base) & 56 & 208.8 & 145.6 & 264.9 & +57.9 [+38.8, +100.1] \\
+First-request decode (tok/s) & FULL (cache) & 56 & 187.6 & 139.9 & 293.1 & +51.2 [+24.1, +75.7] \\
+First-request decode (tok/s) & S15 (cache) & 56 & 137.7 & 105.9 & 205.3 & $-$1.8 [$-$9.2, +6.3] \\
 \midrule
-\multicolumn{7}{l}{Expert hit rate (\%): not measured} \\
+Decode p5 roll32 (tok/s) & B0 (base) & 54 & 134.1 & 101.4 & 159.2 & baseline \\
+Decode p5 roll32 (tok/s) & B0C (cache) & 55 & 128.1 & 99.7 & 169.3 & $-$0.9 [$-$1.2, +0.2] \\
+Decode p5 roll32 (tok/s) & S1 (base) & 56 & 130.9 & 102.0 & 164.7 & $-$3.4 [$-$7.8, +5.2] \\
+Decode p5 roll32 (tok/s) & S23 (base) & 0 & not measured &  &  &  \\
+Decode p5 roll32 (tok/s) & S5 (cache) & 56 & 124.3 & 92.0 & 160.7 & $-$3.6 [$-$12.9, $-$1.0] \\
+Decode p5 roll32 (tok/s) & S123 (base) & 56 & 126.5 & 104.3 & 143.8 & $-$6.2 [$-$11.4, $-$1.2] \\
+Decode p5 roll32 (tok/s) & FULL (cache) & 56 & 122.8 & 98.3 & 156.5 & $-$8.5 [$-$12.2, $-$2.8] \\
+Decode p5 roll32 (tok/s) & S15 (cache) & 56 & 125.9 & 97.1 & 153.3 & $-$3.2 [$-$8.0, +2.8] \\
 \midrule
-\multicolumn{7}{l}{Check pass rate (\%): not measured} \\
+Expert hit rate (\%) & B0 (base) & 56 & 84.2 & 77.3 & 87.6 & baseline \\
+Expert hit rate (\%) & B0C (cache) & 56 & 84.5 & 78.4 & 87.8 & +0.0 [+0.0, +0.0] \\
+Expert hit rate (\%) & S1 (base) & 56 & 84.5 & 78.3 & 87.7 & +0.3 [$-$0.3, +0.8] \\
+Expert hit rate (\%) & S23 (base) & 0 & not measured &  &  &  \\
+Expert hit rate (\%) & S5 (cache) & 56 & 84.1 & 78.5 & 87.2 & $-$0.2 [$-$0.3, +0.2] \\
+Expert hit rate (\%) & S123 (base) & 56 & 85.8 & 82.2 & 88.5 & +2.1 [+1.3, +2.6] \\
+Expert hit rate (\%) & FULL (cache) & 56 & 85.7 & 80.7 & 90.0 & +1.0 [+0.6, +2.2] \\
+Expert hit rate (\%) & S15 (cache) & 56 & 84.1 & 79.4 & 87.7 & +0.2 [$-$0.3, +0.5] \\
 \midrule
-\multicolumn{7}{l}{Energy (J): not measured} \\
+First-request hit rate (\%) & B0 (base) & 56 & 73.6 & 58.0 & 86.0 & baseline \\
+First-request hit rate (\%) & B0C (cache) & 56 & 73.9 & 57.5 & 86.4 & +0.0 [+0.0, +0.0] \\
+First-request hit rate (\%) & S1 (base) & 56 & 74.2 & 57.0 & 86.6 & $-$0.3 [$-$1.5, +0.7] \\
+First-request hit rate (\%) & S23 (base) & 0 & not measured &  &  &  \\
+First-request hit rate (\%) & S5 (cache) & 56 & 73.6 & 64.4 & 85.5 & $-$0.1 [$-$1.6, +1.9] \\
+First-request hit rate (\%) & S123 (base) & 56 & 86.9 & 79.4 & 90.9 & +12.3 [+8.2, +16.2] \\
+First-request hit rate (\%) & FULL (cache) & 56 & 85.9 & 80.0 & 91.1 & +12.3 [+6.8, +15.7] \\
+First-request hit rate (\%) & S15 (cache) & 56 & 73.7 & 64.7 & 85.4 & +0.1 [$-$1.3, +2.8] \\
+\midrule
+Check pass rate (\%) & B0 (base) & 56 & 100.0 & 100.0 & 100.0 & baseline \\
+Check pass rate (\%) & B0C (cache) & 56 & 100.0 & 100.0 & 100.0 & +0.0 [+0.0, +0.0] \\
+Check pass rate (\%) & S1 (base) & 56 & 100.0 & 100.0 & 100.0 & +0.0 [+0.0, +0.0] \\
+Check pass rate (\%) & S23 (base) & 0 & not measured &  &  &  \\
+Check pass rate (\%) & S5 (cache) & 56 & 100.0 & 100.0 & 100.0 & +0.0 [+0.0, +0.0] \\
+Check pass rate (\%) & S123 (base) & 56 & 100.0 & 100.0 & 100.0 & +0.0 [+0.0, +0.0] \\
+Check pass rate (\%) & FULL (cache) & 56 & 100.0 & 100.0 & 100.0 & +0.0 [+0.0, +0.0] \\
+Check pass rate (\%) & S15 (cache) & 56 & 100.0 & 100.0 & 100.0 & +0.0 [+0.0, +0.0] \\
+\midrule
+Energy (J) & B0 (base) & 56 & 1512 & 815 & 3554 & baseline \\
+Energy (J) & B0C (cache) & 56 & 1620 & 813 & 3465 & +11 [$-$1, +32] \\
+Energy (J) & S1 (base) & 56 & 2134 & 1042 & 3386 & +394 [+294, +527] \\
+Energy (J) & S23 (base) & 0 & not measured &  &  &  \\
+Energy (J) & S5 (cache) & 56 & 2424 & 1050 & 5190 & +708 [+630, +767] \\
+Energy (J) & S123 (base) & 56 & 2641 & 1402 & 5291 & +1094 [+899, +1476] \\
+Energy (J) & FULL (cache) & 56 & 3434 & 1547 & 6429 & +2046 [+1811, +2448] \\
+Energy (J) & S15 (cache) & 56 & 2492 & 1525 & 5031 & +943 [+881, +1135] \\
 \end{longtable}
 \endgroup

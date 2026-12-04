@@ -1,6 +1,6 @@
 \begingroup\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{llrrrrl}
-\caption{Hardware profile H2: each config against B0. Median, 5th and 95th percentile over turns; the last column is the median paired difference (config minus B0, percentage points for rates) with a paired bootstrap 95 percent interval, pairs matched on workspace, session, turn and repetition. \emph{Source.} Runs: none. Engine commit: not recorded. GPU power limit: not recorded.}\label{tab:main-H2}\\
+\caption{Hardware profile H2: each config against B0. Median, 5th and 95th percentile over turns (for configs other than B0, over the turns B0 also ran; failed turns carry no latency or energy); the last column is the median paired difference (config minus B0, percentage points for rates) with a 95 percent interval from a cluster bootstrap that resamples whole sessions, pairs matched on workspace, session, turn and repetition within one run. The server profile each config ran on is in parentheses: base is the hardware profile's server config unchanged; cache is the hardware profile's server config with conversation-cache-mib 8192. Configs that send requests under a second session id (the warm-up reads of S5 and FULL) run on the cache profile, and B0C is the baseline on that server; the speculator rides the main session. \emph{Source.} Runs: none. Engine commit: not recorded. GPU power limit: not recorded.}\label{tab:main-H2}\\
 \toprule
 \textbf{Metric} & \textbf{Config} & \textbf{n} & \textbf{Median} & \textbf{p5} & \textbf{p95} & \textbf{Difference vs B0} \\ \midrule
 \endfirsthead
@@ -17,9 +17,13 @@
 \midrule
 \multicolumn{7}{l}{Decode (tok/s): not measured} \\
 \midrule
+\multicolumn{7}{l}{First-request decode (tok/s): not measured} \\
+\midrule
 \multicolumn{7}{l}{Decode p5 roll32 (tok/s): not measured} \\
 \midrule
 \multicolumn{7}{l}{Expert hit rate (\%): not measured} \\
+\midrule
+\multicolumn{7}{l}{First-request hit rate (\%): not measured} \\
 \midrule
 \multicolumn{7}{l}{Check pass rate (\%): not measured} \\
 \midrule

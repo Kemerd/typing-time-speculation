@@ -1,0 +1,253 @@
+\section{The reply that opens a turn}
+\label{sec:opening}
+
+Section~\ref{sec:index} ended with two things that were not built: a lookup keyed
+by a reply's place in the turn, and a prediction that is the real reply and not a
+list of guesses. Both are built here and measured over whole sessions, on one
+large card, on a 16 GB card alone, and on the two together. Every configuration
+that was tried is in the tables, the ones that lost included.
+
+\subsection{The lookup by place in the turn}
+
+Table~\ref{tab:index-predictors} said that the reply which opens a turn is best
+predicted by other replies that opened a turn, in this project and in any
+project, and poorly by the file it concerns. The server's lookup now follows
+that. While a message is being written (when a session opens in a project, after
+each read of the draft, and after a prediction) it places a blend, at equal
+weights, of
+
+\begin{itemize}
+  \item what the opening replies of earlier turns in this project routed to,
+  \item what the opening replies of earlier turns in every project routed to,
+  \item the same, weighted by how alike the read of each earlier message was to
+  the read of this draft (the signature of Section~\ref{sec:index}),
+  \item and, when there is one, what the latest prediction for this session
+  routed to,
+\end{itemize}
+
+with the project's own entry added at a small weight. It names 128 experts per
+layer, the size Section~\ref{sec:index} found best. The index still learns from
+every real request; a request that opens a turn also teaches the two entries for
+opening replies. Nothing is placed between the replies of a turn. The tables call
+this ``lookup''; the per-project and per-file lookups of Section~\ref{sec:index}
+remain in the server and are compared with it below.
+
+\subsection{Prediction++: rehearsing the reply}
+
+The speculator of the earlier sections answers the draft with a list of files
+and searches the turn might need. Its reply routes unlike the turn's
+(Section~\ref{sec:index-predictors}), so it prepares the card badly. Prediction++
+sends the real request in its place: the conversation, the system prompt and the
+tools as the real turn will send them, with the draft as the user's message. It
+runs as a side request that leaves the conversation as it found it
+(Section~\ref{sec:cancel-rider}), is capped at 256 tokens, and stops at once when
+a real request arrives. Its reply is never shown. It is used three ways: its
+routing joins the lookup's blend as the prediction; the engine's own adaptive
+placement moves experts onto the card while it decodes; and the read-only tool
+calls it makes are run and their results cached for the real turn. We did not
+build the step after that, serving the rehearsed reply itself when the finished
+message equals the draft.
+
+\subsection{One card: seven configurations}
+
+Table~\ref{tab:final-one} and Figure~\ref{fig:one} give the 28 sessions on one
+RTX 5090 under the baseline, read-ahead alone, and read-ahead with each
+combination of the lookup, prediction and Prediction++.
+\guardedinput{tables/final_one}
+\guardedchart{figures/fig_one}{One large card. Each bar is one configuration; the
+starred row is the best of its panel. Reading the draft ahead removes most of the
+wait. What the opening reply is written with depends on what was moved onto the
+card while the user typed.}{fig:one}
+
+Read-ahead alone takes the median first token from \fn{one-base-ttft} to
+\fn{one-ahead-ttft}\,ms and leaves the opening reply where it was
+(\fn{one-base-open} and \fn{one-ahead-open} tokens per second): it reads the
+prompt early and changes nothing about which experts are on the card. The lookup
+changes that. The share of the opening reply's expert lookups served from VRAM
+goes from \fn{one-ahead-openhit}\% to \fn{one-look-openhit}\%, and its rate to
+\fn{one-look-open}. Prediction++ without the lookup reaches \fn{one-reh-open},
+above the speculator's \fn{one-pred-open}; with the lookup the two reach
+\fn{one-lookpred-open} and \fn{one-lookreh-open}. The first token arrives in
+\fn{one-lookpred-ttft} to \fn{one-reh-ttft}\,ms in all four predicting
+configurations.
+
+The replies after a tool call run at \fn{one-lookpred-later} to
+\fn{one-reh-later} tokens per second in every configuration, as
+Section~\ref{sec:index-predictors} predicted they would, and they hold about four
+fifths of a turn's tokens. Over every reply the baseline's \fn{one-base-every}
+becomes \fn{one-lookreh-every}.
+
+Table~\ref{tab:final-predict} compares the two kinds of prediction.
+\guardedinput{tables/final_predict}
+A rehearsal is shorter than a list of guesses, about \fn{one-lookreh-ptokens}
+tokens against \fn{one-lookpred-ptokens}, because the real opening reply is
+short: a sentence and a tool call. It therefore finishes before Enter more often
+(\fn{one-lookreh-with-n} of \fn{one-lookreh-turns} turns against
+\fn{one-lookpred-with-n}) and uses \fn{one-lookreh-psec}\,s of GPU time per turn
+against \fn{one-lookpred-psec}\,s. Energy follows: \fn{one-lookreh-joules}\,J
+per turn against \fn{one-lookpred-joules}\,J, with the baseline at
+\fn{one-base-joules}\,J and read-ahead with the lookup at
+\fn{one-look-joules}\,J. When a rehearsal has finished before Enter the opening
+reply runs at \fn{one-lookreh-with-open} tokens per second with
+\fn{one-lookreh-with-hit}\% served from VRAM; when none has, at
+\fn{one-lookreh-without-open}.
+
+The gain is placement, not saved tool calls. The rehearsed reply made the same
+tool calls as the real opening reply in \fn{one-lookreh-same} of
+\fn{one-lookreh-had} turns, and the tool cache answered
+\fn{one-lookreh-cachehits} of \fn{one-lookreh-cachelookups} lookups.
+
+Two numbers in the table we cannot explain. The two repetitions of the lookup
+with prediction disagree on the opening reply (\fn{one-lookpred-open-r1} and
+\fn{one-lookpred-open-r2} tokens per second) at the same VRAM share. And the
+90th percentile of the first token is longer with Prediction++
+(\fn{one-lookreh-tail} and \fn{one-reh-tail}\,ms) than with the speculator
+(\fn{one-lookpred-tail} and \fn{one-pred-tail}\,ms); our guess, not tested, is an
+Enter that arrives while a rehearsal is still decoding.
+
+\subsection{A project of two kinds of file}
+
+A lookup that ignores the file should not care what kind of file a turn is
+about, and a lookup keyed by the project should. The \code{mixed} workspace
+tests it: the C++ library of the other sessions with a handbook of six chapters
+and release notes beside it, and eight sessions in six of which the second turn
+goes to the other kind of file. Table~\ref{tab:final-mixed} and
+Figure~\ref{fig:mixed} compare the three lookups under read-ahead.
+\guardedinput{tables/final_mixed}
+\guardedchart{figures/fig_mixed}{A project with source code and a handbook. Grey:
+the first turn of a session. Blue: the next turn, which moves to the other kind of
+file. One index for the whole project helps the first turn and nothing after the
+move; the lookup by place in the turn does not notice the move.}{fig:mixed}
+
+The project's one entry serves a session's first turn
+(\fn{mixed-project-first-hit}\% from VRAM against \fn{mixed-ahead-first-hit}\%
+with no index) and does nothing for the turn that moves to the other kind of
+file (\fn{mixed-project-switch-hit}\%, with no index
+\fn{mixed-ahead-switch-hit}\%): it is placed once per project, so that turn is
+served by what the turn before left on the card. The per-file lookup keeps
+\fn{mixed-file-switch-hit}\% there and the lookup by place in the turn
+\fn{mixed-look-switch-hit}\%. The last serves handbook turns and code turns alike
+(\fn{mixed-look-docs-hit}\% and \fn{mixed-look-code-hit}\%). The run does not
+measure how far a reply about a handbook routes from a reply about source code;
+it says which lookup survives the move. The first token of the second turn was
+slower under all three indexes than without one, most of it from a single
+message edited in its middle before Enter, and we have not found the cause.
+
+\subsection{A 16 GB card}
+
+The same sessions were run on an RTX 5060 Ti alone, which holds about 69 of each
+layer's 512 experts where the RTX 5090 holds about 191. Three things had to be
+dealt with before a number could be trusted.
+
+\emph{Starting.} With so few experts on the card nearly all of them are kept in
+page-locked system memory, and on this machine the graphics driver refuses
+page-locked memory somewhere between 57.4 and 58.0 GiB, below what the engine
+asked for. Every configuration on this card therefore runs with 50 GiB of experts
+page-locked and the coldest 5 GiB or so read through the system's file cache.
+
+\emph{A placement that moved almost nothing.} Table~\ref{tab:final-sizes} places
+a reply's own recorded routing before the request, the best any lookup could do.
+\guardedinput{tables/final_sizes}
+Under the engine's rule a placement takes a slot only from an expert that has
+not been routed to lately. On the large card most slots are cold at any moment.
+On this card a single reply routes to several times as many experts per layer as
+the card holds, the adaptive placement turns every slot over while it decodes,
+and no slot is cold: of \fn{size-old-own46-wanted} experts wanted at 46 per
+layer, \fn{size-old-own46-moved} were moved. The engine's \code{PLACE} command
+gained a setting for that bar, and the server lifts it on a card whose layers
+have fewer slots than one placement's 128. The size of a placement is now two
+thirds of a layer's slots and at most 128, which is 46 on this card.
+
+\emph{A low ceiling.} With every slot free to take, the same placements move
+everything they want and gain little: \fn{size-free-own46-hit}\% from VRAM
+against \fn{size-free-base-hit}\% at 46 per layer, and
+\fn{size-free-own69-hit}\% with the whole card given to the reply's own routing.
+A long reply spills onto the CPU on this card whatever is placed. What remains is
+the short reply that opens a turn.
+
+Table~\ref{tab:final-small} and Figure~\ref{fig:small} give the sessions.
+\guardedinput{tables/final_small}
+\guardedchart{figures/fig_small}{One 16 GB card. Top: the first reply after a
+message gains from everything done while typing. Bottom: the replies that follow a
+tool call do not, and are a little slower when experts were placed for the opening
+reply.}{fig:small}
+
+The first token falls from \fn{small-base-ttft} to \fn{small-lookreh-ttft}\,ms,
+and its 90th percentile from \fn{small-base-tail} to \fn{small-ahead-tail}\,ms
+with read-ahead alone: the first request of a turn takes
+\fn{small-base-read}\,ms to read its prompt on this card when nothing was read
+ahead. The opening reply goes from \fn{small-base-open} to
+\fn{small-lookreh-open} tokens per second, and the share of it served from VRAM
+from \fn{small-base-openhit}\% to \fn{small-lookreh-openhit}\%. The speculator is
+a poor fit here: its list of guesses takes \fn{small-lookpred-psec}\,s of GPU
+time per turn on this card and finishes \fn{small-lookpred-pfinished} times a
+turn, against \fn{small-lookreh-psec}\,s and \fn{small-lookreh-pfinished} for the
+rehearsal.
+
+The cost is in the bottom panel. The replies after a tool call run at
+\fn{small-lookreh-later} to \fn{small-lookpred-later} tokens per second with the
+lookup against \fn{small-base-later} without it, at nearly the same VRAM share.
+The configurations do not write the same replies, and on this card a short reply
+runs far faster than a long one, so we compared the third and later replies of a
+turn at equal reply lengths: \fn{small-look-thirdmix},
+\fn{small-lookpred-thirdmix} and \fn{small-lookreh-thirdmix} tokens per second
+with the lookup against \fn{small-base-thirdmix} at the baseline. The two
+baseline repetitions, which write the same tokens, are
+\fn{small-base-every-r1} and \fn{small-base-every-r2} over every reply, so the
+gap is about twice the spread between two identical cells. We suspect, and have
+not shown, that the placements made while typing, now free to take any slot,
+throw out experts the long replies need. Over every reply the full stack ends at
+\fn{small-lookreh-every} tokens per second against the baseline's
+\fn{small-base-every}. On a small card typing time buys the wait and the opening
+reply and nothing else.
+
+\subsection{Two cards}
+
+In the engine's peer mode the second card holds experts the first does not and
+computes them in place of the CPU. Table~\ref{tab:final-pair} gives the baseline,
+the lookup and the full stack on the RTX 5090 with the RTX 5060 Ti as its peer.
+\guardedinput{tables/final_pair}
+The baseline is the number that stands out. The same sessions that decode at
+\fn{one-base-every} tokens per second on the large card alone decode at
+\fn{pair-base-every} on the pair: a miss on one card is an expert computed on the
+CPU, and on the pair most of those are on the second card. That is more than
+everything typing time bought on one card. The typing-time work still adds to it
+where it adds anywhere: the first token goes from \fn{pair-base-ttft} to
+\fn{pair-lookreh-ttft}\,ms and the opening reply from \fn{pair-base-open} to
+\fn{pair-lookreh-open} tokens per second (\fn{pair-lookreh-with-open} when a
+rehearsal had finished before Enter). The replies after a tool call are again
+under the baseline's, \fn{pair-lookreh-later} against \fn{pair-base-later}; at
+equal reply lengths the third and later replies are \fn{pair-lookreh-thirdmix}
+against \fn{pair-base-thirdmix}, which here is the size of the spread between two
+baseline cells. A placement fills the main card from system memory without
+looking at what the peer holds; making it aware of the peer is the obvious next
+change and is not tested.
+
+\subsection{What was tried, and what is open}
+
+In the order they were tried, the choices this section and the last rest on:
+
+\begin{itemize}
+  \item An index keyed by the file, placed at 32 experts per layer: no gain, and
+  a wrong ceiling (Section~\ref{sec:index}).
+  \item 128 per layer, keyed by the project or the file: a gain on the opening
+  reply that does not survive a move to another kind of file in the case of the
+  project (Table~\ref{tab:final-mixed}).
+  \item Keyed by the reply's place in the turn: the lookup kept.
+  \item The speculator's list of guesses as a prediction: it helps, at the
+  highest energy of any configuration.
+  \item A rehearsal of the real reply: more gain for less energy; kept.
+  \item Steering the placement during a long reply from an index: not built,
+  because no entry predicts those replies better than the engine's own placement
+  (Section~\ref{sec:index-predictors}).
+  \item On a 16 GB card, the engine's eviction rule: placements moved a small part
+  of what they wanted; lifted there.
+  \item A smaller placement on the 16 GB card, to spare the later replies:
+  started and stopped unmeasured.
+\end{itemize}
+
+Open, beyond the unexplained numbers named above: the replies after a tool call,
+which no typing-time work reaches; serving the rehearsed reply when the message
+is sent as drafted; placement that knows about a second card; and the turns the
+model itself spoils, a handful per run in which it writes a tool call the server
+cannot parse, which are left out of every configuration of the run they occur in.

@@ -1,7 +1,7 @@
 # Paper
 
-LaTeX source of "Speculation Above the Token Level: Using Typing Time on a Local
-Inference Box".
+LaTeX source of "Typing Time Speculation: Why Wait for Enter on a Local Inference
+Box?".
 
 ## Build
 
@@ -32,6 +32,14 @@ Run the report again after every new run, then rebuild.
 The report also reads `microbench*.jsonl` files from each run folder (prefill
 curve and TTFT-by-case lines); the line formats are documented at the top of
 `harness/specbench/report.py`.
+
+The sections after Results have their own generators, one `textables.py` beside
+the run it reads; each is run with the paper folder (or its `tables/`) as its
+argument and says so in its first lines. The one that writes the charts and the
+tables of the last section is
+`results/20261203T142541Z-predictpp-array-h1/textables.py ../../paper`. The
+charts are pgfplots source (`figures/fig_*.tex`) in the style `main.tex`
+defines as `ttsbar`.
 
 ## Layout
 

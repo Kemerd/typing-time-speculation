@@ -1,0 +1,408 @@
+{
+  "run_id": "20261204T035648Z-place-size-b0-h3",
+  "started": "2026-12-04T03:56:48+00:00",
+  "ended": "2026-12-04T04:27:51+00:00",
+  "host": {
+    "os": "Windows-10-10.0.26200-SP0",
+    "cpu": "Intel(R) Core(TM) i9-14900K",
+    "cpu_count": 32,
+    "ram_gib": 159.69,
+    "python": "3.10.11"
+  },
+  "gpus": [
+    {
+      "index": 0,
+      "name": "NVIDIA GeForce RTX 5060 Ti",
+      "vram_mib": 16311.0,
+      "power_limit_w": 180.0,
+      "default_power_limit_w": 180.0,
+      "driver": "621.40",
+      "pcie_gen": 1.0,
+      "pcie_gen_max": 5.0,
+      "pcie_width": 8.0,
+      "pcie_width_max": 16.0
+    }
+  ],
+  "engine_commit": {
+    "path": "L:\\models\\basalt-speculative-kinds",
+    "commit": "1c95fec448344e84359eb813ca2f0dc6c37cfff2",
+    "dirty": false
+  },
+  "harness_commit": {
+    "path": "L:\\models\\basalt-spec-decode",
+    "commit": "8830e1cbd040698eb6734ca66afe6b35c1926890",
+    "dirty": true
+  },
+  "model": {
+    "file": "Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt",
+    "size_bytes": 131682014461,
+    "path": "L:/models/Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt"
+  },
+  "server_configs": {
+    "H3": {
+      "version": 2,
+      "server": {
+        "host": "127.0.0.1",
+        "port": 8090,
+        "totals-file": "none"
+      },
+      "engine": {
+        "max-context": 65536,
+        "resident-experts": true,
+        "resident-budget-gib": 50,
+        "vram-reserve-mib": 768,
+        "ram-reserve-mib": 4096
+      },
+      "models": [
+        {
+          "model": "L:/models/Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt",
+          "alias": "flash-next",
+          "gpu": "0",
+          "kv": "int8"
+        }
+      ]
+    }
+  },
+  "matrix": {
+    "hw": [
+      "H3"
+    ],
+    "configs": [
+      "B0"
+    ],
+    "reps": 1,
+    "session_order": "listed",
+    "sessions": [
+      "cpp-qa-1",
+      "cpp-edit-1",
+      "pyml-qa-1",
+      "pyml-edit-1",
+      "rust-qa-1",
+      "rust-edit-1",
+      "book-qa-1",
+      "book-edit-1",
+      "prose-qa-1",
+      "prose-edit-1",
+      "planning-qa-1",
+      "planning-edit-1",
+      "general-qa-1",
+      "general-edit-1",
+      "cpp-qa-2",
+      "cpp-edit-2",
+      "pyml-qa-2",
+      "pyml-write-1",
+      "rust-qa-2",
+      "rust-edit-2",
+      "book-write-1",
+      "book-qa-2",
+      "prose-write-1",
+      "prose-qa-2",
+      "planning-write-1",
+      "planning-qa-2",
+      "general-nofile-1",
+      "general-write-1"
+    ],
+    "max_round_trips": 16,
+    "budget_hours": 1.5,
+    "file": "L:\\models\\basalt-spec-decode\\configs\\matrix\\place-size-b0-h3.json",
+    "sha256": "5b862381201028b558c07670b0bcdc2f2bd45ecc73f38e29cfe70a6f2099ddd4"
+  },
+  "executed_order": [
+    {
+      "cell": "H3-B0-r1",
+      "hw": "H3",
+      "config": "B0",
+      "rep": 1,
+      "server_profile": "base",
+      "server_config_file": "L:\\models\\basalt-spec-decode\\configs\\hw\\H3.json",
+      "status": "ok",
+      "load_s": 32.340761700004805,
+      "stop_s": 14.547937800001819,
+      "duration_s": 1862.123,
+      "sessions": [
+        "cpp-qa-1",
+        "cpp-edit-1",
+        "pyml-qa-1",
+        "pyml-edit-1",
+        "rust-qa-1",
+        "rust-edit-1",
+        "book-qa-1",
+        "book-edit-1",
+        "prose-qa-1",
+        "prose-edit-1",
+        "planning-qa-1",
+        "planning-edit-1",
+        "general-qa-1",
+        "general-edit-1",
+        "cpp-qa-2",
+        "cpp-edit-2",
+        "pyml-qa-2",
+        "pyml-write-1",
+        "rust-qa-2",
+        "rust-edit-2",
+        "book-write-1",
+        "book-qa-2",
+        "prose-write-1",
+        "prose-qa-2",
+        "planning-write-1",
+        "planning-qa-2",
+        "general-nofile-1",
+        "general-write-1"
+      ],
+      "turns": 56,
+      "failed_turns": 0,
+      "errors": [],
+      "started": "2026-12-04T03:56:48+00:00",
+      "ended": "2026-12-04T04:27:51+00:00"
+    }
+  ],
+  "budget": {
+    "budget_hours": 1.5,
+    "estimates_initial": {
+      "start_s": 55.0,
+      "turn_s": 15.0,
+      "session_s": 3.0,
+      "index_ws_s": 30.0
+    },
+    "estimate_full_s": 1920.0,
+    "estimate_planned_s": 1920.0,
+    "dropped": [],
+    "over_budget": null,
+    "replans": []
+  },
+  "preflight": {
+    "mock": false,
+    "first": {
+      "time": "2026-12-04T03:56:48+00:00",
+      "gpus_requested": [
+        0
+      ],
+      "gpus": [
+        {
+          "index": 0,
+          "uuid": "GPU-2281f9df-3348-496a-3904-6833046b659a",
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "memory_total_mib": 16311.0,
+          "memory_used_mib": 0.0,
+          "temp_c": 42.09,
+          "power_draw_w": 3.47,
+          "power_limit_w": 180.0,
+          "default_power_limit_w": 180.0,
+          "driver": "621.40",
+          "pcie_gen": 1.0,
+          "pcie_gen_max": 5.0,
+          "pcie_width": 8.0,
+          "pcie_width_max": 16.0,
+          "util_pct": 0.0
+        }
+      ],
+      "compute_apps": [],
+      "noisy_processes": [],
+      "ram": {
+        "total_gib": 159.69,
+        "available_gib": 126.89
+      },
+      "ok": true,
+      "reasons": []
+    },
+    "cells": [
+      {
+        "cell": "H3-B0-r1",
+        "time": "2026-12-04T03:56:48+00:00",
+        "ok": true,
+        "attempt": 1
+      }
+    ]
+  },
+  "tool": "abbench",
+  "mock": false,
+  "time_scale": 1.0,
+  "mock_scripts": null,
+  "engine_dir": "L:\\models\\basalt-speculative-kinds",
+  "sessions": [
+    {
+      "workspace": "cpp",
+      "session": "cpp-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "cpp",
+      "session": "cpp-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "pyml",
+      "session": "pyml-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "pyml",
+      "session": "pyml-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "rust",
+      "session": "rust-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "rust",
+      "session": "rust-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "book",
+      "session": "book-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "book",
+      "session": "book-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "prose",
+      "session": "prose-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "prose",
+      "session": "prose-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "planning",
+      "session": "planning-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "planning",
+      "session": "planning-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "general",
+      "session": "general-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "general",
+      "session": "general-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "cpp",
+      "session": "cpp-qa-2",
+      "core": false
+    },
+    {
+      "workspace": "cpp",
+      "session": "cpp-edit-2",
+      "core": false
+    },
+    {
+      "workspace": "pyml",
+      "session": "pyml-qa-2",
+      "core": false
+    },
+    {
+      "workspace": "pyml",
+      "session": "pyml-write-1",
+      "core": false
+    },
+    {
+      "workspace": "rust",
+      "session": "rust-qa-2",
+      "core": false
+    },
+    {
+      "workspace": "rust",
+      "session": "rust-edit-2",
+      "core": false
+    },
+    {
+      "workspace": "book",
+      "session": "book-write-1",
+      "core": false
+    },
+    {
+      "workspace": "book",
+      "session": "book-qa-2",
+      "core": false
+    },
+    {
+      "workspace": "prose",
+      "session": "prose-write-1",
+      "core": false
+    },
+    {
+      "workspace": "prose",
+      "session": "prose-qa-2",
+      "core": false
+    },
+    {
+      "workspace": "planning",
+      "session": "planning-write-1",
+      "core": false
+    },
+    {
+      "workspace": "planning",
+      "session": "planning-qa-2",
+      "core": false
+    },
+    {
+      "workspace": "general",
+      "session": "general-nofile-1",
+      "core": false
+    },
+    {
+      "workspace": "general",
+      "session": "general-write-1",
+      "core": false
+    }
+  ],
+  "planned_order": [
+    "H3-B0-r1"
+  ],
+  "invocations": [
+    {
+      "started": "2026-12-04T03:56:48+00:00",
+      "resumed": false
+    }
+  ],
+  "power_files": [
+    "power.csv"
+  ],
+  "server_profiles": {
+    "H3": {
+      "B0": {
+        "profile": "base",
+        "engine_overlay": {},
+        "config_file": "L:\\models\\basalt-spec-decode\\configs\\hw\\H3.json",
+        "config": {
+          "version": 2,
+          "server": {
+            "host": "127.0.0.1",
+            "port": 8090,
+            "totals-file": "none"
+          },
+          "engine": {
+            "max-context": 65536,
+            "resident-experts": true,
+            "resident-budget-gib": 50,
+            "vram-reserve-mib": 768,
+            "ram-reserve-mib": 4096
+          },
+          "models": [
+            {
+              "model": "L:/models/Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt",
+              "alias": "flash-next",
+              "gpu": "0",
+              "kv": "int8"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

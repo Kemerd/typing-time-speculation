@@ -8,6 +8,7 @@
   "engine": {
     "max-context": 65536,
     "resident-experts": true,
+    "resident-budget-gib": 50,
     "vram-reserve-mib": 768,
     "ram-reserve-mib": 4096
   },

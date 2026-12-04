@@ -1,0 +1,5 @@
+{"time": "2026-12-03T18:34:13+00:00", "event": "cell_start", "hw": "H3", "config": "B0", "rep": 1}
+{"time": "2026-12-03T18:37:02+00:00", "event": "cell_done", "hw": "H3", "config": "B0", "rep": 1, "status": "ok", "start_s": 40.993559900001856, "load_s": 32.34367109998129, "stop_s": 8.649888800020562, "duration_s": 169.199, "turns": 4, "failed_turns": 0, "turn_overheads_s": [13.674, 5.102, 11.28, 13.787], "session_overheads_s": [0.069, 0.041], "started": "2026-12-03T18:34:13+00:00", "ended": "2026-12-03T18:37:02+00:00"}
+{"time": "2026-12-03T18:37:02+00:00", "event": "cell_start", "hw": "H3", "config": "S137K", "rep": 1}
+{"time": "2026-12-03T18:40:02+00:00", "event": "cell_done", "hw": "H3", "config": "S137K", "rep": 1, "status": "ok", "start_s": 41.0988640000287, "load_s": 32.411484700016445, "stop_s": 8.687379300012253, "duration_s": 180.402, "turns": 4, "failed_turns": 0, "turn_overheads_s": [9.527, 4.513, 8.083, 29.29], "session_overheads_s": [3.523, 0.105], "started": "2026-12-03T18:37:02+00:00", "ended": "2026-12-03T18:40:02+00:00"}
+{"time": "2026-12-03T18:40:02+00:00", "event": "run_done"}

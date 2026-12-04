@@ -4,9 +4,15 @@
 Every number in this section is read from a generated table or figure. The tables
 and figures are written by \code{python -m specbench.report} from the raw result
 files, and each carries the run identifiers, the engine commit and the GPU power
-limit it came from. Where a quantity was not measured, the cell says so. Until the
-report has been run on real result files, this section shows only those
-``not measured'' tables.
+limit it came from. Where a quantity was not measured, the cell says so.
+
+The run reported here is the plan's first full matrix on one card: the baseline,
+each feature alone or in the stacks the plan named, 14 sessions, two
+repetitions. It was measured before the stop of a speculative request was made
+fast (Section~\ref{sec:cancel}), so its first-token times for the speculator
+and the full stack include the old stop latency, and it is not compared on that
+measure with the runs that follow. It is kept because it is the run the kill
+criteria were written for, and because it shows two features failing them.
 
 % \guardedinput and \guardedfigure are defined in main.tex.
 
@@ -18,28 +24,26 @@ report has been run on real result files, this section shows only those
 \newcommand{\generatedprofile}[1]{%
   \subsection{Hardware profile #1}%
   \guardedinput{tables/main_#1}%
-  \guardedfigure{figures/fig_latency_#1.pdf}{Hardware profile #1: time to first token, wall time per turn and the 5th-percentile rolling decode rate by configuration, median with 5th to 95th percentile whiskers.}%
+  \guardedchart{figures/fig_plan}{The plan's first matrix on one card, measured before the stop of a speculative request was made fast. Each bar is one configuration; the starred row is the best of its panel. Reading the draft ahead removes most of the wait, and the expert warm-up by itself makes turns slower.}{fig:plan}%
   \subsubsection*{Breakdown by workspace}%
   \guardedinput{tables/category_#1}%
   \subsubsection*{Cost of speculative work}%
   \guardedinput{tables/waste_#1}%
 }
-\IfFileExists{tables/profiles.tex}{\input{tables/profiles}}{%
-  \par\noindent\emph{Generated list of hardware profiles is missing; run the report.}\par}
-
-\subsection{Prefill curve}
-\label{sec:res-prefill}
-\guardedinput{tables/prefill_curve}
-\guardedfigure{figures/fig_prefill_curve.pdf}{Time to read a number of tokens into a slot.}
-
-\subsection{Time to first token by case, with and without ahead prefill}
-\label{sec:res-cases}
-\guardedinput{tables/ttft_cases}
-\guardedfigure{figures/fig_ttft_cases.pdf}{Time to first token by case with ahead prefill off and on.}
+% The plan's second hardware profile (two cards) and its two microbenchmarks (the prefill curve and the
+% first token by case) were not run in the form the report reads; the two cards are measured in
+% Section~\ref{sec:opening} and the first token by how a message was entered in Section~\ref{sec:cancel}.
+\generatedprofile{H1}
 
 \subsection{Kill criteria}
 \label{sec:res-kill}
 Each criterion of the plan, stated in Section~\ref{sec:method}, is evaluated by the
 report from the raw files. A feature is kept only if every part of its criterion is
-met; the number behind each verdict is in the table.
+met; the number behind each verdict is in the table. Read-ahead passes. The
+speculator with the tool cache shortens the turn and misses its bar on
+precision. Predicted context and the expert warm-up fail theirs and were dropped
+from the work that follows; what replaced the warm-up is the expert index of
+Section~\ref{sec:index}. The rows for the second hardware profile read
+``not measured'': the two cards were run later, on the configurations that
+survived, and are reported in Section~\ref{sec:opening}.
 \guardedinput{tables/kill}

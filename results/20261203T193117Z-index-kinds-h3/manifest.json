@@ -1,0 +1,1034 @@
+{
+  "run_id": "20261203T193117Z-index-kinds-h3",
+  "started": "2026-12-03T19:31:17+00:00",
+  "ended": "2026-12-04T00:38:00+00:00",
+  "host": {
+    "os": "Windows-10-10.0.26200-SP0",
+    "cpu": "Intel(R) Core(TM) i9-14900K",
+    "cpu_count": 32,
+    "ram_gib": 159.69,
+    "python": "3.10.11"
+  },
+  "gpus": [
+    {
+      "index": 0,
+      "name": "NVIDIA GeForce RTX 5060 Ti",
+      "vram_mib": 16311.0,
+      "power_limit_w": 180.0,
+      "default_power_limit_w": 180.0,
+      "driver": "621.40",
+      "pcie_gen": 1.0,
+      "pcie_gen_max": 5.0,
+      "pcie_width": 8.0,
+      "pcie_width_max": 16.0
+    }
+  ],
+  "engine_commit": {
+    "path": "L:\\models\\basalt-speculative-kinds",
+    "commit": "1c95fec448344e84359eb813ca2f0dc6c37cfff2",
+    "dirty": false
+  },
+  "harness_commit": {
+    "path": "L:\\models\\basalt-spec-decode",
+    "commit": "8830e1cbd040698eb6734ca66afe6b35c1926890",
+    "dirty": true
+  },
+  "model": {
+    "file": "Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt",
+    "size_bytes": 131682014461,
+    "path": "L:/models/Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt"
+  },
+  "server_configs": {
+    "H3": {
+      "version": 2,
+      "server": {
+        "host": "127.0.0.1",
+        "port": 8090,
+        "totals-file": "none"
+      },
+      "engine": {
+        "max-context": 65536,
+        "resident-experts": true,
+        "resident-budget-gib": 50,
+        "vram-reserve-mib": 768,
+        "ram-reserve-mib": 4096
+      },
+      "models": [
+        {
+          "model": "L:/models/Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt",
+          "alias": "flash-next",
+          "gpu": "0",
+          "kv": "int8"
+        }
+      ]
+    }
+  },
+  "matrix": {
+    "hw": [
+      "H3"
+    ],
+    "configs": [
+      "B0",
+      "S1",
+      "S16K",
+      "S123K",
+      "S137K"
+    ],
+    "reps": 2,
+    "session_order": "listed",
+    "sessions": [
+      "cpp-qa-1",
+      "cpp-edit-1",
+      "pyml-qa-1",
+      "pyml-edit-1",
+      "rust-qa-1",
+      "rust-edit-1",
+      "book-qa-1",
+      "book-edit-1",
+      "prose-qa-1",
+      "prose-edit-1",
+      "planning-qa-1",
+      "planning-edit-1",
+      "general-qa-1",
+      "general-edit-1",
+      "cpp-qa-2",
+      "cpp-edit-2",
+      "pyml-qa-2",
+      "pyml-write-1",
+      "rust-qa-2",
+      "rust-edit-2",
+      "book-write-1",
+      "book-qa-2",
+      "prose-write-1",
+      "prose-qa-2",
+      "planning-write-1",
+      "planning-qa-2",
+      "general-nofile-1",
+      "general-write-1"
+    ],
+    "max_round_trips": 16,
+    "budget_hours": 20.0,
+    "file": "L:\\models\\basalt-spec-decode\\configs\\matrix\\index-kinds-h3.json",
+    "sha256": "d4c74b9f8bd9df0d0ab0c30e15bbe8fffbda300b8f451ea6a6f5b28ec04f9b9a"
+  },
+  "executed_order": [
+    {
+      "cell": "H3-B0-r1",
+      "hw": "H3",
+      "config": "B0",
+      "rep": 1,
+      "server_profile": "base",
+      "server_config_file": "L:\\models\\basalt-spec-decode\\configs\\hw\\H3.json",
+      "status": "ok",
+      "load_s": 32.4245822999801,
+      "stop_s": 15.927533899986884,
+      "duration_s": 1847.688,
+      "sessions": [
+        "cpp-qa-1",
+        "cpp-edit-1",
+        "pyml-qa-1",
+        "pyml-edit-1",
+        "rust-qa-1",
+        "rust-edit-1",
+        "book-qa-1",
+        "book-edit-1",
+        "prose-qa-1",
+        "prose-edit-1",
+        "planning-qa-1",
+        "planning-edit-1",
+        "general-qa-1",
+        "general-edit-1",
+        "cpp-qa-2",
+        "cpp-edit-2",
+        "pyml-qa-2",
+        "pyml-write-1",
+        "rust-qa-2",
+        "rust-edit-2",
+        "book-write-1",
+        "book-qa-2",
+        "prose-write-1",
+        "prose-qa-2",
+        "planning-write-1",
+        "planning-qa-2",
+        "general-nofile-1",
+        "general-write-1"
+      ],
+      "turns": 56,
+      "failed_turns": 0,
+      "errors": [],
+      "started": "2026-12-03T19:31:17+00:00",
+      "ended": "2026-12-03T20:02:05+00:00"
+    },
+    {
+      "cell": "H3-S1-r1",
+      "hw": "H3",
+      "config": "S1",
+      "rep": 1,
+      "server_profile": "base",
+      "server_config_file": "L:\\models\\basalt-spec-decode\\configs\\hw\\H3.json",
+      "status": "ok",
+      "load_s": 32.37664450000739,
+      "stop_s": 14.067932199977804,
+      "duration_s": 1829.445,
+      "sessions": [
+        "cpp-qa-1",
+        "cpp-edit-1",
+        "pyml-qa-1",
+        "pyml-edit-1",
+        "rust-qa-1",
+        "rust-edit-1",
+        "book-qa-1",
+        "book-edit-1",
+        "prose-qa-1",
+        "prose-edit-1",
+        "planning-qa-1",
+        "planning-edit-1",
+        "general-qa-1",
+        "general-edit-1",
+        "cpp-qa-2",
+        "cpp-edit-2",
+        "pyml-qa-2",
+        "pyml-write-1",
+        "rust-qa-2",
+        "rust-edit-2",
+        "book-write-1",
+        "book-qa-2",
+        "prose-write-1",
+        "prose-qa-2",
+        "planning-write-1",
+        "planning-qa-2",
+        "general-nofile-1",
+        "general-write-1"
+      ],
+      "turns": 56,
+      "failed_turns": 1,
+      "errors": [],
+      "started": "2026-12-03T20:02:05+00:00",
+      "ended": "2026-12-03T20:32:35+00:00"
+    },
+    {
+      "cell": "H3-S16K-r1",
+      "hw": "H3",
+      "config": "S16K",
+      "rep": 1,
+      "server_profile": "base",
+      "server_config_file": "L:\\models\\basalt-spec-decode\\results\\20261203T193117Z-index-kinds-h3\\server-configs\\H3-base-index-kinds.json",
+      "status": "ok",
+      "load_s": 33.39698170000338,
+      "stop_s": 14.017215100000612,
+      "duration_s": 1821.41,
+      "sessions": [
+        "cpp-qa-1",
+        "cpp-edit-1",
+        "pyml-qa-1",
+        "pyml-edit-1",
+        "rust-qa-1",
+        "rust-edit-1",
+        "book-qa-1",
+        "book-edit-1",
+        "prose-qa-1",
+        "prose-edit-1",
+        "planning-qa-1",
+        "planning-edit-1",
+        "general-qa-1",
+        "general-edit-1",
+        "cpp-qa-2",
+        "cpp-edit-2",
+        "pyml-qa-2",
+        "pyml-write-1",
+        "rust-qa-2",
+        "rust-edit-2",
+        "book-write-1",
+        "book-qa-2",
+        "prose-write-1",
+        "prose-qa-2",
+        "planning-write-1",
+        "planning-qa-2",
+        "general-nofile-1",
+        "general-write-1"
+      ],
+      "turns": 56,
+      "failed_turns": 0,
+      "errors": [],
+      "started": "2026-12-03T20:32:35+00:00",
+      "ended": "2026-12-03T21:02:56+00:00",
+      "expert_index": "learned",
+      "index_s": null
+    },
+    {
+      "cell": "H3-S123K-r1",
+      "hw": "H3",
+      "config": "S123K",
+      "rep": 1,
+      "server_profile": "base",
+      "server_config_file": "L:\\models\\basalt-spec-decode\\results\\20261203T193117Z-index-kinds-h3\\server-configs\\H3-base-index-kinds.json",
+      "status": "ok",
+      "load_s": 32.398829299985664,
+      "stop_s": 14.547025100007886,
+      "duration_s": 1784.948,
+      "sessions": [
+        "cpp-qa-1",
+        "cpp-edit-1",
+        "pyml-qa-1",
+        "pyml-edit-1",
+        "rust-qa-1",
+        "rust-edit-1",
+        "book-qa-1",
+        "book-edit-1",
+        "prose-qa-1",
+        "prose-edit-1",
+        "planning-qa-1",
+        "planning-edit-1",
+        "general-qa-1",
+        "general-edit-1",
+        "cpp-qa-2",
+        "cpp-edit-2",
+        "pyml-qa-2",
+        "pyml-write-1",
+        "rust-qa-2",
+        "rust-edit-2",
+        "book-write-1",
+        "book-qa-2",
+        "prose-write-1",
+        "prose-qa-2",
+        "planning-write-1",
+        "planning-qa-2",
+        "general-nofile-1",
+        "general-write-1"
+      ],
+      "turns": 56,
+      "failed_turns": 0,
+      "errors": [],
+      "started": "2026-12-03T21:02:56+00:00",
+      "ended": "2026-12-03T21:32:41+00:00",
+      "expert_index": "learned",
+      "index_s": null
+    },
+    {
+      "cell": "H3-S137K-r1",
+      "hw": "H3",
+      "config": "S137K",
+      "rep": 1,
+      "server_profile": "base",
+      "server_config_file": "L:\\models\\basalt-spec-decode\\results\\20261203T193117Z-index-kinds-h3\\server-configs\\H3-base-index-kinds.json",
+      "status": "ok",
+      "load_s": 33.39417390001472,
+      "stop_s": 15.746092899993528,
+      "duration_s": 1893.498,
+      "sessions": [
+        "cpp-qa-1",
+        "cpp-edit-1",
+        "pyml-qa-1",
+        "pyml-edit-1",
+        "rust-qa-1",
+        "rust-edit-1",
+        "book-qa-1",
+        "book-edit-1",
+        "prose-qa-1",
+        "prose-edit-1",
+        "planning-qa-1",
+        "planning-edit-1",
+        "general-qa-1",
+        "general-edit-1",
+        "cpp-qa-2",
+        "cpp-edit-2",
+        "pyml-qa-2",
+        "pyml-write-1",
+        "rust-qa-2",
+        "rust-edit-2",
+        "book-write-1",
+        "book-qa-2",
+        "prose-write-1",
+        "prose-qa-2",
+        "planning-write-1",
+        "planning-qa-2",
+        "general-nofile-1",
+        "general-write-1"
+      ],
+      "turns": 56,
+      "failed_turns": 0,
+      "errors": [],
+      "started": "2026-12-03T21:32:41+00:00",
+      "ended": "2026-12-03T22:04:15+00:00",
+      "expert_index": "learned",
+      "index_s": null
+    },
+    {
+      "cell": "H3-S137K-r2",
+      "hw": "H3",
+      "config": "S137K",
+      "rep": 2,
+      "server_profile": "base",
+      "server_config_file": "L:\\models\\basalt-spec-decode\\results\\20261203T193117Z-index-kinds-h3\\server-configs\\H3-base-index-kinds.json",
+      "status": "ok",
+      "load_s": 34.00122229999397,
+      "stop_s": 15.874273999972502,
+      "duration_s": 1786.033,
+      "sessions": [
+        "cpp-qa-1",
+        "cpp-edit-1",
+        "pyml-qa-1",
+        "pyml-edit-1",
+        "rust-qa-1",
+        "rust-edit-1",
+        "book-qa-1",
+        "book-edit-1",
+        "prose-qa-1",
+        "prose-edit-1",
+        "planning-qa-1",
+        "planning-edit-1",
+        "general-qa-1",
+        "general-edit-1",
+        "cpp-qa-2",
+        "cpp-edit-2",
+        "pyml-qa-2",
+        "pyml-write-1",
+        "rust-qa-2",
+        "rust-edit-2",
+        "book-write-1",
+        "book-qa-2",
+        "prose-write-1",
+        "prose-qa-2",
+        "planning-write-1",
+        "planning-qa-2",
+        "general-nofile-1",
+        "general-write-1"
+      ],
+      "turns": 56,
+      "failed_turns": 0,
+      "errors": [],
+      "started": "2026-12-03T22:04:15+00:00",
+      "ended": "2026-12-03T22:34:01+00:00",
+      "expert_index": "learned",
+      "index_s": null
+    },
+    {
+      "cell": "H3-S123K-r2",
+      "hw": "H3",
+      "config": "S123K",
+      "rep": 2,
+      "server_profile": "base",
+      "server_config_file": "L:\\models\\basalt-spec-decode\\results\\20261203T193117Z-index-kinds-h3\\server-configs\\H3-base-index-kinds.json",
+      "status": "ok",
+      "load_s": 34.595924399996875,
+      "stop_s": 11.414084899995942,
+      "duration_s": 1854.85,
+      "sessions": [
+        "cpp-qa-1",
+        "cpp-edit-1",
+        "pyml-qa-1",
+        "pyml-edit-1",
+        "rust-qa-1",
+        "rust-edit-1",
+        "book-qa-1",
+        "book-edit-1",
+        "prose-qa-1",
+        "prose-edit-1",
+        "planning-qa-1",
+        "planning-edit-1",
+        "general-qa-1",
+        "general-edit-1",
+        "cpp-qa-2",
+        "cpp-edit-2",
+        "pyml-qa-2",
+        "pyml-write-1",
+        "rust-qa-2",
+        "rust-edit-2",
+        "book-write-1",
+        "book-qa-2",
+        "prose-write-1",
+        "prose-qa-2",
+        "planning-write-1",
+        "planning-qa-2",
+        "general-nofile-1",
+        "general-write-1"
+      ],
+      "turns": 56,
+      "failed_turns": 2,
+      "errors": [],
+      "started": "2026-12-03T22:34:01+00:00",
+      "ended": "2026-12-03T23:04:56+00:00",
+      "expert_index": "learned",
+      "index_s": null
+    },
+    {
+      "cell": "H3-S16K-r2",
+      "hw": "H3",
+      "config": "S16K",
+      "rep": 2,
+      "server_profile": "base",
+      "server_config_file": "L:\\models\\basalt-spec-decode\\results\\20261203T193117Z-index-kinds-h3\\server-configs\\H3-base-index-kinds.json",
+      "status": "ok",
+      "load_s": 33.39325369999278,
+      "stop_s": 14.314833199983696,
+      "duration_s": 1838.318,
+      "sessions": [
+        "cpp-qa-1",
+        "cpp-edit-1",
+        "pyml-qa-1",
+        "pyml-edit-1",
+        "rust-qa-1",
+        "rust-edit-1",
+        "book-qa-1",
+        "book-edit-1",
+        "prose-qa-1",
+        "prose-edit-1",
+        "planning-qa-1",
+        "planning-edit-1",
+        "general-qa-1",
+        "general-edit-1",
+        "cpp-qa-2",
+        "cpp-edit-2",
+        "pyml-qa-2",
+        "pyml-write-1",
+        "rust-qa-2",
+        "rust-edit-2",
+        "book-write-1",
+        "book-qa-2",
+        "prose-write-1",
+        "prose-qa-2",
+        "planning-write-1",
+        "planning-qa-2",
+        "general-nofile-1",
+        "general-write-1"
+      ],
+      "turns": 56,
+      "failed_turns": 0,
+      "errors": [],
+      "started": "2026-12-03T23:04:56+00:00",
+      "ended": "2026-12-03T23:35:34+00:00",
+      "expert_index": "learned",
+      "index_s": null
+    },
+    {
+      "cell": "H3-S1-r2",
+      "hw": "H3",
+      "config": "S1",
+      "rep": 2,
+      "server_profile": "base",
+      "server_config_file": "L:\\models\\basalt-spec-decode\\configs\\hw\\H3.json",
+      "status": "ok",
+      "load_s": 32.32014029999846,
+      "stop_s": 14.627764200005913,
+      "duration_s": 1852.753,
+      "sessions": [
+        "cpp-qa-1",
+        "cpp-edit-1",
+        "pyml-qa-1",
+        "pyml-edit-1",
+        "rust-qa-1",
+        "rust-edit-1",
+        "book-qa-1",
+        "book-edit-1",
+        "prose-qa-1",
+        "prose-edit-1",
+        "planning-qa-1",
+        "planning-edit-1",
+        "general-qa-1",
+        "general-edit-1",
+        "cpp-qa-2",
+        "cpp-edit-2",
+        "pyml-qa-2",
+        "pyml-write-1",
+        "rust-qa-2",
+        "rust-edit-2",
+        "book-write-1",
+        "book-qa-2",
+        "prose-write-1",
+        "prose-qa-2",
+        "planning-write-1",
+        "planning-qa-2",
+        "general-nofile-1",
+        "general-write-1"
+      ],
+      "turns": 56,
+      "failed_turns": 1,
+      "errors": [],
+      "started": "2026-12-03T23:35:34+00:00",
+      "ended": "2026-12-04T00:06:27+00:00"
+    },
+    {
+      "cell": "H3-B0-r2",
+      "hw": "H3",
+      "config": "B0",
+      "rep": 2,
+      "server_profile": "base",
+      "server_config_file": "L:\\models\\basalt-spec-decode\\configs\\hw\\H3.json",
+      "status": "ok",
+      "load_s": 32.35611799999606,
+      "stop_s": 14.485459899995476,
+      "duration_s": 1893.034,
+      "sessions": [
+        "cpp-qa-1",
+        "cpp-edit-1",
+        "pyml-qa-1",
+        "pyml-edit-1",
+        "rust-qa-1",
+        "rust-edit-1",
+        "book-qa-1",
+        "book-edit-1",
+        "prose-qa-1",
+        "prose-edit-1",
+        "planning-qa-1",
+        "planning-edit-1",
+        "general-qa-1",
+        "general-edit-1",
+        "cpp-qa-2",
+        "cpp-edit-2",
+        "pyml-qa-2",
+        "pyml-write-1",
+        "rust-qa-2",
+        "rust-edit-2",
+        "book-write-1",
+        "book-qa-2",
+        "prose-write-1",
+        "prose-qa-2",
+        "planning-write-1",
+        "planning-qa-2",
+        "general-nofile-1",
+        "general-write-1"
+      ],
+      "turns": 56,
+      "failed_turns": 0,
+      "errors": [],
+      "started": "2026-12-04T00:06:27+00:00",
+      "ended": "2026-12-04T00:38:00+00:00"
+    }
+  ],
+  "budget": {
+    "budget_hours": 20.0,
+    "estimates_initial": {
+      "start_s": 55.0,
+      "turn_s": 15.0,
+      "session_s": 3.0,
+      "index_ws_s": 30.0
+    },
+    "estimate_full_s": 19200.2,
+    "estimate_planned_s": 19200.2,
+    "dropped": [],
+    "over_budget": null,
+    "replans": []
+  },
+  "preflight": {
+    "mock": false,
+    "first": {
+      "time": "2026-12-03T19:31:17+00:00",
+      "gpus_requested": [
+        0
+      ],
+      "gpus": [
+        {
+          "index": 0,
+          "uuid": "GPU-2281f9df-3348-496a-3904-6833046b659a",
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "memory_total_mib": 16311.0,
+          "memory_used_mib": 0.0,
+          "temp_c": 39.51,
+          "power_draw_w": 3.62,
+          "power_limit_w": 180.0,
+          "default_power_limit_w": 180.0,
+          "driver": "621.40",
+          "pcie_gen": 1.0,
+          "pcie_gen_max": 5.0,
+          "pcie_width": 8.0,
+          "pcie_width_max": 16.0,
+          "util_pct": 0.0
+        }
+      ],
+      "compute_apps": [],
+      "noisy_processes": [],
+      "ram": {
+        "total_gib": 159.69,
+        "available_gib": 122.44
+      },
+      "ok": true,
+      "reasons": []
+    },
+    "cells": [
+      {
+        "cell": "H3-B0-r1",
+        "time": "2026-12-03T19:31:17+00:00",
+        "ok": true,
+        "attempt": 1
+      },
+      {
+        "cell": "H3-S1-r1",
+        "time": "2026-12-03T20:02:05+00:00",
+        "ok": true,
+        "attempt": 1
+      },
+      {
+        "cell": "H3-S16K-r1",
+        "time": "2026-12-03T20:32:35+00:00",
+        "ok": true,
+        "attempt": 1
+      },
+      {
+        "cell": "H3-S123K-r1",
+        "time": "2026-12-03T21:02:56+00:00",
+        "ok": true,
+        "attempt": 1
+      },
+      {
+        "cell": "H3-S137K-r1",
+        "time": "2026-12-03T21:32:41+00:00",
+        "ok": true,
+        "attempt": 1
+      },
+      {
+        "cell": "H3-S137K-r2",
+        "time": "2026-12-03T22:04:15+00:00",
+        "ok": true,
+        "attempt": 1
+      },
+      {
+        "cell": "H3-S123K-r2",
+        "time": "2026-12-03T22:34:01+00:00",
+        "ok": true,
+        "attempt": 1
+      },
+      {
+        "cell": "H3-S16K-r2",
+        "time": "2026-12-03T23:04:56+00:00",
+        "ok": true,
+        "attempt": 1
+      },
+      {
+        "cell": "H3-S1-r2",
+        "time": "2026-12-03T23:35:34+00:00",
+        "ok": true,
+        "attempt": 1
+      },
+      {
+        "cell": "H3-B0-r2",
+        "time": "2026-12-04T00:06:27+00:00",
+        "ok": true,
+        "attempt": 1
+      }
+    ]
+  },
+  "tool": "abbench",
+  "mock": false,
+  "time_scale": 1.0,
+  "mock_scripts": null,
+  "engine_dir": "L:\\models\\basalt-speculative-kinds",
+  "sessions": [
+    {
+      "workspace": "cpp",
+      "session": "cpp-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "cpp",
+      "session": "cpp-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "pyml",
+      "session": "pyml-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "pyml",
+      "session": "pyml-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "rust",
+      "session": "rust-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "rust",
+      "session": "rust-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "book",
+      "session": "book-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "book",
+      "session": "book-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "prose",
+      "session": "prose-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "prose",
+      "session": "prose-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "planning",
+      "session": "planning-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "planning",
+      "session": "planning-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "general",
+      "session": "general-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "general",
+      "session": "general-edit-1",
+      "core": true
+    },
+    {
+      "workspace": "cpp",
+      "session": "cpp-qa-2",
+      "core": false
+    },
+    {
+      "workspace": "cpp",
+      "session": "cpp-edit-2",
+      "core": false
+    },
+    {
+      "workspace": "pyml",
+      "session": "pyml-qa-2",
+      "core": false
+    },
+    {
+      "workspace": "pyml",
+      "session": "pyml-write-1",
+      "core": false
+    },
+    {
+      "workspace": "rust",
+      "session": "rust-qa-2",
+      "core": false
+    },
+    {
+      "workspace": "rust",
+      "session": "rust-edit-2",
+      "core": false
+    },
+    {
+      "workspace": "book",
+      "session": "book-write-1",
+      "core": false
+    },
+    {
+      "workspace": "book",
+      "session": "book-qa-2",
+      "core": false
+    },
+    {
+      "workspace": "prose",
+      "session": "prose-write-1",
+      "core": false
+    },
+    {
+      "workspace": "prose",
+      "session": "prose-qa-2",
+      "core": false
+    },
+    {
+      "workspace": "planning",
+      "session": "planning-write-1",
+      "core": false
+    },
+    {
+      "workspace": "planning",
+      "session": "planning-qa-2",
+      "core": false
+    },
+    {
+      "workspace": "general",
+      "session": "general-nofile-1",
+      "core": false
+    },
+    {
+      "workspace": "general",
+      "session": "general-write-1",
+      "core": false
+    }
+  ],
+  "planned_order": [
+    "H3-B0-r1",
+    "H3-S1-r1",
+    "H3-S16K-r1",
+    "H3-S123K-r1",
+    "H3-S137K-r1",
+    "H3-S137K-r2",
+    "H3-S123K-r2",
+    "H3-S16K-r2",
+    "H3-S1-r2",
+    "H3-B0-r2"
+  ],
+  "invocations": [
+    {
+      "started": "2026-12-03T19:31:17+00:00",
+      "resumed": false
+    }
+  ],
+  "power_files": [
+    "power.csv"
+  ],
+  "server_profiles": {
+    "H3": {
+      "B0": {
+        "profile": "base",
+        "engine_overlay": {},
+        "config_file": "L:\\models\\basalt-spec-decode\\configs\\hw\\H3.json",
+        "config": {
+          "version": 2,
+          "server": {
+            "host": "127.0.0.1",
+            "port": 8090,
+            "totals-file": "none"
+          },
+          "engine": {
+            "max-context": 65536,
+            "resident-experts": true,
+            "resident-budget-gib": 50,
+            "vram-reserve-mib": 768,
+            "ram-reserve-mib": 4096
+          },
+          "models": [
+            {
+              "model": "L:/models/Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt",
+              "alias": "flash-next",
+              "gpu": "0",
+              "kv": "int8"
+            }
+          ]
+        }
+      },
+      "S1": {
+        "profile": "base",
+        "engine_overlay": {},
+        "config_file": "L:\\models\\basalt-spec-decode\\configs\\hw\\H3.json",
+        "config": {
+          "version": 2,
+          "server": {
+            "host": "127.0.0.1",
+            "port": 8090,
+            "totals-file": "none"
+          },
+          "engine": {
+            "max-context": 65536,
+            "resident-experts": true,
+            "resident-budget-gib": 50,
+            "vram-reserve-mib": 768,
+            "ram-reserve-mib": 4096
+          },
+          "models": [
+            {
+              "model": "L:/models/Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt",
+              "alias": "flash-next",
+              "gpu": "0",
+              "kv": "int8"
+            }
+          ]
+        }
+      },
+      "S16K": {
+        "profile": "base",
+        "engine_overlay": {
+          "expert-index": "L:\\models\\basalt-spec-decode\\work\\expert-index\\20261203T193117Z-index-kinds-h3\\engine"
+        },
+        "config_file": "L:\\models\\basalt-spec-decode\\results\\20261203T193117Z-index-kinds-h3\\server-configs\\H3-base-index-kinds.json",
+        "config": {
+          "version": 2,
+          "server": {
+            "host": "127.0.0.1",
+            "port": 8090,
+            "totals-file": "none",
+            "expert-index-kinds": true
+          },
+          "engine": {
+            "max-context": 65536,
+            "resident-experts": true,
+            "resident-budget-gib": 50,
+            "vram-reserve-mib": 768,
+            "ram-reserve-mib": 4096,
+            "expert-index": "L:\\models\\basalt-spec-decode\\work\\expert-index\\20261203T193117Z-index-kinds-h3\\engine"
+          },
+          "models": [
+            {
+              "model": "L:/models/Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt",
+              "alias": "flash-next",
+              "gpu": "0",
+              "kv": "int8"
+            }
+          ]
+        }
+      },
+      "S123K": {
+        "profile": "base",
+        "engine_overlay": {
+          "expert-index": "L:\\models\\basalt-spec-decode\\work\\expert-index\\20261203T193117Z-index-kinds-h3\\engine"
+        },
+        "config_file": "L:\\models\\basalt-spec-decode\\results\\20261203T193117Z-index-kinds-h3\\server-configs\\H3-base-index-kinds.json",
+        "config": {
+          "version": 2,
+          "server": {
+            "host": "127.0.0.1",
+            "port": 8090,
+            "totals-file": "none",
+            "expert-index-kinds": true
+          },
+          "engine": {
+            "max-context": 65536,
+            "resident-experts": true,
+            "resident-budget-gib": 50,
+            "vram-reserve-mib": 768,
+            "ram-reserve-mib": 4096,
+            "expert-index": "L:\\models\\basalt-spec-decode\\work\\expert-index\\20261203T193117Z-index-kinds-h3\\engine"
+          },
+          "models": [
+            {
+              "model": "L:/models/Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt",
+              "alias": "flash-next",
+              "gpu": "0",
+              "kv": "int8"
+            }
+          ]
+        }
+      },
+      "S137K": {
+        "profile": "base",
+        "engine_overlay": {
+          "expert-index": "L:\\models\\basalt-spec-decode\\work\\expert-index\\20261203T193117Z-index-kinds-h3\\engine"
+        },
+        "config_file": "L:\\models\\basalt-spec-decode\\results\\20261203T193117Z-index-kinds-h3\\server-configs\\H3-base-index-kinds.json",
+        "config": {
+          "version": 2,
+          "server": {
+            "host": "127.0.0.1",
+            "port": 8090,
+            "totals-file": "none",
+            "expert-index-kinds": true
+          },
+          "engine": {
+            "max-context": 65536,
+            "resident-experts": true,
+            "resident-budget-gib": 50,
+            "vram-reserve-mib": 768,
+            "ram-reserve-mib": 4096,
+            "expert-index": "L:\\models\\basalt-spec-decode\\work\\expert-index\\20261203T193117Z-index-kinds-h3\\engine"
+          },
+          "models": [
+            {
+              "model": "L:/models/Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt",
+              "alias": "flash-next",
+              "gpu": "0",
+              "kv": "int8"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

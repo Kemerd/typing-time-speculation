@@ -1,18 +1,20 @@
 \begingroup\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{longtable}{lrrrrrrrr}
-\caption{Hardware profile H2: cost of speculative work per turn. Speculative time is ahead-prefill plus speculator time; unused share is wasted GPU time over speculative time (warm-up reads count only in wasted time, so the share can exceed 100 percent). Precision and recall are over predicted files with confidence of at least 0.5 against files the real turn read. Cache is the tool-cache hit rate; Prefix is the median prefix tokens already in the slot at enter. \emph{Source.} Runs: none. Engine commit: not recorded. GPU power limit: not recorded.}\label{tab:waste-H2}\\
+\begin{longtable}{lrrrrrrrrrr}
+\caption{Hardware profile H2: cost of speculative work per turn. Speculative time is ahead-prefill plus speculator time; wasted time is the GPU time of unused ahead reads and speculator runs plus every warm-up read (its KV is discarded by design, so all of it is cost); unused share is wasted over speculative time, and since warm-up reads count only in wasted time the share can exceed 100 percent. Precision and recall are over predicted files with confidence of at least 0.5 against files the real turn read. Cache is the tool-cache hit rate; Prefix is the median prefix tokens already in the slot at enter. Parked is the share of turns whose last speculative request before enter was a side request (speculator, warm-up read, search) with no ahead read of the main conversation after it, so the real request first has to bring the main conversation back; Ptr is read calls per turn answered with a pointer to a file already in the context block. The server profile each config ran on is in parentheses: base is the hardware profile's server config unchanged; cache is the hardware profile's server config with conversation-cache-mib 8192. Configs that send requests under a second session id (the warm-up reads of S5 and FULL) run on the cache profile, and B0C is the baseline on that server; the speculator rides the main session. \emph{Source.} Runs: none. Engine commit: not recorded. GPU power limit: not recorded.}\label{tab:waste-H2}\\
 \toprule
-\textbf{Config} & \textbf{n} & \textbf{Spec. ms} & \textbf{Waste ms} & \textbf{Unused \%} & \textbf{Prec. \%} & \textbf{Recall \%} & \textbf{Cache \%} & \textbf{Prefix} \\ \midrule
+\textbf{Config} & \textbf{n} & \textbf{Spec. ms} & \textbf{Waste ms} & \textbf{Unused \%} & \textbf{Prec. \%} & \textbf{Recall \%} & \textbf{Cache \%} & \textbf{Prefix} & \textbf{Parked \%} & \textbf{Ptr} \\ \midrule
 \endfirsthead
 \toprule
-\textbf{Config} & \textbf{n} & \textbf{Spec. ms} & \textbf{Waste ms} & \textbf{Unused \%} & \textbf{Prec. \%} & \textbf{Recall \%} & \textbf{Cache \%} & \textbf{Prefix} \\ \midrule
+\textbf{Config} & \textbf{n} & \textbf{Spec. ms} & \textbf{Waste ms} & \textbf{Unused \%} & \textbf{Prec. \%} & \textbf{Recall \%} & \textbf{Cache \%} & \textbf{Prefix} & \textbf{Parked \%} & \textbf{Ptr} \\ \midrule
 \endhead
 \bottomrule
 \endlastfoot
-S1 & 0 & not measured &  &  &  &  &  &  \\
-S23 & 0 & not measured &  &  &  &  &  &  \\
-S5 & 0 & not measured &  &  &  &  &  &  \\
-S123 & 0 & not measured &  &  &  &  &  &  \\
-FULL & 0 & not measured &  &  &  &  &  &  \\
+B0C (cache) & 0 & not measured &  &  &  &  &  &  &  &  \\
+S1 (base) & 0 & not measured &  &  &  &  &  &  &  &  \\
+S23 (base) & 0 & not measured &  &  &  &  &  &  &  &  \\
+S5 (cache) & 0 & not measured &  &  &  &  &  &  &  &  \\
+S123 (base) & 0 & not measured &  &  &  &  &  &  &  &  \\
+FULL (cache) & 0 & not measured &  &  &  &  &  &  &  &  \\
+S15 (cache) & 0 & not measured &  &  &  &  &  &  &  &  \\
 \end{longtable}
 \endgroup

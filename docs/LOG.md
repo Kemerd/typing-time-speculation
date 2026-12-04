@@ -1303,3 +1303,570 @@ holds. Whether two thirds is the right share on a small card is not measured.
 2 repetitions each (order S123K, S137K, S137K, S123K), about 92 minutes. Next:
 `predictpp-array-h1.json` (B0, S1, S16K, S123, S137, 2 repetitions), then the
 5060 Ti alone.
+
+## 2026-12-03 06:45 PST: prediction against Prediction++ under the lookup, 5090
+
+Run `20261203T124752Z-predictpp-priority-h1`, the 28 sessions, 2 repetitions,
+16 requests a turn, order S123K, S137K, S137K, S123K. 224 turns; two failed,
+both in S137K and both the known failure (the model wrote a tool call whose
+JSON the server could not parse: rust-edit-2 turn 1 in r1, book-write-1 turn 1
+in r2), and both are left out of every cell, so each cell is 54 turns.
+`summarize.py` in the run folder (the figures of `index-files-h1`'s script,
+plus what the prediction requests did), output in `summary.txt`.
+
+| | S123K r1 | S123K r2 | S123K | S137K r1 | S137K r2 | S137K |
+|---|---|---|---|---|---|---|
+| first token, median ms | 107 | 113 | 109 | 134 | 109 | 115 |
+| first token, 90th percentile ms | 179 | 189 | 184 | 250 | 255 | 255 |
+| opening reply, tok/s | 284.1 | 240.3 | 257.6 | 293.7 | 284.1 | 289.0 |
+| opening reply, VRAM hit | .903 | .898 | .901 | .918 | .916 | .917 |
+| later replies, tok/s | 200.9 | 197.3 | 199.2 | 202.5 | 206.4 | 204.5 |
+| every reply, tok/s | 207.9 | 203.0 | 205.4 | 211.2 | 213.3 | 212.3 |
+| wall ms per generated token | 9.77 | 9.66 | 9.71 | 9.39 | 9.96 | 9.68 |
+| requests | 232 | 216 | 448 | 236 | 259 | 495 |
+| generated tokens | 24817 | 23561 | 48378 | 24986 | 26092 | 51078 |
+| wall time of the turns, s | 242.4 | 227.6 | 470.0 | 234.5 | 260.0 | 494.5 |
+| energy per turn, J | 2904 | 2532 | 2718 | 2029 | 2132 | 2080 |
+| checks passed | 95/97 | 94/97 | 189/194 | 96/97 | 91/97 | 187/194 |
+
+What the prediction requests did, per turn:
+
+| | S123K (speculator) | S137K (rehearsal) |
+|---|---|---|
+| requests sent | 2.06 | 1.94 |
+| finished | 1.25 | 1.83 |
+| tokens of a finished one | 194 | 58 |
+| time spent in them, ms | 3414 | 615 |
+| tool calls run ahead | 2.94 | 1.66 |
+| tool-cache hits / lookups | 63/386 | 58/406 |
+| turns with a finished one before Enter | 77 of 108 | 90 of 108 |
+| opening reply with one, tok/s and hit | 264.3, .905 | 299.9, .929 |
+| opening reply without, tok/s and hit | 243.4, .889 | 232.8, .859 |
+
+Reading it:
+
+- The opening reply is where the two differ: 289.0 tok/s at .917 against 257.6
+  at .901. A rehearsal is a third of the speculator's length and finishes
+  before Enter on 90 turns of 108 where the speculator does on 77, so more
+  turns start with their routing already forecast; and what it forecasts is the
+  reply itself, not a JSON object about it (299.9 and .929 on the turns that
+  had one, against 264.3 and .905).
+- First token: the medians are the same within the repetitions' spread (109 and
+  115 ms); the 90th percentile is longer under the rehearsal (255 against
+  184 ms). Not explained yet. The first request reads its prompt in 80 ms
+  against 67 ms on average, which points at turns where Enter found a rehearsal
+  still decoding; to check per turn.
+- Later replies and every reply: 204.5 and 212.3 tok/s against 199.2 and 205.4.
+- Wall time is not lower: 494.5 s against 470.0 s, because S137K's cells made
+  more requests (495 against 448) and more tokens. Per generated token the two
+  are the same (9.68 and 9.71 ms). The request count moves between repetitions
+  of one config by as much (216 to 232, 236 to 259), so this is the sessions
+  taking different paths, not the configs.
+- Energy: 2080 J a turn against 2718 J. The speculator decodes 3.4 s a turn
+  while the user types, the rehearsal 0.6 s.
+- The rehearsed opening reply made exactly the tool calls of the real opening
+  reply on 18 of the 90 turns that had one, and the tool cache answered no more
+  under the rehearsal than under the speculator (58 of 406 against 63 of 386).
+  Running the reply's own calls ahead is not what pays here; the routing is.
+  Most rehearsals finish on a draft that is not the final message.
+- Checks: 187 of 194 against 189 of 194. S137K r2 passed 91 of 97; to look at
+  which turns before reading anything into it.
+
+Odd, and flagged: S123K's opening reply is 284.1 tok/s in r1 and 240.3 in r2
+at the same hit rate (.903, .898). r2 was the run's last cell.
+
+**Not a clean run by the rule.** Windows' idle maintenance started the drive
+optimizer again by itself (it was stopped by hand before the run): 04:56:36 to
+04:59:34 and 05:06:46 to 06:06:46, one core of 32 in a `svchost`, on drives the
+model is not on (event log: Defrag 258/264, Maintenance 800). The cells ran
+04:49 to 05:12 (S123K r1), 05:12 to 05:35 (S137K r1), 05:35 to 05:59 (S137K
+r2), 05:59 to 06:20 (S123K r2), so both S137K cells ran under it in full and
+the S123K cells in part; the load fell more on the config that came out ahead.
+The CPU log also shows `grep` at 0.2 to 0.6 cores from 04:48 to 05:07 and from
+06:06 to 06:20: 19 `tail | grep` pipelines left by other sessions of the user's
+on other projects' logs, not started by this work and not stopped by it. From
+this run on a guard loop checks every 20 s whether `defragsvc` runs and stops
+the maintenance when it does (`work/maintenance-guard.log` records each stop).
+
+Committed just before this entry (`8830e1c`): the mixed workspace (`fixtures/workspaces/mixed`,
+the cpp library with a six-chapter handbook and prose release notes, 8 sessions
+of 2 turns that go between docs and code, reached by listed ids only; matrix
+`mixed-h1.json`: S1, S16, S16F, S16K), CONTRACT's rows for S16F, S123F, S16K,
+S123K, S137, S137K and S7. 350 harness tests pass.
+
+**Running**, 06:42: `predictpp-array-h1.json`, B0, S1, S16K, S123, S137, 2
+repetitions, about 3.8 hours.
+
+## 2026-12-03 10:40 PST: the seven configs on the 5090, on the same turns
+
+Run `20261203T142541Z-predictpp-array-h1`: B0, S1, S16K, S123, S137, the 28
+sessions, 2 repetitions, 10 cells, 06:25 to 10:25. 560 turns; four failed, all
+the known failure and all in rust-edit-1 (both turns, in S137 r2 and in S1 r2,
+the same parse error at the same column in both cells; turn 1 fails because
+turn 0's malformed call is in its history). Pooled with the priority run of the
+entry above by `summarize.py . ../20261203T124752Z-predictpp-priority-h1`: a
+turn that failed in any cell of either run is out of every config (4 turns:
+rust-edit-1 turns 0 and 1, book-write-1 turn 1, rust-edit-2 turn 1), so each
+config is 104 turns, 2 repetitions of the same 52. Output in
+`summary-with-priority.txt`; the run's own summary (108 turns a config) in
+`summary.txt`.
+
+| | B0 | S1 | S16K | S123 | S137 | S123K | S137K |
+|---|---|---|---|---|---|---|---|
+| first token, median ms | 412 | 191 | 146 | 117 | 119 | 107 | 114 |
+| first token, 90th percentile ms | 1566 | 333 | 281 | 222 | 272 | 174 | 251 |
+| opening reply, tok/s | 165.6 | 161.2 | 195.7 | 202.7 | 232.1 | 257.8 | 288.2 |
+| opening reply, VRAM hit | .720 | .740 | .854 | .844 | .864 | .901 | .917 |
+| later replies, tok/s | 202.7 | 203.9 | 201.6 | 204.8 | 209.4 | 197.6 | 203.8 |
+| every reply, tok/s | 196.3 | 196.3 | 200.7 | 204.5 | 212.3 | 204.2 | 211.9 |
+| wall ms per generated token | 11.27 | 10.17 | 10.03 | 9.99 | 9.80 | 9.75 | 9.62 |
+| requests | 444 | 450 | 439 | 433 | 464 | 417 | 462 |
+| wall time of the turns, s | 525.4 | 492.5 | 469.3 | 471.9 | 468.9 | 440.2 | 460.8 |
+| energy per turn, J | 1443 | 1790 | 1819 | 2517 | 1992 | 2698 | 2055 |
+| checks passed, of 180 | 175 | 172 | 172 | 179 | 177 | 175 | 173 |
+
+The opening reply by whether a prediction request had finished before Enter:
+
+| | turns with | tok/s, hit | turns without | tok/s, hit |
+|---|---|---|---|---|
+| S123 | 74 | 212.8, .863 | 30 | 183.6, .796 |
+| S137 | 88 | 254.9, .894 | 16 | 161.1, .698 |
+| S123K | 75 | 262.9, .904 | 29 | 246.0, .891 |
+| S137K | 88 | 298.9, .928 | 16 | 228.5, .857 |
+
+Reading it:
+
+- The two repetitions of each config of this run agree (opening reply: B0
+  164.1 and 166.9, S1 158.9 and 164.3, S16K 198.9 and 195.1, S123 207.0 and
+  199.9, S137 232.6 and 233.2), which the priority run's S123K did not (284.1
+  and 240.3). S123K's figure is the least certain in the table.
+- The opening reply climbs with each thing that tells the engine what the reply
+  will route to: nothing (165.6, 161.2), the lookup (195.7), a guess about the
+  reply (202.7), the reply itself rehearsed (232.1), and the lookup with either
+  (257.8, 288.2). The lookup and the rehearsal add to each other: 161.2 to
+  195.7 by the lookup alone, to 232.1 by the rehearsal alone, to 288.2 by both.
+- Without a finished rehearsal S137's opening reply is the baseline's (161.1 at
+  .698): everything S137 gains comes from the rehearsal. Under the lookup the
+  same turns still run at 228.5.
+- The rehearsal finishes before Enter on 88 turns of 104, the speculator on 74
+  or 75, with a quarter of the decode time (0.6 to 0.8 s a turn against 3.4 s)
+  and 500 to 650 J a turn less.
+- Later replies are the same in every config (197.6 to 209.4): nothing here
+  acts after the opening reply.
+- First token is set by the read-ahead (412 to 191 ms) and then by whatever
+  shortens the first request's read (146 to 107 ms); the rehearsal's 90th
+  percentile is the longest of the predicting configs (272 and 251 ms against
+  222 and 174).
+- Total time: 525.4 s for the baseline, 440.2 to 471.9 s for everything from
+  S16K on; between those the request count (417 to 464) moves the total more
+  than the configs do.
+- Energy a turn is lowest for the baseline (1443 J): everything else works
+  while the user types. Read-ahead adds about 350 J, the speculator another
+  700 to 900 J, the rehearsal 200 to 240 J.
+
+Hygiene of this run: the guard loop found `defragsvc` running at 07:28 to 07:43
+and 09:28 to 09:43 and stopped the maintenance every 20 s; the CPU log shows
+no process at a core in those windows (the service stays up idle for a
+quarter of an hour). The other processes sum to about 1.1 cores of 32 through
+the whole run, the same in every cell: the 19 `tail | grep` pipelines of other
+sessions together 0.2 to 0.4, an updater for a few samples each hour.
+
+## 2026-12-03 11:00 PST: the 16 GB card alone: what it took to start
+
+Hardware profile H3: the same model and settings on the RTX 5060 Ti (CUDA
+device 0, 16 GB, nothing else on it), the 5090 not used by the engine. With
+H1's settings unchanged the server does not start. Six starts, each tried on
+both cells of `smallcard-smoke-h3.json` (the five that never started left
+nothing but logs and are not kept):
+
+| page-locked experts | VRAM reserve | what the engine said |
+|---|---|---|
+| automatic, 63.52 GiB | 768 MiB | no pinned memory for the file read staging (256 MiB) |
+| 60 GiB | 768 MiB | the same |
+| 56 GiB (56.00 locked) | 768 MiB | copy to device 0: out of memory |
+| automatic, 63.73 GiB | 2048 MiB | no pinned memory for the file read staging |
+| 56 GiB (56.99 locked) | 2048 MiB | cannot select device 0 for the load |
+| 50 GiB (50.99 locked) | 768 MiB | starts |
+
+The card holds 3293 experts (8.48 GiB; 68.6 a layer, the 5090 holds 191), so
+54.88 GiB of experts are left for RAM, where the 5090 run locks 56.19 GiB in
+all. Somewhere between 57.4 GiB of page-locked memory (what an H1 start holds:
+56.19 + 1.0 of free places + 0.25 of staging, and it runs) and 58.0 GiB (56.99
++ 1.0, and it fails) the driver refuses more, and after that every CUDA call
+fails with whatever it was doing: the three different messages are one cause.
+The machine has 160 GiB of RAM and 123 GiB free, so this is the driver's
+ceiling, not the RAM. The engine's changelog names the case and the remedy, a
+smaller `resident-budget-gib`. The VRAM reserve was not the cause (the start
+that works uses H1's 768 MiB).
+
+H3 therefore runs with `"resident-budget-gib": 50`: 19389 experts are held in
+page-locked RAM, hottest first by the profile's rank, and the coldest of the
+54.88 GiB (about 5 GiB of them) are read from the model file, which the system
+keeps in its file cache after the first read (79% of the expert bytes pinned).
+That is a condition of every H3 cell alike and belongs in every H3 table's
+caption.
+
+The start check that ran (`20261203T183412Z-smallcard-smoke-h3`, B0 and S137K,
+cpp-qa-1 and book-qa-1, 4 turns each, all checks passed; a smoke test, not a
+result): B0 77.9 tok/s over every reply at a VRAM hit of .505, opening reply
+80.5 at .392, first token 2182 ms median (the first request reads its prompt
+in 2068 ms on this card). S137K: 84.6 tok/s at .649, opening reply 109.3 at
+.721, first token 260 ms.
+
+## 2026-12-03 11:35 PST: what a placement can do on the 16 GB card
+
+The size study of `per-file-2026-12-02/workplace.py` on the 5060 Ti
+(`results/small-card-2026-12-03`, `smallcard.py`; 12 files of four workspaces,
+one 256-token request each, 2 repetitions, a fresh engine per mode; `own`
+places the request's own decode routing before it, the ceiling of any index).
+Sizes: 23, 34, 46 and 69 experts a layer, a third, a half, two thirds and all
+of the 68.6 slots a layer has.
+
+With the engine as it was (`sizes.json`):
+
+| | VRAM hit | tok/s, first 64 | tok/s, reply | wanted | in VRAM | moved | left out |
+|---|---|---|---|---|---|---|---|
+| nothing placed | .558 | 54.9 | 65.2 | | | | |
+| own, 23 a layer | .564 | 57.0 | 66.3 | 1104 | 474 | 175 | 455 |
+| own, 34 | .562 | 57.7 | 66.4 | 1632 | 691 | 196 | 745 |
+| own, 46 | .550 | 55.8 | 65.1 | 2208 | 924 | 146 | 1138 |
+| own, 69 | .561 | 56.5 | 66.0 | 3312 | 1046 | 232 | 2034 |
+
+Nothing, at any size, and the last three columns say why: a placement moves a
+fifth to a third of what it is missing. `place_swaps` takes a slot only from a
+resident expert whose routing count is under 2 (`kPlaceHot`). The adaptive
+tier swaps about 5000 experts into this card's 3293 slots during one 256-token
+reply (3200 to 3900 into the 5090's 9210), so after one request every slot
+holds an expert routed lately and there is no one to take a slot from. On the
+5090 two thirds of the slots are cold at any time; that is the difference, not
+the size asked for.
+
+With the bar lifted (`PLACE ... hot=inf`, a new setting, engine commit
+`1c95fec4` on `basalt-speculative-kinds`; `sizes-hot.json`, the base runs
+again in the same sitting):
+
+| | VRAM hit | tok/s, first 64 | tok/s, reply | wanted | in VRAM | moved | ms |
+|---|---|---|---|---|---|---|---|
+| nothing placed | .558 | 54.7 | 65.1 | | | | |
+| own, 23 a layer | .578 | 57.6 | 65.6 | 1104 | 444 | 660 | 175 |
+| own, 34 | .572 | 62.4 | 69.9 | 1632 | 698 | 934 | 243 |
+| own, 46 | .584 | 61.2 | 66.8 | 2208 | 836 | 1372 | 359 |
+| own, 69 | .602 | 66.1 | 70.6 | 3312 | 1066 | 2227 | 579 |
+
+Now everything asked for is moved, and the ceiling itself is low: .602 and
+66.1 tok/s over the first 64 tokens with the whole card given to the reply's
+own routing. The route files say what the card could hold at best. A 256-token
+reply routes to 269 different experts a layer on average (225 to 309 over the
+12), and its own best K a layer carry this share of its routing:
+
+| K a layer | 23 | 34 | 46 | 69 | 128 | 191 |
+|---|---|---|---|---|---|---|
+| share of the reply's routing | .411 | .503 | .582 | .695 | .865 | .952 |
+
+So with perfect foresight and no adaptive tier the 16 GB card serves at most
+.695 of a 256-token reply from VRAM, and the 5090 .952. The adaptive tier
+without help reaches .558 here; placement with foresight plus the tier, .602,
+below the static .695, because the tier keeps moving experts out again as the
+reply goes. On this card a long reply runs partly on the CPU whatever is
+placed. What is left to win is the short reply that opens a turn (30 to 80
+tokens, far fewer different experts), which is what the typing-time work
+serves; the smoke test's .392 against .721 is that.
+
+What the server does with it (same engine commit): the placement size is two
+thirds of a layer's slots (46 here), and where a layer has fewer slots than a
+vector's 128 the server sends `hot=inf`. The 5090's placements are unchanged
+(128, the engine's bar). 59 index tests and the engine's
+`expert_index_test.py` pass. Not measured: whether 69 is better than 46 under
+a predicted want (the study's want is exact, a prediction is not, and at 69
+a wrong one costs the whole card).
+
+**Running**, 11:32: `index-kinds-h3.json` on the 5060 Ti alone: B0, S1, S16K,
+S123K, S137K, 2 repetitions, engine tree `basalt-speculative-kinds`.
+
+## 2026-12-03 16:50 PST: the five configs on the 16 GB card alone
+
+`results/20261203T193117Z-index-kinds-h3` (H3: the 5060 Ti alone, 50 GiB of
+experts page-locked and about 5 GiB of the coldest read from the model file,
+in every cell alike; engine `1c95fec4`, placements of 46 a layer with
+`hot=inf`). 10 cells of 56 turns, 11:32 to 16:37, about 30 minutes a cell.
+Left out of every config: rust-edit-2 turn 1 (failed in both S1 cells),
+book-write-1 turn 1 and planning-write-1 turn 1 (S123K r2), all the model's
+malformed tool-call JSON. 106 turns a config (`summary.txt`).
+
+| | first token, median ms | 90th pct ms | opening reply tok/s | its VRAM hit | later replies tok/s | every reply tok/s | hit, every reply | total s | J/turn | checks of 190 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| B0 | 675 | 4150 | 70.5 | .402 | 79.0 | 77.6 | .544 | 1269.2 | 1012 | 184 |
+| S1 | 363 | 512 | 69.0 | .410 | 79.1 | 77.5 | .549 | 1227.9 | 1165 | 182 |
+| S16K | 324 | 473 | 74.9 | .589 | 75.5 | 75.4 | .584 | 1158.3 | 1131 | 188 |
+| S123K | 325 | 517 | 82.5 | .619 | 76.1 | 77.0 | .602 | 1159.8 | 1652 | 184 |
+| S137K | 274 | 469 | 94.0 | .689 | 74.0 | 76.1 | .617 | 1155.9 | 1271 | 185 |
+
+The two repetitions agree: opening reply B0 71.4 and 69.5, S16K 76.3 and 73.6,
+S123K 83.4 and 81.6, S137K 92.3 and 95.6; B0 and S1 generate the same 24372
+and 24370 tokens in both repetitions.
+
+What the card gets from typing time: the first token (675 to 274 ms, and the
+tail from 4150 to about 500 with read-ahead alone) and the opening reply
+(70.5 to 94.0 tok/s, .402 to .689 from VRAM). With a finished rehearsal before
+Enter (88 of 106 turns) S137K's opening reply is 95.4 tok/s at .707, without
+one 86.2 at .602; S123K 88.7 with a finished speculator run (68 turns), 74.7
+without. The speculator takes 7.6 s a turn here (3.4 on the 5090) and
+finishes 0.97 times a turn; the rehearsal 1.7 s a turn (0.6 to 0.8) and 1.72
+times.
+
+What it loses: the replies after a tool call. By the reply's place in the
+turn (tok/s, VRAM hit, replies):
+
+| | opening | second | third and later |
+|---|---|---|---|
+| B0 | 70.5, .402 (106) | 81.9, .555 (100) | 78.3, .593 (286) |
+| S1 | 69.0, .410 (106) | 82.3, .560 (98) | 78.5, .595 (294) |
+| S16K | 74.9, .589 (106) | 83.1, .583 (100) | 73.8, .582 (257) |
+| S123K | 82.5, .619 (106) | 81.5, .606 (101) | 74.9, .594 (266) |
+| S137K | 94.0, .689 (106) | 84.3, .619 (102) | 72.1, .587 (262) |
+
+The third and later replies are 4 to 6 tok/s slower in every config that
+places, at a VRAM hit within .011 of the baseline's. They hold four fifths of
+the tokens, so every reply together comes out level or under (77.6, 75.4,
+77.0, 76.1) while the opening reply gains 4 to 24 tok/s. Slower at the same
+hit is odd: the hit rate does not say it. Not explained yet. Under the kinds
+lookup every placement is made while a message is written (project open,
+after a draft's read, after a prediction; `manager.py`, none after a tool
+call), so nothing is placed between the replies of a turn: S16K's 161
+placements in 56 turns (550 experts a time, 26 s in all) are about three a
+turn before Enter, 1650 to 1860 experts in a turn's log lines, half the card.
+Suspects, in the order to test them: with every slot free to take, those
+placements throw out what the adaptive tier had settled on from the long
+replies before, and the tier's work to bring it back falls on the long
+replies of this turn (more swaps a round, each a copy while the reply
+decodes); and misses that cost more than the baseline's because the experts
+now missing are outside the page-locked 50 GiB. The 5090's grid shows the
+same sign at a twentieth of the size (later replies 202.7 B0, 201.6 S16K).
+
+Total time still falls (1269 to 1156 to 1160 s), from the first token and the
+prompt reads, not from decode.
+
+Not a clean stretch for the CPU: the user was at the machine from about 13:00
+to 15:00 (Chrome at half a core or more in 368 of 1833 samples, other
+processes 1.7 and 2.2 cores of 32 in the 13:00 and 14:00 hours against 1.1 in
+the others). That covers S123K r1, both S137K cells and S123K r2. The guard
+stopped the drive optimizer at 11:30 to 11:43 and 15:19 to 15:34. One
+one-second summary script was run at 13:27 during S123K r1.
+
+Checked afterwards, whether the slower later replies are only a different mix
+of replies (the configs do not write the same replies: B0 has 286 third and
+later replies, S16K 257, and on this card a short reply runs far faster than
+a long one, 131.7 tok/s under 40 tokens against 68.8 over 300 at B0). The
+third and later replies by their length, tok/s and VRAM hit:
+
+| tokens | B0 | S1 | S16K | S123K | S137K |
+|---|---|---|---|---|---|
+| under 40 | 131.7, .644 | 125.0, .643 | 126.9, .632 | 125.6, .656 | 124.9, .669 |
+| 40 to 79 | 97.1, .618 | 101.8, .623 | 94.2, .622 | 92.0, .621 | 92.2, .614 |
+| 80 to 149 | 86.2, .569 | 80.9, .570 | 76.2, .544 | 77.8, .562 | 77.5, .552 |
+| 150 to 299 | 70.5, .544 | 73.1, .544 | 71.1, .542 | 69.6, .547 | 69.0, .542 |
+| 300 and over | 68.8, .570 | 68.4, .570 | 65.9, .560 | 66.8, .569 | 64.6, .558 |
+| pooled | 78.3 | 78.5 | 73.8 | 74.9 | 72.1 |
+| at B0's tokens per row | 78.3 | 78.1 | 74.8 | 74.9 | 73.9 |
+
+The mix is 1.0 to 1.8 tok/s of it for S16K and S137K and none for S123K; 3.4
+to 4.4 tok/s stay at the same lengths, most of it in the replies of 80 to 149
+tokens and of 300 and over. For scale: B0's two repetitions, which write the
+same tokens, are 78.5 and 76.7 tok/s over every reply, so 2 tok/s is the
+noise between cells here and the gap is about twice that. The same table of
+the 5090's grid: B0 202.4, S1 199.7, S16K 198.7, S123 202.5, S137 203.7 at
+B0's mix, S1 as far from B0 as S16K is, so nothing to see there.
+
+Next for this: whole sessions on this card at smaller placements (23 and 34 a
+layer against these 46) and with the engine's own bar, two repetitions each,
+since one cell cannot tell 2 tok/s. A placement takes the least routed
+residents first, so its size is the number of experts the long replies lose.
+
+## 2026-12-03 17:42 PST: a project of two kinds of files, 5090
+
+`results/20261204T003912Z-mixed-h1` (`mixed-h1.json`: the `mixed` workspace,
+the C++ library with a handbook of six chapters and release notes beside it;
+8 sessions of 2 turns in which the second turn goes to the other kind of file
+in six; S1, S16, S16F, S16K, 2 repetitions; engine `1c95fec4`, whose 5090
+placements are those of the earlier grids). Left out of every config:
+mixed-write-2 turn 1 (failed in all 8 cells) and mixed-write-1 turn 1 (both
+S16 cells), the malformed tool-call JSON again. 28 turns a config. CPU: other
+processes 1.09 cores of 32, the guard stopped the drive optimizer at 17:37.
+
+| | first token, median ms | opening reply tok/s | its VRAM hit | later replies tok/s | every reply tok/s | checks of 40 |
+|---|---|---|---|---|---|---|
+| S1 | 201 | 150.9 | .704 | 206.0 | 199.3 | 36 |
+| S16, the project's vector | 247 | 183.9 | .760 | 206.6 | 204.5 | 36 |
+| S16F, the files in play | 241 | 188.2 | .807 | 205.4 | 203.7 | 38 |
+| S16K, by place in the turn | 235 | 223.7 | .859 | 201.9 | 203.6 | 40 |
+
+The opening reply by what the turn is (tok/s, VRAM hit; the run's very first
+turn, with an empty index, is left out of these rows: .616 in every config):
+
+| | S1 | S16 | S16F | S16K |
+|---|---|---|---|---|
+| first turn of a session (14) | 156.0, .703 | 226.2, .831 | 210.0, .831 | 250.9, .884 |
+| second turn, the other kind of file (12) | 148.5, .720 | 155.8, .702 | 180.4, .812 | 222.5, .871 |
+| turns on the handbook (12) | 149.4, .709 | 185.6, .777 | 190.8, .823 | 243.8, .885 |
+| turns on the code (14) | 155.5, .712 | 197.9, .766 | 198.4, .822 | 231.0, .872 |
+
+What it says about a mixed project:
+
+- The project's one vector serves the session's first turn (.831) and does
+  nothing for the turn that goes to the other kind (.702, S1's .720). It is
+  not placed again inside a project (`after_draft` returns when the engine is
+  already on it), so that turn is served by what the turn before left, and
+  the turn before was on the other kind of file.
+- The files in play (S16F) keep .812 on that turn, the lookup by place in the
+  turn .871, and S16K serves handbook turns and code turns alike (.885 and
+  .872). The opening reply of a turn is a short reply that calls a tool
+  whatever the file is, and the lookup that keys on that does not care about
+  the kind of file.
+- Not measured here: how far the routing of a reply about a handbook chapter
+  is from one about a source file (the route files would say). The run only
+  says which lookup survives the switch.
+
+Odd, not explained: the first token of the second turn is slower under every
+index (median 307, 255, 276 ms against S1's 179, 12 turns). One turn carries
+much of it, mixed-qa-2 turn 1, a message edited in its middle before Enter:
+118 and 121 ms under S1, 357 to 544 under the three indexes in both
+repetitions. The earlier grids have slow mid-edited turns under read-ahead
+too (book-edit-1 turn 1 on the 16 GB card: 634 ms at B0, 918 to 1127 under
+every other config), but there S1 is slow with them. Later replies under S16K
+are 4 tok/s under S1's here (201.9, 206.0), the sign seen on the 16 GB card.
+
+## 2026-12-03 17:45 PST: the two cards together
+
+**Running**, 17:42: `index-kinds-h2.json`, the 5090 with the 5060 Ti as its
+peer (H2): B0, S16K, S137K, 2 repetitions, the 28 sessions. A placement plans
+against the main card's residency only (`place_swaps` over `host_res`), so on
+the pair it fills the 5090 and leaves the peer to the adaptive tier.
+
+## 2026-12-03 19:56 PST: the two cards together, measured
+
+`results/20261204T014251Z-index-kinds-h2`, 17:42 to 19:55, 6 cells of 56
+turns, about 22 minutes a cell. Left out of every config: rust-edit-1 turn 1
+(B0 r2, the malformed tool-call JSON). 110 turns a config. CPU: other
+processes 1.07 cores of 32 in every hour, no process at half a core but the
+other sessions' grep now and then.
+
+| | first token, median ms | 90th pct ms | opening reply tok/s | its hit | later replies tok/s | every reply tok/s | hit, every reply | total s | J/turn | checks of 188 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| B0 | 356 | 2068 | 287.3 | .901 | 353.8 | 343.0 | .940 | 443.3 | 1600 | 181 |
+| S16K | 185 | 297 | 318.4 | .936 | 340.8 | 337.6 | .946 | 369.7 | 2015 | 186 |
+| S137K | 115 | 274 | 396.9 | .965 | 341.0 | 347.3 | .952 | 373.4 | 2290 | 183 |
+
+Repetitions: B0 348.0 and 338.2 tok/s over every reply, S16K 336.6 and 338.5,
+S137K 343.3 and 351.1; opening reply B0 291.4 and 283.3, S16K 323.3 and
+313.9, S137K 384.7 and 412.1.
+
+The baseline first, because it is the number that stands out: the same
+sessions on the 5090 alone decode at 196.3 tok/s over every reply (.820) and
+on the pair at 343.0 (.940). The hit rate here is the engine's hits over
+lookups, and the lookups the peer takes are counted apart from both
+(`serve/engine/console.py`: routed = lookups + offloaded), so .940 is the
+share served from the main card's VRAM of what the peer did not take, not a
+share of all lookups; first written here as counting the peer's experts as
+hits, which was wrong. The peer card is worth
+more to this model than everything typing time has bought on one card: a miss
+on the 5090 alone is a CPU expert, on the pair most of them are on the 5060
+Ti.
+
+What typing time adds on the pair: the first token 356 to 115 ms, the opening
+reply 287.3 to 396.9 tok/s (423.4 with a finished rehearsal before Enter, 94
+of 110 turns; 292.4 without), total time 443 to 370 s. The rehearsed opening
+reply made the same tool calls as the real one on 26 of 94 turns. Later
+replies are again under the baseline's (353.8, 340.8, 341.0); at the same
+reply lengths the third and later replies are 349.7, 337.1 and 339.0, with
+B0's own two cells at 356.1 and 343.9, so the gap is the size of the noise
+between cells and all four placing cells are under both baseline cells. A
+placement fills the 5090 from RAM without looking at the peer: an expert it
+brings in may be one the peer holds, and what it evicts goes to the CPU
+unless the peer's rounds pick it up. Not tested.
+
+## 2026-12-03 19:57 PST: the 16 GB card, how much to place
+
+**Running**, 19:56: ten cells on the 5060 Ti alone, one after the other in
+mirrored order so a drift over the evening falls on every variant alike
+(`work/place-size-h3.log`; `place-size-h3.json` is S137K once over the 28
+sessions, `place-size-b0-h3.json` B0): B0, 23 a layer, 35, 46, 46 with the
+engine's own bar, then the same five backwards. The rule is set in the kinds
+worktree's `serve/index/manager.py` before each cell (`PLACE_SHARE` 1/3, 1/2,
+2/3; the bar by not sending `hot=`), an uncommitted edit that is checked out
+again at the end. The question: the size at which the opening reply still
+gains and the third and later replies stop losing 3 to 4 tok/s.
+
+**Stopped**, 20:55, on the user's call (the 1.5 tok/s over every reply is not
+worth a different size): the baseline cell finished
+(`20261204T035648Z-place-size-b0-h3`: 77.7 tok/s over every reply, opening
+reply 70.4, later replies 79.0, first token 652 ms; the afternoon's two cells
+gave 77.6, 70.5, 79.0, 675), the cell at 23 a layer was 42 turns in and is
+not a result. The worktree's edit is checked out again. The placement size
+stays two thirds of a layer's slots.
+
+## 2026-12-03 21:00 PST: the hottest experts on both cards
+
+The user's question: can half of the work be done on each card and the
+results added, without the cards talking. Inside a layer that is what the
+mixture's experts are: each routed expert is computed alone and the layer
+adds them, and peer mode already computes the peer's experts beside the main
+card's. By default the main card keeps the hottest experts and the peer takes
+the ones that do not fit, so the peer works only on the overflow. With
+`gpu-share` the hottest experts are dealt between the two cards by share
+(`docs/configuration/gpus.md`, "the main card's hot share"), so both cards
+compute for every token. A layer still needs the sum before the next layer
+starts, so there is one hand-over a layer in each direction whatever is
+shared; a mode that shards every layer (`tensor`) is a reserved name that no
+model runs.
+
+**Running**, 20:58: `share-h2.json`, B0 once over the 28 sessions on the pair
+with `gpu-share` 4,1 (`H2S41`), without it (`H2`), 2,1 (`H2S21`) and 1,1
+(`H2S11`).
+
+**Stopped**, 21:05, on the user's word (not what was meant: the question was
+about splitting the arithmetic itself across two cards, and the machine was
+wanted back): `share-h2.json` never finished a cell; its folder and the
+`H2S*` profiles are removed, with the empty folders the stopped
+placement-size driver left behind.
+
+## 2026-12-03 22:40 PST: the paper, with everything in it
+
+The user's decision: the results are enough, write the paper, cover everything
+that was tried, charts a layman can read.
+
+- `results/20261203T142541Z-predictpp-array-h1/textables.py` writes the new
+  tables (`final_one`, `final_small`, `final_pair`, `final_predict`,
+  `final_mixed`, `final_sizes`), every quoted number as `\fn{key}`
+  (`final_numbers.tex`), and five charts as pgfplots source under
+  `paper/figures` (`fig_glance`, `fig_plan`, `fig_one`, `fig_small`,
+  `fig_mixed`): horizontal bars from one baseline, the value at each bar's end,
+  grey for the baseline, the best row dark and starred.
+- New sections: `glance.tex`, an unnumbered page in plain words after the
+  abstract with the before-and-after chart of the three setups, and
+  `opening.tex`, "The reply that opens a turn": the lookup by place in the
+  turn, Prediction++, the seven configurations on one card, the mixed project,
+  the 16 GB card (the page-locked ceiling, the placements that moved nothing,
+  the low ceiling, the slower later replies), the two cards, and the list of
+  what was tried. Abstract, conclusion, limitations and the end of the index
+  section follow.
+- The Results section had shown the report's empty tables since the skeleton.
+  `specbench.report` is now run on `20261202T060454Z-clean-h1`, the plan's
+  first full matrix (verdicts: S1 keep; S2+S3, S4+S5 and S5 drop), its
+  matplotlib figure is replaced by `fig_plan`, and the second profile's block
+  and the two microbenchmark subsections, never measured in the form the
+  report reads, are taken out with a sentence saying where those things are
+  measured. `report.configs_for` shows the plan's configs always and the later
+  ones only where they ran (350 tests pass).
+- `results/kinds-2026-12-02`: `study.py trace-s16k --top 192` and
+  `textables.py` run, so `index_predictors.tex` exists; the paper had not
+  built without it.
+- Corrected while writing: the engine's hit rate on two cards is the share of
+  the lookups the peer did not take, not a share of all lookups.
+- `tectonic paper/main.tex`: 35 pages. Not explained and said so in the text:
+  S123K's two repetitions, the longer first-token tail under Prediction++, the
+  mid-edited turn of the mixed run, the slower later replies on the 16 GB
+  card.
+
+Not decided, the user's: author line, licence, where it is published, whether
+the 76 MB of traces under `results/kinds-2026-12-02` go into the repository,
+and the local paths and user name inside the raw result files.

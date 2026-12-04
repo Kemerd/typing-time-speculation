@@ -77,6 +77,7 @@ HW_DEFAULT = ("H1", "H2")                 # profiles always present in the outpu
 BASELINE = "B0"
 CONFIG_ORDER = ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL", "S15", "S16", "S16I", "S16F", "S123F",
                 "S16K", "S123K", "S137", "S137K")
+PLAN_CONFIGS = ("B0", "B0C", "S1", "S23", "S5", "S123", "FULL", "S15")   # the plan's own matrix: always shown
 BOOT_N = 4000                             # bootstrap resamples
 BOOT_SEED = 20261201                      # fixed so a table is reproducible
 # The speculation layer's own defaults, so the report judges the run by the
@@ -711,9 +712,16 @@ def profiles_sentence() -> str:
 
 
 def configs_for(idx_hw: dict) -> list[str]:
-    """All configs to show: the named ones in contract order, plus any other config found."""
+    """The configs to show for one hardware profile, in contract order.
+
+    The plan's own configs are always shown, so one that was never run reads
+    "not measured".  The configs added after the plan (the expert index's and
+    the rehearsal's) are shown only where they ran: they belong to later runs
+    with their own tables, and eight empty rows per metric bury the rows that
+    hold numbers.  Any other config found follows.
+    """
     extra = sorted(c for c in idx_hw if c not in CONFIG_ORDER)
-    return list(CONFIG_ORDER) + extra
+    return [c for c in CONFIG_ORDER if c in PLAN_CONFIGS or c in idx_hw] + extra
 
 
 def shared_with_base(hw_idx: dict, cfg: str) -> dict:

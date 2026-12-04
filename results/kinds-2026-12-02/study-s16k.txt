@@ -1,0 +1,196 @@
+231 requests in 56 turns and 0 forks; 231 with a signature; 128 experts a layer named
+
+opens a turn: 49 requests (of 56); likeness to the nearest earlier turn, median 0.643
+  own                          0.969   against project +0.197 ± 0.009
+  last                         0.457   against project -0.314 ± 0.018
+  project                      0.771   against project +0.000 ± 0.000
+  same place                   0.796   against project +0.025 ± 0.012
+  same place, all              0.800   against project +0.028 ± 0.010
+  place + project              0.808   against project +0.037 ± 0.009
+  files                        0.736   against project -0.036 ± 0.009
+  blend 0.01 turn              0.777   against project +0.006 ± 0.008
+  blend 0.01 turn, all         0.767   against project -0.004 ± 0.010
+  blend 0.01 first             0.783   against project +0.012 ± 0.012
+  blend 0.01 first, all        0.792   against project +0.021 ± 0.012
+  blend 0.01 turn + files      0.778   against project +0.007 ± 0.006
+  blend 0.01 first + files     0.796   against project +0.025 ± 0.008
+  blend 0.02 turn              0.783   against project +0.012 ± 0.007
+  blend 0.02 turn, all         0.777   against project +0.006 ± 0.008
+  blend 0.02 first             0.787   against project +0.016 ± 0.012
+  blend 0.02 first, all        0.802   against project +0.031 ± 0.011
+  blend 0.02 turn + files      0.780   against project +0.009 ± 0.006
+  blend 0.02 first + files     0.799   against project +0.028 ± 0.008
+  blend 0.05 turn              0.789   against project +0.018 ± 0.006
+  blend 0.05 turn, all         0.788   against project +0.017 ± 0.007
+  blend 0.05 first             0.793   against project +0.021 ± 0.011
+  blend 0.05 first, all        0.814   against project +0.043 ± 0.010
+  blend 0.05 turn + files      0.783   against project +0.012 ± 0.005
+  blend 0.05 first + files     0.804   against project +0.033 ± 0.008
+  blend 0.1 turn               0.790   against project +0.019 ± 0.005
+  blend 0.1 turn, all          0.786   against project +0.014 ± 0.005
+  blend 0.1 first              0.796   against project +0.025 ± 0.012
+  blend 0.1 first, all         0.814   against project +0.043 ± 0.010
+  blend 0.1 turn + files       0.783   against project +0.012 ± 0.005
+  blend 0.1 first + files      0.805   against project +0.033 ± 0.008
+  place both                   0.815   against project +0.044 ± 0.009
+  blend + place                0.824   against project +0.052 ± 0.009
+  everything                   0.822   against project +0.051 ± 0.009
+  everything + files           0.821   against project +0.050 ± 0.009
+  nearest turn                 0.770   against project -0.001 ± 0.010
+  nearest first                0.747   against project -0.024 ± 0.013
+
+after a tool call: 155 requests (of 175); likeness to the nearest earlier turn, median 0.643
+  own                          0.925   against project +0.192 ± 0.006
+  last                         0.673   against project -0.059 ± 0.006
+  project                      0.732   against project +0.000 ± 0.000
+  same place                   0.722   against project -0.010 ± 0.003
+  same place, all              0.719   against project -0.013 ± 0.005
+  place + project              0.727   against project -0.005 ± 0.002
+  files                        0.722   against project -0.011 ± 0.004
+  blend 0.01 turn              0.692   against project -0.041 ± 0.005
+  blend 0.01 turn, all         0.692   against project -0.040 ± 0.005
+  blend 0.01 first             0.626   against project -0.106 ± 0.007
+  blend 0.01 first, all        0.627   against project -0.105 ± 0.007
+  blend 0.01 turn + files      0.723   against project -0.009 ± 0.003
+  blend 0.01 first + files     0.691   against project -0.041 ± 0.004
+  blend 0.02 turn              0.696   against project -0.036 ± 0.005
+  blend 0.02 turn, all         0.698   against project -0.035 ± 0.005
+  blend 0.02 first             0.628   against project -0.104 ± 0.007
+  blend 0.02 first, all        0.632   against project -0.101 ± 0.007
+  blend 0.02 turn + files      0.725   against project -0.008 ± 0.003
+  blend 0.02 first + files     0.693   against project -0.040 ± 0.004
+  blend 0.05 turn              0.705   against project -0.028 ± 0.004
+  blend 0.05 turn, all         0.707   against project -0.025 ± 0.005
+  blend 0.05 first             0.635   against project -0.097 ± 0.007
+  blend 0.05 first, all        0.643   against project -0.090 ± 0.007
+  blend 0.05 turn + files      0.728   against project -0.004 ± 0.003
+  blend 0.05 first + files     0.697   against project -0.036 ± 0.004
+  blend 0.1 turn               0.709   against project -0.023 ± 0.004
+  blend 0.1 turn, all          0.706   against project -0.026 ± 0.004
+  blend 0.1 first              0.641   against project -0.092 ± 0.007
+  blend 0.1 first, all         0.645   against project -0.087 ± 0.007
+  blend 0.1 turn + files       0.730   against project -0.002 ± 0.003
+  blend 0.1 first + files      0.700   against project -0.032 ± 0.004
+  place both                   0.729   against project -0.004 ± 0.003
+  blend + place                0.717   against project -0.015 ± 0.002
+  everything                   0.725   against project -0.007 ± 0.002
+  everything + files           0.729   against project -0.003 ± 0.002
+  nearest turn                 0.684   against project -0.049 ± 0.005
+  nearest first                0.583   against project -0.150 ± 0.008
+
+opens a turn, code: 21 requests (of 24); likeness to the nearest earlier turn, median 0.646
+  own                          0.964   against project +0.184 ± 0.011
+  last                         0.478   against project -0.303 ± 0.020
+  project                      0.780   against project +0.000 ± 0.000
+  same place                   0.809   against project +0.029 ± 0.019
+  same place, all              0.800   against project +0.020 ± 0.015
+  place + project              0.821   against project +0.041 ± 0.014
+  files                        0.741   against project -0.039 ± 0.012
+  blend 0.01 turn              0.778   against project -0.002 ± 0.016
+  blend 0.01 turn, all         0.774   against project -0.006 ± 0.017
+  blend 0.01 first             0.788   against project +0.008 ± 0.019
+  blend 0.01 first, all        0.803   against project +0.023 ± 0.019
+  blend 0.01 turn + files      0.785   against project +0.004 ± 0.012
+  blend 0.01 first + files     0.806   against project +0.025 ± 0.014
+  blend 0.02 turn              0.785   against project +0.005 ± 0.014
+  blend 0.02 turn, all         0.783   against project +0.003 ± 0.016
+  blend 0.02 first             0.794   against project +0.014 ± 0.018
+  blend 0.02 first, all        0.812   against project +0.031 ± 0.019
+  blend 0.02 turn + files      0.787   against project +0.007 ± 0.011
+  blend 0.02 first + files     0.809   against project +0.029 ± 0.014
+  blend 0.05 turn              0.793   against project +0.013 ± 0.011
+  blend 0.05 turn, all         0.794   against project +0.013 ± 0.013
+  blend 0.05 first             0.802   against project +0.022 ± 0.018
+  blend 0.05 first, all        0.823   against project +0.043 ± 0.018
+  blend 0.05 turn + files      0.790   against project +0.010 ± 0.010
+  blend 0.05 first + files     0.814   against project +0.034 ± 0.013
+  blend 0.1 turn               0.795   against project +0.015 ± 0.010
+  blend 0.1 turn, all          0.792   against project +0.012 ± 0.010
+  blend 0.1 first              0.806   against project +0.026 ± 0.017
+  blend 0.1 first, all         0.826   against project +0.046 ± 0.017
+  blend 0.1 turn + files       0.790   against project +0.010 ± 0.009
+  blend 0.1 first + files      0.816   against project +0.036 ± 0.013
+  place both                   0.824   against project +0.044 ± 0.015
+  blend + place                0.836   against project +0.056 ± 0.014
+  everything                   0.833   against project +0.053 ± 0.014
+  everything + files           0.832   against project +0.052 ± 0.013
+  nearest turn                 0.771   against project -0.009 ± 0.018
+  nearest first                0.765   against project -0.016 ± 0.021
+
+opens a turn, prose: 28 requests (of 32); likeness to the nearest earlier turn, median 0.630
+  own                          0.972   against project +0.208 ± 0.013
+  last                         0.442   against project -0.323 ± 0.027
+  project                      0.764   against project +0.000 ± 0.000
+  same place                   0.786   against project +0.022 ± 0.016
+  same place, all              0.799   against project +0.034 ± 0.013
+  place + project              0.799   against project +0.034 ± 0.012
+  files                        0.731   against project -0.033 ± 0.013
+  blend 0.01 turn              0.777   against project +0.012 ± 0.007
+  blend 0.01 turn, all         0.761   against project -0.003 ± 0.012
+  blend 0.01 first             0.779   against project +0.015 ± 0.015
+  blend 0.01 first, all        0.783   against project +0.019 ± 0.015
+  blend 0.01 turn + files      0.773   against project +0.009 ± 0.007
+  blend 0.01 first + files     0.789   against project +0.024 ± 0.009
+  blend 0.02 turn              0.781   against project +0.017 ± 0.006
+  blend 0.02 turn, all         0.772   against project +0.008 ± 0.009
+  blend 0.02 first             0.782   against project +0.018 ± 0.015
+  blend 0.02 first, all        0.794   against project +0.030 ± 0.013
+  blend 0.02 turn + files      0.775   against project +0.011 ± 0.007
+  blend 0.02 first + files     0.792   against project +0.028 ± 0.010
+  blend 0.05 turn              0.787   against project +0.023 ± 0.005
+  blend 0.05 turn, all         0.784   against project +0.020 ± 0.006
+  blend 0.05 first             0.786   against project +0.021 ± 0.015
+  blend 0.05 first, all        0.807   against project +0.042 ± 0.013
+  blend 0.05 turn + files      0.778   against project +0.014 ± 0.006
+  blend 0.05 first + files     0.796   against project +0.032 ± 0.010
+  blend 0.1 turn               0.787   against project +0.022 ± 0.005
+  blend 0.1 turn, all          0.780   against project +0.016 ± 0.006
+  blend 0.1 first              0.788   against project +0.024 ± 0.016
+  blend 0.1 first, all         0.806   against project +0.041 ± 0.013
+  blend 0.1 turn + files       0.778   against project +0.013 ± 0.005
+  blend 0.1 first + files      0.796   against project +0.031 ± 0.011
+  place both                   0.808   against project +0.043 ± 0.013
+  blend + place                0.814   against project +0.050 ± 0.012
+  everything                   0.813   against project +0.049 ± 0.013
+  everything + files           0.814   against project +0.049 ± 0.012
+  nearest turn                 0.769   against project +0.004 ± 0.010
+  nearest first                0.735   against project -0.030 ± 0.018
+
+opens a turn, 3+ earlier turns: 35 requests (of 35); likeness to the nearest earlier turn, median 0.659
+  own                          0.966   against project +0.208 ± 0.011
+  last                         0.458   against project -0.300 ± 0.022
+  project                      0.758   against project +0.000 ± 0.000
+  same place                   0.803   against project +0.045 ± 0.014
+  same place, all              0.791   against project +0.033 ± 0.012
+  place + project              0.807   against project +0.049 ± 0.012
+  files                        0.727   against project -0.031 ± 0.010
+  blend 0.01 turn              0.772   against project +0.014 ± 0.010
+  blend 0.01 turn, all         0.757   against project -0.001 ± 0.013
+  blend 0.01 first             0.789   against project +0.031 ± 0.014
+  blend 0.01 first, all        0.786   against project +0.028 ± 0.015
+  blend 0.01 turn + files      0.774   against project +0.016 ± 0.008
+  blend 0.01 first + files     0.796   against project +0.038 ± 0.010
+  blend 0.02 turn              0.778   against project +0.020 ± 0.009
+  blend 0.02 turn, all         0.768   against project +0.010 ± 0.011
+  blend 0.02 first             0.793   against project +0.035 ± 0.014
+  blend 0.02 first, all        0.797   against project +0.039 ± 0.014
+  blend 0.02 turn + files      0.776   against project +0.018 ± 0.008
+  blend 0.02 first + files     0.800   against project +0.042 ± 0.010
+  blend 0.05 turn              0.786   against project +0.028 ± 0.007
+  blend 0.05 turn, all         0.782   against project +0.024 ± 0.009
+  blend 0.05 first             0.800   against project +0.042 ± 0.013
+  blend 0.05 first, all        0.812   against project +0.054 ± 0.013
+  blend 0.05 turn + files      0.779   against project +0.021 ± 0.007
+  blend 0.05 first + files     0.805   against project +0.047 ± 0.010
+  blend 0.1 turn               0.786   against project +0.028 ± 0.006
+  blend 0.1 turn, all          0.778   against project +0.020 ± 0.007
+  blend 0.1 first              0.803   against project +0.045 ± 0.013
+  blend 0.1 first, all         0.811   against project +0.053 ± 0.013
+  blend 0.1 turn + files       0.778   against project +0.020 ± 0.006
+  blend 0.1 first + files      0.805   against project +0.047 ± 0.011
+  place both                   0.811   against project +0.053 ± 0.012
+  blend + place                0.820   against project +0.062 ± 0.012
+  everything                   0.816   against project +0.058 ± 0.013
+  everything + files           0.816   against project +0.058 ± 0.012
+  nearest turn                 0.765   against project +0.007 ± 0.012
+  nearest first                0.748   against project -0.010 ± 0.017

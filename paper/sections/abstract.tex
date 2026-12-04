@@ -30,6 +30,19 @@ ceiling that was not one, and where a reply routes turned out to follow the
 kind of work far more than the file. And a prediction that rides
 the draft pushed the draft's own checkpoint out of the engine's cache, which
 undid the read-ahead for large messages until such a request was made to leave
-the conversation as it found it. Every number is generated from the raw result
-files; negative results are reported as plainly as positive ones.
+the conversation as it found it.
+
+Followed to its end, the index became a lookup keyed by a reply's place in the
+turn, and the prediction a rehearsal of the real reply (Prediction++). With
+read-ahead, the two take the reply that opens a turn from \fn{one-base-open} to
+\fn{one-lookreh-open} tokens per second on one large card, from
+\fn{small-base-open} to \fn{small-lookreh-open} on a 16 GB card, and from
+\fn{pair-base-open} to \fn{pair-lookreh-open} with a second card holding further
+experts; the first token arrives in \fn{one-lookreh-ttft}, \fn{small-lookreh-ttft}
+and \fn{pair-lookreh-ttft}\,ms. The replies after a tool call, which hold most of
+a turn's tokens, gain nothing from any of it, and on the small card lose a
+little. The second card by itself is worth more than all of the typing-time work:
+\fn{one-base-every} to \fn{pair-base-every} tokens per second over every reply.
+Every number is generated from the raw result files; negative results are
+reported as plainly as positive ones.
 \end{abstract}

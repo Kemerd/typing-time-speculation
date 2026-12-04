@@ -14,6 +14,10 @@
 \usepackage{placeins}   % \FloatBarrier: generated longtables start with no float pending
 \usepackage{graphicx}
 \usepackage{amsmath}
+\usepackage{amssymb}    % \bigstar: the mark on the best row of a chart
+\usepackage{xcolor}
+\usepackage{pgfplots}   % the charts under figures/*.tex
+\pgfplotsset{compat=1.17}
 \usepackage{enumitem}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
@@ -27,6 +31,42 @@
 \newcommand{\feat}[1]{\textsf{#1}}      % feature and config names: S1, S23, FULL
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\notmeasured}{\emph{not measured}}
+
+% The charts' colours and their one bar style: thin bars from a single baseline, the value printed at each
+% bar's end, a faint grid and no frame, so that the bars are the only loud thing in a chart.
+\definecolor{ttsBlue}{HTML}{257DE0}
+\definecolor{ttsDeep}{HTML}{0F4A96}
+\definecolor{ttsGray}{HTML}{A3ABB6}
+\definecolor{ttsInk}{HTML}{16191D}
+\definecolor{ttsMute}{HTML}{5D6570}
+\definecolor{ttsGrid}{HTML}{E3E7ED}
+\pgfplotsset{ttsbar/.style={
+  scale only axis, width=7.2cm, xmin=0, clip=false,
+  axis x line*=bottom, axis y line*=left,
+  x axis line style={draw=ttsGrid}, y axis line style={draw=ttsMute, line width=0.4pt},
+  tick style={draw=none}, xmajorgrids, grid style={draw=ttsGrid, line width=0.4pt},
+  y dir=reverse,
+  yticklabel style={font=\small, text=ttsInk, align=right},
+  xlabel style={font=\footnotesize, text=ttsMute},
+  scaled x ticks=false,
+  xticklabel style={font=\footnotesize, text=ttsMute, /pgf/number format/fixed, /pgf/number format/1000 sep={\,}},
+  nodes near coords, point meta=explicit symbolic,
+  nodes near coords style={font=\footnotesize, text=ttsInk, anchor=west, inner xsep=3pt},
+  legend style={draw=none, fill=none, font=\footnotesize, text=ttsInk, at={(0,1.03)}, anchor=south west,
+                legend columns=-1, column sep=4pt, /tikz/every even column/.append style={column sep=12pt}},
+  legend cell align=left,
+  legend image code/.code={\fill[#1] (0cm,-0.09cm) rectangle (0.32cm,0.09cm);},
+}}
+
+% A number the prose quotes: \fn{key}, defined by the generated tables/final_numbers.tex, and "not measured"
+% until that file exists.
+\newcommand{\fn}[1]{\ifcsname fn@#1\endcsname\csname fn@#1\endcsname\else\notmeasured\fi}
+\IfFileExists{tables/final_numbers.tex}{\input{tables/final_numbers}}{}
+
+% A generated chart (pgfplots source under figures/): \guardedchart{file}{caption}{label}.
+\newcommand{\guardedchart}[3]{%
+  \IfFileExists{#1.tex}{\begin{figure}[htbp]\raggedright\input{#1}\caption{#2}\label{#3}\end{figure}\FloatBarrier}%
+  {\par\noindent\emph{Generated chart #1 is missing; run the generator.}\par}}
 
 % Guarded inputs: a missing generated file produces a visible note instead of a
 % compile error, so the paper builds before any result exists.
@@ -102,13 +142,14 @@
 \providecommand{\ipAfterProjectAll}{\notmeasured}
 
 \title{Typing Time Speculation:\\Why Wait for Enter on a Local Inference Box?}
-\author{}
+\author{Donald Everett Hinton III}
 \date{}
 
 \begin{document}
 \maketitle
 
 \input{sections/abstract}
+\input{sections/glance}
 \input{sections/introduction}
 \input{sections/background}
 \input{sections/design}
@@ -117,6 +158,7 @@
 \input{sections/results}
 \input{sections/cancellation}
 \input{sections/index}
+\input{sections/opening}
 \input{sections/limitations}
 \input{sections/related}
 \input{sections/conclusion}

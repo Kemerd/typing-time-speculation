@@ -1,0 +1,84 @@
+{
+  "matrix_file": "L:\\models\\basalt-spec-decode\\configs\\matrix\\smallcard-smoke-h3.json",
+  "matrix_sha256": "4dbc98ea70407f197e68929058fabe3f275a3696cd6a8e775edeb12545169a47",
+  "matrix": {
+    "hw": [
+      "H3"
+    ],
+    "configs": [
+      "B0",
+      "S137K"
+    ],
+    "reps": 1,
+    "session_order": "listed",
+    "sessions": [
+      "cpp-qa-1",
+      "book-qa-1"
+    ],
+    "max_round_trips": 16,
+    "budget_hours": 0.5
+  },
+  "mock": false,
+  "time_scale": 1.0,
+  "mock_scripts": null,
+  "budget_hours": 0.5,
+  "estimates": {
+    "start_s": 55.0,
+    "turn_s": 15.0,
+    "session_s": 3.0,
+    "index_ws_s": 30.0
+  },
+  "estimate_full_s": 409.1,
+  "estimate_planned_s": 409.1,
+  "sessions": [
+    {
+      "workspace": "cpp",
+      "session": "cpp-qa-1",
+      "core": true
+    },
+    {
+      "workspace": "book",
+      "session": "book-qa-1",
+      "core": true
+    }
+  ],
+  "cells": [
+    {
+      "hw": "H3",
+      "config": "B0",
+      "rep": 1,
+      "sessions": [
+        {
+          "workspace": "cpp",
+          "session": "cpp-qa-1",
+          "core": true
+        },
+        {
+          "workspace": "book",
+          "session": "book-qa-1",
+          "core": true
+        }
+      ]
+    },
+    {
+      "hw": "H3",
+      "config": "S137K",
+      "rep": 1,
+      "sessions": [
+        {
+          "workspace": "cpp",
+          "session": "cpp-qa-1",
+          "core": true
+        },
+        {
+          "workspace": "book",
+          "session": "book-qa-1",
+          "core": true
+        }
+      ]
+    }
+  ],
+  "dropped": [],
+  "over_budget": null,
+  "over_budget_noted": false
+}
