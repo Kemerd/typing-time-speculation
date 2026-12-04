@@ -1,0 +1,46 @@
+% Main-body Plan Matrix headline & H1 Kill-Criteria verdict table.
+% Exact values verbatim from tables/main_H1.tex, tables/waste_H1.tex, and tables/kill.tex
+% (Run 20261202T060454Z-clean-h1, engine a3f6464212, GPU 1 RTX 5090 575 W, pre-fast-stop).
+\begin{table*}[t]
+\centering
+\caption{Plan matrix headline and pre-registered kill-criteria verdicts on \feat{H1} (RTX~5090, $n{=}56$ turns/config, pre-fast-stop engine). Server profile in parentheses: \code{base} is unchanged; \code{cache} adds \code{conversation-cache-mib 8192} for dual-session warm-up configs (\feat{S5}, \feat{FULL}) and its matched baseline \feat{B0C}. Full 10-metric tables with 95\% session-clustered bootstrap CIs, 7-workspace breakdowns, complete waste columns, H2 unmeasured stubs, and run provenance appear in Appendix Tables~\ref{tab:app-prov}--\ref{tab:app-cat-h1}.}
+\label{tab:kill}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+
+% ---------------- Part A: H1 Matrix Headline ----------------
+\begin{tabularx}{\textwidth}{@{}Xrrrrrrr@{}}
+\toprule
+\multicolumn{8}{@{}l}{\textbf{Panel A: \feat{H1} Plan Matrix Summary (medians; $\Delta$ vs.\ \feat{B0} is median paired difference; pre-fast-stop TTFT)}} \\
+\midrule
+\textbf{Config (profile)} & \textbf{TTFT med [p95] (ms)} & \textbf{Wall ($\Delta$ vs.\ \feat{B0}, ms)} & \textbf{1st-Req.\ (tok/s)} & \textbf{1st-Req.\ Hit (\%)} & \textbf{Spec.\ / Waste (ms)} & \textbf{Unused (\%)} & \textbf{Energy (J)} \\
+\midrule
+\feat{B0} (base)   & 409.5 [2{,}578.7] & 4{,}050 (baseline) & 145.4 & 73.6 & --- & --- & 1{,}512 \\
+\feat{B0C} (cache) & 627.1 [2{,}624.3] & 4{,}082 ($+$147)   & 135.9 & 73.9 & 0 / 0 & --- & 1{,}620 \\
+\feat{S1} (base)   & 182.7 [372.2]     & 3{,}577 ($-$224)   & 129.2 & 74.2 & 899 / 94 & 10.5 & 2{,}134 \\
+\feat{S5} (cache)  & 494.2 [3{,}872.0] & 4{,}492 ($+$282)   & 140.2 & 73.6 & 0 / 3{,}274$^\dagger$ & --- & 2{,}424 \\
+\feat{S15} (cache) & 161.7 [315.3]     & 3{,}609 ($-$113)   & 137.7 & 73.7 & 1{,}186 / 3{,}314 & 279.5 & 2{,}492 \\
+\feat{S123} (base) & \textbf{125.9} [1{,}474.5] & \textbf{3{,}433} ($-$487) & \textbf{208.8} & \textbf{86.9} & 5{,}782 / 3{,}595 & 62.2 & 2{,}641 \\
+\feat{FULL} (cache)& 194.4 [953.4]     & 3{,}608 ($-$464)   & 187.6 & 85.9 & 6{,}228 / 7{,}098 & 114.0 & 3{,}434 \\
+\bottomrule
+\end{tabularx}
+
+\vspace{4pt}
+% ---------------- Part B: Pre-Registered Kill Criteria (H1) ----------------
+\begin{tabularx}{\textwidth}{@{}lXll@{}}
+\toprule
+\multicolumn{4}{@{}l}{\textbf{Panel B: Pre-Registered Kill Criteria Evaluated on \feat{H1} (feature kept only if every clause passes)}} \\
+\midrule
+\textbf{Feature} & \textbf{Pre-Registered Thresholds (Comparison Profile)} & \textbf{Measured on \feat{H1}} & \textbf{Verdict} \\
+\midrule
+\feat{S1} & $\ge$30\% TTFT gain (paste+instruct or turn-1); worst variant $\le{+}$5\,ms (vs.\ \feat{B0}, base) & Paste 91.0\%, turn-1 58.9\%; worst $-$15.4\,ms & \textcolor{pubTeal}{\textbf{Keep}} \\
+\feat{S2}+\feat{S3} & File recall $\ge$50\% at precision $\ge$60\%; wall time below \feat{S1} (\feat{S123} vs.\ \feat{S1}, base) & Recall 58.5\%, prec.\ 48.7\%; wall $-$150\,ms & \textcolor{pubCrimson}{\textbf{Drop}} \\
+\feat{S4}+\feat{S5} & Wall gain $\ge$10\% over \feat{S123}; check pass $\Delta\ge$0; block $\le$6{,}000\,tok (cross-profile) & Wall $-$5.1\%; pass $-$3.6\,pp; 13{,}652\,tok & \textcolor{pubCrimson}{\textbf{Drop}} \\
+\feat{S5} & Turn-1 miss rate or p5 roll32 tok/s CI clear of 0 (vs.\ \feat{B0C}, cache) & Miss $+$0.3 [$+$0.0, $+$1.1]\,pp; p5 $-$2.9 [$-$12.9, $+$4.1] & \textcolor{pubCrimson}{\textbf{Drop}} \\
+\bottomrule
+\end{tabularx}
+
+\vspace{2pt}
+\parbox{\textwidth}{\scriptsize $^\dagger$\feat{S5} parked 50.0\% of turns on a throwaway session with no trailing ahead read; unused share can exceed 100\% because warm-up GPU time counts only in waste. Median check pass rate is 100.0\% across all seven rows in Panel A (\feat{FULL} drops mean pass rate by 3.6\,pp vs.\ \feat{S123}). \feat{S23} standalone and pre-fast-stop \feat{H2} were not measured; surviving configurations on two cards (\feat{H2}) are reported in \S\ref{sec:opening}.}
+\end{table*}

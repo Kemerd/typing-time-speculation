@@ -1,46 +1,44 @@
+% Section 2: Background (~325 rendered words). Engine-agnostic hybrid MoE
+% abstractions grounded in Basalt + Qwen3.8-Flash-Next (48 x 512 = 24,576 experts).
 \section{Background}
 \label{sec:background}
 
-\paragraph{The engine.}
-Basalt is a local inference engine for NVIDIA Blackwell GPUs. A model runs on one
-GPU, optionally with further GPUs as peer expert tiers, and for mixture-of-experts
-models system RAM holds the experts that do not fit in VRAM. The studied model is
-Qwen3.8-Flash-Next, a sparse mixture-of-experts model that interleaves Gated
-DeltaNet layers \citep{yang2024gated} with a smaller number of attention layers
-\citep{raschka2026flashnext}. The engine and its published speeds are described on
-the project page and its announcement \citep{basalt2026repo,prismix2026basalt}.
-The server is a Python front end that parses requests and streams replies; a
-resident C++ process owns the model and handles one request at a time. There is
-no priority queue.
+We build on Basalt \citep{basalt2026repo,prismix2026basalt}, yet the serving
+constraints below generalize directly to offloaded MoE and hybrid-state
+runtimes such as \code{llama.cpp}, KTransformers, vLLM, and SGLang.
 
-\paragraph{Slots, prefixes and checkpoints.}
-Requests are matched to a slot by session identifier and then by exact token
-prefix. If the live session is a prefix of the new prompt it is reused;
-otherwise the engine resumes from the deepest saved checkpoint that is a prefix,
-and a request with no match wipes the slot. There is no truncate operation. The
-key--value cache can be rewound by overwriting it, but the recurrent state of the
-Gated DeltaNet layers can only come from a checkpoint, so checkpoints, taken at
-turn ends, at a pinned root and periodically, define where a turn can resume.
-This matters for speculation: a read that extends the real prompt is reused, a
-read the user later edits falls back to the nearest checkpoint, and the cost
-of that fallback is the cost of reading the message once, which is the baseline.
+\paragraph{Engine and hybrid MoE architecture.}
+Basalt targets single-user NVIDIA Blackwell workstations: one primary GPU runs
+the model, an optional second GPU acts as a peer expert tier, and host DRAM
+stores experts that exceed VRAM. A Python front end serves an OpenAI-style API
+to a resident C++ engine that owns model state and executes one request at a
+time with no priority queue. We evaluate Qwen3.8-Flash-Next
+(\code{Qwen3.8-\allowbreak FN-\allowbreak Uncensored-\allowbreak NVFP4-\allowbreak DQ6\_K.basalt}),
+a 48-layer sparse MoE with 512 routed experts per layer (24{,}576 total)
+interleaving Gated DeltaNet recurrent layers \citep{yang2024gated} with fewer
+attention layers \citep{raschka2026flashnext}.
 
-\paragraph{Prefill is not bit-identical across chunkings.}
-Reading a prompt in one pass and in several passes rounds differently, so greedy
-decoding can diverge at near-ties. Resuming from a checkpoint already belongs to
-this class. For that reason the correctness gate for any change to how a prompt
-is read is a paired task-quality suite together with a reported token-identity
-rate, not strict greedy identity.
+\paragraph{Prefix slots and non-truncatable checkpoints.}
+Requests match a slot by session ID and exact token prefix: live state is
+reused when it is a prefix of the new prompt, else the engine resumes from the
+deepest matching checkpoint or wipes the slot. Crucially---as in any hybrid
+SSM--attention engine---KV caches can be overwritten to rewind, but Gated
+DeltaNet recurrent state has no truncate operation and restores only from
+checkpoints (taken at turn ends, a pinned root, and periodically). Extended
+drafts therefore reuse reads in full, edited drafts fall back to the nearest
+checkpoint at baseline prefill cost, and speculative side-requests must never
+evict draft checkpoints (Section~\ref{sec:cancel-rider}).
 
-\paragraph{Experts and tiers.}
-Expert weights live in one of three places: VRAM, pinned host memory, or a peer
-card. A routed expert that is not in VRAM is served by reading it over the bus, by
-computing it on the peer card, or by computing it on the CPU. The engine
-already adapts placement during decode from decayed per-expert usage counts, and
-it can start from a saved learned profile, so placement adaptation is not built
-here. The open question for \feat{S5} is only whether speculative reads can warm
-that placement before the turn begins.
+\paragraph{Chunked prefill rounding.}
+Single-pass and multi-chunk prefills round differently, so greedy decoding can
+diverge at near-ties (as checkpoint resumption already does). Correctness is
+therefore gated by paired task checks plus reported token-identity rates rather
+than strict greedy bit-identity.
 
-\paragraph{Token-level speculation.}
-The engine drafts with a multi-token-prediction head and verifies in windows of
-a bounded number of rows. We keep this on in every run (Section~\ref{sec:method}).
+\paragraph{Tiered MoE experts and MTP decoding.}
+Experts reside in VRAM, pinned host RAM, or a peer GPU; misses stream over
+PCIe, execute on the peer GPU, or compute on CPU. Basalt adapts VRAM placement
+reactively during decode from decayed usage counts and can load a saved
+profile; we test whether typing-time pre-placement beats reactive cold starts.
+Basalt's multi-token-prediction (MTP) drafter verifies bounded-row windows and
+stays enabled throughout (Section~\ref{sec:method}).

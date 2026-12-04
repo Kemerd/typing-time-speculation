@@ -1,0 +1,28 @@
+% Appendix table: 16 GB card placement-size & eviction-rule study verbatim from tables/final_sizes.tex.
+\begin{table}[htbp]
+\centering
+\caption{The 16\,GB card (RTX~5060\,Ti, $\sim$69 experts/layer of 512): a 256-token reply's own recorded routing placed before the request at four sizes under the engine's cold-slot eviction rule vs.\ the small-card any-slot rule (verbatim from \code{tables/final\_sizes.tex}). Mean of 24 requests per row.}
+\label{tab:app-final-sizes}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}Xrrrrr@{}}
+\toprule
+\textbf{Rule / Placement Size} & \textbf{From VRAM (\%)} & \textbf{First 64 tok (tok/s)} & \textbf{Whole reply (tok/s)} & \textbf{Experts wanted} & \textbf{Experts moved} \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Engine's rule: only slots not routed lately}} \\
+\quad Nothing placed & 56 & 54.9 & 65.9 & & \\
+\quad 23 a layer & 56 & 57.0 & 67.0 & 1{,}104 & 175 \\
+\quad 34 a layer & 56 & 57.7 & 66.8 & 1{,}632 & 196 \\
+\quad 46 a layer & 55 & 55.8 & 65.4 & 2{,}208 & 146 \\
+\quad 69 a layer (every slot) & 56 & 56.5 & 67.0 & 3{,}312 & 232 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Small-card rule: any slot}} \\
+\quad Nothing placed & 56 & 54.7 & 65.8 & & \\
+\quad 23 a layer & 58 & 57.6 & 66.1 & 1{,}104 & 660 \\
+\quad 34 a layer & 57 & 62.4 & 71.1 & 1{,}632 & 934 \\
+\quad 46 a layer & 58 & 61.2 & 67.4 & 2{,}208 & 1{,}372 \\
+\quad 69 a layer (every slot) & 60 & 66.1 & 72.0 & 3{,}312 & 2{,}227 \\
+\bottomrule
+\end{tabularx}
+\end{table}

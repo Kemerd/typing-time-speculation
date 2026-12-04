@@ -1,0 +1,24 @@
+% Main-body whole-session Expert Index progression table (128 experts/layer).
+% Exact values verbatim from tables/index_sessions.tex (n=104 turns/config).
+\begin{table*}[t]
+\centering
+\caption{Whole-session evaluation of the online expert index at 128 experts/layer on RTX~5090 ($n{=}104$ turns/config across 28 sessions $\times$ 2 repetitions, excluding turns failed in any configuration). Each index column adds online \code{PLACE} to the configuration on its left.}
+\label{tab:index-sessions}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}Xrrrrrr@{}}
+\toprule
+\textbf{Metric} & \textbf{Baseline} & \textbf{Read-ahead} & \textbf{+ Index (proj.)} & \textbf{+ Index (file)} & \textbf{Read-ahead + pred.} & \textbf{+ Index (file)} \\
+\midrule
+First token, median (ms) & 352 & 218 & 176 & 182 & 124 & \textbf{120} \\
+First token, 90th pct.\ (ms) & 1{,}483 & 339 & 306 & 310 & 248 & \textbf{210} \\
+First request of a turn (tok/s) & 164 & 176 & 192 & 200 & 216 & \textbf{230} \\
+First request, VRAM hit rate & 0.73 & 0.73 & 0.79 & 0.81 & 0.84 & \textbf{0.87} \\
+Requests after a tool call (tok/s) & 207 & 207 & \textbf{210} & 206 & 206 & 204 \\
+Every request (tok/s) & 199 & 202 & 207 & 205 & 207 & \textbf{208} \\
+Wall time per turn (s) & 4.65 & 4.16 & \textbf{4.01} & 4.06 & 4.14 & 4.07 \\
+Energy per turn (J) & 1{,}548 & 1{,}651 & 1{,}637 & 1{,}647 & 2{,}387 & 2{,}414 \\
+\bottomrule
+\end{tabularx}
+\end{table*}

@@ -1,0 +1,40 @@
+% Main-body unified 3-panel cross-hardware scaling table combining 100% of every
+% row and column from tables/final_one.tex, tables/final_small.tex, and tables/final_pair.tex.
+\begin{table*}[t]
+\centering
+\caption{Turn-Phase Lookup and Prediction++ across all three hardware tiers (28 sessions $\times$ 2 repetitions, excluding turns failed in any configuration). Every non-baseline configuration includes Read-ahead (\feat{S1}). Bold marks the best value per panel in each latency, speed, and VRAM-hit column. On Dual-GPU (Panel~C), VRAM share counts lookups not already served by the peer card.}
+\label{tab:final-all}
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{1.07}
+\begin{tabularx}{\textwidth}{@{}Xrrrrrrrrr@{}}
+\toprule
+\textbf{Configuration} & \textbf{TTFT} & \textbf{p90} & \textbf{Open} & \textbf{VRAM} & \textbf{Later} & \textbf{Every} & \textbf{Turn} & \textbf{Energy} & \textbf{Checks} \\
+ & \textbf{(ms)} & \textbf{(ms)} & \textbf{(tok/s)} & \textbf{(\%)} & \textbf{(tok/s)} & \textbf{(tok/s)} & \textbf{(s)} & \textbf{(J)} & \textbf{passed} \\
+\midrule
+\multicolumn{10}{@{}l}{\textbf{Panel A: Single Large GPU --- RTX~5090, 32\,GB ($\sim$192 experts/layer, 128 placed; $n{=}104$ turns/row)}} \\
+\midrule
+Baseline (\feat{B0}) & 412 & 1{,}566 & 165.6 & 72 & 202.7 & 196.3 & 5.05 & 1{,}443 & 175/180 \\
+Read-ahead (\feat{S1}) & 191 & 333 & 161.2 & 74 & 203.9 & 196.3 & 4.74 & 1{,}790 & 172/180 \\
+Read-ahead + lookup & 146 & 281 & 195.7 & 85 & 201.6 & 200.7 & 4.51 & 1{,}819 & 172/180 \\
+Read-ahead + prediction & 117 & 222 & 202.7 & 84 & 204.8 & 204.5 & 4.54 & 2{,}517 & 179/180 \\
+Read-ahead + Prediction++ & 119 & 272 & 232.1 & 86 & \textbf{209.4} & \textbf{212.3} & 4.51 & 1{,}992 & 177/180 \\
+Read-ahead + lookup + prediction & \textbf{107} & \textbf{174} & 257.8 & 90 & 197.6 & 204.2 & 4.23 & 2{,}698 & 175/180 \\
+Read-ahead + lookup + Prediction++ & 114 & 251 & \textbf{288.2} & \textbf{92} & 203.8 & 211.9 & 4.43 & 2{,}055 & 173/180 \\
+\midrule
+\multicolumn{10}{@{}l}{\textbf{Panel B: Single 16\,GB GPU --- RTX~5060\,Ti ($\sim$69 experts/layer, 46 placed; $n{=}106$ turns/row)}} \\
+\midrule
+Baseline (\feat{B0}) & 675 & 4{,}150 & 70.5 & 40 & 79.0 & \textbf{77.6} & 11.97 & 1{,}012 & 184/190 \\
+Read-ahead (\feat{S1}) & 363 & 512 & 69.0 & 41 & \textbf{79.1} & 77.5 & 11.58 & 1{,}165 & 182/190 \\
+Read-ahead + lookup & 324 & 473 & 74.9 & 59 & 75.5 & 75.4 & 10.93 & 1{,}131 & 188/190 \\
+Read-ahead + lookup + prediction & 325 & 517 & 82.5 & 62 & 76.1 & 77.0 & 10.94 & 1{,}652 & 184/190 \\
+Read-ahead + lookup + Prediction++ & \textbf{274} & \textbf{469} & \textbf{94.0} & \textbf{69} & 74.0 & 76.1 & 10.90 & 1{,}271 & 185/190 \\
+\midrule
+\multicolumn{10}{@{}l}{\textbf{Panel C: Dual-GPU Peer --- RTX~5090 + RTX~5060\,Ti ($n{=}110$ turns/row)}} \\
+\midrule
+Baseline (\feat{B0}) & 356 & 2{,}068 & 287.3 & 90 & \textbf{353.8} & 343.0 & 4.03 & 1{,}600 & 181/188 \\
+Read-ahead + lookup & 185 & 297 & 318.4 & 94 & 340.8 & 337.6 & 3.36 & 2{,}015 & 186/188 \\
+Read-ahead + lookup + Prediction++ & \textbf{115} & \textbf{274} & \textbf{396.9} & \textbf{97} & 341.0 & \textbf{347.3} & 3.39 & 2{,}290 & 183/188 \\
+\bottomrule
+\end{tabularx}
+\end{table*}

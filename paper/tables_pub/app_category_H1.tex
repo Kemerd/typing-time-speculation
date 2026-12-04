@@ -1,0 +1,80 @@
+% Appendix longtable: Full 7-workspace H1 breakdown verbatim from tables/category_H1.tex.
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\setlength{\LTcapwidth}{\textwidth}
+\renewcommand{\arraystretch}{1.04}
+\begin{longtable}{@{}llrrrlr@{}}
+\caption{Hardware profile \feat{H1}, split by workspace category (verbatim from \code{tables/category\_H1.tex}). Median TTFT and wall time in ms (over turns \feat{B0} also ran), median paired wall-time difference vs.\ \feat{B0} with 95\% session-clustered bootstrap interval, and mean check pass rate (\%). Server profiles (\code{base} / \code{cache}) as in Table~\ref{tab:app-main-h1}. \emph{Source.} Run \code{20261202T060454Z-clean-h1}, engine \code{a3f6464212}, GPU~1 575\,W.}
+\label{tab:app-cat-h1}\\
+\toprule
+\textbf{Workspace} & \textbf{Config} & \textbf{$n$} & \textbf{TTFT (ms)} & \textbf{Wall (ms)} & \textbf{Wall diff vs.\ \feat{B0} [95\% CI]} & \textbf{Pass (\%)} \\
+\midrule
+\endfirsthead
+\multicolumn{7}{@{}l}{\emph{(continued from previous page)}} \\
+\toprule
+\textbf{Workspace} & \textbf{Config} & \textbf{$n$} & \textbf{TTFT (ms)} & \textbf{Wall (ms)} & \textbf{Wall diff vs.\ \feat{B0} [95\% CI]} & \textbf{Pass (\%)} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{7}{r@{}}{\emph{(continued on next page)}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+book & B0 (base) & 8 & 421.4 & 4124 & baseline & 100.0 \\
+book & B0C (cache) & 8 & 672.3 & 4555 & $+$252 [$+$237, $+$319] & 100.0 \\
+book & S1 (base) & 8 & 294.8 & 3968 & $+$190 [$-$381, $+$398] & 100.0 \\
+book & S5 (cache) & 8 & 465.9 & 4316 & $+$520 [$+$475, $+$538] & 100.0 \\
+book & S123 (base) & 8 & 338.3 & 4079 & $+$126 [$-$958, $+$655] & 100.0 \\
+book & FULL (cache) & 8 & 620.0 & 5331 & $+$1169 [$-$202, $+$2097] & 100.0 \\
+book & S15 (cache) & 8 & 200.6 & 4260 & $+$48 [$-$163, $+$356] & 100.0 \\
+\midrule
+cpp & B0 (base) & 8 & 1057.3 & 5085 & baseline & 100.0 \\
+cpp & B0C (cache) & 8 & 1094.4 & 5286 & $+$60 [$+$8, $+$498] & 100.0 \\
+cpp & S1 (base) & 8 & 187.8 & 4652 & $-$4 [$-$609, $+$679] & 100.0 \\
+cpp & S5 (cache) & 8 & 1139.9 & 5974 & $+$321 [$-$85, $+$1051] & 100.0 \\
+cpp & S123 (base) & 8 & 108.6 & 3674 & $-$1023 [$-$1216, $-$625] & 100.0 \\
+cpp & FULL (cache) & 8 & 237.6 & 5181 & $-$1137 [$-$1137, $-$983] & 100.0 \\
+cpp & S15 (cache) & 8 & 171.4 & 4284 & $-$1252 [$-$2079, $-$891] & 100.0 \\
+\midrule
+general & B0 (base) & 8 & 427.0 & 2816 & baseline & 100.0 \\
+general & B0C (cache) & 8 & 565.9 & 3103 & $+$154 [$+$56, $+$236] & 100.0 \\
+general & S1 (base) & 8 & 141.8 & 2407 & $-$271 [$-$1034, $-$136] & 100.0 \\
+general & S5 (cache) & 8 & 426.8 & 3112 & $+$257 [$+$65, $+$486] & 100.0 \\
+general & S123 (base) & 8 & 127.3 & 2525 & $-$403 [$-$1230, $+$228] & 100.0 \\
+general & FULL (cache) & 8 & 210.9 & 2067 & $-$610 [$-$1692, $-$610] & 100.0 \\
+general & S15 (cache) & 8 & 141.7 & 2410 & $-$268 [$-$1171, $-$225] & 100.0 \\
+\midrule
+planning & B0 (base) & 8 & 388.7 & 3482 & baseline & 100.0 \\
+planning & B0C (cache) & 8 & 598.1 & 3521 & $+$169 [$+$9, $+$200] & 100.0 \\
+planning & S1 (base) & 8 & 146.9 & 2374 & $-$736 [$-$1226, $-$505] & 100.0 \\
+planning & S5 (cache) & 8 & 484.7 & 3346 & $-$250 [$-$406, $-$82] & 100.0 \\
+planning & S123 (base) & 8 & 121.2 & 2892 & $-$638 [$-$1065, $-$638] & 100.0 \\
+planning & FULL (cache) & 8 & 152.5 & 2137 & $-$869 [$-$1165, $-$450] & 100.0 \\
+planning & S15 (cache) & 8 & 113.1 & 2475 & $-$971 [$-$1125, $-$184] & 100.0 \\
+\midrule
+prose & B0 (base) & 8 & 415.3 & 4474 & baseline & 100.0 \\
+prose & B0C (cache) & 8 & 665.9 & 4773 & $+$183 [$+$171, $+$183] & 100.0 \\
+prose & S1 (base) & 8 & 214.2 & 3702 & $-$275 [$-$1026, $-$30] & 100.0 \\
+prose & S5 (cache) & 8 & 433.3 & 4595 & $+$114 [$+$25, $+$221] & 100.0 \\
+prose & S123 (base) & 8 & 129.9 & 3715 & $-$648 [$-$2032, $-$289] & 100.0 \\
+prose & FULL (cache) & 8 & 219.0 & 3868 & $-$230 [$-$1954, $-$8] & 100.0 \\
+prose & S15 (cache) & 8 & 150.4 & 4158 & $-$272 [$-$1286, $-$88] & 100.0 \\
+\midrule
+pyml & B0 (base) & 8 & 440.1 & 4110 & baseline & 100.0 \\
+pyml & B0C (cache) & 8 & 752.2 & 4389 & $+$104 [$+$79, $+$156] & 100.0 \\
+pyml & S1 (base) & 8 & 133.3 & 4348 & $+$430 [$-$27, $+$695] & 100.0 \\
+pyml & S5 (cache) & 8 & 1911.2 & 6187 & $+$1805 [$+$936, $+$2432] & 100.0 \\
+pyml & S123 (base) & 8 & 118.0 & 4148 & $-$389 [$-$496, $+$136] & 100.0 \\
+pyml & FULL (cache) & 8 & 117.9 & 2506 & $-$754 [$-$754, $+$3819] & 75.0 \\
+pyml & S15 (cache) & 8 & 161.0 & 4843 & $+$409 [$+$409, $+$714] & 100.0 \\
+\midrule
+rust & B0 (base) & 8 & 284.2 & 6018 & baseline & 87.5 \\
+rust & B0C (cache) & 8 & 419.7 & 6297 & $+$124 [$-$683, $+$245] & 100.0 \\
+rust & S1 (base) & 8 & 214.8 & 7023 & $-$255 [$-$748, $+$1413] & 100.0 \\
+rust & S5 (cache) & 8 & 1105.0 & 7853 & $+$620 [$-$306, $+$3030] & 100.0 \\
+rust & S123 (base) & 8 & 127.3 & 5101 & $-$191 [$-$1210, $+$1035] & 100.0 \\
+rust & FULL (cache) & 8 & 217.6 & 5425 & $+$374 [$-$1046, $+$882] & 100.0 \\
+rust & S15 (cache) & 8 & 135.6 & 7216 & $+$208 [$+$190, $+$224] & 100.0 \\
+\end{longtable}
+\endgroup

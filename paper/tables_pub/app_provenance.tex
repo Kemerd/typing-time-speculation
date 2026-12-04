@@ -1,0 +1,16 @@
+% Appendix table: Full provenance record verbatim from tables/provenance.tex.
+\begin{table}[htbp]
+\centering
+\caption{Run provenance behind the generated Plan Matrix tables and figures (verbatim from \code{tables/provenance.tex}).}
+\label{tab:app-prov}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Run} & \textbf{Commits} & \textbf{GPUs} & \textbf{Model and span} \\
+\midrule
+\texttt{20261202\allowbreak T060454Z\allowbreak -clean-h\allowbreak 1} & engine \code{a3f6464212}; harness \code{95e1a1b4d7} & GPU~1 NVIDIA GeForce RTX~5090, 575\,W, driver 621.40 & \code{Qwen3.8-FN-Uncensored-NVFP4-DQ6\_K.basalt}; profiles H1; 2026-12-02T06:04:54+00:00 to 2026-12-02T09:18:10+00:00; 0 item(s) dropped \\
+\bottomrule
+\end{tabularx}
+\end{table}

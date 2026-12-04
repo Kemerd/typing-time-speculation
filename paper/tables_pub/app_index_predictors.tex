@@ -1,0 +1,26 @@
+% Appendix table: Offline opening-reply routing predictors verbatim from tables/index_predictors.tex.
+\begin{table}[htbp]
+\centering
+\caption{Offline replay: which index entry predicts where the reply that opens a turn will route (verbatim from \code{tables/index\_predictors.tex}). Each entry is built strictly from prior requests and names 128 experts/layer; values are the share of the opening reply's routing covered across two traced runs of the 28 sessions (second run with predictions riding drafts).}
+\label{tab:app-index-predictors}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+\toprule
+\textbf{Experts named from} & \textbf{First run (49 turns)} & \textbf{Second run (49 turns)} & \textbf{Second run, w/ pred.\ (40)} \\
+\midrule
+The reply before it in the project & 0.46 & 0.47 & 0.48 \\
+The files in play, blended as the per-file lookup does & 0.74 & 0.72 & 0.73 \\
+The speculator's latest reply to the draft & & & 0.72 \\
+The project's entry & 0.77 & 0.75 & 0.76 \\
+The earlier turn whose message reads most alike & 0.77 & 0.75 & 0.76 \\
+Opening replies of the project & 0.80 & 0.77 & 0.78 \\
+Opening replies of every project & 0.80 & 0.78 & 0.78 \\
+Both, over a quarter of the project's entry & 0.81 & 0.79 & 0.80 \\
+Both, and the speculator's latest reply & & & 0.81 \\
+Everything the lookup places & 0.82 & 0.81 & 0.82 \\
+The reply's own routing & 0.97 & 0.97 & 0.97 \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,1175 @@
+/* ==========================================================================
+   Typing Time Speculation — Scholarly Editorial Research Article Stylesheet
+   ==========================================================================
+   Aesthetic Direction (Apple HIG Deference & Clarity + Distill.pub / Apple ML
+   Research):
+   - Strictly Light Mode editorial paper canvas (#FFFFFF) — no dark mode,
+     no flashy hero gradients, no dashboard cards, and no heavy shadows.
+   - Authoritative serif headings paired with effortless, high-legibility body
+     copy (17.5 px, 1.78 line-height, 690 px reading measure) and crisp sans
+     for tables, metadata, captions, and whisper-quiet margin navigation.
+   - Authentic LaTeX booktabs tables (top/mid/bottom rules, zero vertical
+     lines) and seamless white-on-white 300-DPI vector figures with a calm
+     white-backdrop spring click-to-zoom lightbox.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Scholarly Light-Mode Design Tokens
+   -------------------------------------------------------------------------- */
+:root {
+  /* Paper surfaces & neutral hairlines */
+  --paper: #ffffff;
+  --paper-tint: #f8f9fa;
+  --paper-glass: rgba(255, 255, 255, 0.92);
+
+  /* Ink hierarchy (high contrast, soft on eyes for long technical reads) */
+  --ink: #1a1d21;
+  --ink-body: #262a30;
+  --ink-muted: #5a606b;
+  --ink-faint: #7b828e;
+
+  /* Understated scholarly cobalt accent + subtle semantic text tones */
+  --accent: #1b4f9c;
+  --accent-hover: #133c7a;
+  --tone-teal: #176b56;
+  --tone-amber: #9a5404;
+  --tone-crimson: #9f1c1c;
+  --tone-slate: #526071;
+
+  /* Hairlines & LaTeX booktabs rules */
+  --rule-hairline: #e7e9ed;
+  --rule-mid: #b8bec7;
+  --rule-heavy: #1a1d21;
+
+  /* Typography stacks */
+  --font-serif: "Iowan Old Style", "Charter", "Palatino Linotype", Georgia,
+    "Times New Roman", serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+
+  /* Layout geometry */
+  --measure-prose: 690px;
+  --measure-figure: 880px;
+  --measure-table: 880px;
+  --topbar-height: 48px;
+
+  /* Spring curve reserved strictly for subtle lightbox & copy feedback */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --------------------------------------------------------------------------
+   2. Reset, Base Ergonomics & Accessibility
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--topbar-height) + 28px);
+  -webkit-text-size-adjust: 100%;
+  font-size: 16px;
+  background-color: var(--paper);
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background-color: var(--paper);
+  color: var(--ink-body);
+  font-family: var(--font-sans);
+  font-size: 1.09375rem; /* 17.5 px effortless reading size */
+  line-height: 1.78;
+  letter-spacing: -0.004em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  top: -80px;
+  left: 16px;
+  z-index: 2000;
+  padding: 8px 14px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 500;
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 10px;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  text-underline-offset: 3px;
+  transition: color 140ms ease;
+}
+
+a:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+/* Inline scholarly bracketed citations [N] */
+a.cite {
+  font-family: var(--font-sans);
+  font-size: 0.84em;
+  font-weight: 500;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* Clean academic References list */
+.ref-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  line-height: 1.58;
+  color: var(--ink-body);
+}
+
+.ref-list li {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 6px;
+  padding: 6px 0;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--rule-hairline);
+  scroll-margin-top: calc(var(--topbar-height) + 28px);
+}
+
+.ref-list li:last-child {
+  border-bottom: 0;
+}
+
+.ref-list li:target {
+  background: var(--paper-tint);
+}
+
+.ref-num {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+  padding-top: 1px;
+}
+
+.ref-note {
+  margin-top: 14px;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  padding: 0.1em 0.34em;
+  background: var(--paper-tint);
+  border: 1px solid var(--rule-hairline);
+  border-radius: 3px;
+  color: var(--ink);
+}
+
+.num,
+td,
+.glance-val {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   3. Whisper-Quiet Sticky Top Bar + Hairline Progress Indicator
+   -------------------------------------------------------------------------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  height: var(--topbar-height);
+  background: var(--paper-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--rule-hairline);
+}
+
+.topbar-inner {
+  max-width: 1180px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.topbar-title {
+  font-family: var(--font-serif);
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.topbar-title:hover {
+  text-decoration: none;
+  color: var(--accent);
+}
+
+.topbar-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.topbar-links a {
+  color: var(--ink-muted);
+}
+
+.topbar-links a:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.reading-progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 2px;
+  pointer-events: none;
+}
+
+.reading-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+/* --------------------------------------------------------------------------
+   4. Desktop Left-Margin Quiet Contents Rail (Hidden Below 1240 px)
+   -------------------------------------------------------------------------- */
+.margin-toc {
+  position: fixed;
+  top: 96px;
+  left: max(20px, calc(50% - 620px));
+  width: 176px;
+  z-index: 200;
+  font-family: var(--font-sans);
+}
+
+.margin-toc-label {
+  font-size: 0.69rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  margin: 0 0 10px;
+}
+
+.margin-toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid var(--rule-hairline);
+}
+
+.margin-toc a {
+  display: block;
+  padding: 4px 0 4px 12px;
+  margin-left: -1px;
+  border-left: 2px solid transparent;
+  font-size: 0.78rem;
+  line-height: 1.38;
+  color: var(--ink-faint);
+  text-decoration: none;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.margin-toc a:hover {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.margin-toc a.is-active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  font-weight: 500;
+}
+
+@media (max-width: 1260px) {
+  .margin-toc {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. Scholarly Paper Header & Abstract Lead
+   -------------------------------------------------------------------------- */
+.paper-header {
+  max-width: var(--measure-prose);
+  margin: 0 auto;
+  padding: clamp(48px, 7vw, 78px) 24px 28px;
+}
+
+.paper-kicker {
+  margin: 0 0 14px;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.paper-title {
+  margin: 0 0 20px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.95rem, 4.2vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.paper-byline {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 18px;
+  font-size: 0.94rem;
+  color: var(--ink-muted);
+}
+
+.paper-author {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.byline-sub {
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.paper-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--rule-hairline);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* Understated scholarly primary button strictly for the main PDF download */
+.pdf-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 15px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  transition: background-color 160ms ease, transform 200ms var(--ease-spring);
+}
+
+.pdf-primary-btn:hover {
+  background: var(--accent-hover);
+  color: #ffffff;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.pdf-primary-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.pdf-primary-btn svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.paper-links-secondary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 11px;
+}
+
+.link-sep {
+  color: var(--rule-mid);
+  user-select: none;
+}
+
+.inline-action-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: inherit;
+  font-weight: 500;
+  color: var(--accent);
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+
+.inline-action-btn:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.inline-action-btn.is-copied {
+  color: var(--tone-teal);
+  text-decoration: none;
+}
+
+/* Scholarly Abstract / Lead Summary */
+.paper-abstract {
+  margin-top: 26px;
+}
+
+.abstract-label {
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 0 10px;
+}
+
+.paper-abstract p {
+  margin: 0 0 16px;
+  font-size: 1.05rem;
+  line-height: 1.74;
+  color: var(--ink-body);
+}
+
+.paper-abstract p:last-child {
+  margin-bottom: 0;
+}
+
+/* Calm Typographic At-a-Glance Strip (hairlines only, zero card boxes) */
+.glance-strip {
+  max-width: var(--measure-table);
+  margin: 26px auto 12px;
+  padding: 0 24px;
+}
+
+.glance-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  padding: 18px 0;
+  border-top: 1.5px solid var(--rule-heavy);
+  border-bottom: 1px solid var(--rule-mid);
+}
+
+.glance-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+  margin-bottom: 4px;
+}
+
+.glance-val {
+  font-family: var(--font-serif);
+  font-size: 1.24rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.glance-note {
+  font-size: 0.8rem;
+  line-height: 1.46;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   6. Article Sections & Editorial Reading Rhythm
+   -------------------------------------------------------------------------- */
+.article-body {
+  padding-bottom: 84px;
+}
+
+.section-block {
+  padding: 20px 24px 12px;
+}
+
+.prose {
+  max-width: var(--measure-prose);
+  margin: 0 auto;
+}
+
+.wide-table {
+  max-width: var(--measure-table);
+  margin: 0 auto;
+}
+
+h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.42rem, 2.6vw, 1.72rem);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin: 34px 0 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule-hairline);
+}
+
+.section-block:first-of-type h2 {
+  margin-top: 14px;
+  border-top: 0;
+  padding-top: 0;
+}
+
+.sec-num {
+  font-family: var(--font-sans);
+  font-size: 0.78em;
+  font-weight: 600;
+  color: var(--ink-faint);
+  margin-right: 8px;
+}
+
+h3 {
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.32;
+  color: var(--ink);
+  margin: 30px 0 10px;
+}
+
+.prose p {
+  margin: 0 0 18px;
+}
+
+.prose strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 20px;
+  padding-left: 22px;
+}
+
+.prose li {
+  margin-bottom: 10px;
+}
+
+/* Quiet Academic Callout / Playbook / Future Work Left-Rule Block */
+.note-block {
+  margin: 26px 0;
+  padding: 16px 20px;
+  background: var(--paper-tint);
+  border-left: 2.5px solid var(--accent);
+}
+
+.note-block.tone-teal {
+  border-left-color: var(--tone-teal);
+}
+
+.note-block-title {
+  margin: 0 0 8px;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.note-block p {
+  margin: 0 0 12px;
+  font-size: 0.96rem;
+  line-height: 1.68;
+  color: var(--ink-body);
+}
+
+.note-block p:last-child,
+.note-block ol:last-child,
+.note-block ul:last-child {
+  margin-bottom: 0;
+}
+
+/* Clean Playbook Ordered Stack */
+.playbook-list {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+}
+
+.playbook-list li {
+  padding: 14px 0 14px 18px;
+  border-left: 2.5px solid var(--accent);
+  border-bottom: 1px solid var(--rule-hairline);
+  margin-bottom: 0;
+}
+
+.playbook-list li:last-child {
+  border-bottom: 0;
+}
+
+.pb-head {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+
+.pb-code {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  margin-right: 6px;
+}
+
+.pb-detail {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.68;
+  color: var(--ink-body);
+}
+
+.pb-anchor {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+/* --------------------------------------------------------------------------
+   7. Seamless Pure-White Scientific Figures (Zero Box Borders or Shadows)
+   -------------------------------------------------------------------------- */
+.figure-block {
+  max-width: var(--measure-figure);
+  margin: 34px auto;
+  text-align: center;
+}
+
+.figure-block.figure-compact {
+  max-width: 540px;
+}
+
+.figure-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--paper);
+  cursor: zoom-in;
+}
+
+.figure-trigger img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.figure-caption {
+  max-width: var(--measure-prose);
+  margin: 12px auto 0;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.58;
+  color: var(--ink-muted);
+}
+
+.figure-caption strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.zoom-cue {
+  color: var(--ink-faint);
+  font-size: 0.8rem;
+  margin-left: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   8. Authentic LaTeX Booktabs Tables + Quiet Underline Tabs
+   -------------------------------------------------------------------------- */
+.table-block {
+  margin: 28px auto 34px;
+}
+
+.table-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 18px;
+  margin-bottom: 10px;
+}
+
+.table-caption {
+  margin: 0 0 8px;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  line-height: 1.52;
+  color: var(--ink-muted);
+}
+
+.table-caption strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Quiet underline tab bar (academic viewer style — zero chunky pills) */
+.underline-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  border-bottom: 1px solid var(--rule-hairline);
+  margin-bottom: 12px;
+}
+
+.tab-link {
+  border: 0;
+  background: none;
+  padding: 6px 0 8px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.tab-link:hover {
+  color: var(--ink);
+}
+
+.tab-link[aria-selected="true"],
+.tab-link[aria-pressed="true"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+table.booktabs {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1.5px solid var(--rule-heavy);
+  border-bottom: 1.5px solid var(--rule-heavy);
+  font-family: var(--font-sans);
+  font-size: 0.855rem;
+  line-height: 1.48;
+  text-align: left;
+}
+
+.booktabs thead th {
+  padding: 8px 8px;
+  border-bottom: 0.75px solid var(--rule-mid);
+  font-size: 0.76rem;
+  font-weight: 650;
+  color: var(--ink);
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.booktabs tbody td {
+  padding: 7.5px 8px;
+  border-bottom: 1px solid var(--rule-hairline);
+  color: var(--ink-body);
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.booktabs tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.booktabs td.wrap {
+  white-space: normal;
+  min-width: 210px;
+}
+
+.booktabs .num {
+  text-align: right;
+}
+
+.booktabs .best {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.booktabs tr.row-emphasis td {
+  background: var(--paper-tint);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.booktabs tr.bucket-row td {
+  padding: 10px 10px 6px;
+  background: var(--paper-tint);
+  border-top: 0.75px solid var(--rule-mid);
+  border-bottom: 0.75px solid var(--rule-mid);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: normal;
+}
+
+.booktabs tbody tr.bucket-row:first-child td {
+  border-top: 0;
+}
+
+.booktabs tr.is-hidden {
+  display: none;
+}
+
+/* Understated typographic disposition labels (no loud pill badges) */
+.disp {
+  font-weight: 600;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.disp-keep,
+.disp-future { color: var(--tone-teal); }
+.disp-discard { color: var(--tone-crimson); }
+.disp-superseded { color: var(--tone-amber); }
+.disp-notbuilt { color: var(--tone-slate); }
+.disp-nongoal { color: var(--accent); }
+
+.table-note {
+  margin: 8px 0 0;
+  font-size: 0.81rem;
+  line-height: 1.54;
+  color: var(--ink-muted);
+}
+
+.tier-summary-line {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  line-height: 1.58;
+  color: var(--ink-muted);
+}
+
+.tier-summary-line strong {
+  color: var(--ink);
+}
+
+/* --------------------------------------------------------------------------
+   9. Future Work Memory-Hierarchy Strip (Clean Typographic Table)
+   -------------------------------------------------------------------------- */
+.tier-compare {
+  margin: 22px 0 24px;
+}
+
+/* --------------------------------------------------------------------------
+   10. Academic Citation Block & Quiet Footer
+   -------------------------------------------------------------------------- */
+.cite-block {
+  margin-top: 16px;
+}
+
+.cite-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cite-pre {
+  margin: 0;
+  padding: 16px 18px;
+  background: var(--paper-tint);
+  border: 1px solid var(--rule-hairline);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.81rem;
+  line-height: 1.6;
+  color: var(--ink);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.cite-pre.is-wrapped {
+  white-space: pre-wrap;
+}
+
+.copy-link-btn {
+  border: 1px solid var(--rule-mid);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 5px 12px;
+  border-radius: 4px;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, transform 140ms var(--ease-spring);
+}
+
+.copy-link-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.copy-link-btn:active {
+  transform: scale(0.97);
+}
+
+.copy-link-btn.is-copied {
+  border-color: var(--tone-teal);
+  color: var(--tone-teal);
+}
+
+.site-footer {
+  max-width: var(--measure-prose);
+  margin: 0 auto;
+  padding: 24px 24px 56px;
+  border-top: 1px solid var(--rule-hairline);
+  font-size: 0.83rem;
+  line-height: 1.6;
+  color: var(--ink-faint);
+}
+
+.site-footer a {
+  color: var(--ink-muted);
+}
+
+.site-footer a:hover {
+  color: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   11. Calm White-Backdrop Spring Lightbox (Click-to-Zoom Figures)
+   -------------------------------------------------------------------------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(14px, 3vw, 36px);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 240ms var(--ease-spring), visibility 240ms var(--ease-spring);
+}
+
+.lightbox.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.lightbox-dialog {
+  width: 100%;
+  max-width: 1160px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 1px solid var(--rule-hairline);
+  border-radius: 6px;
+  overflow: hidden;
+  transform: scale(0.96);
+  transition: transform 280ms var(--ease-spring);
+}
+
+.lightbox.is-open .lightbox-dialog {
+  transform: scale(1);
+}
+
+.lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--rule-hairline);
+  background: var(--paper-tint);
+}
+
+.lightbox-counter {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.lightbox-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lb-btn {
+  border: 1px solid var(--rule-mid);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.lb-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.lightbox-stage {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: clamp(12px, 2vw, 24px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+}
+
+.lightbox-stage img {
+  max-width: 100%;
+  max-height: 70vh;
+  width: auto;
+  height: auto;
+  display: block;
+}
+
+.lightbox-caption {
+  padding: 12px 18px;
+  border-top: 1px solid var(--rule-hairline);
+  background: var(--paper-tint);
+  font-size: 0.84rem;
+  line-height: 1.54;
+  color: var(--ink-muted);
+}
+
+.lightbox-caption strong {
+  color: var(--ink);
+}
+
+/* --------------------------------------------------------------------------
+   12. Responsive Breakpoints (Tablet & Mobile)
+   -------------------------------------------------------------------------- */
+@media (max-width: 820px) {
+  .glance-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 1.02rem;
+    line-height: 1.72;
+  }
+
+  .topbar-inner,
+  .paper-header,
+  .glance-strip,
+  .section-block,
+  .site-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .topbar-links {
+    gap: 12px;
+    font-size: 0.8rem;
+  }
+
+  .glance-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .underline-tabs {
+    gap: 14px;
+  }
+
+  .tab-link {
+    font-size: 0.82rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .skip-link,
+  .topbar,
+  .margin-toc,
+  .lightbox {
+    display: none !important;
+  }
+}

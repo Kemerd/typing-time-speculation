@@ -1,0 +1,25 @@
+% Appendix table: Full engine-pipe cancellation triples verbatim from tables/stop_engine.tex.
+\begin{table}[htbp]
+\centering
+\caption{Stopping a request while it reads its prompt, measured at the engine's pipe (verbatim from \code{tables/stop\_engine.tex}). Each cell reports median time (ms) from \code{STOP} to the engine's acknowledgement / first token of the next request / their sum (total wait after Enter). Columns are cumulative engine builds A--E.}
+\label{tab:app-stop-engine}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}Xrrrrr@{}}
+\toprule
+\textbf{New tokens} & \textbf{A} & \textbf{B} & \textbf{C} & \textbf{D} & \textbf{E} \\
+\midrule
+226 & 242 / 43 / 285 & 25 / 30 / 56 & 10 / 46 / 54 & 9 / 42 / 49 & 6 / 39 / 44 \\
+449 & 318 / 34 / 352 & 33 / 29 / 62 & 12 / 51 / 63 & 9 / 41 / 53 & 6 / 40 / 45 \\
+876 & 545 / 34 / 579 & 49 / 32 / 77 & 16 / 60 / 79 & 17 / 47 / 65 & 10 / 46 / 54 \\
+1{,}754 & 778 / 34 / 812 & 61 / 28 / 89 & 25 / 78 / 104 & 22 / 55 / 75 & 12 / 52 / 64 \\
+3{,}582 & 1{,}075 / 36 / 1{,}111 & 90 / 29 / 117 & 34 / 93 / 127 & 30 / 55 / 83 & 11 / 56 / 67 \\
+7{,}167 & 3{,}238 / 266 / 3{,}504 & 172 / 29 / 202 & 48 / 166 / 214 & 42 / 67 / 110 & 28 / 64 / 91 \\
+\midrule
+Nothing to stop & 38 & 29 & 27 & 32 & 29 \\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+\parbox{\textwidth}{\scriptsize \textbf{Builds:} A: upstream stop (chunk end); B: stop at the next layer; C: plus borrowed scratch loan kept and filled by the next request; D: plus loan restored one expert at a time beside the reply; E: plus stop checked inside a layer via REEF-style device-memory kernel flag.}
+\end{table}

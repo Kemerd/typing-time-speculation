@@ -1,0 +1,57 @@
+# Citation File Format (CFF 1.2.0)
+# Enables GitHub's native "Cite this repository" button and pairs cleanly with
+# Zenodo DOI archival. Code is licensed MIT (see LICENSE); the research paper
+# under paper/ is licensed CC-BY-4.0 (see paper/LICENSE).
+
+cff-version: 1.2.0
+message: "If you use this research, benchmark harness, or design principles, please cite the accompanying paper using the preferred-citation metadata below."
+type: software
+title: "Typing Time Speculation: Why Wait for Enter on a Local Inference Box?"
+abstract: >-
+  A single-user local inference box sits idle while its user types. Typing-time
+  speculation moves input-side and environment preparation—incremental prompt
+  read-ahead, proactive mixture-of-experts (MoE) VRAM placement via Turn-Phase
+  Lookup, and fork-isolated reply rehearsal (Prediction++) with read-only tool
+  caching—into that idle window above token-level draft-and-verify speculative
+  decoding. Built on tens-of-milliseconds preemption across server, layer,
+  device-queue, and scratch-memory paths plus fork-safe checkpoints for hybrid
+  recurrent-attention state, the stack cuts median TTFT from 412 to 114 ms
+  (p90 1,566 to 251 ms) and raises turn-opening decode from 165.6 to 288.2 tok/s
+  on a 32 GB RTX 5090 serving a 24,576-expert sparse MoE model, transferring to
+  a 16 GB RTX 5060 Ti and dual-GPU peer serving while documenting negative
+  results and five transferable offloaded MoE serving principles (P1-P5).
+authors:
+  - given-names: "Donald Everett"
+    family-names: "Hinton"
+    name-suffix: "III"
+date-released: "2026-12-03"
+license: MIT
+repository-code: "https://github.com/Kemerd/typing-time-speculation"
+url: "https://kemerd.github.io/typing-time-speculation/"
+keywords:
+  - "MoE"
+  - "mixture-of-experts"
+  - "speculative decoding"
+  - "typing-time speculation"
+  - "local LLM inference"
+  - "expert caching"
+  - "KV cache"
+  - "prefix caching"
+  - "preemption"
+  - "hybrid recurrent-attention"
+preferred-citation:
+  type: report
+  title: "Typing Time Speculation: Why Wait for Enter on a Local Inference Box?"
+  authors:
+    - given-names: "Donald Everett"
+      family-names: "Hinton"
+      name-suffix: "III"
+  year: 2026
+  month: 12
+  license: CC-BY-4.0
+  url: "https://github.com/Kemerd/typing-time-speculation/blob/main/paper/main.pdf"
+  repository-code: "https://github.com/Kemerd/typing-time-speculation"
+  notes: >-
+    22-page research paper (15 pp main text and references + 7 pp appendix).
+    Paper text, tables, and figures are licensed under CC-BY-4.0; repository
+    code and benchmark harness are licensed under MIT.

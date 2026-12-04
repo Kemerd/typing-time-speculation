@@ -1,59 +1,34 @@
-\section{Limitations}
+\section{Limitations and Future Work}
 \label{sec:limits}
 
+\subsection{Limitations}
+
 \paragraph{One machine, one model.}
-Every result comes from one workstation and one model pack. The expert-tier
-behaviour in particular depends on the ratio of VRAM, host memory and bus speed;
-other boxes may move the balance between ahead prefill and warm-up.
+All results come from one workstation and one model pack. Tiered MoE behavior depends strongly on the ratios of VRAM, pinned host memory, and interconnect bandwidth; other hardware balances may shift the trade-off between read-ahead, lookup, and rehearsal.
 
-\paragraph{Synthetic users and workspaces.}
-Typing is generated from seeded traces and the workspaces are synthetic fixtures.
-Both are built to be realistic and reproducible, and neither is a recording of a
-real person working on a real project. Speculator precision and recall measure how
-well the model guesses the scripted turns, which may be easier or harder than real
-ones.
+\paragraph{Synthetic users, workspaces, and checks.}
+Typing traces are replayed from seeded distributions and workspaces are deterministic fixtures rather than recordings of real developers on live repositories; speculator precision and recall may differ on organic tasks. Task outcomes rely on automated checks decidable from answer text and the sandbox tree, which catch regressions cleanly but serve only as a coarse quality proxy---including for the prefill-chunking rounding gate.
 
-\paragraph{Scripted tasks and string checks.}
-Task outcome is judged by checks decidable from the answer text and the sandbox
-tree. They catch regressions but are a coarse proxy for answer quality, and the
-quality gate for changed prefill rounding is correspondingly limited.
+\paragraph{Confounded stack and scoring scope.}
+In the plan matrix, \feat{S4} runs only inside \feat{FULL} alongside \feat{S5}, so its kill criterion cannot isolate the two. Precision and recall use a fixed confidence threshold and score only files opened by the real turn, omitting predicted searches and commands. Throwaway warm-up reads (\feat{S5}) are accounted in wasted speculative time rather than a dedicated column.
 
-\paragraph{Confounded stack.}
-\feat{S4} exists only inside \feat{FULL}, together with \feat{S5}, so its criterion
-cannot separate the two. Precision and recall use a fixed confidence cutoff and
-count only files read by the real turn; searches and commands the speculator
-predicts are not scored. Warm-up reads are accounted only in wasted time, not in a
-separate speculative-time column.
+\paragraph{Non-independent greedy repetitions and short sessions.}
+Under greedy decoding on a quiet box, tool-call trajectories repeat nearly deterministically: in Section~\ref{sec:cancel-sessions}, two of three baseline repetitions produced identical answers on every turn. Repetition spread therefore reflects timing jitter over one or two execution paths rather than full behavioral variance, so single-turn path divergences (such as hitting a request cap) cannot be attributed to a feature. Sessions span only two turns, under-counting multi-turn effects---the checkpoint eviction bug of Section~\ref{sec:cancel-rider} surfaced only because two sessions happened to have long first turns.
 
-\paragraph{Repetitions are not independent paths.}
-With greedy decoding the model's sequence of tool calls is nearly the same from one
-repetition to the next when nothing disturbs the machine: in the run of
-Section~\ref{sec:cancel-sessions} two of the baseline's three repetitions gave the
-same answer in every turn. The spread between repetitions is then timing noise on
-one or two paths per configuration, not a sample of the paths the model could
-take, and a difference that rests on one turn taking a longer path (a failed check
-at the request cap, for instance) cannot be attributed to a feature.
+\paragraph{Smaller card, dual-GPU matrix, and budget.}
+The 16\,GB card ran under a host-driver pinned-memory cap (Section~\ref{sec:opening}), tying its absolute decode rates to this workstation; additionally, the user was active at the machine during four of that run's ten cells ($\sim$2 of 32 CPU cores busy vs.\ $\sim$1 otherwise). Dual-GPU runs cover three surviving configurations rather than all seven, and tuning a smaller 16\,GB placement budget was left unmeasured. Wall-clock budgets bound the matrix (any dropped runs are logged in the manifest, with fewer repetitions widening bootstrap intervals), and \feat{H2} evaluates only \feat{H1} survivors.
 
-\paragraph{Short sessions.}
-The sessions are two turns long. Effects that need a longer conversation are
-under-counted; the checkpoint eviction of Section~\ref{sec:cancel-rider} was one,
-found only because two sessions happened to have a long first turn.
+\paragraph{Single user, single slot, and disclosed anomalies.}
+The engine serves one request at a time with no priority scheduler; overlapping speculative work is cancelled with tens of milliseconds of residual critical-path delay (Section~\ref{sec:cancel}), not zero, and multi-user serving is out of scope. Finally, four empirical anomalies reported in Sections~\ref{sec:cancel} and~\ref{sec:opening} remain without verified root causes: the pre/post-fork baseline speed shift, the \feat{Lookup}+\feat{Prediction} repetition split, Prediction++'s elevated p90 TTFT tail, and overall TTFT overhead on the \code{mixed} workspace (driven by Turn~2, alongside symmetrically excluded unparseable tool-call turns).
 
-\paragraph{The smaller card and the pair.}
-The 16 GB card ran with a cap on page-locked memory that this machine's driver
-forced (Section~\ref{sec:opening}), so its absolute rates are those of this
-machine. The user was at the machine during four of that run's ten cells, with
-about two of 32 CPU cores in other use against one otherwise. The runs on two
-cards cover three configurations, not seven, and the question of how small a
-placement should be on a small card was left unmeasured.
+\subsection{Future Work}
+\label{sec:future}
 
-\paragraph{Budget.}
-A wall-clock budget bounds the matrix, and the manifest lists whatever it dropped;
-a smaller repetition count widens the bootstrap intervals, which the tables show.
-\feat{H2} is run only for configurations that survive \feat{H1}.
+\paragraph{Ultra-large MoE models beyond VRAM and host RAM.}
+Our measurements span a 125B-parameter MoE spilled across GPU VRAM and pinned host DRAM over PCIe, where staging an expert working set takes hundreds of milliseconds---yet the 16\,GB configuration already hit a driver pinned-memory cliff (57.4--58.0\,GiB), forcing $\sim$5\,GiB of cold experts onto the OS page cache (Section~\ref{sec:opening}). As frontier sparse MoE models scale into the hundreds of billions to 1T+ parameters, weights exceed \emph{both} GPU VRAM and workstation DRAM, spilling cold experts onto NVMe/SSD arrays, CXL memory expanders, or networked storage tiers where cold fetches shift from tens of milliseconds into seconds. Because human typing opens multi-second idle windows before Enter (Section~\ref{sec:intro}), proactive typing-time staging---combining Turn-Phase Lookup to predict the opening expert set with fork-isolated rehearsal to pull active experts up the storage hierarchy before submission---is a compelling candidate for even greater leverage on storage-tiered MoEs. Quantifying that leverage remains future work requiring storage-aware eviction policies, cancellable I/O queues, and multi-tier placement budgets.
 
-\paragraph{Single user, single slot.}
-The engine handles one request at a time with no priority scheduling. Speculative
-work that overlaps a real request is cancelled, and the real request waits for
-that (Section~\ref{sec:cancel}): tens of milliseconds after the changes described
-there, not zero. Multi-user serving is out of scope.
+\paragraph{Verbatim rehearsal reuse, peer-aware placement, and tight-VRAM tuning.}
+Three direct extensions follow from our measurements. First, when a user submits a draft unchanged (or sharing a rehearsed prefix), verifying and serving Prediction++'s already-generated opening tokens directly---rather than discarding them---could eliminate opening-reply decode latency while preserving prefix and tool-safety invariants. Second, making \code{PLACE} peer-GPU aware would eliminate redundant host-to-primary transfers on multi-GPU boxes and coordinate placement across peer VRAM pools. Third, on 16\,GB-class cards, sweeping budgets below $\lfloor \tfrac{2}{3} C \rfloor$ or restoring displaced experts after opening decode could mitigate the post-tool eviction tax measured in Section~\ref{sec:opening}.
+
+\paragraph{Tool-execution overlap and broader validation.}
+Post-tool replies emit $\sim$85\% of agent tokens without typing time, yet agent tool invocations (file reads, searches, test runs, builds) introduce shorter non-typing idle windows; testing whether tool arguments or outputs predict post-tool routing well enough to prefetch during tool latency remains open. Finally, validating these mechanisms across diverse MoE architectures, hardware topologies, multi-turn sessions, real developer keystroke traces, and multi-user priority-scheduled engines is needed to map the full boundary of the design principles in Section~\ref{sec:playbook}.

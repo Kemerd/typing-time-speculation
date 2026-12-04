@@ -1,0 +1,111 @@
+% ==============================================================================
+% Appendix: Exhaustive Experimental Data, Microbenchmarks, and Provenance
+% ==============================================================================
+% Rendered in single-column layout so wide multi-metric and multi-workspace
+% booktabs tables remain crisp, legible, and free of horizontal overflow while
+% preserving 100% of measured rows, confidence intervals, and provenance notes.
+
+\clearpage
+\onecolumn
+\appendix
+
+% Update running header for the supplementary material.
+\fancyhead[L]{\footnotesize\color{pubMute}\textit{Appendix: Supplementary Experimental Data \& Provenance}}
+
+% Compact vertical rhythm for dense single-column supplementary tables;
+% anchor lone float pages cleanly at the top margin rather than centered.
+\begingroup
+\appendixfloatstyle
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{8pt}
+
+\noindent\textbf{\large Appendix Overview.}\enspace
+This appendix preserves the complete provenance records, per-metric and per-workspace
+plan-matrix distributions, kill-criteria evaluations, cancellation latency triples,
+expert-index microbenchmarks, offline trace replays, and hardware-scaling breakdowns
+summarized in Sections~\ref{sec:results}--\ref{sec:opening}. Every cell reproduces
+the exact output generated from raw benchmark logs without imputation.
+
+% ------------------------------------------------------------------------------
+% Appendix A: Plan Matrix, Kill Criteria, Waste, and Provenance
+% ------------------------------------------------------------------------------
+\section{Experimental Provenance and Full Plan-Matrix Breakdown}
+\label{app:plan}
+
+Tables~\ref{tab:app-prov}--\ref{tab:app-cat-h1} report the complete provenance,
+pre-registered kill-criteria evaluations (including the unrun pre-fast-stop \feat{H2}
+rows verbatim), speculative-work accounting, ten-metric distributions, and
+per-workspace splits from the initial \feat{H1} evaluation matrix
+(\code{20261202T060454Z-clean-h1}; Section~\ref{sec:results}). Configurations running
+a second session identifier (\feat{S5}, \feat{FULL}, \feat{S15}) use the \code{cache}
+server profile (\code{conversation-cache-mib 8192}) and are paired against \feat{B0C};
+single-session configurations run on \code{base} and are paired against \feat{B0}.
+Differences are medians of turn-level paired differences with 95\% session-clustered
+bootstrap intervals.
+
+\pubtab{tables_pub/app_provenance}
+\pubtab{tables_pub/app_kill_full}
+\pubtab{tables_pub/app_waste_H1}
+\FloatBarrier
+\pubtab{tables_pub/app_main_H1}
+\FloatBarrier
+\pubtab{tables_pub/app_category_H1}
+\FloatBarrier
+
+% ------------------------------------------------------------------------------
+% Appendix B: Speculative Cancellation Microbenchmarks
+% ------------------------------------------------------------------------------
+\section{Speculative Cancellation Microbenchmarks}
+\label{app:cancel}
+
+Tables~\ref{tab:app-stop-engine} and~\ref{tab:app-stop-server} provide the exact
+millisecond triples (\emph{stop ack / next-request TTFT / combined user wait}) and
+end-to-end server hang-up latencies plotted in Figure~\ref{fig:cancel}
+(Section~\ref{sec:cancel}).
+
+\pubtab{tables_pub/app_stop_engine}
+\pubtab{tables_pub/app_stop_server}
+\FloatBarrier
+
+% ------------------------------------------------------------------------------
+% Appendix C: Expert Index Microbenchmarks and Offline Trace Replay
+% ------------------------------------------------------------------------------
+\section{Expert Index Microbenchmarks and Offline Trace Replay}
+\label{app:index}
+
+Tables~\ref{tab:app-index-read}--\ref{tab:app-index-predictors} present the full
+file-read placement timings, initial 32-expert/layer diagnostic ceiling and overlap
+measurements, placement-size sweep (Figure~\ref{fig:index-sweep}a), 128-expert/layer
+entry comparisons with paired standard errors, and offline trace-replay coverage
+across all candidate routing predictors (Figure~\ref{fig:index-sweep}b;
+Section~\ref{sec:index}).
+
+\pubtab{tables_pub/app_index_read}
+\pubtab{tables_pub/app_index_decode}
+\pubtab{tables_pub/app_index_overlap}
+\pubtab{tables_pub/app_index_size}
+\pubtab{tables_pub/app_index_entries}
+\pubtab{tables_pub/app_index_predictors}
+\FloatBarrier
+
+% ------------------------------------------------------------------------------
+% Appendix D: Prediction++, Mixed Workspace, and 16 GB Eviction Rules
+% ------------------------------------------------------------------------------
+\section{Prediction++ Efficiency, Mixed Workspace, and \texorpdfstring{16\,GB}{16 GB} Eviction Rules}
+\label{app:opening}
+
+Tables~\ref{tab:app-final-predict}--\ref{tab:app-final-sizes} give the complete
+Prediction vs.\ Prediction++ efficiency breakdown (split by whether a prediction
+finished before Enter), the full mixed code-plus-handbook domain-switch table
+(Figure~\ref{fig:mixed}), and the 16\,GB RTX~5060~Ti eviction-rule microbenchmark
+(Figure~\ref{fig:small}b) underlying Section~\ref{sec:opening} and
+Table~\ref{tab:final-all}.
+
+\pubtab{tables_pub/app_final_predict}
+\pubtab{tables_pub/app_final_mixed}
+\pubtab{tables_pub/app_final_sizes}
+\FloatBarrier
+
+\endgroup

@@ -1,0 +1,181 @@
+% Pure-LaTeX TikZ architecture & timeline diagram contrasting wait-for-Enter
+% serving against Typing-Time Speculation (Read-ahead + Turn-Phase Lookup + Prediction++).
+% All measured timings are RTX 5090 (H1) medians from tables/final_one.tex,
+% tables/index_predictor_numbers.tex, and tables/stop_server.tex.
+{\sffamily
+\begin{tikzpicture}[
+    x=0.97cm, y=1cm,
+    >=Stealth,
+    lanebox/.style={
+        rounded corners=2pt,
+        inner sep=2pt,
+        align=center,
+        font=\scriptsize,
+        text=pubInk,
+        line width=0.55pt
+    },
+    pill/.style={
+        rounded corners=1.5pt,
+        inner xsep=3pt, inner ysep=1.5pt,
+        font=\tiny\bfseries,
+        align=center
+    },
+    lbl/.style={font=\scriptsize\bfseries, text=pubInk, align=left},
+    sublbl/.style={font=\tiny, text=pubMute, align=center}
+]
+
+% ---- Coordinate frame: x in [0, 17.2], y in [-0.7, 5.15] ----
+% Vertical split between typing window (left) and post-Enter critical path (right)
+\def\xEnter{8.15}
+
+% ---- Top phase headers ----
+\draw[<->, pubSlate, line width=0.6pt] (0.05, 4.95) -- (\xEnter-0.1, 4.95)
+    node[midway, fill=white, inner xsep=4pt, font=\scriptsize\bfseries, text=pubNavy]
+    {Human Typing / Paste Window (several seconds; $\sim$1.1--3.6\,tok/s)};
+\draw[<->, pubSlate, line width=0.6pt] (\xEnter+0.1, 4.95) -- (17.15, 4.95)
+    node[midway, fill=white, inner xsep=4pt, font=\scriptsize\bfseries, text=pubInk]
+    {Post-Enter Critical Path (RTX~5090 Medians)};
+
+% ---- Subtle background band for the typing window ----
+\fill[pubBg] (0.0, -0.18) rectangle (\xEnter, 4.72);
+
+% ============================================================================
+% LANE 1: CONVENTIONAL WAIT-FOR-ENTER SERVING (BASELINE B0)
+% ============================================================================
+\node[lbl, anchor=west] at (0.08, 4.46) {(a)~Conventional Wait-for-Enter Serving (\feat{B0})};
+
+% Idle typing block
+\draw[dashed, draw=pubSlate, fill=white, line width=0.6pt, rounded corners=2pt]
+    (0.08, 3.25) rectangle (\xEnter-0.14, 4.22);
+\node[font=\scriptsize\bfseries, text=pubSlate] at (4.05, 3.88) {GPU Idle Throughout Typing};
+\node[font=\tiny, text=pubMute] at (4.05, 3.55)
+    {No prompt prefill; VRAM retains stale prior-turn experts (46\% overlap with next opening)};
+
+% Post-Enter blocks (Baseline)
+% 1. Full Prompt Prefill
+\draw[draw=pubCrimson, fill=pubCrimson!14, line width=0.65pt, rounded corners=2pt]
+    (\xEnter+0.10, 3.25) rectangle (10.55, 4.22);
+\node[font=\scriptsize\bfseries, text=pubCrimson] at (9.38, 3.92) {Full Prefill};
+\node[font=\tiny, text=pubInk] at (9.38, 3.63) {\textbf{412\,ms} TTFT};
+\node[font=\tiny, text=pubMute] at (9.38, 3.40) {(p90: 1{,}566\,ms)};
+
+% 2. Cold Opening Reply
+\draw[draw=pubSlate, fill=pubSlate!16, line width=0.6pt, rounded corners=2pt]
+    (10.62, 3.25) rectangle (13.65, 4.22);
+\node[font=\scriptsize\bfseries, text=pubInk] at (12.135, 3.92) {Cold Opening Reply};
+\node[font=\tiny, text=pubInk] at (12.135, 3.63) {165.6\,tok/s $\cdot$ 72\% VRAM};
+\node[font=\tiny, text=pubMute] at (12.135, 3.40) {PCIe/RAM expert misses};
+
+% 3. Tool Call
+\draw[draw=pubSlate!75, fill=pubGrid!70, line width=0.5pt, rounded corners=2pt]
+    (13.72, 3.25) rectangle (14.48, 4.22);
+\node[font=\tiny\bfseries, text=pubMute, align=center] at (14.10, 3.74) {Tool\\Call};
+
+% 4. Post-Tool Replies
+\draw[draw=pubSlate, fill=pubSlate!12, line width=0.55pt, rounded corners=2pt]
+    (14.55, 3.25) rectangle (17.12, 4.22);
+\node[font=\scriptsize\bfseries, text=pubInk] at (15.835, 3.92) {Post-Tool Replies};
+\node[font=\tiny, text=pubInk] at (15.835, 3.63) {202.7\,tok/s (adaptive)};
+\node[font=\tiny, text=pubMute] at (15.835, 3.40) {$\sim$84--86\% of turn tokens};
+
+% Divider between lanes
+\draw[pubGrid, line width=0.7pt] (0.0, 2.94) -- (17.15, 2.94);
+
+% ============================================================================
+% LANE 2: TYPING-TIME SPECULATION (READ-AHEAD + LOOKUP + PREDICTION++)
+% ============================================================================
+\node[lbl, text=pubNavy, anchor=west] at (0.08, 2.68)
+    {(b)~Typing-Time Speculation (Read-Ahead + Lookup + Prediction++)};
+
+% Track 1: S1 Read-Ahead
+\draw[draw=pubCobalt, fill=pubCobalt!14, line width=0.65pt, rounded corners=2pt]
+    (0.08, 1.78) rectangle (\xEnter-0.14, 2.44);
+\node[font=\scriptsize\bfseries, text=pubCobalt, anchor=west] at (0.20, 2.22)
+    {1. Read-Ahead (\feat{S1})};
+\node[font=\tiny, text=pubInk, anchor=west] at (0.20, 1.96)
+    {Debounced \texttt{/v1/ahead/prefill} $\to$ byte-identical prefix + draft checkpoint};
+
+% Track 2: Turn-Phase Lookup (PLACE)
+\draw[draw=pubTeal, fill=pubTeal!14, line width=0.65pt, rounded corners=2pt]
+    (0.08, 0.94) rectangle (\xEnter-0.14, 1.62);
+\node[font=\scriptsize\bfseries, text=pubTeal, anchor=west] at (0.20, 1.40)
+    {2. Turn-Phase Lookup (\texttt{PLACE})};
+\node[font=\tiny, text=pubInk, anchor=west] at (0.20, 1.13)
+    {4-way opening-reply blend, top-128/layer ($\le\tfrac{2}{3}$ VRAM) $\to$ idle H2D prefetch};
+
+% Track 3: Prediction++ (Forked Rehearsal)
+\draw[draw=pubNavy, fill=pubNavy!14, line width=0.7pt, rounded corners=2pt]
+    (0.08, 0.08) rectangle (\xEnter-0.14, 0.78);
+\node[font=\scriptsize\bfseries, text=pubNavy, anchor=west] at (0.20, 0.56)
+    {3. Prediction++ (Forked Rehearsal)};
+\node[font=\tiny, text=pubInk, anchor=west] at (0.20, 0.28)
+    {Non-destructive fork of real prompt ($\le$256\,tok) $\to$ warms experts + tool cache};
+
+% Feedback arrow from Prediction++ up to Lookup (routing vector)
+\draw[->, pubNavy, line width=0.7pt] (7.45, 0.78) -- (7.45, 0.94);
+\node[font=\tiny\bfseries, text=pubNavy, fill=white, inner sep=0.8pt, anchor=east]
+    at (7.38, 0.86) {routing vec.};
+
+% Post-Enter blocks (Typing-Time Speculation)
+% 1. Fast-Stop + Tail Prefill
+\draw[draw=pubAmber, fill=pubAmber!20, line width=0.7pt, rounded corners=2pt]
+    (\xEnter+0.10, 1.12) rectangle (9.22, 2.44);
+\node[font=\tiny\bfseries, text=pubAmber!85!black, align=center] at (8.73, 2.15)
+    {Cancel +\\Tail Read};
+\node[font=\tiny\bfseries, text=pubInk, align=center] at (8.73, 1.62) {114\,ms\\TTFT};
+\node[font=\tiny, text=pubTeal!85!black, align=center] at (8.73, 1.27) {\textbf{$-$72\%}};
+
+% 2. Warm Opening Reply
+\draw[draw=pubNavy, fill=pubNavy!16, line width=0.8pt, rounded corners=2pt]
+    (9.29, 1.12) rectangle (11.68, 2.44);
+\node[font=\scriptsize\bfseries, text=pubNavy, align=center] at (10.485, 2.18)
+    {Warm Opening};
+\node[font=\tiny\bfseries, text=pubInk, align=center] at (10.485, 1.84)
+    {288.2\,tok/s (+74\%)};
+\node[font=\tiny, text=pubTeal!85!black, align=center] at (10.485, 1.56)
+    {\textbf{92\% VRAM hit}};
+\node[font=\tiny, text=pubMute, align=center] at (10.485, 1.30)
+    {(298.9 w/ rehearsal)};
+
+% 3. Tool Call (cached)
+\draw[draw=pubTeal, fill=pubTeal!14, line width=0.55pt, rounded corners=2pt]
+    (11.75, 1.12) rectangle (12.43, 2.44);
+\node[font=\tiny\bfseries, text=pubTeal!90!black, align=center] at (12.09, 1.78)
+    {Tool\\(cache)};
+
+% 4. Post-Tool Replies (honest limit)
+\draw[draw=pubSlate, fill=pubSlate!12, line width=0.55pt, rounded corners=2pt]
+    (12.50, 1.12) rectangle (15.05, 2.44);
+\node[font=\scriptsize\bfseries, text=pubInk, align=center] at (13.775, 2.15)
+    {Post-Tool Replies};
+\node[font=\tiny, text=pubInk, align=center] at (13.775, 1.83)
+    {203.8\,tok/s (adaptive)};
+\node[font=\tiny, text=pubMute, align=center] at (13.775, 1.44)
+    {No typing window;\\adaptive tier warm};
+
+% 5. Summary gain callout in freed right-side space
+\draw[draw=pubTeal, fill=pubTeal!8, line width=0.7pt, rounded corners=2pt]
+    (15.14, 1.12) rectangle (17.12, 2.44);
+\node[font=\tiny\bfseries, text=pubTeal!90!black, align=center] at (16.13, 2.22)
+    {Saved Critical Path};
+\node[font=\tiny, text=pubInk, align=left] at (16.13, 1.62)
+    {$\bullet$ 3.6$\times$ lower TTFT\\$\bullet$ 1.74$\times$ open decode\\$\bullet$ +20\,pp VRAM hit};
+
+% Fast-Stop Preemption Callout box under Post-Enter lane 2
+\draw[draw=pubAmber!90!black, fill=pubAmber!10, line width=0.55pt, rounded corners=2pt]
+    (\xEnter+0.10, 0.04) rectangle (17.12, 0.88);
+\node[font=\tiny\bfseries, text=pubAmber!85!black, anchor=west] at (\xEnter+0.20, 0.69)
+    {Critical-Path Preemption \& Safety Invariants (74--113\,ms E2E stop):};
+\node[font=\tiny, text=pubInk, anchor=west, align=left] at (\xEnter+0.20, 0.32)
+    {(i)~Event-driven hang-up + layer abort \quad (ii)~REEF device-memory kernel flag\\
+     (iii)~Deferred 1-expert/step restore \qquad (iv)~Fork-safe DeltaNet checkpoints};
+
+% Arrow linking Fast-Stop pill to invariants strip
+\draw[->, pubAmber!90!black, line width=0.65pt] (8.73, 1.12) -- (8.73, 0.88);
+
+% ---- Vertical Enter Barrier Line (drawn last so it sits cleanly on top) ----
+\draw[dashed, pubCrimson, line width=0.95pt] (\xEnter, -0.18) -- (\xEnter, 4.72);
+\node[pill, fill=pubCrimson, text=white] at (\xEnter, 4.66) {Enter};
+
+\end{tikzpicture}%
+}

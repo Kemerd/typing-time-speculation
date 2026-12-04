@@ -1,168 +1,141 @@
-\section{Cancelling speculative work}
+% Section 6: Fast Preemption of Speculative Work & Fork-Safe Checkpoints.
+% Owns \label{sec:cancel}, \label{sec:cancel-sessions}, \label{sec:cancel-rider}.
+% Uses headline.tex macros (\hl*) and references fig:cancel, tab:faststop-main,
+% tab:faststop-typing, and Appendix Tables tab:app-stop-engine & tab:app-stop-server.
+
+\section{Preempting Speculative Work and Fork Safety}
 \label{sec:cancel}
 
-Every feature in this paper starts work that the user may make useless a moment
-later. A read of the draft is wrong as soon as the draft is edited; a speculator
-run is wrong, or simply late, as soon as the user presses enter. The engine serves
-one request at a time on the main card, so whatever speculative request is running
-at that moment stands between the user and the first token of the real one. The
-time the engine needs to let go of it is paid in full on the critical path. We did
-not treat this as a design question at first, and the first complete benchmark
-showed why it is one: the configuration with the speculator had the best median
-first-token time and the best decode rate of all, and also a slow tail, made of the
-turns in which a speculator request was still running when the user pressed enter.
-In those turns the prompt read of the real request took tens of milliseconds and
-the wait for the engine took most of a second.
+Typing-time speculation launches GPU work that user input can invalidate
+immediately: edits stale a draft read, and Enter renders an in-flight
+speculator run stale or late. On a single-slot box with no priority queue, any
+speculative work still running at Enter sits directly on the critical path.
+Section~\ref{sec:results} exposed the penalty: \feat{S123} achieved the best
+median TTFT (125.9\,ms) and decode rate, yet incurred a 1{,}474.5\,ms p95 tail
+(11/56 turns $>500$\,ms; p90 914\,ms) because real prefills taking tens of
+milliseconds waited nearly a second behind uncancelled speculator runs.
 
-\subsection{What was slow}
+% Three nested delays and four generalizable fixes across engine and server.
+\subsection{End-to-End Preemption Across Engine and Server}
 
-Three independent delays added up, and each hid the next.
+Three cascading barriers hid one another: (1)~the engine checked \code{STOP}
+only between multi-thousand-token chunks (hundreds of milliseconds for
+speculator suffixes; seconds for pastes); (2)~batched prefill borrows trailing
+VRAM expert slots as scratch and synchronously copied those experts back over
+PCIe before acknowledging \code{STOP}; and (3)~the server polled HTTP socket
+hang-ups and the engine output loop every 500\,ms while the engine was silent
+mid-chunk. Four transferable fixes clear the entire path:
 
-\paragraph{The engine stopped only between chunks.}
-The engine reads a prompt in chunks of up to several thousand tokens and looked
-for a stop request between two chunks. A stopped read therefore ran its chunk to
-the end. For the suffixes a speculator reads this is a few hundred milliseconds;
-for a pasted file it is seconds.
+\begin{enumerate}
+  \item \textbf{Intra-chunk layer preemption (Build~B).} Poll \code{STOP}
+  before every layer and while awaiting the GPU, abandoning the chunk with no
+  output at the last checkpoint---safe because cancelled speculative prefill
+  produces only discarded state.
+  \item \textbf{Async device-queue eviction (Build~E).} Because up to one layer
+  of MoE expert kernels is already queued on the GPU when the host aborts, we
+  apply REEF-style eviction~\citep{han2022reef}: the abandoning host thread sets
+  a device-memory abort flag via a dedicated CUDA stream (bypassing the compute
+  queue), expert kernels check it as their first instruction and return early,
+  and the host clears it before the next enqueue.
+  \item \textbf{Deferred, single-expert-paced scratch restoration beside decode
+  (Builds~C--D).} Stopped prefills reply without restoring borrowed slots. An
+  immediate prefill reuses those slots; an idle engine restores them; a
+  following decode computes borrowed experts from pinned host RAM while
+  restoring them \emph{one at a time} beside decode, committing residency at a
+  fixed window for deterministic rounding. Bulk-queueing all restores ran
+  \emph{slower} than doing nothing because the single H2D copy queue stalled
+  small per-window decode uploads behind the whole loan. Pacing removes that
+  head-of-line block and accelerates ordinary non-speculative first tokens too.
+  \item \textbf{Event-driven hang-ups with early-stop holding.} The socket
+  watcher blocks on the socket and forwards disconnects straight to the engine
+  while the output loop waits, holding stops arriving before request start so
+  they are never dropped as stale leftovers.
+\end{enumerate}
 
-\paragraph{The engine cleaned up before answering.}
-The model's experts fill the card, so the batched prompt path borrows expert slots
-at the end of the cache as scratch memory and copies their experts back from
-system memory afterwards. A stopped read did that copy before it reported that it
-had stopped. The copy moves at the speed of the link and grows with the chunk the
-read was laid out for.
+% 2-panel preemption ablation chart (engine A->E + server polling bottleneck).
+\pubfigwide{figures/fig_cancel}{Preemption microbenchmarks (full triples in
+Appendix~Tables~\ref{tab:app-stop-engine}--\ref{tab:app-stop-server}).
+(a)~Engine-pipe total wait (STOP-to-ack + next TTFT) across Builds~A--E drops
+38.5$\times$ at 7{,}167 tokens (3{,}504 $\to$ 91\,ms); Build~C merely shifts
+copy-back to the next request (214 vs.\ 202\,ms). (b)~Server E2E wait (40\,ms
+hang-up) at 4{,}000 extra tokens drops 1{,}293 $\to$ 112\,ms only after
+removing 500\,ms server polling (606\,ms).}{fig:cancel}
 
-\paragraph{The server looked for a hang-up twice a second.}
-A client cancels a request by closing its connection. The server polled the socket
-every half second, and the loop that reads the engine's output looked at the
-resulting flag every half second while the engine was silent, which it is during a
-chunk.
+Figure~\ref{fig:cancel} (Appendix~Tables~\ref{tab:app-stop-engine}--\ref{tab:app-stop-server})
+isolates each fix. At 7{,}167 tokens on the engine pipe, total wait plunges
+38.5$\times$ from 3{,}504\,ms (Build~A: 3{,}238/266\,ms) to 202\,ms (Build~B:
+172/29\,ms), 110\,ms (Build~D: 42/67\,ms), and 91\,ms (Build~E: 28/64\,ms), and
+from 285 to 44\,ms at 226 tokens (nothing-to-stop: 38 $\to$ 29\,ms). Two
+lessons stand out: (i)~\emph{deferral without overlap buys nothing}---Build~C
+cuts stop-ack to 48\,ms but inflates next TTFT from 29 to 166\,ms (214\,ms
+total) until Build~D overlaps paced copy-back beside decode; (ii)~\emph{server
+polling masks kernel wins}---at 4{,}000 extra tokens (40/300\,ms hang-up),
+upstream E2E wait is 1{,}293/970\,ms, engine fixes alone stall at 606/339\,ms
+behind 500\,ms polls, and event-driven server propagation drops wait to
+112/113\,ms (no-stop: 88 $\to$ 52\,ms). The residual 28\,ms stop-ack at 7{,}167
+tokens reflects running attention kernels (which do not poll the flag) and
+in-flight copy-stream transfers, left unmodified. Because deferred copy-back
+and fast-stop alter TTFT across every config (baseline included), pre- and
+post-fast-stop runs are never directly compared on TTFT.
 
-\subsection{What was changed}
-
-\paragraph{Stop inside the chunk.}
-The read now looks for a stop before every layer of a chunk and while a layer waits
-for the card, and abandons the chunk: nothing of it is reported, and the
-conversation is as its last checkpoint left it. A cancelled speculative read needs
-no careful wind-down, because its only product was the state it is now discarding.
-
-\paragraph{A flag the queued kernels read.}
-When the host decides to abandon a chunk, up to a layer's worth of expert kernels
-is already queued on the card and cannot be taken back. The host raises a flag in
-device memory, through a stream of its own so that the write passes the queue, and
-the expert kernels read that flag as their first instruction and return. This is
-the device-queue eviction of REEF \citep{han2022reef}, applied to the one kind of
-kernel that makes up most of a layer's queue. The flag
-is raised only by the thread that has already given the chunk up, and lowered
-before the next read can queue anything, so a kernel never skips work whose result
-is used.
-
-\paragraph{Answer first, give the memory back later.}
-A stopped read now answers without copying the borrowed experts back. If another
-request follows at once, its read continues in the same borrowed slots. If nothing
-follows, the idle engine restores them. If a reply follows, the experts are copied
-back beside the decode, one at a time, and the first decode windows compute them
-from their copies in system memory, which is what the engine does anyway for every
-expert that is not on the card. They become resident again at a fixed window of
-the reply rather than whenever the copies happen to finish, so that the same
-request rounds the same way on every run. The same change applies to every reply
-that follows a batched prompt read, cancelled or not, so it shortens the first
-token of ordinary requests too.
-
-A first version queued all the copies at once and was slower than doing nothing:
-the card has one queue for host-to-device copies, and the small uploads each decode
-window makes waited behind the whole loan. Copying one expert at a time lets them
-through.
-
-\paragraph{Tell the engine at once.}
-The server's socket watcher now waits on the socket instead of sleeping between
-looks, and hands the hang-up to the engine process, which writes the stop while
-the output loop is still waiting. A stop that would reach the engine before it has
-begun the request is held until it has, because the engine discards stops that
-arrive early as leftovers of the previous request.
-
-\subsection{Measured}
-
-Table~\ref{tab:stop-engine} gives the time from a stop to the engine's answer and
-to the first token of the next request, for each change in turn, and
-Table~\ref{tab:stop-server} the same end to end through the server.
-\guardedinput{tables/stop_engine}
-\guardedinput{tables/stop_server}
-
-Two things in these tables are worth stating in words. Keeping the borrowed
-memory out past the answer did not shorten the wait by itself: the copy moved
-from the stop into the next request, and the sum stayed the same. Only copying it
-back beside the reply removed it. And the engine-side changes alone were invisible
-through the server, whose half-second polls dominated what was left; the
-end-to-end measurement, not the engine's, showed that.
-
-What remains at the largest size is the attention kernels already running, which do
-not read the flag, and the last copies on the copy stream. We did not pursue them.
-
-\subsection{Consequence for the earlier results}
-
-Every result for the speculator and the full stack that was measured before these
-changes includes the old stop latency. The copy-back change also shortens the
-first token of every configuration, the baseline included. Results from before and
-after are therefore reported separately and are not compared with each other on
-first-token time.
-
-\subsection{Whole sessions after the change}
+% Whole-session fast-stop evaluation and input-style breakdown.
+\subsection{Whole-Session Impact After Fast-Stop}
 \label{sec:cancel-sessions}
 
-The baseline, read-ahead alone, and read-ahead with prediction and the tool cache
-were run again on the changed engine, three repetitions of the same sessions.
-Table~\ref{tab:faststop-main} gives the result and Table~\ref{tab:faststop-typing}
-splits the first-token time by how the message was entered.
-\guardedinput{tables/faststop_main}
-\guardedinput{tables/faststop_typing}
-Read-ahead removes most of the wait for the first token, and no turn with it takes
-longer than half a second. Prediction and the tool cache on top of it shorten the
-first token further and are the only configuration that also decodes faster: the
-speculator's own decode, in the same conversation, has moved the experts the
-reply needs into VRAM before the real request arrives. That costs energy, because
-the card now works through the typing time. Nothing is gained on a message sent
-at once, which has no typing time to use.
+\pubtab{tables_pub/tab_pub_faststop}
+\pubtab{tables_pub/tab_pub_faststop_typing}
 
-Table~\ref{tab:faststop-before} sets the slow turns beside those of the same
-sessions on the engine before the change.
-\guardedinput{tables/faststop_before}
-Before, the configuration with prediction had a slow tail of its own: turns whose
-own read took tens of milliseconds and whose first token still came most of a
-second later, because the real request waited in the server for the speculator's
-request to end. The client's wait at Enter was a few milliseconds throughout; the
-wait was behind it. Those turns are gone. Read-ahead alone, which never has a
-decode to cancel, did not change, and neither did the baseline.
+Re-running \feat{B0}, \feat{S1}, and \feat{S123} over three repetitions of the
+14~sessions (\hlTurns{} turns/config; Table~\ref{tab:faststop-main}, Panel~A)
+confirms tail elimination. \feat{S1} cuts median TTFT from \hlBaseTtft{} to
+\hlAheadTtft{}\,ms and p90 from \hlBaseTtftNinety{} to \hlAheadTtftNinety{}\,ms
+with \hlAheadSlow{}/\hlTurns{} turns $>500$\,ms (faster than \feat{B0} on
+80/\hlTurns{} turns), trimming wall time per token by 14.2\% (\hlBaseMsToken{}
+$\to$ \hlAheadMsToken{}\,ms/token) at \hlAheadJoules{}\,J/turn
+(\hlAheadEnergyRatio{}$\times$ \feat{B0}'s \hlBaseJoules{}\,J). \feat{S123}
+cuts median TTFT to \hlFullTtft{}\,ms, p90 from 914 to \hlFullTtftNinety{}\,ms,
+and slow turns from 11/56 to \hlFullSlow{}/\hlTurns{} while client Enter wait
+stays $\le 3$\,ms---proving the old stall sat inside the server. Neither
+\feat{B0} (21/56 $\to$ \hlBaseSlow{}/\hlTurns{}; p90 2{,}410 $\to$
+\hlBaseTtftNinety{}\,ms) nor \feat{S1} (0/56 $\to$ \hlAheadSlow{}/\hlTurns{},
+no decode to cancel) shifts materially. \feat{S123} alone accelerates decode
+(208.1 vs.\ 202.5\,tok/s; VRAM hit 0.872 vs.\ 0.818) by warming reply experts
+during typing, reaching \hlFullMsToken{}\,ms/token ($-18.9\%$) at
+\hlFullJoules{}\,J/turn (\hlFullEnergyRatio{}$\times$ baseline).
 
-\subsection{A draft's checkpoint and the request that rides it}
+By input style (Table~\ref{tab:faststop-typing}), paste-then-instruct gains
+most (2{,}355 $\to$ 272\,ms for \feat{S1}, 126\,ms for \feat{S123}); typed,
+backspaced, and mid-edited turns all improve, while instant-send messages with
+no typing time stay flat (228 vs.\ 239/240\,ms). One 2{,}286\,ms paste outlier
+survives under \feat{S123}.
+
+% Non-destructive speculative forking for hybrid-SSM/DeltaNet checkpoints.
+\subsection{Fork-Safe Checkpoints for Non-Truncatable State}
 \label{sec:cancel-rider}
 
-One slow turn remains with prediction, and it is not a cancellation problem. The
-model's running state cannot be cut back to an arbitrary token, so a request
-continues either from the live state or from a saved checkpoint. A speculator run
-continues the draft and moves the live state past it; the next draft, and the real
-request, then need the checkpoint the read-ahead took at the draft's end. The
-engine keeps a fixed number of checkpoints per conversation and lets a draft's
-checkpoint leave first, so that typing never costs a finished turn its place. In a
-conversation with four or more earlier requests there is no free place, the
-draft's checkpoint is gone once a speculator run has passed, and the next request
-falls back to the end of the history and reads the whole current message again.
-For a typed sentence that is nothing. For a pasted message it is the baseline's
-whole read, repeated for every draft that follows a speculator run, and paid at
-Enter when no draft followed the last one. It happened in four of the turns of
-Table~\ref{tab:faststop-main}, once at Enter. The sessions here are two turns
-long; in longer conversations every turn meets the condition.
+That lone outlier is not a cancellation bug, but a checkpoint hazard in hybrid
+recurrent/attention models (Gated DeltaNet + attention) whose recurrent state
+cannot be truncated to an arbitrary token. Requests resume only from live state
+or a saved checkpoint. When a speculator ``rider'' advances live state past the
+draft, subsequent drafts and the real request need Read-ahead's draft-end
+checkpoint. Under a fixed per-conversation checkpoint budget, the engine evicts
+draft checkpoints first to protect completed turns. Once a conversation holds
+$\ge 4$ prior requests, no free slot remains: the speculator evicts the draft
+checkpoint, forcing later drafts---and the real request if none followed---back
+to history end to re-prefill the whole message. Harmless on short prompts, on
+pastes this repeats the baseline's full read: it hit 4/\hlTurns{} turns in
+Table~\ref{tab:faststop-main} (once at Enter: 2{,}286\,ms) and fires on
+\emph{every} turn in conversations longer than our two-turn sessions.
 
-The repair is to make the rider leave the conversation as it found it. A request
-marked as a fork takes no checkpoint of its own; the engine saves the running
-state where the request starts, unless a checkpoint is already there, and mounts
-it again when the request ends or is stopped. After a speculator run the live
-state is the draft's end once more, so the next draft and the real request read
-on from it, whatever the cache holds. The speculator's decode still moves experts
-into VRAM, which is the part of it the real request benefits from.
-Table~\ref{tab:fork-after} gives the same sessions before and after.
-\guardedinput{tables/fork_after}
-No pasted message is read twice and no turn is slow. The two runs did not run at
-the same speed (the baseline of the second is faster for a reason we did not
-find), so each row is set against the baseline of its own run; the relative gain
-is the same within the spread, as it should be for a change that only removes a
-tail.
+A non-destructive \code{fork} primitive eliminates the hazard. A \code{fork}
+request takes no checkpoint slot: the engine snapshots live recurrent and KV
+state at entry (unless a checkpoint already resides there) and remounts it on
+completion or stop. Live state returns to the draft's end regardless of
+checkpoint occupancy, while the speculator's decode still warms MoE experts in
+VRAM. In Table~\ref{tab:faststop-main} (Panel~B, 56~turns), forked speculation
+cuts paste re-reads from 4 to 0 and slow turns from 1 to 0, slashing worst
+paste TTFT from 2{,}286 to 341\,ms (median 116\,ms, p90 237\,ms, 118/118 checks
+passed). Because the post-fork run's baseline ran faster for an unidentified
+reason, each row is normalized to its own run's baseline: $-16.3\%$
+(9.50\,ms/token) vs.\ $-18.9\%$ (9.97\,ms/token), within run spread for a
+tail-only fix.

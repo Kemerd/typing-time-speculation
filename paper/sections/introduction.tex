@@ -1,66 +1,95 @@
+% Section 1: Introduction (~635 rendered words). Starts on Page 1 after Abstract.
 \section{Introduction}
 \label{sec:intro}
 
-People are slow language models. The average typist, in a study of 168,000
-volunteers, produces 52 words per minute \citep{dhakal2018typing}; at the usual
-four tokens for every three words of English, that is a decode rate of a little
-over one token per second. Speaking helps: dictation runs at about 150 words per
-minute \citep{ruan2017speech}, a little over three tokens per second. Practice
-helps too. The fastest typists in that study reached 120 words per minute, and
-the author of this paper has been timed at 164, a personal best of 3.6 tokens
-per second and, to the author's surprise, faster than the dictation. The engine
-studied here decodes about \hlBaseTokS{} tokens per
-second and reads a prompt faster still. Whatever the human does, the machine
-spends the typing part of every turn waiting for the slowest model in the loop
-to finish its output.
+People are slow language models. Across 168{,}000 volunteers, average typing
+speed is 52 words per minute \citep{dhakal2018typing}---roughly 1.1\,tok/s at
+four tokens per three English words. Dictation reaches \(\approx\)150\,WPM
+\citep{ruan2017speech} (\(>\)3\,tok/s); top typists hit 120\,WPM, and the author
+was timed at 164\,WPM (3.6\,tok/s, faster than speech). Meanwhile, the local
+engine studied here decodes at \(\approx\)\hlBaseTokS{}\,tok/s and prefills
+faster still. Regardless of input modality, the GPU spends typing intervals---and
+agent tool pauses---waiting on the slowest model in the loop.
 
-That is a great deal of time, and much of what the next request needs is on the
-screen long before Enter is pressed. So why does everything wait for Enter?
-Mostly because of who pays. On a hosted service the accelerator is not idle
-between one user's keystrokes; it is serving someone else. A guess that is
-thrown away there costs what a real request costs, and the unsent draft would
-have to leave the user's machine keystroke by keystroke. On a single-user box
-none of this holds. The card is idle while its one user types, the draft never
-leaves the machine, and a wrong guess costs electricity and nothing else: the
-most speculative configuration in this paper uses \hlFullEnergyRatio{} times the
-baseline's energy per turn, \hlFullJoules{} joules, and a kilowatt-hour covers
-more than a thousand such turns.
+% Flagship Figure 1: full-width architecture & timeline.
+\pubfigwide{figures/fig_architecture}{Wait-for-Enter serving versus typing-time
+speculation on a single-user local MoE box. During typing, debounced Read-ahead
+(\feat{S1}), Turn-Phase Lookup (\code{PLACE}), and fork-isolated Prediction++
+with a read-only tool cache warm prefix state and VRAM experts; Enter cancels
+in-flight work in tens of milliseconds. On 32\,GB \feat{H1}, TTFT drops from
+\fn{one-base-ttft} to \fn{one-lookreh-ttft}\,ms and opening decode climbs from
+\fn{one-base-open} to \fn{one-lookreh-open}\,tok/s (\fn{one-base-openhit}\% to
+\fn{one-lookreh-openhit}\% VRAM hits), while post-tool replies lie outside the
+typing window.}{fig:arch}
 
-Local inference engines are nevertheless tuned for two numbers measured from
-the moment a request arrives: how fast they read a prompt and how fast they emit
-tokens. For one person at one machine, that framing misses most of the clock.
-A turn begins when the user starts to type, not when they press enter, and an
-agent's turn is a chain of model calls separated by tool execution. In both
-cases the accelerator is idle for long stretches while the next piece of work is
-already partly determined.
+Why wait for Enter? Local stacks inherit hosted-cloud economics, where
+multi-tenant GPUs stay busy, wasted guesses displace paid work, and streaming
+unsent drafts leaks private keystrokes. On a single-user workstation, all three
+invert: the card sits idle, drafts stay local, and wrong guesses cost only
+electricity. Even our heaviest initial stack uses
+\hlFullEnergyRatio{}\(\times\) baseline energy (\hlFullJoules{}\,J/turn,
+\(>\)1{,}000 turns/kWh), while our final stack uses \fn{one-lookreh-joules}\,J
+vs.\ \fn{one-base-joules}\,J. Yet local engines still optimize prefill and
+decode only \emph{after} submission. We study \emph{typing-time
+speculation}---speculation above the token level---on a single-user
+Blackwell-class workstation running Basalt over a large offloaded sparse MoE
+model (Figure~\ref{fig:arch}).
 
-This paper studies \emph{typing time speculation}, speculation above the token
-level: using that idle
-time to remove work from the critical path of the next request. The target is a
-local box with one Blackwell-class GPU, optionally a second card as a peer
-expert tier, and a large mixture-of-experts model whose experts mostly live in
-system memory. The engine, Basalt, serves the model through an OpenAI-style API.
+\paragraph{Stacking above token-level speculation.}
+Draft-and-verify speculative decoding
+\citep{leviathan2023speculative,chen2023speculative} accelerates
+\emph{generation} without altering the output distribution. Basalt runs a
+multi-token-prediction (MTP) drafter in every configuration. Our mechanisms act
+earlier, on the \emph{input side} and \emph{environment} before submission
+(prefilling drafts, running read-only tools, placing MoE experts), composing
+directly with MTP; we make no claim about draft-and-verify itself.
 
-\paragraph{Relation to draft-and-verify speculative decoding.}
-Classic speculative decoding \citep{leviathan2023speculative,chen2023speculative}
-speeds up \emph{generation}: a cheap drafter proposes several tokens and the
-target model verifies them in one pass, which leaves the output distribution
-unchanged. The engine we build on already does this with a multi-token-prediction
-head, and we keep it enabled in every run of every configuration. The features
-here are a different layer. They do not propose output tokens; they act on the
-\emph{input side} and on the \emph{environment}, before the real request exists:
-they read a prompt that has not been sent, call tools that have not been
-requested, and place experts for a turn that has not started. The two layers
-compose, since token-level speculation shortens the decode that follows and
-speculation above it shortens what comes before the first token. Because both
-are on, every comparison in this paper is between stacks that already include
-the token-level layer; no result here is a claim about draft-and-verify itself.
+\paragraph{Headline results and boundaries.}
+Combining our surviving trio---Read-ahead (\feat{S1}), Turn-Phase Lookup, and
+Prediction++ (fork-isolated reply rehearsal)---cuts median TTFT on \feat{H1}
+(32\,GB RTX~5090) from \fn{one-base-ttft} to \fn{one-lookreh-ttft}\,ms (p90
+\fn{one-base-tail} to \fn{one-lookreh-tail}\,ms) and lifts turn-opening decode
+from \fn{one-base-open} to \fn{one-lookreh-open}\,tok/s
+(\fn{one-lookreh-with-open}\,tok/s when rehearsal completes;
+\fn{one-base-openhit}\% to \fn{one-lookreh-openhit}\% VRAM hits), with
+consistent gains on a 16\,GB RTX~5060~Ti and dual-GPU peer box \feat{H2}
+(Figure~\ref{fig:glance}). Equally clear are two limits: post-tool replies hold
+all but \isFirstShareLow--\isFirstShareHigh\% of turn tokens without typing
+idle time (regressing slightly on 16\,GB), and peer-GPU VRAM capacity alone
+lifts unassisted all-reply decode from \fn{one-base-every} to
+\fn{pair-base-every}\,tok/s---outweighing all typing-time software over full
+turns.
 
 \paragraph{Contributions.}
-\begin{itemize}
-  \item A design for five features, \feat{S1} to \feat{S5}, that spend idle time on prompt reads, speculator runs, read-only tool calls, predicted context and expert warm-up (Section~\ref{sec:design}).
-  \item The one engine primitive they need, a prefill-only request (Section~\ref{sec:impl}), and what it takes to cancel one within tens of milliseconds instead of seconds once the user presses enter (Section~\ref{sec:cancel}).
-  \item A benchmark harness that replays typing in real time, pairs every configuration against a baseline turn by turn, and records power and energy (Section~\ref{sec:method}).
-  \item An index of the experts a project's work routes to, placed in VRAM while the user types: what it gains on the request that follows the typing, how large a placement should be, what it should be keyed by, and why its first test misled us (Section~\ref{sec:index}).
-  \item Kill criteria fixed before the runs, evaluated automatically from the raw files, with every table and figure generated rather than typed (Section~\ref{sec:results}).
-\end{itemize}
+\begin{enumerate}
+  \item \emph{Above-token design and pre-registered triage.} Five typing-time
+  features (\feat{S1}--\feat{S5}), a real-time typing-replay harness with
+  paired baselines and power telemetry, and fixed kill criteria that eliminate
+  predicted context and naive warm-up on raw logs
+  (Sections~\ref{sec:design}--\ref{sec:results}).
+  \item \emph{Fast preemption and fork-safe checkpoints.} A cancellable
+  prefill-only endpoint (\code{/v1/\allowbreak ahead/\allowbreak prefill}),
+  tens-of-milliseconds end-to-end preemption across server, layer, device-queue,
+  and borrowed-scratch paths, and fork-safe state isolation preventing
+  checkpoint eviction in hybrid recurrent--attention models
+  (Section~\ref{sec:cancel}).
+  \item \emph{Empirical laws of offloaded MoE locality.} Proof that prefill
+  placement is bus-bound, 1/6-capacity prefetch misleads while
+  \(\approx\)\(2/3\) VRAM hits the decode knee, and turn-opening routing tracks
+  \emph{turn phase} (\ipOpening{}) far better than prior-reply state
+  (\ipLast{}) or file identity (\ipFiles{}) (Section~\ref{sec:index}).
+  \item \emph{Turn-Phase Lookup, Prediction++, and MoE Playbook.} Forked reply
+  rehearsal outperforming list-based prediction across 32\,GB, 16\,GB, mixed
+  code+docs, and dual-GPU setups, yielding five transferable principles for
+  \code{llama.cpp}, vLLM, SGLang, KTransformers, and future MoE runtimes
+  (Section~\ref{sec:opening}).
+\end{enumerate}
+
+\paragraph{Roadmap.}
+Section~\ref{sec:background} abstracts the hybrid MoE runtime;
+Sections~\ref{sec:design}--\ref{sec:method} detail design, implementation, and
+methodology; Sections~\ref{sec:results}--\ref{sec:cancel} present triage,
+preemption, and fork safety; Sections~\ref{sec:index}--\ref{sec:opening} build
+the expert index, Turn-Phase Lookup, Prediction++, scaling analysis, and MoE
+Playbook; Sections~\ref{sec:limits}--\ref{sec:conclusion} cover limitations,
+related work, and conclusions.

@@ -1,79 +1,68 @@
+% Section 4: Methodology (~475 rendered words). Emits \pubtab{tables_pub/tab_pub_setup}.
 \section{Methodology}
 \label{sec:method}
 
-\paragraph{Hardware profiles.}
-Profile \feat{H1} is one RTX 5090 alone. Profile \feat{H2} adds an RTX 5060 Ti as a
-peer expert tier. Every feature is proven on \feat{H1} first; \feat{H2} is run
-afterwards on the configurations that survived. The model pack is the same in every
-run, with an int8 key--value cache, greedy decoding and a fixed seed, and with
-token-level drafting enabled. Each result records the GPU power limit, the driver
-and the engine commit.
+% Compact hardware profiles & configuration matrix table owned by @viz-tables.
+\pubtab{tables_pub/tab_pub_setup}
 
-\paragraph{Workloads.}
-Seven synthetic workspaces, built from fixtures and materialised into git repositories
-with fixed dates and authors so that commit identifiers reproduce, cover code in
-several languages, a book, prose, planning and general work. Each has scripted
-sessions of three kinds: question answering that requires reading files, edits that
-must change files, and writing. Every turn carries checks decidable from the final
-answer and the sandbox tree, with no build step. Two core sessions per workspace
-run in every configuration. Typing comes in five styles: typed, paste then
-instruct, instant, with backspaces, and with mid-draft edits. Instant enter is
-included on purpose, since it is where speculation has no time to help and the most
-to lose.
+\paragraph{Hardware tiers and model settings.}
+All runs use one single-user workstation and the same model pack
+(\code{Qwen3.8-\allowbreak FN-\allowbreak Uncensored-\allowbreak NVFP4-\allowbreak DQ6\_K.basalt})
+with int8 KV cache, greedy decoding, a fixed seed, and MTP drafting always on.
+Table~\ref{tab:setup} details our three hardware setups: \feat{H1} is one
+RTX~5090 (32\,GB, 575\,W, driver 621.40, \(\approx\)191--192 experts/layer);
+the standalone 16\,GB RTX~5060~Ti holds \(\approx\)69 experts/layer (with the
+driver capping page-locked RAM at 57.4--58.0\,GiB, every 16\,GB run pins
+50\,GiB and serves the coldest \(\approx\)5\,GiB via the OS file cache); and
+\feat{H2} adds the RTX~5060~Ti to the RTX~5090 as a peer expert tier. Features
+are triaged on \feat{H1} first, then survivors scale to 16\,GB and \feat{H2}
+(Section~\ref{sec:opening}). Every run logs power limits, driver, and commits.
 
-\paragraph{Configurations.}
-\begin{center}\small
-\begin{tabular}{lccccc}
-\toprule
-Config & \feat{S1} & \feat{S2} & \feat{S3} & \feat{S4} & \feat{S5}\\
-\midrule
-\feat{B0}   &   &   &   &   &   \\
-\feat{S1}   & x &   &   &   &   \\
-\feat{S23}  &   & x & x &   &   \\
-\feat{S5}   &   &   &   &   & x \\
-\feat{S123} & x & x & x &   &   \\
-\feat{FULL} & x & x & x & x & x \\
-\bottomrule
-\end{tabular}
-\end{center}
-\feat{S4} appears only inside \feat{FULL}, together with \feat{S5}; its criterion
-therefore compares \feat{FULL} with \feat{S123}, and the comparison includes the
-effect of \feat{S5}.
+\paragraph{Workloads and typing replay.}
+Seven fixture workspaces---\code{book}, \code{cpp}, \code{general},
+\code{planning}, \code{prose}, \code{pyml}, and \code{rust}---materialize as
+deterministic git repositories (fixed dates and authors);
+Section~\ref{sec:opening} adds \code{mixed} (the C++ library plus a six-chapter
+handbook and release notes, 8 sessions, 6 switching file kind on turn~2).
+Two-turn sessions cover file-grounded QA, file edits, and writing with
+decidable answer/tree checks (no build step): 14 core sessions (2/workspace) in
+the plan, fast-stop, and fork runs, and 28 (4/workspace) in index and opening
+runs. Real-time typing spans five styles: \emph{typed},
+\emph{paste-then-instruct}, \emph{instant} (zero-idle worst case), \emph{with
+backspaces}, and \emph{with mid-draft edits}.
 
-\paragraph{Procedure and hygiene.}
-One run at a time. A lock file guards the GPUs and a preflight refuses to start if
-another compute process is on either card. Each configuration starts from a cold
-engine. Configurations are interleaved per repetition in a balanced order so that
-drift and temperature cancel. A wall-clock budget bounds the matrix; when it does
-not fit, repetitions are dropped first, then extended sessions, and exactly what was
-dropped is logged in the manifest. Typing is replayed in real time.
+\paragraph{Configurations and hygiene.}
+Table~\ref{tab:setup} maps initial (\feat{B0}--\feat{FULL}) and final
+(Lookup/Prediction++) stacks. \feat{S4} appears only inside \feat{FULL} with
+\feat{S5}, so \feat{FULL} vs.\ \feat{S123} tests both together; dual-session
+warm-up (\feat{S5}, \feat{FULL}) uses the \code{cache} profile
+(\code{conversation-\allowbreak cache-\allowbreak mib 8192}) paired against
+\feat{B0C}. Runs execute serially under a GPU lock file and preflight rejecting
+other compute processes, starting each config from a cold engine in balanced
+interleaved repetition order to cancel drift. Tight wall-clock budgets drop
+repetitions first and extended sessions second, logged in the manifest.
 
-\paragraph{Metrics.}
-Time to first token (TTFT) runs from the enter event to the first streamed token of
-the first real request. Wall time runs from enter to the end of the last request of
-the turn, tool execution included. Decode speed is tokens over decode time, and its
-floor is the 5th percentile of tokens per second over a 32-token rolling window.
-We also record round trips, the expert hit rate, the share of checks that passed, and
-energy from the power log. Speculative cost is the GPU time of speculative work whose
-result was not used.
+\paragraph{Metrics and statistics.}
+TTFT runs from Enter to the first streamed token of the turn's first real
+request; wall time spans Enter to the final request (tools included). Decode
+speed is tokens over decode time, with floor as the 5th-percentile 32-token
+rolling rate. We also record round trips, expert hit rate, check pass share,
+energy, and unused speculative GPU time. Tables report medians with 5th/95th
+percentiles; deltas are medians of exact turn pairs (workspace, session, turn,
+rep, profile) with fixed-seed, session-clustered 95\% bootstrap CIs. Missing
+cells read \notmeasured{} and are never imputed.
 
-\paragraph{Statistics.}
-Tables give the median, 5th and 95th percentile over turns. The difference against
-the baseline is the median of paired differences, where a pair is the same
-workspace, session, turn and repetition in both configurations on the same
-profile, with a percentile bootstrap 95\% interval over pairs and a fixed seed. A
-cell without data says \notmeasured; nothing is imputed.
-
-\paragraph{Kill criteria.}
-Fixed in the plan before any run:
+\paragraph{Pre-registered kill criteria.}
+Fixed before measurement (evaluated automatically in
+Section~\ref{sec:res-kill}):
 \begin{itemize}
-  \item \feat{S1}: median TTFT improves by at least 30\% on paste-then-instruct or first-turn workloads, and no workload regresses TTFT by more than 5\,ms, the instant case included.
-  \item \feat{S2}+\feat{S3}: speculator file recall of at least 50\% at precision of at least 60\%, and agent wall time improves over the stack without them.
-  \item \feat{S4}: agent wall time improves by at least 10\% with no task-outcome regression and context growth inside the budget.
-  \item \feat{S5}: the decode miss rate or the 5th-percentile rolling decode rate on the following turn improves measurably over no warm-up.
+  \item \feat{S1}: \(\ge 30\%\) median TTFT gain on paste-then-instruct or
+  turn~1, and \(\le 5\)\,ms regression on every style (instant included).
+  \item \feat{S2}+\feat{S3}: \(\ge 50\%\) file recall at \(\ge 60\%\) precision
+  (above a fixed confidence cutoff, counting files read by the real turn) and
+  lower wall time than without them.
+  \item \feat{S4}: \(\ge 10\%\) wall-time gain over \feat{S123} (with
+  \feat{S5}), zero check regression, and context block \(\le 6{,}000\) tokens.
+  \item \feat{S5}: bootstrap CI wholly on the improving side for first-turn
+  decode miss rate or p5 32-token rolling rate over no warm-up.
 \end{itemize}
-A prediction counts toward precision and recall when its confidence reaches a fixed
-cutoff, and a true positive is a predicted file the real turn then read. For
-\feat{S5}, ``measurably'' means the bootstrap interval of the paired difference
-lies wholly on the improving side, evaluated on the first turn of each session, the
-turn that follows the warm-up.

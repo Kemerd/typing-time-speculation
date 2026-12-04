@@ -1,86 +1,17 @@
-\section{Related work}
+\section{Related Work}
 \label{sec:related}
 
-\paragraph{Token-level speculation.}
-Speculative decoding \citep{leviathan2023speculative,chen2023speculative} lets a
-cheap drafter propose tokens that the target model verifies together. It is the
-layer this paper stays on top of; our features neither replace it nor change the
-output distribution it preserves.
+\paragraph{Token-level speculative decoding.}
+Speculative decoding \citep{leviathan2023speculative,chen2023speculative} accelerates generation by drafting multiple tokens cheaply and verifying them in parallel while preserving the target distribution. Typing-time speculation sits orthogonally above this layer: token-level drafting stays enabled in every run and shortens post-Enter decode, whereas our techniques eliminate pre-Enter prefill and expert-placement latency without altering the verified output distribution.
 
-\paragraph{Work on input that is not finished.}
-We are not the first to start before the user is done. LiveMind
-\citep{chen2024livemind} lets the model begin inference on an incomplete prompt
-and moves reasoning into the input phase. PredGen \citep{li2025predgen}
-generates candidate responses while a user is still speaking, and
-\citet{dragunov2026answering} draft an answer from a partially typed request and
-revise it as more arrives. Stream2LLM \citep{bachkaniwala2026stream2llm}
-overlaps prefill with context that is still streaming in from retrieval, and
-\citet{norgren2026prepositioning} uses the idle time between requests to decode
-a session ahead. These systems produce, or begin to produce, the \emph{answer}
-from partial input, and accept that it may have to be revised. The work in this
-paper is narrower: nothing is generated for the user before the request exists.
-The typed prefix is read into the slot the real request will reuse, so the
-request's own prompt and its own decode are unchanged, and the model's guesses
-are spent only on preparation that is discarded when wrong. Prompt caching
-\citep{gim2024promptcache} is the reuse half of the same idea, for text that has
-been seen before rather than text still being typed.
+\paragraph{Inference on incomplete or streaming inputs.}
+Prior work starts inference before user input completes. LiveMind \citep{chen2024livemind} begins reasoning on partial prompts, PredGen \citep{li2025predgen} drafts candidate responses during speech, and \citet{dragunov2026answering} stream-revise answers while the user types. Stream2LLM \citep{bachkaniwala2026stream2llm} overlaps prefill with streaming retrieval context, and \citet{norgren2026prepositioning} pre-decodes stateful sessions between requests. Those systems generate user-visible output from partial input and accept revision semantics. Our scope is strictly narrower and lossless: nothing is emitted to the user before Enter. Typed prefixes populate the exact slot reused by the real request---generalizing prompt caching \citep{gim2024promptcache} from historical text to live keystrokes---while forked rehearsals and tool prefetches prepare state silently and are discarded if mismatched.
 
-\paragraph{Tool calls ahead of the model.}
-Speculative Actions \citep{ye2025speculativeactions} predicts an agent's next
-action with a faster model, runs it in parallel, and commits it only if the real
-model agrees. \citet{nichols2025speculativetoolcalls} speculate tool calls
-inside the inference engine and propose a tool cache; PASTE
-\citep{sui2026paste} predicts calls from recurring patterns and runs them while
-the model is still generating, and Conveyor \citep{xu2024conveyor} starts a tool
-on partial decoder output. Our speculator and tool cache (\feat{S2},
-\feat{S3}) are the same idea moved earlier still, to the time before the turn
-is submitted, with the target model itself as the predictor because on a
-single-user box it is otherwise idle.
+\paragraph{Speculative tool execution.}
+Speculative Actions \citep{ye2025speculativeactions} executes predicted agent actions via a fast model and commits only on agreement; \citet{nichols2025speculativetoolcalls} speculate tool calls inside the inference engine with a tool cache; PASTE \citep{sui2026paste} predicts recurring tool patterns during generation; and Conveyor \citep{xu2024conveyor} triggers tools on partial decoder output. Our speculator, read-only tool cache (\feat{S2}, \feat{S3}), and Prediction++ push tool speculation earlier---into typing time before submission---using the otherwise idle target model itself on a single-user workstation.
 
-\paragraph{Expert prediction and prefetching.}
-Several systems reduce the cost of serving a mixture-of-experts model whose experts
-do not all fit in GPU memory by predicting which experts will be needed and moving
-them early. MoE-Infinity traces activations to drive an expert cache
-\citep{xue2024moeinfinity}, Fiddler splits execution between CPU and GPU
-\citep{kamahori2024fiddler}, Pre-gated MoE selects the next block's experts one
-block early so the transfer overlaps compute \citep{hwang2024pregated}, ProMoE
-caches proactively \citep{song2024promoe}, ExpertFlow combines predictive expert
-caching with token scheduling \citep{he2024expertflow}, DAOP offloads by data
-awareness and pre-calculates predictively \citep{zhang2025daop}, FineMoE guides
-offloading with expert-selection patterns and hints from the prompt
-\citep{yu2026finemoe}, SPICE prefetches from a draft model
-\citep{lyu2026spice}, and a recent study speculates experts from internal
-representations \citep{madan2026speculating}. These work \emph{inside} a request,
-from one layer or token to the next, on the model's own activations. Our warm-up
-(\feat{S5}) and the expert index work a step earlier and from outside: they move
-experts for a request that has not been sent, from text the user is still typing
-or from what earlier requests on the same files routed to. We do not propose a
-new in-request predictor.
+\paragraph{MoE expert prediction and offloading.}
+Offloaded MoE serving systems hide host-to-GPU transfer latency via \emph{intra-request} activation-driven caching and prefetching: MoE-Infinity traces expert activations \citep{xue2024moeinfinity}, Fiddler orchestrates CPU--GPU execution \citep{kamahori2024fiddler}, Pre-gated MoE predicts one block ahead to overlap transfer with compute \citep{hwang2024pregated}, ProMoE caches proactively \citep{song2024promoe}, ExpertFlow co-designs predictive caching with token scheduling \citep{he2024expertflow}, DAOP performs data-aware offloading and pre-calculation \citep{zhang2025daop}, FineMoE incorporates prompt hints \citep{yu2026finemoe}, SPICE prefetches via low-rank surrogates \citep{lyu2026spice}, and \citet{madan2026speculating} speculate experts from internal representations. All operate \emph{inside} an active request from layer to layer. Turn-Phase Lookup and Prediction++ operate one stage earlier and outside the request---staging experts \emph{between turns during human typing} to bridge inter-turn routing shifts, complementing intra-request prefetchers rather than replacing them.
 
-\paragraph{Stopping work that is already on the GPU.}
-Section~\ref{sec:cancel} is about how quickly an engine lets go of work it no
-longer wants, which the systems literature studies as preemption. REEF
-\citep{han2022reef} preempts concurrent DNN inferences within tens of
-microseconds by emptying the queues and, on hardware that allows it, killing the
-running kernel; where it cannot kill a kernel it has each queued kernel check a
-flag in device memory at its start and return, which is the technique our expert
-kernels use. It relies, as we do, on the discarded work being safe to drop.
-Hummingbird \citep{hu2026hummingbird} splits kernels so that a boundary is never
-far away, GPreempt \citep{fan2025gpreempt} uses driver timeslices, and earlier
-compiler-based frameworks made kernels able to yield
-\citep{chen2017effisha,wu2017flep}. TReM \citep{pavlidakis2020trem} aborts a
-running kernel from a wrapper that polls a flag in unified memory, at the price
-of the CUDA context. For language models the stopping points have been coarser:
-FastServe preempts between output tokens \citep{wu2026fastserve}, ConServe at
-safepoints between layers \citep{qiao2024conserve}, PecSched between kernel
-operations of a long prefill \citep{zhang2024pecsched}, and FlowPrefill at
-operator boundaries inside a layer \citep{hsieh2026flowprefill}; RETIRE replaces
-abort-and-resubmit with versioned execution for revised requests
-\citep{zhang2026retire}. These systems preempt to schedule between requests of
-many users and usually resume the preempted work. Our case is simpler in one way
-and stricter in another. A cancelled speculative read is never resumed, so
-nothing needs saving. But the request that preempts it belongs to the same user
-and the same conversation, the wait is felt on every turn in which speculation
-was still running, and in our engine most of it was not the kernels at all: it
-was memory the read had borrowed being given back, and a server that looked for
-a closed connection twice a second.
+\paragraph{GPU and LLM preemption.}
+Fast cancellation of speculative work (Section~\ref{sec:cancel}) connects directly to GPU preemption. REEF \citep{han2022reef} achieves microsecond preemption by draining queues and guarding queued kernels with a device-memory abort flag---the exact pattern our expert kernels adopt. Hummingbird \citep{hu2026hummingbird} splits kernels for finer boundaries, GPreempt \citep{fan2025gpreempt} leverages driver timeslices, compiler frameworks insert yield points \citep{chen2017effisha,wu2017flep}, and TReM \citep{pavlidakis2020trem} aborts kernels via unified-memory polling at the cost of the CUDA context. At the LLM serving layer, FastServe preempts between decode iterations \citep{wu2026fastserve}, ConServe between layers \citep{qiao2024conserve}, PecSched between prefill kernels \citep{zhang2024pecsched}, and FlowPrefill at intra-layer operator boundaries \citep{hsieh2026flowprefill}, while RETIRE versions execution for revised agent prompts \citep{zhang2026retire}. Multi-tenant schedulers preempt to multiplex users and must checkpoint work for resumption. Single-user typing-time speculation is simpler yet latency-critical: aborted work is never resumed, but every millisecond of preemption stall falls directly on the user's Enter key, and in our engine the dominant stalls lay outside the kernels---in synchronous scratch-memory restoration and half-second socket polling.

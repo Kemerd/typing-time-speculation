@@ -1,0 +1,39 @@
+% Main-body Design-Space Triage summary table: Negative Results, Discarded Designs,
+% Ruled-Out Ideas, and Deliberate Non-Goals / Future Work.
+% Every number uses immutable macros from paper/tables/*.tex or verbatim verified cells.
+\begin{table*}[t]
+\centering
+\caption{Design-space triage: mechanisms tested and discarded (or superseded), mechanisms ruled out by empirical evidence before implementation, and deliberate non-goals deferred to future work. All quantitative figures reflect measured results from \S\ref{sec:results}--\S\ref{sec:opening} and Appendix Tables~\ref{tab:app-kill-full}--\ref{tab:app-final-sizes}.}
+\label{tab:triage}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.05cm}ll>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Mechanism / Design Choice} & \textbf{Disposition} & \textbf{Sec.} & \textbf{Empirical Basis or Scope Boundary} \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Bucket A: Tested and Discarded (or Superseded by a Better Mechanism)}} \\
+\midrule
+Throwaway expert warm-up (\feat{S5}) & \textcolor{pubCrimson}{\textbf{Discarded}} & \S\ref{sec:results} & Failed kill criterion vs.\ \feat{B0C} (miss $+$0.3 [$+$0.0, $+$1.1]\,pp; p5 roll32 $-$2.9 [$-$12.9, $+$4.1]\,tok/s); parked 50.0\% of turns and wasted 3{,}274\,ms/turn. \\
+Predicted context block (\feat{S4}, \feat{FULL}) & \textcolor{pubCrimson}{\textbf{Discarded}} & \S\ref{sec:results} & Failed kill criterion vs.\ \feat{S123} (cross-profile): $-$5.1\% wall gain, $-$3.6\,pp mean check pass, 13{,}652-tok block ($>$6{,}000 cap), 7{,}098\,ms waste. \\
+List-based speculator (\feat{S2}/\feat{S3}, \feat{S123}) & \textcolor{pubAmber}{\textbf{Superseded}} & \S\ref{sec:results}, \S\ref{sec:opening} & Missed 60\% precision bar (48.7\% at 58.5\% recall); routing mismatched openings (\ipGuess{} coverage); burned \fn{one-lookpred-psec}\,s GPU and \fn{one-lookpred-joules}\,J/turn vs.\ \fn{one-lookreh-psec}\,s and \fn{one-lookreh-joules}\,J for Prediction++. \\
+32/layer ($\tfrac{1}{6}$ VRAM) prefetch & \textcolor{pubCrimson}{\textbf{Discarded}} & \S\ref{sec:index} & Covered only 51.0\% (code) / 44.8\% (prose) of self-routing; masked true 128/layer code ceiling (\ixCodeTaskBase{} $\to$ \ixCodeTaskOwn{}, \ixCodeEditBase{} $\to$ \ixCodeEditOwn{}\,tok/s; 192/layer regressed via adaptive eviction). \\
+Per-file expert index & \textcolor{pubAmber}{\textbf{Superseded}} & \S\ref{sec:index}, \S\ref{sec:opening} & Routing tracks task/phase rather than file path: trailing microbenchmark gain ($+$\ixCodeTaskFileGain{}/$+$\ixCodeEditFileGain{} vs.\ $+$\ixCodeTaskKindGain{}/$+$\ixCodeEditKindGain{}\,tok/s for work kind) and lower offline coverage (\ipFiles{} vs.\ \ipOpening{} opening blend). \\
+Per-project expert index & \textcolor{pubAmber}{\textbf{Superseded}} & \S\ref{sec:index}, \S\ref{sec:opening} & Helped Turn~1 (\fn{mixed-project-first-hit}\% VRAM hit) but collapsed after cross-domain file-kind switches in \code{mixed} (\fn{mixed-project-switch-hit}\% vs.\ \fn{mixed-look-switch-hit}\% for Turn-Phase Lookup). \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Bucket B: Ruled Out by Evidence (Not Built)}} \\
+\midrule
+Long-prefill expert pre-placement & \textcolor{pubSlate}{\textbf{Not built}} & \S\ref{sec:index} & Reads of 1.3--3.3k tokens activate 17{,}769--21{,}426 of 24{,}576 experts (72--87\%), exceeding VRAM and capping median read gain at $-$0.7\% to $-$14.9\% (PCIe-bound). \\
+Mid-decode / post-tool index steering & \textcolor{pubSlate}{\textbf{Not built}} & \S\ref{sec:index-predictors} & Offline trace replay showed full-card project entry matches reactive adaptive placement on post-tool replies (\ipAfterProjectAll{}; \ipAfterProject{} at 128/layer vs.\ \ipAfterOwn{} oracle). \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Bucket C: Deliberate Non-Goals and Motivated Future Work}} \\
+\midrule
+Smaller ($<$46/layer) 16\,GB budget & \textcolor{pubCobalt}{\textbf{Non-goal}} & \S\ref{sec:opening}, \S\ref{sec:future} & Stopped unmeasured after 46/layer boosted opening decode (\fn{small-base-open} $\to$ \fn{small-lookreh-open}\,tok/s) while taxing length-matched post-tool replies (\fn{small-base-thirdmix} $\to$ \fn{small-lookreh-thirdmix}\,tok/s). \\
+Verbatim rehearsed-reply serving & \textcolor{pubTeal}{\textbf{Future work}} & \S\ref{sec:opening}, \S\ref{sec:future} & Prediction++ hides its draft output and warms VRAM/tools only; serving exact-match drafts verbatim could shorten opening replies further. \\
+Peer-GPU-aware \code{PLACE} & \textcolor{pubTeal}{\textbf{Future work}} & \S\ref{sec:opening}, \S\ref{sec:future} & Current \code{PLACE} ignores peer-GPU residency (\feat{H2}); filtering peer-resident experts would dedicate primary VRAM to RAM/CPU misses. \\
+Post-tool / tool-time prefetch & \textcolor{pubTeal}{\textbf{Future work}} & \S\ref{sec:opening}, \S\ref{sec:future} & Post-tool replies carry $\sim$84--86\% of turn tokens (opening = \isFirstShareLow{}--\isFirstShareHigh{}\%) with no typing window; overlapping prefetch with slow tool calls remains open. \\
+Multi-user priority scheduling & \textcolor{pubCobalt}{\textbf{Non-goal}} & \S\ref{sec:design}, \S\ref{sec:limits} & Assumes a single-user, single-slot local box; shared multi-tenant servers require admission and priority control before spending idle cycles speculatively. \\
+Storage-tiered MoEs ($>$RAM+VRAM) & \textcolor{pubTeal}{\textbf{Future work}} & \S\ref{sec:future} & Ultra-large (100B--1T+) MoEs spilling to NVMe/SSD, CXL, or networked storage face multi-second cold fetches, elevating typing-time prefetch leverage (unmeasured). \\
+\bottomrule
+\end{tabularx}
+\end{table*}

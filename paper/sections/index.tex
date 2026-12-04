@@ -1,214 +1,46 @@
-\section{An expert index}
+\section{Proactive MoE Expert Indexing}
 \label{sec:index}
 
-The engine reacts. An expert that is not in VRAM when a token routes to it is
-computed from its copy in system memory, and the adaptive placement moves it onto
-the card afterwards if it keeps being used. A request therefore pays for what the
-previous requests did not need. The idea examined here is to stop reacting: keep
-a record of which experts work on a project routes to, and move them onto the
-card before the request that needs them, in time nobody is waiting for. Typing
-time is that time: a placement takes a few hundred milliseconds, and the draft
-says which entry to place.
+Reactive MoE tiering pays for history's mismatch: non-resident experts run from host memory, and adaptive placement migrates them only after the miss. Replacing throwaway warm-up (\feat{S5}, Section~\ref{sec:res-kill}), we test whether an engine can \emph{proactively} stage likely experts during idle typing time---a few hundred milliseconds nobody waits for---guided by the unsent draft.
 
-This section is told in the order it happened, because the first answer was
-wrong and the reason is instructive.
+\subsection{Engine Primitives and Index Structure}
 
-\subsection{What was built}
+Three minimal engine additions enable proactive placement: (1)~per-request routing count vectors (one count per expert), separated for prefill and decode; (2)~throwaway reads leaving no conversation state; and (3)~an interruptible \code{PLACE} command that migrates experts into VRAM while idle and yields immediately to real requests. Above these, the server persists a sparse-vector index per project folder holding each file's prefill routing, per-file and per-project decode routing from real replies, and folder means so new files start warm. The index learns online or during idle background indexing and excludes speculator replies (Section~\ref{sec:cancel-rider}), which reflect predictions rather than project work.
 
-The engine gained three small things. A request can report its routing as a
-vector, one count per expert, separately for reading its prompt and for
-decoding its reply. A read can be a throwaway that leaves no conversation. And a
-\code{PLACE} command moves a wanted set of experts into VRAM while the engine is
-idle, in steps that the next request interrupts. On top of these the server keeps
-one index per project folder: a vector for each file from reading it, a vector
-for each file and for the project from the replies of real requests that had it
-in play, and folder entries as means of their files, so that a new file has an
-entry before it has a history. The index is built as the project is used, or
-ahead of time by an indexer that reads the project's files while the engine is
-idle; it is a few sparse vectors per file on disk. A speculator's request
-(Section~\ref{sec:cancel-rider}) teaches the index nothing: its reply is a
-prediction, not the project's work.
+\subsection{Three Empirical Laws of Offloaded MoE Locality}
 
-\subsection{Reads}
+Microbenchmarks on \feat{H1} (RTX~5090, 192 VRAM slots/layer of 512; 24{,}576 experts total) uncover three laws---including a sizing trap that initially produced a false negative ceiling.
 
-Table~\ref{tab:index-read} gives the best case for the read side: a file is read
-after the experts its own earlier read routed to have been placed.
-\guardedinput{tables/index_read}
-The gain is real and small, and a folder entry gets most of it. The reason is in
-the fourth column. Reading a file of a few thousand tokens routes to most of the
-model's experts, far more than fit on the card, so whichever experts are placed,
-the read streams the larger part of what it uses across the link, and that
-transfer is most of its time. Placement cannot remove a cost that comes from the
-read being wider than the card.
+\paragraph{Law 1: Prompt prefills are wider than VRAM.}
+Pre-placing a file's prior prefill routing (64 experts/layer) before reading into an empty slot cuts read time only $0.7\%$--$14.9\%$ across workspaces, with folder means capturing most of it (Appendix Table~\ref{tab:app-index-read}). Reading a 1.3k--3.3k-token file activates 17{,}769--21{,}426 of 24{,}576 experts---far wider than VRAM---so PCIe streaming dominates regardless of pre-placement.
 
-\subsection{Decode: a first test, and why it misled}
+\paragraph{Law 2: Placement size has a sharp two-thirds knee.}
+Reactive decode already serves most routing from VRAM (0.881 median hit on code, 0.844 on prose). Our first decode test placed only 32 experts/layer (one-sixth of VRAM) without code edits, reporting a misleadingly small oracle ceiling ($+7.5\%$ code, $+2.8\%$ prose) with file, folder, and project entries recovering nothing (Appendix Table~\ref{tab:app-index-decode}). Even a reply's \emph{own} top-32/layer covers just 0.510 (code) and 0.448 (prose) of its routing (Appendix Table~\ref{tab:app-index-overlap}).
 
-For the reply the engine's own placement is already good: with no index at all,
-most of a reply's routing is served from VRAM. Table~\ref{tab:index-decode} gives
-what an entry placed before the request adds, for entries built in the ways an
-index could build them and, as a ceiling, for the request's own routing recorded
-in an earlier run of the same request.
-\guardedinput{tables/index_decode}
-We read this table as a verdict: the ceiling is modest, and the entries keyed by
-file, folder or project recover none of it. Table~\ref{tab:index-overlap} seemed
-to say why.
-\guardedinput{tables/index_overlap}
-The second table holds up. Where a reply routes follows what is being written
-much more than which file was read: the same kind of request on a project in
-another programming language predicts a reply's routing better than a different
-request on the same file, and a file's own read predicts it worst of all the
-related candidates.
+Sweeping oracle placement across 32--192/layer on new tasks and second edits reveals the true ceiling (Figure~\ref{fig:index-sweep}a; Appendix Table~\ref{tab:app-index-size}). At \textbf{128/layer} (two-thirds capacity), code decode jumps from \ixCodeTaskBase{} to \ixCodeTaskOwn{}~tok/s on new tasks and \ixCodeEditBase{} to \ixCodeEditOwn{}~tok/s on second edits (edits carry lower baseline hit rates: \ixCodeEditHit{} vs.\ \ixCodeTaskHit{}). Filling all 192 slots \emph{regresses} code (220, 179~tok/s) and prose edits (136 vs.\ 153~tok/s) by evicting useful adaptive-tier experts. Prose gains less overall with no clear optimum.
 
-The first table does not hold up as a ceiling. Every row of it places 32 experts
-per layer, and the card holds 192 per layer. Table~\ref{tab:index-overlap}
-already shows the problem in its first row: a reply's own top 32 experts per
-layer carry only half of its routing. The test bounded what a small placement
-can do and was reported as what knowing the routing in advance can do. It also
-had no edit in it for code, the case a per-file entry was meant for.
+\pubfigwide{figures/fig_index_sweep}{Proactive MoE placement diagnostics on \feat{H1} (192 slots/layer). \textbf{(a)}~Oracle decode throughput vs.\ placement size (Appendix Table~\ref{tab:app-index-size}): 128/layer peaks for code, whereas 32/layer under-covers routing and 192/layer evicts useful adaptive slots. \textbf{(b)}~Causal offline opening-reply coverage at 128/layer over 28 sessions (Appendix Table~\ref{tab:app-index-predictors}): prior-reply overlap collapses across turns (\ipLast{}), while turn-opening (\ipOpening{}) and full lookup (\ipEverything{}) beat project (\ipProject{}), per-file (\ipFiles{}), and list-speculator (\ipGuess{}) keys against the \ipOwn{} oracle.}{fig:index-sweep}
 
-\subsection{How much to place}
+\paragraph{Law 3: Decode routing tracks work kind, not file identity.}
+Overlap rankings show that the same request kind on another workspace or language predicts decode routing better than a different request on the same file, while a file's prefill routing predicts its reply worst (Appendix Table~\ref{tab:app-index-overlap}). Live at 128/layer (Appendix Table~\ref{tab:app-index-entries}; single-request SEs rival smaller deltas), same-kind entries on other files gain +\ixCodeTaskKindGain{} and +\ixCodeEditKindGain{}~tok/s on code (vs.\ +\ixCodeTaskOwnGain{} and +\ixCodeEditOwnGain{} oracle), project and folder entries come close, and per-file entries gain only +\ixCodeTaskFileGain{} and +\ixCodeEditFileGain{}~tok/s---no better than folder or project. On prose, nothing beats spread on new tasks, and same-kind leads second edits.
 
-Table~\ref{tab:index-size} repeats the ceiling at four sizes, on the first test's
-requests and on a second set in which a file is edited after a different edit of
-the same file.
-\guardedinput{tables/index_size}
-Knowing the routing in advance is worth far more than the first test said. With
-128 experts per layer placed, a code reply goes from \ixCodeTaskBase{} to
-\ixCodeTaskOwn{} tokens per second on a new task and from \ixCodeEditBase{} to
-\ixCodeEditOwn{} on a second edit. For code, 128 per layer is the best of the
-four sizes in both sets, and filling every slot is worse: the placement then
-evicts experts the adaptive tier still needed. Prose gains less at every size
-and has no clear best one. An edit has the most room: with nothing placed, the
-VRAM hit rate of a code edit is \ixCodeEditHit{}, against \ixCodeTaskHit{} for a
-new task on the same files.
+Work kind is detectable from an unsent draft: across the seven request kinds plus four experimenter rewordings each (no file), draft-read routing cosine similarity classifies \ixKindRoutingRight{} of \ixKindRoutingTotal{} cases (vs.\ \ixKindWordsRight{} of \ixKindRoutingTotal{} via word/bigram overlap) at zero extra cost because read-ahead already performs that read. Synthetic rewordings prove the signal exists, not how cleanly real prompts cluster.
 
-\subsection{Which entry}
-
-Table~\ref{tab:index-entries} places, at 128 per layer, the entries an index
-could hold.
-\guardedinput{tables/index_entries}
-For code, an entry learned from the same kind of request on other files gains
-\ixCodeTaskKindGain{} and \ixCodeEditKindGain{} tokens per second, against
-\ixCodeTaskOwnGain{} and \ixCodeEditOwnGain{} for the request's own routing in
-Table~\ref{tab:index-size}. The project's and the folder's entries, learned
-from a different request, come close to it. The file's own entry, learned from a
-different request on that very file, gains \ixCodeTaskFileGain{} and
-\ixCodeEditFileGain{}: it is not better than the folder's or the project's in
-either set. For prose no entry gains more than the spread on a new task, and the
-same-kind entry gains the most on a second edit.
-
-So the per-file index, as first built, was keyed by the wrong thing for the
-decode, and the size was a quarter of what it should have been. The key that
-works is the kind of work; the file, the folder and the project are levels at
-which to keep it.
-
-\subsection{Telling the kind of work from a draft}
-
-An index keyed by the kind of work is only usable if the kind can be told before
-the reply exists. The draft is the evidence available. We read each of the seven
-requests of the two sets, and four rewordings of each, as a draft with no file,
-and compared what the reads routed to. A reworded request's nearest original was
-the request it rewords in \ixKindRoutingRight{} of \ixKindRoutingTotal{} cases by
-the cosine of the two reads' routing, and in \ixKindWordsRight{} by counts of
-shared words and word pairs. The routing of a draft's read is therefore a usable
-signature of the kind of work, and it costs nothing extra: the read-ahead makes
-that read anyway. Seven kinds, with rewordings written by the experimenter, show
-that the signal exists, not how well real messages fall into kinds.
-
-\subsection{Whole sessions}
-
-The tests above drive the engine directly, one request at a time, and are
-noisier than the rest of the paper (the standard errors in
-Table~\ref{tab:index-entries} are the size of some of its differences).
-Table~\ref{tab:index-sessions} puts the index, as the server builds and uses
-it, into the benchmark's sessions: an agent that reads and edits files through
-tools, in 28 sessions over seven workspaces, each workspace visited twice. The
-index starts empty in every cell and learns from that cell's own requests. It
-runs under read-ahead alone, with the project's entry and with the per-file
-lookup, and under read-ahead with prediction.
-\guardedinput{tables/index_sessions}
-A placement is made while the user types, so the request it serves is the first
-one of the turn. On that request the index does what it was built for. Under
-read-ahead it goes from \isAheadFirstTokS{} to \isProjectFirstTokS{} tokens per
-second with the project's entry and to \isFileFirstTokS{} with the per-file
-lookup, and its VRAM hit rate from \isAheadFirstHit{} to \isProjectFirstHit{}
-and \isFileFirstHit{}. The median first token comes \emph{earlier} too, at
-\isProjectTtft{}\,ms against \isAheadTtft{}: the experts the first tokens route
-to are already on the card.
-
-Prediction has the same effect, most likely by another road: the speculator
-answers the draft, and its reply pulls the adaptive placement toward the turn
-that is about to arrive (we did not separate this from the tool cache). With
-prediction and no index the first request already runs at
-\isPredictFirstTokS{} tokens per second. The index adds to that:
-\isPredictFileFirstTokS{}. From the baseline to everything on, the first request
-of a turn goes from \isBaseFirstTokS{} to \isPredictFileFirstTokS{} tokens per
-second and its first token from \isBaseTtft{} to \isPredictFileTtft{}\,ms. The
-index costs no energy that this run can measure; prediction is where the energy
-goes.
-
-Over a whole turn none of this shows. The first request writes
-\isFirstShareLow{} to \isFirstShareHigh{} percent of a turn's tokens. The
-requests after a tool call run at \isLaterLow{} to \isLaterHigh{} tokens per
-second in every configuration, no placement is made for them, and the
-every-request rate differs between two repetitions of one configuration by as
-much as the configurations differ from each other.
-
-\subsection{What predicts a reply}
+\subsection{Whole Sessions and Offline Predictor Replay}
 \label{sec:index-predictors}
 
-The session run tested two keys, the project and the file, and the earlier
-sections argued for a third, the kind of work. Rather than build a lookup for
-every idea and spend a night on each, we traced two runs of the 28 sessions
-request by request: for every request, what the read of the user's message
-routed to and what the reply routed to, and in the second run what each of the
-speculator's replies routed to. Any entry an index could build can then be
-replayed offline. Each request becomes a target in the order it ran, an entry
-is built from the requests before it, and the score is the share of the
-reply's routing that falls on the 128 experts per layer the entry names.
-\guardedinput{tables/index_predictors}
-Four things in Table~\ref{tab:index-predictors} were not what we expected.
+We next evaluate online-learned 128/layer indexing in full agentic sessions (28 sessions, seven workspaces visited twice, two repetitions, 104 paired turns; cold index per cell; Table~\ref{tab:index-sessions}). Typing-time placement speeds the turn's opening request: under read-ahead, opening decode climbs from \isAheadFirstTokS{} to \isProjectFirstTokS{} (project) and \isFileFirstTokS{}~tok/s (per-file), VRAM hit from \isAheadFirstHit{} to \isProjectFirstHit{} and \isFileFirstHit{}, and median TTFT drops from \isAheadTtft{} to \isProjectTtft{}\,ms as early-token experts are already resident.
 
-The reply that opens a turn routes unlike the reply before it: the experts of
-the previous reply hold \ipLast{} of its routing. That is the cost the session
-run showed on the first request of a turn, and the reason a placement made
-while typing pays at all.
+\pubtab{tables_pub/tab_pub_index_sessions}
 
-The kind of work that matters in real sessions is the reply's place in the
-turn. An entry learned only from replies that open a turn, in this project and
-in every project, holds \ipOpening{} against the project entry's \ipProject{},
-\ipOpeningGain{} points more, and needs nothing from the draft. Weighting past
-opening replies by how alike their message's read was to the draft's, the
-signature of Section~\ref{sec:index} that told reworded requests apart without
-an error, adds \ipAlikeGain{} point: real messages are not rewordings of each
-other. The per-file blend holds \ipFiles{}, less than the project's entry. (In
-the session run the per-file lookup was a little ahead of the project's entry
-on the first request. The server's lookup also falls back to a file's folder
-and places again after tool calls, which the replay does not model; we have not
-resolved the difference.)
+List-based prediction independently warms adaptive placement (not separated from tool caching), hitting \isPredictFirstTokS{}~tok/s alone and \isPredictFileFirstTokS{}~tok/s with per-file lookup. From baseline to full stack, opening decode rises \isBaseFirstTokS{} $\to$ \isPredictFileFirstTokS{}~tok/s and median TTFT drops \isBaseTtft{} $\to$ \isPredictFileTtft{}\,ms; indexing adds zero measurable energy while prediction drives the energy cost. Yet opening replies emit only \isFirstShareLow{}--\isFirstShareHigh{}\% of turn tokens; post-tool replies run \isLaterLow{}--\isLaterHigh{}~tok/s across all configurations (no preceding typing window; repetition spread matches inter-config differences).
 
-The speculator's own reply is a poor guide to the turn it predicts
-(\ipGuess{}, against \ipGuessProject{} for the project's entry on the same
-turns): it writes a list of guesses, and the turn writes prose and a tool call.
+To compare keys cleanly, we traced two 28-session runs request-by-request (prefill, reply, and run-2 speculator routing) and replayed causal top-128 coverage offline (Figure~\ref{fig:index-sweep}b; Appendix Table~\ref{tab:app-index-predictors}), yielding four findings:
+\begin{enumerate}
+  \item \textbf{Turn-boundary shift:} the prior reply covers only \ipLast{} of the next opening reply, explaining the opening cold start and why typing-time placement pays.
+  \item \textbf{Turn phase beats file/project:} prior \emph{opening} replies (this project + all projects) reach \ipOpening{} vs.\ \ipProject{} for project-wide (+\ipOpeningGain{}~pts) without reading the draft, while per-file drops to \ipFiles{}. Draft-similarity weighting adds only \ipAlikeGain{}~pt on real turns. (Per-file slightly led project live in Table~\ref{tab:index-sessions}; folder fallback and post-tool re-placement unmodeled in replay leave this gap unresolved.)
+  \item \textbf{Speculator format mismatch:} list-based speculator replies cover only \ipGuess{} (vs.\ \ipGuessProject{} for project on the same turns), because file lists route unlike prose plus tool calls.
+  \item \textbf{Post-tool saturation:} all index signals combined reach \ipEverything{} vs.\ \ipOwn{} oracle on openings; on post-tool replies, project coverage is \ipAfterProject{} at 128/layer and \ipAfterProjectAll{} at full card---matching adaptive placement with no entry higher. We therefore ruled out mid-decode index steering.
+\end{enumerate}
 
-And nothing an index holds comes near the reply's own routing (\ipOwn{}). The
-best sum of entries reaches \ipEverything{}; the rest belongs to the request.
-For the replies after a tool call the picture is plainer still. The project's
-entry holds \ipAfterProject{} at 128 experts per layer and
-\ipAfterProjectAll{} when it fills every slot, which is the hit rate the
-adaptive placement reaches on those requests by itself, and no other entry
-holds more. Steering the placement during a reply from an index, which we had
-planned as the next step, cannot gain anything there, and we did not build it.
-
-\subsection{What this leaves}
-
-The index is a typing-time mechanism in the same sense as the read-ahead: it
-moves a cost out of the reply and into time nobody is waiting for, and it pays
-on the request that follows the typing. What remains is the larger part of a
-turn's tokens, written after tool calls, where no idle time precedes the
-request and no stored entry knows more than the adaptive placement does. The
-one source that would know a reply's routing ahead of time is the reply: the
-real answer to the draft, run speculatively in place of the speculator's list
-of guesses, whose routing could be placed and whose tool calls could be run
-before Enter. Section~\ref{sec:opening} builds both that and the lookup by place
-in the turn, and runs them on a smaller card and on two cards.
+The index thus serves opening replies during typing. Closing the speculator mismatch and request-specific gap directly motivates Section~\ref{sec:opening}: a turn-phase lookup paired with rehearsing the real opening reply.

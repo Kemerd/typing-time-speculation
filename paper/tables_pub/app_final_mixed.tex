@@ -1,0 +1,26 @@
+% Appendix table: Mixed code+handbook workspace verbatim from tables/final_mixed.tex.
+\begin{table}[htbp]
+\centering
+\caption{Mixed workspace (C++ library with a six-chapter handbook and release notes beside it) on RTX~5090 (verbatim from \code{tables/final\_mixed.tex}): opening reply under four placement strategies, 28 turns/column. In six of eight sessions, turn~2 switches to the other file kind; the run's very first turn (empty index) is omitted from the first four groups.}
+\label{tab:app-final-mixed}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
+\toprule
+\textbf{Group / Measure} & \textbf{Read-ahead} & \textbf{+ Index (proj.)} & \textbf{+ Index (file)} & \textbf{+ Turn-phase Lookup} \\
+\midrule
+First turn of a session (14): from VRAM (\%) & 70 & 83 & 83 & 88 \\
+\quad opening reply (tok/s) & 156.0 & 226.2 & 210.0 & 250.9 \\
+Second turn, other file kind (12): from VRAM (\%) & 72 & 70 & 81 & 87 \\
+\quad opening reply (tok/s) & 148.5 & 155.8 & 180.4 & 222.5 \\
+Turns on the handbook (12): from VRAM (\%) & 71 & 78 & 82 & 88 \\
+\quad opening reply (tok/s) & 149.4 & 185.6 & 190.8 & 243.8 \\
+Turns on the code (14): from VRAM (\%) & 71 & 77 & 82 & 87 \\
+\quad opening reply (tok/s) & 155.5 & 197.9 & 198.4 & 231.0 \\
+\midrule
+Every reply (tok/s) & 199.3 & 204.5 & 203.7 & 203.6 \\
+First token, median (ms) & 201 & 247 & 241 & 235 \\
+\bottomrule
+\end{tabularx}
+\end{table}

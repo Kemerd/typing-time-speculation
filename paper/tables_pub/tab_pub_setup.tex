@@ -1,0 +1,42 @@
+% Main-body Methodology table: Hardware setups & evaluated configurations.
+% All specifications match methodology.tex, provenance.tex, opening.tex, and final_*.tex.
+\begin{table*}[t]
+\centering
+\caption{Experimental hardware profiles and evaluated system configurations. All runs use \code{Qwen3.8-FN-Uncensored-NVFP4-DQ6\_K.basalt} (48 MoE layers $\times$ 512 experts = 24{,}576 experts, interleaved Gated DeltaNet + attention), int8 KV cache, greedy decoding with a fixed seed, and token-level MTP drafting always enabled.}
+\label{tab:setup}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}llll>{\raggedright\arraybackslash}X@{}}
+\toprule
+\multicolumn{5}{@{}l}{\textbf{Panel A: Hardware Setups (single workstation, single user, single inference slot, GPU-locked preflight)}} \\
+\midrule
+\textbf{Profile} & \textbf{GPU(s)} & \textbf{VRAM / Layer} & \textbf{Power / Driver} & \textbf{Memory-Tier \& Run Notes} \\
+\midrule
+\feat{H1} (32\,GB) & RTX~5090 & $\sim$191--192 / 512 & 575\,W / 621.40 & Primary proving ground; 128-expert placement budget ($\tfrac{2}{3}$ capacity). \\
+16\,GB card & RTX~5060\,Ti & $\sim$69 / 512 & Standalone & Driver pinned-RAM cliff at 57.4--58.0\,GiB $\to$ 50\,GiB pinned + $\sim$5\,GiB OS cache; 46/layer budget. \\
+\feat{H2} (Dual-GPU) & RTX~5090 + 5060\,Ti & 5090 + peer tier & Peer offload & Secondary card holds additional experts ahead of host RAM; tested on surviving configs. \\
+\midrule[\heavyrulewidth]
+\end{tabularx}
+
+\vspace{3pt}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}llccccccc>{\raggedright\arraybackslash}X@{}}
+\multicolumn{10}{@{}l}{\textbf{Panel B: Evaluated Configurations (Plan Matrix \S\ref{sec:results}, Fast-Stop/Fork \S\ref{sec:cancel}, Index \S\ref{sec:index}, and Turn-Opening Stack \S\ref{sec:opening})}} \\
+\midrule
+\textbf{Config} & \textbf{Server} & \feat{S1} & \feat{S2} & \feat{S3} & \feat{S4} & \feat{S5} & \textbf{Lookup} & \textbf{Pred.++} & \textbf{Role / Notes} \\
+\midrule
+\feat{B0} / \feat{B0C} & base / cache & -- & -- & -- & -- & -- & -- & -- & Wait-for-Enter baselines; \feat{B0C} enables 8{,}192\,MiB conversation cache (for dual-session \feat{S5}/\feat{FULL}). \\
+\feat{S1} & base & $\checkmark$ & -- & -- & -- & -- & -- & -- & Debounced read-ahead prefill (\code{/v1/ahead/prefill}); only plan feature surviving kill criteria. \\
+\feat{S5} / \feat{S15} & cache & -- / $\checkmark$ & -- & -- & -- & $\checkmark$ & -- & -- & Throwaway expert warm-up alone / with read-ahead; \feat{S5} dropped by kill criteria. \\
+\feat{S123} & base & $\checkmark$ & $\checkmark$ & $\checkmark$ & -- & -- & -- & -- & Read-ahead + list-based speculator + read-only tool cache (\feat{S23} standalone planned, unrun). \\
+\feat{FULL} & cache & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & -- & -- & Full plan stack (confounds \feat{S4} with \feat{S5} and cache profile); dropped by kill criteria. \\
+\midrule
++ Index (proj./file) & base & $\checkmark$ & opt. & opt. & -- & -- & proj./file & -- & Online project- or file-keyed expert index (\S\ref{sec:index}, 128 experts/layer via interruptible \code{PLACE}). \\
++ Lookup (\feat{S16K}) & base & $\checkmark$ & -- & -- & -- & -- & phase & -- & Turn-phase Lookup (4-way opening-reply blend + small project weight, $\min(128, \tfrac{2}{3}C)$). \\
++ Pred.++ (\feat{S137}) & base & $\checkmark$ & -- & $\checkmark$ & -- & -- & -- & $\checkmark$ & Non-destructive forked reply rehearsal ($\le$256\,tok, real prompt+tools) + read-only tool cache. \\
++ Lookup + Pred. (\feat{S123K}) & base & $\checkmark$ & $\checkmark$ & $\checkmark$ & -- & -- & phase & -- & Turn-phase Lookup combined with list-based speculator and tool cache. \\
+\textbf{+ Lookup + Pred.++} (\feat{S137K}) & base & $\checkmark$ & -- & $\checkmark$ & -- & -- & phase & $\checkmark$ & \textbf{Full typing-time stack}: Read-ahead + Turn-Phase Lookup + forked Prediction++ rehearsal. \\
+\bottomrule
+\end{tabularx}
+\end{table*}

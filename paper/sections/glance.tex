@@ -1,60 +1,25 @@
-\section*{The short version}
-\label{sec:glance}
+% Executive summary callout (~118 rendered words) + flagship cross-hardware figure.
+% No \section* heading per Master Editorial Blueprint.
+\begin{takeawaybox}[Typing-Time Speculation at a Glance]
+Three mechanisms survive to exploit local typing idle time: \textbf{Read-ahead
+(\feat{S1})} prefills completed draft words; \textbf{Turn-Phase Lookup}
+prefetches experts routed by prior turn-opening replies; and
+\textbf{Prediction++} rehearses the real prompt in a hidden, fork-isolated
+request to warm VRAM experts and a read-only, workspace-jailed tool cache
+(discarded on mismatch). Together (Figure~\ref{fig:glance}), median TTFT drops
+from \fn{one-base-ttft} to \fn{one-lookreh-ttft}\,ms on 32\,GB
+(\fn{small-base-ttft} to \fn{small-lookreh-ttft}\,ms on 16\,GB), while opening
+decode rises from \fn{one-base-open} to \fn{one-lookreh-open}\,tok/s (32\,GB),
+\fn{small-base-open} to \fn{small-lookreh-open}\,tok/s (16\,GB), and
+\fn{pair-base-open} to \fn{pair-lookreh-open}\,tok/s (dual GPUs) with preserved
+check pass rates (\fn{one-base-checks} vs.\ \fn{one-lookreh-checks}).
+\emph{Limit:} post-tool replies lack typing idle time, whereas a peer GPU lifts
+unassisted all-reply speed from \fn{one-base-every} to
+\fn{pair-base-every}\,tok/s.
+\end{takeawaybox}
 
-This page is for a reader who does not work on language models. The rest of the
-paper gives the detail, in the order the work happened.
-
-When you type a message to an AI model that runs on your own computer, the
-computer waits. It does nothing until you press Enter, and only then starts to
-read what you wrote. Typing a message takes several seconds, and a graphics card
-can do a great deal in several seconds. This paper is about using that time.
-
-Three things are done while the message is still being typed.
-
-\begin{description}
-  \item[Read-ahead.] The model reads the part of the message that is already on
-  the screen. At Enter only the last few words are left to read.
-  \item[Lookup.] The model used here is built from thousands of small specialist
-  parts, called experts, and only some of them fit in the graphics card's fast
-  memory. The others are computed from ordinary memory, which is slower. We keep
-  a small record of which experts earlier replies needed, and while the user
-  types we move the ones the next reply will probably need onto the card.
-  \item[Prediction++.] The model quietly writes its answer to the unfinished
-  message. Nobody sees that answer. If the finished message is what the draft
-  suggested, the experts the real answer needs are already on the card and the
-  files it wants to open have already been opened.
-\end{description}
-
-Figure~\ref{fig:glance} shows what the three buy together, on a large graphics
-card, on a small one, and on both at once. Speed is counted in tokens per second;
-a token is about three quarters of a word.
-
-\guardedchart{figures/fig_glance}{Before and after, on three machines. Grey is the
-model as it normally runs; blue is the same model doing the three kinds of work
-while the user types. Top: how long the user waits for the first word of the
-answer. Middle: how fast the first reply after a message is written. Bottom: how
-fast all the replies of a turn are written, the first one and the ones that
-follow the model's use of a tool.}{fig:glance}
-
-The wait for the first word falls from \fn{one-base-ttft} to
-\fn{one-lookreh-ttft} thousandths of a second on the large card, and from
-\fn{small-base-ttft} to \fn{small-lookreh-ttft} on the small one. The first reply
-after a message is written at \fn{one-lookreh-open} tokens per second in place of
-\fn{one-base-open} on the large card, \fn{small-lookreh-open} in place of
-\fn{small-base-open} on the small one, and \fn{pair-lookreh-open} in place of
-\fn{pair-base-open} with both cards.
-
-The bottom panel is the honest limit of the idea. Most of what an assistant
-writes in a turn comes after it has opened a file or run a search, and there is
-no typing before those replies, so there is no idle time to use. Over all the
-replies of a turn the speed barely changes. What changes it is hardware: adding
-the small card to the large one takes the unassisted model from
-\fn{one-base-every} to \fn{pair-base-every} tokens per second, more than any of
-the work done while typing.
-
-None of this changes what the model is asked or what it is allowed to do. The
-work done ahead of Enter only reads files inside the project folder, and it is
-thrown away when the finished message does not match the draft. The sessions end
-with checks on the result (the right answer given, the right edit made):
-\fn{one-base-checks} pass without the typing-time work and
-\fn{one-lookreh-checks} with it on the large card.
+\pubfigwide{figures/fig_glance}{Before versus after across RTX~5090 (32\,GB,
+\feat{H1}), RTX~5060~Ti (16\,GB), and Dual-GPU Peer (\feat{H2}), comparing the
+baseline against Read-ahead + Turn-Phase Lookup + Prediction++. Left: median
+TTFT. Center: turn-opening reply speed. Right: all-reply turn speed, exposing
+the post-tool boundary and peer-GPU capacity dominance.}{fig:glance}

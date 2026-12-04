@@ -1,0 +1,23 @@
+% Appendix table: Full H1 speculative cost/waste table verbatim from tables/waste_H1.tex
+% (reformatted cleanly to fit \textwidth with zero right-margin overflow).
+\begin{table}[htbp]
+\centering
+\caption{Hardware profile \feat{H1}: cost of speculative work per turn (verbatim from \code{tables/waste\_H1.tex}). Speculative time is ahead-prefill plus speculator time; wasted time is GPU time of unused ahead reads and speculator runs plus every warm-up read (whose KV is discarded by design, so unused share can exceed 100\%). Precision and recall cover predicted files with confidence $\ge$0.5 against files the real turn read. Cache is tool-cache hit rate; Prefix is median prefix tokens already in slot at Enter; Parked is share of turns whose last speculative request before Enter was a side request with no trailing ahead read of the main conversation; Ptr is read calls per turn answered with a pointer to a file in the context block. \emph{Source.} Run \code{20261202T060454Z-clean-h1}, engine \code{a3f6464212}, GPU~1 575\,W.}
+\label{tab:app-waste-h1}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}Xrrrrrrrrrr@{}}
+\toprule
+\textbf{Config} & \textbf{$n$} & \textbf{Spec.\ ms} & \textbf{Waste ms} & \textbf{Unused \%} & \textbf{Prec.\ \%} & \textbf{Recall \%} & \textbf{Cache \%} & \textbf{Prefix} & \textbf{Parked \%} & \textbf{Ptr} \\
+\midrule
+B0C (cache) & 56 & 0 & 0 & \notmeasured & \notmeasured & 0.0 & \notmeasured & 0 & 0.0 & 0.00 \\
+S1 (base) & 56 & 899 & 94 & 10.5 & \notmeasured & 0.0 & \notmeasured & 4378 & 0.0 & 0.00 \\
+S23 (base) & 0 & \notmeasured & & & & & & & & \\
+S5 (cache) & 56 & 0 & 3274 & \notmeasured & \notmeasured & 0.0 & \notmeasured & 0 & 50.0 & 0.00 \\
+S123 (base) & 56 & 5782 & 3595 & 62.2 & 48.7 & 58.5 & 19.2 & 4350 & 0.0 & 0.00 \\
+FULL (cache) & 56 & 6228 & 7098 & 114.0 & 30.8 & 36.4 & 13.2 & 5244 & 0.0 & 0.00 \\
+S15 (cache) & 56 & 1186 & 3314 & 279.5 & \notmeasured & 0.0 & \notmeasured & 4422 & 0.0 & 0.00 \\
+\bottomrule
+\end{tabularx}
+\end{table}

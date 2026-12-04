@@ -1,0 +1,21 @@
+% Main-body single-column table: TTFT by message entry style after fast-stop.
+% Exact values verbatim from tables/faststop_typing.tex.
+\begin{table}[t]
+\centering
+\caption{Time to first token (ms) by message entry style after fast-stop ($n{=}84$ turns/config): median (slowest turn). The single 2{,}286\,ms \feat{S123} paste outlier is eliminated by fork-safe checkpoints (341\,ms worst paste in Table~\ref{tab:faststop-main}B).}
+\label{tab:faststop-typing}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{@{}lrccc@{}}
+\toprule
+\textbf{Entry style} & \textbf{$n$} & \textbf{\feat{B0}} & \textbf{\feat{S1}} & \textbf{\feat{S123}} \\
+\midrule
+Typed & 36 & 533 (1{,}962) & 193 (459) & \textbf{119} (277) \\
+Paste + instruct & 21 & 2{,}355 (2{,}510) & 272 (391) & \textbf{126} (2{,}286) \\
+Typed w/ corr. & 15 & 364 (462) & 118 (353) & \textbf{107} (155) \\
+Edited in middle & 6 & 311 (399) & \textbf{216} (463) & 282 (470) \\
+Sent at once & 6 & \textbf{228} (280) & 239 (298) & 240 (258) \\
+\bottomrule
+\end{tabular}
+\end{table}

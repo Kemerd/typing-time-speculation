@@ -1,0 +1,24 @@
+% Appendix table: First decode placement test (32 experts/layer) verbatim from tables/index_decode.tex.
+\begin{table}[htbp]
+\centering
+\caption{Placing an index entry before a request at 32 experts/layer (verbatim from \code{tables/index\_decode.tex}). Mean per-request change against the same request with nothing placed: decode VRAM hit rate, tok/s over first 64 tokens, and tok/s over the full 256-token reply (three columns for code, then three for prose). With nothing placed, median hit rate is 0.881 for code and 0.844 for prose.}
+\label{tab:app-index-decode}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}Xrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Code}} & \multicolumn{3}{c}{\textbf{Prose}} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+\textbf{Entry placed (32 experts/layer)} & \textbf{Hit} & \textbf{First 64} & \textbf{Reply} & \textbf{Hit} & \textbf{First 64} & \textbf{Reply} \\
+\midrule
+Project: the other request on the workspace's other files & $-$0.005 & $+$2.7\% & $-$1.2\% & $-$0.004 & $-$4.3\% & $-$0.9\% \\
+Folder: the same, the file's folder only & $-$0.010 & $-$5.2\% & $-$2.5\% & $-$0.004 & $-$1.4\% & $-$0.7\% \\
+File, work entry: the other request on this file & $-$0.010 & $+$1.6\% & $+$1.3\% & $+$0.012 & $-$1.5\% & $+$0.1\% \\
+File, read entry: this file's prompt routing & $+$0.005 & $-$4.7\% & $+$0.3\% & $+$0.007 & $-$7.7\% & $-$1.6\% \\
+Same kind of request on the workspace's other files & $+$0.008 & $+$5.2\% & $+$1.9\% & $+$0.002 & $+$3.0\% & $-$0.9\% \\
+Same kind of request in the other workspace of that kind & $+$0.010 & $+$6.9\% & $+$2.6\% & $-$0.008 & $+$3.5\% & $-$2.6\% \\
+The request's own decode routing (ceiling) & $+$0.019 & $+$12.3\% & $+$7.5\% & $+$0.020 & $+$12.4\% & $+$2.8\% \\
+\bottomrule
+\end{tabularx}
+\end{table}

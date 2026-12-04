@@ -1,49 +1,80 @@
-\section{Results}
+% Section 5: Initial H1 Feature Matrix & Pre-Registered Kill-Criteria Triage.
+% Owns \label{sec:results} and \label{sec:res-kill}; references fig:plan,
+% tab:kill, and Appendix Tables tab:app-prov through tab:app-kill-full.
+
+\section{Plan Matrix and Kill-Criteria Triage}
 \label{sec:results}
 
-Every number in this section is read from a generated table or figure. The tables
-and figures are written by \code{python -m specbench.report} from the raw result
-files, and each carries the run identifiers, the engine commit and the GPU power
-limit it came from. Where a quantity was not measured, the cell says so.
+We evaluate the pre-registered feature matrix on \feat{H1} (RTX~5090, 32\,GB;
+14~sessions, two repetitions, $n=56$ turns/config), generated from raw
+manifests via \code{python -m specbench.report} (run
+\code{20261202\allowbreak T060454Z\allowbreak -clean-h1}, engine
+\code{a3f6464212}, 575\,W, zero dropped items;
+Appendix~Table~\ref{tab:app-prov}). Because this matrix predates fast
+cancellation (Section~\ref{sec:cancel}), \feat{S123} and \feat{FULL}
+first-token latencies include legacy stop overhead and are never compared on
+TTFT against later runs. Dual-session warm-up configs (\feat{S5}, \feat{S15},
+\feat{FULL}) run on the \code{cache} profile
+(\code{conversation-\allowbreak cache-mib 8192}) against baseline \feat{B0C};
+single-session configs (\feat{B0}, \feat{S1}, \feat{S123}) run on \code{base}.
+Standalone \feat{S23} ($n=0$) and the pre-fast-stop \feat{H2} matrix were not
+run; survivors are tested on \feat{H2} and 16\,GB in Section~\ref{sec:opening},
+and entry-style TTFT splits appear in Section~\ref{sec:cancel}.
 
-The run reported here is the plan's first full matrix on one card: the baseline,
-each feature alone or in the stacks the plan named, 14 sessions, two
-repetitions. It was measured before the stop of a speculative request was made
-fast (Section~\ref{sec:cancel}), so its first-token times for the speculator
-and the full stack include the old stop latency, and it is not compared on that
-measure with the runs that follow. It is kept because it is the run the kill
-criteria were written for, and because it shows two features failing them.
+% Compact 3-panel H1 figure and H1 kill-criteria table (from @viz-tables).
+\pubfigwide{figures/fig_plan}{Initial \feat{H1} matrix (RTX~5090, pre-fast-stop,
+$n=56$; full distributions/CIs in Appendix~Table~\ref{tab:app-main-h1}):
+(a)~TTFT median and p5--p95 whiskers, (b)~median turn wall time, and
+(c)~first-request MoE decode speed with VRAM hit rate. \feat{S1} collapses TTFT;
+\feat{S123} achieves the lowest median TTFT and boosts first-request decode via
+VRAM warming, yet exposes a 1{,}474.5\,ms p95 stop tail; \feat{S5} and
+\feat{FULL} regress latency.}{fig:plan}
 
-% \guardedinput and \guardedfigure are defined in main.tex.
+\pubtab{tables_pub/tab_pub_kill}
 
-\subsection{Provenance}
-\label{sec:res-prov}
-\guardedinput{tables/provenance}
-
-% One block per hardware profile, listed by the report in tables/profiles.tex.
-\newcommand{\generatedprofile}[1]{%
-  \subsection{Hardware profile #1}%
-  \guardedinput{tables/main_#1}%
-  \guardedchart{figures/fig_plan}{The plan's first matrix on one card, measured before the stop of a speculative request was made fast. Each bar is one configuration; the starred row is the best of its panel. Reading the draft ahead removes most of the wait, and the expert warm-up by itself makes turns slower.}{fig:plan}%
-  \subsubsection*{Breakdown by workspace}%
-  \guardedinput{tables/category_#1}%
-  \subsubsection*{Cost of speculative work}%
-  \guardedinput{tables/waste_#1}%
-}
-% The plan's second hardware profile (two cards) and its two microbenchmarks (the prefill curve and the
-% first token by case) were not run in the form the report reads; the two cards are measured in
-% Section~\ref{sec:opening} and the first token by how a message was entered in Section~\ref{sec:cancel}.
-\generatedprofile{H1}
-
-\subsection{Kill criteria}
+\subsection{Kill-Criteria Verdicts and Triage}
 \label{sec:res-kill}
-Each criterion of the plan, stated in Section~\ref{sec:method}, is evaluated by the
-report from the raw files. A feature is kept only if every part of its criterion is
-met; the number behind each verdict is in the table. Read-ahead passes. The
-speculator with the tool cache shortens the turn and misses its bar on
-precision. Predicted context and the expert warm-up fail theirs and were dropped
-from the work that follows; what replaced the warm-up is the expert index of
-Section~\ref{sec:index}. The rows for the second hardware profile read
-``not measured'': the two cards were run later, on the configurations that
-survived, and are reported in Section~\ref{sec:opening}.
-\guardedinput{tables/kill}
+
+Figure~\ref{fig:plan} and Table~\ref{tab:kill} report the \feat{H1} matrix and
+pre-registered kill verdicts (Section~\ref{sec:method}); verbatim
+\feat{H1}/\feat{H2} criteria, 11-column waste data, full 10-metric
+distributions, and 7-workspace splits appear in
+Appendix~Tables~\ref{tab:app-kill-full}--\ref{tab:app-cat-h1}. A feature
+survives only if every clause passes.
+
+\paragraph{Cache-profile baseline (\feat{B0C}).}
+Enabling \code{conversation-\allowbreak cache-mib 8192} alone regresses median
+TTFT from 409.5 to 627.1\,ms ($+78.7$\,ms paired, 95\%~CI $[+38.0, +123.3]$\,ms)
+and wall time by $+147$\,ms ($[+96, +211]$\,ms), confirming why \feat{S5} must
+be judged against \feat{B0C}, not \feat{B0}.
+
+\paragraph{Read-ahead (\feat{S1}) --- Keep.}
+\feat{S1} cuts median TTFT to 182.7\,ms ($-161.3$\,ms paired) and p95 from
+2{,}578.7 to 372.2\,ms, holding 4{,}378 median prefix tokens warm at Enter for
+94\,ms (10.5\%) wasted GPU time and $+394$\,J/turn
+(Appendix~Table~\ref{tab:app-waste-h1}). It passes all gates: 91.0\% TTFT gain
+on paste-then-instruct, 58.9\% on first turns ($\ge 30\%$), and $-15.4$\,ms
+worst-variant change ($\le +5$\,ms, instant included).
+
+\paragraph{Speculator + tool cache (\feat{S2}+\feat{S3}, \feat{S123}) --- Drop on precision, pursue mechanism.}
+\feat{S123} achieves the lowest median TTFT (125.9\,ms, $-188.8$\,ms vs.\
+\feat{B0}), cuts wall time ($-487$\,ms vs.\ \feat{B0}; $-150$\,ms paired vs.\
+\feat{S1}), and unexpectedly lifts first-request decode from 145.4 to
+208.8\,tok/s ($+57.9$\,tok/s) by raising VRAM expert hits from 73.6\% to
+86.9\% ($+12.3$\,pp). Yet it misses precision (48.7\% $< 60\%$ at 58.5\%
+recall; 19.2\% cache hit; 3{,}595\,ms or 62.2\% unused time; $+1{,}094$\,J/turn)
+and suffers a 1{,}474.5\,ms p95 TTFT tail when Enter interrupts speculation
+(Section~\ref{sec:cancel}).
+
+\paragraph{Warm-up (\feat{S5}) and predicted context (\feat{S4}+\feat{S5}, \feat{FULL}) --- Drop.}
+Throwaway \feat{S5} reads waste 3{,}274\,ms/turn, park 50.0\% of turns off the
+main session, leave first-request hits flat (73.6\%), and worsen miss rate
+($+0.3$\,pp, $[+0.0, +1.1]$) and p5 rolling decode ($-2.9$\,tok/s, $[-12.9, +4.1]$)
+vs.\ \feat{B0C} ($+708$\,J vs.\ \feat{B0}); \feat{S15} likewise wastes
+3{,}314\,ms at 73.7\% hits. \feat{FULL} fails all gates vs.\ \feat{S123}
+(cross-profile \code{cache} vs.\ \code{base}): $-5.1\%$ wall gain ($\ge 10\%$),
+$-3.6$\,pp pass rate (\code{pyml} drops to 75.0\%,
+Appendix~Table~\ref{tab:app-cat-h1}), 13{,}652-token context block ($> 6{,}000$),
+7{,}098\,ms waste (114.0\% of non-warm-up spec time), and 3{,}434\,J/turn
+($+2{,}046$\,J). Both \feat{S4} and \feat{S5} are dropped; the expert index
+(Section~\ref{sec:index}) replaces \feat{S5}.

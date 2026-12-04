@@ -1,0 +1,147 @@
+% Pure-LaTeX PGFPlots 2-panel MoE expert-index diagnostic figure:
+% (a) Placement-size sweep (0/32/64/128/192 experts/layer on RTX 5090, tables/index_size.tex).
+% (b) Opening-reply routing coverage across predictors at 128/layer (tables/index_predictors.tex).
+{\sffamily
+\begin{tikzpicture}
+\begin{groupplot}[
+    group style={
+        group size=2 by 1,
+        horizontal sep=3.45cm,
+    },
+    scale only axis,
+    height=4.05cm,
+    axis x line*=bottom,
+    axis y line*=left,
+    x axis line style={draw=pubMute, line width=0.45pt},
+    y axis line style={draw=pubMute, line width=0.45pt},
+    grid style={draw=pubGrid, line width=0.35pt},
+    tick style={draw=none},
+    xticklabel style={font=\scriptsize, text=pubInk},
+    yticklabel style={font=\scriptsize, text=pubInk},
+    xlabel style={font=\scriptsize, text=pubMute, yshift=1pt},
+    ylabel style={font=\scriptsize, text=pubMute, yshift=-2pt},
+    title style={font=\footnotesize\bfseries, text=pubInk, yshift=-2pt},
+    clip=false,
+]
+
+% ---------------- Panel (a): Placement-size sweep (index_size.tex) ----------------
+\nextgroupplot[
+    width=5.65cm,
+    title={(a)~Placement-Size Sweep (RTX~5090, 192 slots)},
+    xlabel={Experts placed per layer (own routing ceiling)},
+    ylabel={Whole-reply decode (tok/s)},
+    xmin=-8, xmax=204,
+    ymin=125, ymax=248,
+    xtick={0,32,64,128,192},
+    ytick={140,160,180,200,220,240},
+    ymajorgrids,
+    xmajorgrids,
+    yticklabel style={font=\scriptsize, text=pubMute},
+    legend pos=north west,
+    legend style={
+        draw=pubGrid, fill=white, fill opacity=0.94, text opacity=1,
+        font=\tiny, text=pubInk, inner sep=2pt, row sep=0.4pt,
+        cells={anchor=west}
+    },
+]
+% Subtle highlight bands/guides for 1/6 trap, 2/3 knee, and 100% cliff
+\draw[dashed, pubTeal!80, line width=0.7pt] (axis cs:128,125) -- (axis cs:128,233);
+\node[font=\tiny\bfseries, text=pubTeal, anchor=south] at (axis cs:128,233) {$\tfrac{2}{3}$ VRAM knee};
+
+\draw[dotted, pubCrimson!75, line width=0.7pt] (axis cs:192,125) -- (axis cs:192,232);
+\node[font=\tiny, text=pubCrimson, anchor=east, align=right, fill=white, fill opacity=0.88, text opacity=1, inner sep=1pt]
+    at (axis cs:189,200) {100\% fills card:\\evicts adaptive};
+
+\draw[->, pubMute, line width=0.45pt] (axis cs:52,135) -- (axis cs:33,149);
+\node[font=\tiny, text=pubMute, anchor=west] at (axis cs:52,135) {$\tfrac{1}{6}$ VRAM trap (32/layer)};
+
+% Exact data from tables/index_size.tex
+\addplot[color=pubNavy, line width=1.3pt, mark=*, mark size=1.8pt] coordinates {
+    (0,182) (32,198) (64,195) (128,226) (192,220)
+};
+\addlegendentry{Code, new task}
+
+\addplot[color=pubCobalt, line width=1.1pt, mark=square*, mark size=1.6pt] coordinates {
+    (0,169) (32,172) (64,189) (128,197) (192,179)
+};
+\addlegendentry{Code, 2nd edit}
+
+\addplot[color=pubTeal, line width=1.0pt, densely dashed, mark=triangle*, mark size=1.9pt,
+         mark options={solid}] coordinates {
+    (0,153) (32,164) (64,165) (128,169) (192,180)
+};
+\addlegendentry{Prose, new task}
+
+\addplot[color=pubAmber, line width=1.0pt, densely dotted, mark=diamond*, mark size=1.8pt,
+         mark options={solid}] coordinates {
+    (0,148) (32,151) (64,157) (128,153) (192,136)
+};
+\addlegendentry{Prose, 2nd edit}
+
+% Key peak labels
+\node[font=\tiny\bfseries, text=pubNavy, anchor=south west] at (axis cs:130,226) {226};
+\node[font=\tiny\bfseries, text=pubCobalt, anchor=south west] at (axis cs:130,196) {197};
+
+% ---------------- Panel (b): Predictor coverage ladder (index_predictors.tex) ----------------
+\nextgroupplot[
+    width=5.15cm,
+    xbar,
+    bar shift=0pt,
+    bar width=7.5pt,
+    title={(b)~Opening-Reply Routing Coverage (128/layer)},
+    xlabel={Share of opening reply's routing covered},
+    xmin=0, xmax=1.14,
+    ymin=0.4, ymax=7.6,
+    y dir=reverse,
+    xtick={0,0.2,0.4,0.6,0.8,1.0},
+    xticklabels={0.0,0.2,0.4,0.6,0.8,1.0},
+    xticklabel style={font=\scriptsize, text=pubMute},
+    ytick={1,2,3,4,5,6,7},
+    yticklabels={
+        {Prior reply in project},
+        {Speculator reply$^\ast$},
+        {Per-file blend},
+        {Project entry},
+        {Opening blend (+$\tfrac{1}{4}$ proj.)},
+        {\textbf{Full lookup (all terms)}},
+        {Own routing (oracle)}
+    },
+    yticklabel style={font=\scriptsize, text=pubInk, align=right},
+    xmajorgrids,
+    nodes near coords,
+    point meta=explicit symbolic,
+    every node near coord/.append style={font=\tiny, text=pubInk, anchor=west, inner xsep=2.5pt},
+]
+% Prior reply (0.46) - turn-boundary shift
+\addplot[fill=pubCrimson!80, draw=none] coordinates {
+    (0.46,1) [{0.46}]
+};
+% Speculator latest reply (0.72, Run 2 n=40)
+\addplot[fill=pubAmber!85, draw=none] coordinates {
+    (0.72,2) [{0.72$^\ast$}]
+};
+% Per-file (0.74) and Project (0.77)
+\addplot[fill=pubCobalt, draw=none] coordinates {
+    (0.74,3) [{0.74}]
+    (0.77,4) [{0.77}]
+};
+% Opening blend (0.81)
+\addplot[fill=pubTeal, draw=none] coordinates {
+    (0.81,5) [{0.81}]
+};
+% Full lookup (0.82)
+\addplot[fill=pubNavy, draw=none,
+         every node near coord/.append style={font=\tiny\bfseries, text=pubNavy, anchor=west, inner xsep=2.5pt}] coordinates {
+    (0.82,6) [{0.82}]
+};
+% Oracle ceiling (0.97)
+\addplot[fill=pubSlate!45, draw=pubSlate, line width=0.45pt] coordinates {
+    (0.97,7) [{0.97}]
+};
+
+% Subtle inline note for asterisk
+\node[font=\tiny, text=pubMute, anchor=north west] at (axis cs:0.0, 8.75)
+    {$^\ast$Run~2 turns w/ prediction ($n{=}40$); others Run~1 ($n{=}49$).};
+\end{groupplot}
+\end{tikzpicture}%
+}

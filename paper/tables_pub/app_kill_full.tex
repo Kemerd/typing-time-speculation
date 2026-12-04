@@ -1,0 +1,41 @@
+% Appendix table: Complete pre-registered kill criteria table (H1 + H2 stubs)
+% verbatim from tables/kill.tex.
+\begin{table}[htbp]
+\centering
+\caption{Complete pre-registered kill criteria of the plan, evaluated per hardware profile (verbatim from \code{tables/kill.tex}). A feature is kept only if every clause is met; a clause without data reads \notmeasured. \feat{S1} is judged against \feat{B0} and \feat{S2}+\feat{S3} wall time as \feat{S123} against \feat{S1} (all on \code{base}), and \feat{S5} against \feat{B0C} (both \code{cache}); \feat{FULL} (\code{cache}) vs.\ \feat{S123} (\code{base}) crosses profiles as noted. \emph{Source.} Run \code{20261202T060454Z-clean-h1}, engine \code{a3f6464212}, GPU~1 575\,W.}
+\label{tab:app-kill-full}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+\textbf{Profile} & \textbf{Feature} & \textbf{Criterion} & \textbf{Measured} & \textbf{Verdict} \\
+\midrule
+H1 & S1 & median TTFT gain on paste\_then\_instruct or first turn (needs $\ge$30\%) & paste then instruct 91.0\%; first turn 58.9\% & keep \\
+ & & worst variant median TTFT change, instant included (needs $\le{+}$5\,ms) & $-$15.4\,ms & keep \\
+ & & \textit{overall} & & \textbf{keep} \\
+H1 & S2+S3 & file recall (needs $\ge$50\%) at precision (needs $\ge$60\%) & recall 58.5\%, precision 48.7\% & drop \\
+ & & wall time of S123 below S1 (median paired diff.\ $<$ 0) & $-$150\,ms & keep \\
+ & & \textit{overall} & & \textbf{drop} \\
+H1 & S4+S5 & FULL wall time gain over S123, S4 and S5 together (needs $\ge$10\%) & $-$5.1\% (cross-profile: FULL on cache, S123 on base) & drop \\
+ & & mean check pass rate, FULL minus S123 (needs $\ge$0) & $-$3.6\,pp & drop \\
+ & & largest context block (needs $\le$6000 tokens) & 13652 tokens & drop \\
+ & & \textit{overall} & & \textbf{drop} \\
+H1 & S5 & miss rate or p5 rolling tok/s on first turn improves over B0C, CI clear of 0 & miss rate $+$0.3 [$+$0.0, $+$1.1]\,pp; p5 $-$2.9 [$-$12.9, $+$4.1]\,tok/s & drop \\
+ & & \textit{overall} & & \textbf{drop} \\
+\midrule
+H2 & S1 & median TTFT gain on paste\_then\_instruct or first turn (needs $\ge$30\%) & paste then instruct \notmeasured; first turn \notmeasured & \notmeasured \\
+ & & worst variant median TTFT change, instant included (needs $\le{+}$5\,ms) & \notmeasured & \notmeasured \\
+ & & \textit{overall} & & \textbf{\notmeasured} \\
+H2 & S2+S3 & file recall (needs $\ge$50\%) at precision (needs $\ge$60\%) & recall \notmeasured, precision \notmeasured & \notmeasured \\
+ & & wall time of S123 below S1 (median paired diff.\ $<$ 0) & \notmeasured & \notmeasured \\
+ & & \textit{overall} & & \textbf{\notmeasured} \\
+H2 & S4+S5 & FULL wall time gain over S123, S4 and S5 together (needs $\ge$10\%) & \notmeasured & \notmeasured \\
+ & & mean check pass rate, FULL minus S123 (needs $\ge$0) & \notmeasured & \notmeasured \\
+ & & largest context block (needs $\le$6000 tokens) & \notmeasured & \notmeasured \\
+ & & \textit{overall} & & \textbf{\notmeasured} \\
+H2 & S5 & miss rate or p5 rolling tok/s on first turn improves over B0, CI clear of 0 & miss rate \notmeasured; p5 \notmeasured\ (cross-profile: S5 on cache, B0 on base; B0C \notmeasured) & \notmeasured \\
+ & & \textit{overall} & & \textbf{\notmeasured} \\
+\bottomrule
+\end{tabularx}
+\end{table}

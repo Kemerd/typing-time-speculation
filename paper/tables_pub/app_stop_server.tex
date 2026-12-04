@@ -1,0 +1,20 @@
+% Appendix table: Full end-to-end server cancellation timings verbatim from tables/stop_server.tex.
+\begin{table}[htbp]
+\centering
+\caption{End-to-end cancellation latency through the HTTP server (verbatim from \code{tables/stop\_server.tex}). A client hangs up on a request reading its prompt and immediately sends the real request; each cell gives median time (ms) from hang-up to the real request's first token for a hang-up 40\,ms / 300\,ms after the stopped request was sent.}
+\label{tab:app-stop-server}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+\toprule
+\textbf{Extra tokens of the stopped request} & \textbf{Upstream server \& engine} & \textbf{Engine fixes, server polling} & \textbf{Engine \& server fixes} \\
+\midrule
+500 & 589 / 284 & 560 / 305 & 79 / 74 \\
+1{,}000 & 776 / 510 & 572 / 309 & 88 / 87 \\
+4{,}000 & 1{,}293 / 970 & 606 / 339 & 112 / 113 \\
+\midrule
+No request to stop & 88 & 55 & 52 \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,22 @@
+% Appendix table: Routing overlap predictors verbatim from tables/index_overlap.tex.
+\begin{table}[htbp]
+\centering
+\caption{What predicts where a reply routes (verbatim from \code{tables/index\_overlap.tex}). Share of a request's decode routing falling on the top-32 and top-64 experts per layer of a predictor, mean over 6 requests on code and 6 on prose.}
+\label{tab:app-index-overlap}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
+\toprule
+\textbf{Predictor} & \textbf{Code, 32} & \textbf{Code, 64} & \textbf{Prose, 32} & \textbf{Prose, 64} \\
+\midrule
+The request itself & 0.510 & 0.695 & 0.448 & 0.636 \\
+Same workspace, same kind of request, other files & 0.436 & 0.615 & 0.365 & 0.529 \\
+Other workspace of the same kind, same kind of request & 0.401 & 0.573 & 0.336 & 0.490 \\
+Same workspace, other kind of request, other files & 0.328 & 0.486 & 0.228 & 0.365 \\
+Same file, other kind of request & 0.315 & 0.473 & 0.239 & 0.384 \\
+Same file, its read & 0.250 & 0.396 & 0.242 & 0.388 \\
+Workspaces of the other kind & 0.109 & 0.207 & 0.094 & 0.207 \\
+\bottomrule
+\end{tabularx}
+\end{table}

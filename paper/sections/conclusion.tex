@@ -1,52 +1,8 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-We described a stack of speculation above the token level for a local inference
-box: ahead prefill, a speculator, a read-only tool cache, predicted context and
-expert warm-up, all sitting on top of draft-and-verify decoding, which stays on.
-The design needs one new engine primitive, a cancellable prefill-only request. The
-benchmark replays typing in real time, pairs every configuration with a baseline
-turn by turn, and evaluates kill criteria that were fixed before the runs. The
-verdict for each feature, with the number behind it, is in the kill-criteria table of
-Section~\ref{sec:res-kill}, generated from the raw files; features that fail their
-criterion are reported as plainly as those that pass.
+On a single-user inference box, the GPU sits idle while the slowest model in the loop---the human---types. We designed, built, and rigorously evaluated \emph{typing-time speculation} above token-level draft-and-verify decoding, using real-time typing replay, paired turn-by-turn baselines, and pre-registered kill criteria that report failures as plainly as wins (Section~\ref{sec:res-kill}).
 
-What held up is the simplest part. Reading the draft while it is typed removes most
-of the wait for the first token (Table~\ref{tab:faststop-main}: \hlBaseTtft{} to
-\hlAheadTtft{}~ms at the median), costs little, and has no failure mode we found.
-Prediction and the tool cache add to it (\hlFullTtft{}~ms, and \hlFullTokenChange{}\%
-less wall time per generated token) for about \hlFullEnergyRatio{} times the energy,
-and only once a speculative request can be stopped in tens of milliseconds
-(Section~\ref{sec:cancel}); before that the combination had slow turns of its own.
-The expert index (Section~\ref{sec:index}) earned a smaller place than we hoped
-and a larger one than we first reported. Placed while the user types, it raises
-the decode rate of a turn's first request from \isAheadFirstTokS{} to
-\isFileFirstTokS{} tokens per second under read-ahead and from
-\isPredictFirstTokS{} to \isPredictFileFirstTokS{} under prediction, brings that
-request's first token earlier, and costs no energy we could measure. It does
-nothing for the requests after a tool call, which write most of a turn's tokens,
-and its entries should be keyed by the kind of work and not by the file.
+Three mechanisms survived empirical triage and compose cleanly. First, \textbf{Read-ahead (\feat{S1})} is the highest-leverage baseline win: using one new cancellable prefill-only primitive, it slashes median TTFT (\hlBaseTtft{} $\to$ \hlAheadTtft{}\,ms, Table~\ref{tab:faststop-main}), eliminates slow $>$500\,ms turns, adds minimal energy, and exhibits no observed failure mode. Second, \textbf{tens-of-milliseconds preemption and fork-isolated execution} (Section~\ref{sec:cancel}) are mandatory prerequisites: speculation is free only when the engine drops work at layer/kernel boundaries, reclaims borrowed MoE scratch slots lazily beside decode, and preserves non-truncatable recurrent checkpoints. Third, replacing throwaway warm-ups and file-keyed indexes with \textbf{Turn-Phase Lookup and Prediction++ forked rehearsal} (Sections~\ref{sec:index}--\ref{sec:opening}) bridges the severe inter-turn MoE routing shift (\ipLast{} prior-reply overlap), lifting opening decode from \fn{one-base-open} to \fn{one-lookreh-open}~tok/s (TTFT \fn{one-base-ttft} $\to$ \fn{one-lookreh-ttft}\,ms) on \feat{H1} for \fn{one-lookreh-joules}\,J/turn versus \fn{one-base-joules}\,J baseline and \fn{one-lookpred-joules}\,J list speculation, while transferring cleanly to 16\,GB (\fn{small-base-open} $\to$ \fn{small-lookreh-open}~tok/s) and dual-GPU peer serving (\fn{pair-base-open} $\to$ \fn{pair-lookreh-open}~tok/s).
 
-Followed to its end (Section~\ref{sec:opening}), the index became a lookup by a
-reply's place in the turn and the prediction a rehearsal of the real reply.
-With read-ahead they take the reply that opens a turn from \fn{one-base-open} to
-\fn{one-lookreh-open} tokens per second and its first token from
-\fn{one-base-ttft} to \fn{one-lookreh-ttft}\,ms on one card, for
-\fn{one-lookreh-joules}\,J per turn against the baseline's \fn{one-base-joules}
-and the speculator's \fn{one-lookpred-joules}. The same stack is the best we
-measured on a 16 GB card (\fn{small-base-open} to \fn{small-lookreh-open}) and
-beside a second card (\fn{pair-base-open} to \fn{pair-lookreh-open}). Two limits
-stand. The replies after a tool call are out of reach of anything done while
-typing, and on the small card they pay a little for it. And capacity beats
-cleverness: the second card takes the unassisted model from \fn{one-base-every}
-to \fn{pair-base-every} tokens per second over every reply, more than the whole
-stack does on one card.
-
-Speculative work has to be cheap to abandon in two senses, and both had to be
-built: a speculative request must stop at once (Section~\ref{sec:cancel}), and one
-that rides the user's draft must leave the conversation as it found it
-(Section~\ref{sec:cancel-rider}). Left open by the measurements: the placement
-during a long decode could be steered from an entry for the kind of work under
-way, a quarter of the speculator's runs are cut off by their token cap and
-wasted, and everything here is one machine, one model and sessions two turns
-long.
+Our five MoE systems principles (Section~\ref{sec:playbook}) transfer directly to offloaded runtimes, bounded by two hard empirical limits. Post-tool replies carry $\sim$85\% of agent tokens without preceding idle time, where adaptive placement already saturates any offline index (\ipAfterProjectAll{}, ruling out mid-decode index steering) and tight 16\,GB VRAM pays a small eviction tax. Moreover, hardware capacity dominates software speculation over full turns: adding a peer GPU lifts unassisted every-reply decode from \fn{one-base-every} to \fn{pair-base-every}~tok/s. Alongside our design-space triage (Section~\ref{sec:triage}), key open directions remain (Section~\ref{sec:future}): serving rehearsed replies verbatim when unchanged, making \code{PLACE} peer-GPU aware, overlapping post-tool prefetch with tool execution, mitigating the roughly one-quarter of list-speculator runs truncated by token caps, extending typing-time expert staging to ultra-large MoE models spilling beyond host RAM onto storage tiers, and validating across diverse machines, models, and multi-turn sessions.

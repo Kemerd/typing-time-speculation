@@ -1,0 +1,26 @@
+% Appendix table: Prediction vs Prediction++ comparison verbatim from tables/final_predict.tex.
+\begin{table}[htbp]
+\centering
+\caption{Prediction (list-based speculator) against Prediction++ (forked reply rehearsal) across all three hardware setups (verbatim from \code{tables/final\_predict.tex}). Lower rows split turns by whether a speculative prediction request finished before Enter.}
+\label{tab:app-final-predict}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}Xrrrrrrr@{}}
+\toprule
+\textbf{Measure} & \makecell[r]{\textbf{1 card,}\\\textbf{pred.}} & \makecell[r]{\textbf{1 card,}\\\textbf{Pred.++}} & \makecell[r]{\textbf{1 card,}\\\textbf{look+pred.}} & \makecell[r]{\textbf{1 card,}\\\textbf{look+Pred.++}} & \makecell[r]{\textbf{16\,GB,}\\\textbf{look+pred.}} & \makecell[r]{\textbf{16\,GB,}\\\textbf{look+Pred.++}} & \makecell[r]{\textbf{2 cards,}\\\textbf{look+Pred.++}} \\
+\midrule
+Prediction requests finished per turn & 1.29 & 1.87 & 1.26 & 1.85 & 0.97 & 1.72 & 1.86 \\
+Tokens a finished one writes & 191 & 60 & 194 & 59 & 194 & 58 & 52 \\
+GPU time on them per turn (s) & 3.4 & 0.8 & 3.4 & 0.6 & 7.6 & 1.7 & 0.4 \\
+\midrule
+Turns with a finished one before Enter & 74 & 88 & 75 & 88 & 68 & 88 & 94 \\
+\quad their opening reply (tok/s) & 212.8 & 254.9 & 262.9 & 298.9 & 88.7 & 95.4 & 423.4 \\
+\quad served from VRAM (\%) & 86 & 89 & 90 & 93 & 62 & 71 & 97 \\
+\midrule
+Turns without one & 30 & 16 & 29 & 16 & 38 & 18 & 16 \\
+\quad their opening reply (tok/s) & 183.6 & 161.1 & 246.0 & 228.5 & 74.7 & 86.2 & 292.4 \\
+\quad served from VRAM (\%) & 80 & 70 & 89 & 86 & 62 & 60 & 93 \\
+\bottomrule
+\end{tabularx}
+\end{table}

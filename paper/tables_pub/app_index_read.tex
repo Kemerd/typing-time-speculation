@@ -1,0 +1,20 @@
+% Appendix table: File-read expert placement microbenchmark verbatim from tables/index_read.tex.
+\begin{table}[htbp]
+\centering
+\caption{Reading a file with its experts placed first (verbatim from \code{tables/index\_read.tex}). Median time (ms) to read each file into an empty slot with nothing placed, with the summed read routing of other files in its folder placed, and with its own recorded read routing placed (64 experts/layer); last column is median per-read change of own entry vs.\ nothing placed. Routed experts are out of the model's 24{,}576.}
+\label{tab:app-index-read}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}Xrrrrrrr@{}}
+\toprule
+\textbf{Workspace} & \textbf{Files} & \textbf{Tokens} & \textbf{Routed experts} & \textbf{Nothing (ms)} & \textbf{Folder entry (ms)} & \textbf{Own entry (ms)} & \textbf{Change} \\
+\midrule
+book & 4 & 2{,}170 & 18{,}534 & 1{,}163 & 1{,}023 & 998 & $-$14.9\% \\
+cpp & 3 & 2{,}148 & 20{,}834 & 1{,}340 & 1{,}233 & 1{,}226 & $-$8.5\% \\
+prose & 4 & 1{,}339 & 17{,}769 & 923 & 874 & 847 & $-$8.3\% \\
+pyml & 2 & 1{,}761 & 20{,}090 & 1{,}156 & 1{,}138 & 1{,}129 & $-$2.3\% \\
+rust & 4 & 3{,}334 & 21{,}426 & 1{,}449 & 1{,}399 & 1{,}404 & $-$0.7\% \\
+\bottomrule
+\end{tabularx}
+\end{table}

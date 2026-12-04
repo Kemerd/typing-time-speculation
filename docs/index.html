@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Typing Time Speculation: Why Wait for Enter on a Local Inference Box?</title>
+  <meta
+    name="description"
+    content="Moving prompt read-ahead, proactive Turn-Phase MoE VRAM placement, and fork-isolated reply rehearsal into human typing time cuts median TTFT 3.6x and lifts turn-opening decode +74% on a local Blackwell workstation."
+  />
+  <meta name="author" content="Donald Everett Hinton III" />
+  <meta name="color-scheme" content="light" />
+
+  <!-- Open Graph / Social Share Preview -->
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Typing Time Speculation: Why Wait for Enter on a Local Inference Box?" />
+  <meta property="og:description" content="Cuts median TTFT 412 -> 114 ms and boosts MoE turn-opening decode 165.6 -> 288.2 tok/s (+74%) on RTX 5090, with Design-Space Triage, 5 transferable MoE principles (P1-P5), and storage-tiered MoE future work." />
+  <meta property="og:image" content="assets/fig_glance.png" />
+  <meta property="og:url" content="https://kemerd.github.io/typing-time-speculation/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Typing Time Speculation: Why Wait for Enter on a Local Inference Box?" />
+  <meta name="twitter:description" content="Above-token speculation during human typing idle time: 3.6x lower TTFT, +74% MoE opening decode, 38.5x faster preemption, Design-Space Triage, and the P1-P5 MoE Systems Playbook." />
+  <meta name="twitter:image" content="assets/fig_glance.png" />
+
+  <!-- ScholarlyArticle Structured Metadata -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ScholarlyArticle",
+      "headline": "Typing Time Speculation: Why Wait for Enter on a Local Inference Box?",
+      "author": {
+        "@type": "Person",
+        "name": "Donald Everett Hinton III"
+      },
+      "datePublished": "2026-12-03",
+      "url": "https://kemerd.github.io/typing-time-speculation/",
+      "sameAs": "https://github.com/Kemerd/typing-time-speculation",
+      "encoding": {
+        "@type": "MediaObject",
+        "encodingFormat": "application/pdf",
+        "contentUrl": "https://github.com/Kemerd/typing-time-speculation/blob/main/paper/main.pdf"
+      },
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "keywords": [
+        "MoE",
+        "speculative decoding",
+        "typing-time speculation",
+        "local LLM inference",
+        "expert caching",
+        "KV cache",
+        "preemption"
+      ]
+    }
+  </script>
+
+  <link rel="stylesheet" href="blog.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to article</a>
+
+  <!-- ======================================================================
+       Whisper-Quiet Sticky Top Bar + Hairline Reading Progress
+       ====================================================================== -->
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <a class="topbar-title" href="#top">Typing Time Speculation</a>
+      <nav class="topbar-links" aria-label="Document links">
+        <a href="https://github.com/Kemerd/typing-time-speculation/blob/main/paper/main.pdf" target="_blank" rel="noopener noreferrer">PDF</a>
+        <a href="#playbook">Playbook</a>
+        <a href="#future">Future Work</a>
+        <a href="#cite">Cite</a>
+        <a href="https://github.com/Kemerd/typing-time-speculation" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+    <div class="reading-progress" aria-hidden="true">
+      <div id="reading-progress-fill" class="reading-progress-fill"></div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       Desktop Left-Margin Contents Rail (Hidden Below 1260 px)
+       ====================================================================== -->
+  <aside class="margin-toc" aria-label="Contents">
+    <p class="margin-toc-label">Contents</p>
+    <ul>
+      <li><a href="#overview">1. Idle-Box Inversion</a></li>
+      <li><a href="#plan-matrix">2. Plan Matrix Triage</a></li>
+      <li><a href="#preemption">3. Preemption &amp; Fork</a></li>
+      <li><a href="#moe-laws">4. Three MoE Laws</a></li>
+      <li><a href="#prediction-pp">5. Lookup &amp; Pred.++</a></li>
+      <li><a href="#scaling">6. Hardware Scaling</a></li>
+      <li><a href="#design-triage">7. Design-Space Triage</a></li>
+      <li><a href="#playbook">8. MoE Playbook (P1–P5)</a></li>
+      <li><a href="#limits">9. Limitations</a></li>
+      <li><a href="#future">10. Future Work</a></li>
+      <li><a href="#related">11. Related Work</a></li>
+      <li><a href="#references">12. References</a></li>
+      <li><a href="#cite">13. Cite This Work</a></li>
+    </ul>
+  </aside>
+
+  <main id="main-content">
+    <!-- ====================================================================
+         Scholarly Paper Header & Abstract
+         ==================================================================== -->
+    <header id="top" class="paper-header">
+      <p class="paper-kicker">Research Paper &middot; Systems for Machine Learning &middot; December 2026</p>
+      <h1 class="paper-title">
+        Typing Time Speculation: Why Wait for Enter on a Local Inference Box?
+      </h1>
+
+      <div class="paper-byline">
+        <span class="paper-author">Donald Everett Hinton III</span>
+        <span class="byline-sub">Qwen3.8-Flash-Next (24,576 MoE Experts) &middot; Basalt Engine &middot; Paper: CC-BY-4.0 &middot; Code: MIT</span>
+      </div>
+
+      <div class="paper-links">
+        <a
+          class="pdf-primary-btn"
+          href="https://github.com/Kemerd/typing-time-speculation/blob/main/paper/main.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span>Read Full Paper (PDF, 22 pp)</span>
+        </a>
+
+        <span class="paper-links-secondary">
+          <a href="https://github.com/Kemerd/typing-time-speculation/blob/main/docs/blog.md" target="_blank" rel="noopener noreferrer">Markdown</a>
+          <span class="link-sep" aria-hidden="true">&middot;</span>
+          <a href="https://github.com/Kemerd/basalt-typ-spec" target="_blank" rel="noopener noreferrer">Engine Fork</a>
+          <span class="link-sep" aria-hidden="true">&middot;</span>
+          <a href="https://github.com/Kemerd/typing-time-speculation" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="link-sep" aria-hidden="true">&middot;</span>
+          <button id="header-copy-bibtex" class="inline-action-btn" type="button">Copy BibTeX</button>
+        </span>
+      </div>
+
+      <div class="paper-abstract">
+        <p class="abstract-label">Abstract</p>
+        <p>
+          A single-user local inference box sits idle while its user types. <em>Typing-time
+          speculation</em> moves input-side and environment preparation&mdash;incremental prompt
+          read-ahead, proactive mixture-of-experts (MoE) VRAM placement via Turn-Phase Lookup, and
+          fork-isolated reply rehearsal (Prediction++) with read-only tool caching&mdash;into that
+          idle window, stacking above multi-token draft-and-verify speculative decoding.
+        </p>
+        <p>
+          Making this pay requires tens-of-milliseconds preemption across server, layer,
+          device-queue, and scratch-memory boundaries plus fork-safe checkpoint isolation for
+          non-truncatable hybrid recurrent&ndash;attention state. On a 32&nbsp;GB RTX&nbsp;5090
+          (<code>H1</code>) serving a 24,576-expert sparse MoE model, our surviving stack cuts median
+          time to first token from <strong>412 to 114&nbsp;ms</strong> (p90 1,566 to 251&nbsp;ms) and
+          lifts turn-opening decode from <strong>165.6 to 288.2&nbsp;tok/s</strong> (92% vs. 72% VRAM
+          hits), transferring to a 16&nbsp;GB RTX&nbsp;5060&nbsp;Ti and a dual-GPU peer box while
+          reporting negative results, discarded designs, and hardware scaling boundaries plainly.
+        </p>
+      </div>
+    </header>
+
+    <!-- Quiet Hairline-Ruled Summary Strip (Zero Cards / Zero Drop Shadows) -->
+    <section class="glance-strip" aria-label="Headline experimental numbers">
+      <div class="glance-grid">
+        <div>
+          <div class="glance-label">Median TTFT (RTX 5090)</div>
+          <div class="glance-val">412 &rarr; 114 ms</div>
+          <p class="glance-note">3.6&times; faster first token; p90 drops 1,566 &rarr; 251 ms (6.2&times;).</p>
+        </div>
+        <div>
+          <div class="glance-label">Opening Decode (RTX 5090)</div>
+          <div class="glance-val">165.6 &rarr; 288.2 tok/s</div>
+          <p class="glance-note">+74% speed (298.9 tok/s when rehearsal finishes); 72% &rarr; 92% VRAM hit.</p>
+        </div>
+        <div>
+          <div class="glance-label">Engine-Pipe Preemption</div>
+          <div class="glance-val">3,504 &rarr; 91 ms</div>
+          <p class="glance-note">38.5&times; faster at 7,167 tokens; server E2E drops 1,293 &rarr; 112 ms.</p>
+        </div>
+        <div>
+          <div class="glance-label">Dual-GPU Scaling Limit</div>
+          <div class="glance-val">196.3 &rarr; 343.0 tok/s</div>
+          <p class="glance-note">Post-tool replies hold ~84&ndash;86% of tokens; peer VRAM beats software alone.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         Article Body
+         ==================================================================== -->
+    <article class="article-body">
+      <!-- ------------------------------------------------------------------
+           SECTION 1: The Idle-Box Inversion
+           ------------------------------------------------------------------ -->
+      <section id="overview" class="section-block">
+        <div class="prose">
+          <h2><span class="sec-num">1</span>The Idle-Box Inversion</h2>
+          <p>
+            People are slow language models. Across 168,000 volunteers, average human typing speed is
+            52 words per minute&nbsp;<a class="cite" href="#ref-1">[1]</a>&mdash;roughly
+            <strong>1.1&nbsp;tok/s</strong> at four tokens per three English words. Dictation
+            reaches about 150&nbsp;WPM&nbsp;<a class="cite" href="#ref-2">[2]</a> (&gt;3&nbsp;tok/s);
+            top typists hit 120&nbsp;WPM, and the author was timed at 164&nbsp;WPM (3.6&nbsp;tok/s).
+            Meanwhile, the local workstation studied here decodes at roughly
+            <strong>203&nbsp;tok/s</strong> and prefills faster still. Regardless of input
+            modality, the GPU spends every prompt-entry interval waiting on the slowest model in the
+            loop.
+          </p>
+          <p>
+            Local serving stacks still wait for Enter because they inherit hosted-cloud economics,
+            where multi-tenant GPUs stay busy, wasted guesses displace paying users, and streaming
+            unsent drafts leaks private keystrokes. On a single-user local box, <strong>all three
+            assumptions invert</strong>: the card sits idle, drafts stay local, and wrong guesses
+            cost only electricity. Our final stack uses <strong>2,055&nbsp;J/turn</strong> versus
+            <strong>1,443&nbsp;J/turn</strong> baseline (&gt;1,000 turns per kWh).
+          </p>
+          <div class="note-block">
+            <p class="note-block-title">Stacking above token-level speculative decoding</p>
+            <p>
+              Draft-and-verify speculative decoding&nbsp;<a class="cite" href="#ref-3">[3]</a>,<a class="cite" href="#ref-4">[4]</a>
+              accelerates <em>generation</em> after submission. Basalt&nbsp;<a class="cite" href="#ref-5">[5]</a>,<a class="cite" href="#ref-6">[6]</a>
+              runs a multi-token-prediction (MTP) drafter in every configuration we measure.
+              Typing-time speculation acts earlier&mdash;on prompt prefix state, MoE VRAM expert
+              placement, and a read-only tool cache before Enter&mdash;and composes orthogonally with
+              MTP.
+            </p>
+          </div>
+        </div>
+
+        <figure class="figure-block">
+          <button
+            class="figure-trigger"
+            type="button"
+            data-figure-index="0"
+            aria-label="Inspect Figure 1 at full resolution"
+          >
+            <img
+              src="assets/fig_architecture.png"
+              alt="Two-lane architecture and timeline contrasting wait-for-Enter serving with typing-time speculation"
+              width="2078"
+              height="732"
+              loading="eager"
+            />
+          </button>
+          <figcaption class="figure-caption">
+            <strong>Figure 1.</strong> Wait-for-Enter serving versus typing-time speculation on a
+            single-user local MoE box. Debounced Read-ahead (<code>S1</code>), Turn-Phase Lookup
+            (<code>PLACE</code>), and fork-isolated Prediction++ warm prefix state and VRAM experts
+            during typing; Enter cancels in-flight work in tens of milliseconds. On 32&nbsp;GB
+            <code>H1</code>, TTFT drops from 412 to 114&nbsp;ms and opening decode climbs from 165.6
+            to 288.2&nbsp;tok/s (72% to 92% VRAM hits). <span class="zoom-cue">(Click figure to zoom)</span>
+          </figcaption>
+        </figure>
+
+        <div class="prose">
+          <p>
+            All experiments evaluate <code>Qwen3.8-FN-Uncensored-NVFP4-DQ6_K.basalt</code>&mdash;a
+            48-layer sparse MoE with 512 routed experts per layer (<strong>24,576 experts
+            total</strong>) interleaving Gated DeltaNet recurrent layers&nbsp;<a class="cite" href="#ref-7">[7]</a>
+            with attention&nbsp;<a class="cite" href="#ref-8">[8]</a>, int8 KV cache, greedy
+            decoding, and real-time typing replay across seven deterministic workspaces plus a mixed
+            C++ and handbook repository. Three mechanisms survive triage and transfer across a
+            32&nbsp;GB RTX&nbsp;5090 (<code>H1</code>), a standalone 16&nbsp;GB RTX&nbsp;5060&nbsp;Ti,
+            and a Dual-GPU peer box (<code>H2</code>).
+          </p>
+        </div>
+
+        <figure class="figure-block">
+          <button
+            class="figure-trigger"
+            type="button"
+            data-figure-index="1"
+            aria-label="Inspect Figure 2 at full resolution"
+          >
+            <img
+              src="assets/fig_glance.png"
+              alt="Three-panel bar chart comparing baseline against Read-ahead + Turn-Phase Lookup + Prediction++ across RTX 5090, RTX 5060 Ti, and Dual-GPU Peer"
+              width="2020"
+              height="740"
+              loading="lazy"
+            />
+          </button>
+          <figcaption class="figure-caption">
+            <strong>Figure 2.</strong> Before versus after across RTX&nbsp;5090 (32&nbsp;GB,
+            <code>H1</code>), RTX&nbsp;5060&nbsp;Ti (16&nbsp;GB), and Dual-GPU Peer (<code>H2</code>),
+            comparing baseline against Read-ahead + Turn-Phase Lookup + Prediction++. Left: median
+            TTFT. Center: turn-opening reply speed. Right: all-reply turn speed, exposing the
+            post-tool boundary and peer-GPU capacity dominance.
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- ------------------------------------------------------------------
+           SECTION 2: Plan Matrix & Pre-Registered Kill-Criteria Triage
+           ------------------------------------------------------------------ -->
+      <section id="plan-matrix" class="section-block">
+        <div class="prose">
+          <h2><span class="sec-num">2</span>Plan Matrix and Kill-Criteria Triage</h2>
+          <p>
+            Before running measurements, we fixed binary kill criteria for five candidate features:
+            <strong>S1</strong> (debounced Read-ahead prefill), <strong>S2</strong> (list-based
+            file/tool speculator), <strong>S3</strong> (read-only, workspace-jailed tool cache),
+            <strong>S4</strong> (predicted context injected into the prompt), and <strong>S5</strong>
+            (throwaway-session expert warm-up). Evaluated on <code>H1</code> (14 sessions &times; 2
+            repetitions, <em>n</em>&nbsp;=&nbsp;56 turns/config, pre-fast-stop engine), a feature
+            survives only if every clause passes against its matched server profile. Enabling the
+            8,192&nbsp;MiB dual-session conversation cache alone regressed baseline TTFT from 409.5
+            to 627.1&nbsp;ms (+78.7&nbsp;ms paired, 95% CI [+38.0, +123.3]&nbsp;ms), confirming why
+            <code>S5</code> and <code>FULL</code> must be paired against <code>B0C</code>.
+          </p>
+        </div>
+
+        <figure class="figure-block">
+          <button
+            class="figure-trigger"
+            type="button"
+            data-figure-index="2"
+            aria-label="Inspect Figure 3 at full resolution"
+          >
+            <img
+              src="assets/fig_plan.png"
+              alt="Three-panel chart of initial H1 feature matrix showing TTFT whiskers, turn wall time, and first-request MoE decode speed with VRAM hit rate"
+              width="2001"
+              height="744"
+              loading="lazy"
+            />
+          </button>
+          <figcaption class="figure-caption">
+            <strong>Figure 3.</strong> Initial <code>H1</code> matrix (pre-fast-stop, <em>n</em> = 56
+            turns/config). <code>S1</code> collapses TTFT; <code>S123</code> reaches the lowest
+            median TTFT (125.9&nbsp;ms) and boosts first-request decode (145.4 &rarr; 208.8&nbsp;tok/s)
+            via VRAM warming yet exposes a 1,474.5&nbsp;ms p95 cancellation tail; <code>S5</code> and
+            <code>FULL</code> regress latency.
+          </figcaption>
+        </figure>
+
+        <div class="wide-table table-block">
+          <p class="table-caption">
+            <strong>Table 2.</strong> Pre-registered kill-criteria verdicts on <code>H1</code>
+            (<em>n</em> = 56 turns/config, pre-fast-stop engine).
+          </p>
+          <div class="table-scroll">
+            <table class="booktabs">
+              <thead>
+                <tr>
+                  <th>Feature</th>
+                  <th>Pre-Registered Thresholds</th>
+                  <th>Measured on H1</th>
+                  <th>Verdict</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>S1</strong> Read-ahead</td>
+                  <td class="wrap">&ge;30% TTFT gain (paste or turn-1); worst variant &le;+5&nbsp;ms (vs. <code>B0</code>)</td>
+                  <td class="wrap">Paste 91.0%, turn-1 58.9%; worst &minus;15.4&nbsp;ms; 94&nbsp;ms (10.5%) GPU waste</td>
+                  <td><span class="disp disp-keep">Keep</span></td>
+                </tr>
+                <tr>
+                  <td><strong>S2+S3</strong> (<code>S123</code>)</td>
+                  <td class="wrap">File recall &ge;50% at precision &ge;60%; wall time below <code>S1</code></td>
+                  <td class="wrap">Recall 58.5%, precision 48.7%; wall &minus;150&nbsp;ms; +57.9&nbsp;tok/s 1st-req warming (73.6% &rarr; 86.9% hit)</td>
+                  <td><span class="disp disp-superseded">Drop &rarr; Pursue</span></td>
+                </tr>
+                <tr>
+                  <td><strong>S5</strong> Warm-up</td>
+                  <td class="wrap">Turn-1 miss rate or p5 roll32 CI clear of 0 (vs. <code>B0C</code>)</td>
+                  <td class="wrap">Miss +0.3 [+0.0, +1.1]&nbsp;pp; p5 &minus;2.9 [&minus;12.9, +4.1]&nbsp;tok/s; 3,274&nbsp;ms waste</td>
+                  <td><span class="disp disp-discard">Drop</span></td>
+                </tr>
+                <tr>
+                  <td><strong>S4+S5</strong> (<code>FULL</code>)</td>
+                  <td class="wrap">Wall gain &ge;10% over <code>S123</code>; check pass &Delta;&ge;0; block &le;6,000&nbsp;tok</td>
+                  <td class="wrap">Wall &minus;5.1%; pass &minus;3.6&nbsp;pp (<code>pyml</code> 75.0%); 13,652-tok block; 3,434&nbsp;J/turn</td>
+                  <td><span class="disp disp-discard">Drop</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------------------------
+           SECTION 3: Fast-Stop Preemption & Fork-Safe Checkpoints
+           ------------------------------------------------------------------ -->
+      <section id="preemption" class="section-block">
+        <div class="prose">
+          <h2><span class="sec-num">3</span>Preemption in Milliseconds and Fork-Safe Checkpoints</h2>
+          <p>
+            On a single-slot box with no priority queue, any speculative job still running at Enter
+            sits directly on the critical path. Dissecting <code>S123</code>&rsquo;s 1,474.5&nbsp;ms
+            p95 tail (11/56 turns &gt;500&nbsp;ms; p90 914&nbsp;ms) revealed three nested barriers
+            masking one another: chunk-level <code>STOP</code> checks, synchronous PCIe restoration
+            of borrowed MoE scratch slots before acknowledging <code>STOP</code>, and a 500&nbsp;ms
+            HTTP server polling loop while the engine was silent mid-chunk. Four fixes cleared the
+            entire path:
+          </p>
+          <ol>
+            <li>
+              <strong>Intra-chunk layer preemption (Build&nbsp;B):</strong> Check <code>STOP</code>
+              before every layer and during GPU waits, cutting 7,167-token engine-pipe total wait
+              from 3,504 to 202&nbsp;ms.
+            </li>
+            <li>
+              <strong>Single-expert-paced scratch restoration beside decode (Builds&nbsp;C&rarr;D):</strong>
+              Simply deferring copy-back (Build&nbsp;C) cuts stop-ack to 48&nbsp;ms but inflates next
+              TTFT to 166&nbsp;ms (214&nbsp;ms total). Bulk-queueing restores ran slower by blocking
+              decode H2D uploads; restoring borrowed experts <em>one at a time beside decode</em>
+              (Build&nbsp;D) cuts total wait to 110&nbsp;ms.
+            </li>
+            <li>
+              <strong>REEF-style async device-queue eviction (Build&nbsp;E):</strong> Adopting
+              REEF&rsquo;s queue-draining pattern&nbsp;<a class="cite" href="#ref-9">[9]</a>, a
+              dedicated CUDA stream sets a device-memory abort flag that already-queued MoE kernels
+              check on their first instruction, bringing engine-pipe total wait down
+              <strong>38.5&times;</strong> to <strong>91&nbsp;ms</strong> (28&nbsp;ms stop-ack +
+              64&nbsp;ms next TTFT; 285 &rarr; 44&nbsp;ms at 226 tokens).
+            </li>
+            <li>
+              <strong>Event-driven HTTP hang-ups:</strong> Blocking socket-disconnect propagation
+              eliminates the 500&nbsp;ms polling floor, cutting 4,000-token end-to-end wait from
+              <strong>1,293&nbsp;ms</strong> (stalled at 606&nbsp;ms with engine fixes alone) to
+              <strong>112&nbsp;ms</strong> (11.5&times; faster).
+            </li>
+          </ol>
+        </div>
+
+        <figure class="figure-block">
+          <button
+            class="figure-trigger"
+            type="button"
+            data-figure-index="3"
+            aria-label="Inspect Figure 4 at full resolution"
+          >
+            <img
+              src="assets/fig_cancel.png"
+              alt="Two-panel preemption ablation chart showing engine-pipe Builds A through E dropping 38.5x and server E2E wait dropping from 1293 to 112 ms"
+              width="1951"
+              height="750"
+              loading="lazy"
+            />
+          </button>
+          <figcaption class="figure-caption">
+            <strong>Figure 4.</strong> Preemption microbenchmarks. <em>(a)</em> Engine-pipe total wait
+            across Builds A&ndash;E drops 38.5&times; at 7,167 tokens (3,504 &rarr; 91&nbsp;ms).
+            <em>(b)</em> Server end-to-end wait (40&nbsp;ms hang-up, 4,000 extra tokens) drops
+            1,293 &rarr; 112&nbsp;ms only after removing 500&nbsp;ms server polling (606&nbsp;ms).
+          </figcaption>
+        </figure>
+
+        <div class="prose">
+          <p>
+            Over three repetitions of the 14 sessions (<em>n</em>&nbsp;=&nbsp;84 turns/config),
+            <code>S1</code> cut median TTFT from <strong>518 to 215&nbsp;ms</strong> (p90 2,382 &rarr;
+            346&nbsp;ms, 0/84 slow turns &gt;500&nbsp;ms vs. 43/84 baseline, faster on 80/84 turns)
+            and <code>S123</code> dropped median TTFT to <strong>122&nbsp;ms</strong> (p90 914 &rarr;
+            271&nbsp;ms, slow turns 11/56 &rarr; 1/84, paste-then-instruct 2,355 &rarr; 126&nbsp;ms,
+            instant-send flat at 228 vs. 239/240&nbsp;ms).
+          </p>
+
+          <h3>Fork-safe checkpoints for non-truncatable recurrent state</h3>
+          <p>
+            One 2,286&nbsp;ms paste outlier remained under <code>S123</code> because Gated DeltaNet
+            recurrent state&nbsp;<a class="cite" href="#ref-7">[7]</a> cannot be truncated to an
+            arbitrary token and restores only from saved checkpoints. Once a conversation held &ge;4 prior requests, the speculator &ldquo;rider&rdquo;
+            evicted Read-ahead&rsquo;s draft-end checkpoint, forcing the real request to re-prefill
+            the whole paste from history end. Adding a non-destructive <code>fork</code> primitive
+            (snapshotting live recurrent and KV state without consuming a checkpoint slot and
+            remounting it on completion or stop) cut paste re-reads from <strong>4 to 0</strong>,
+            slow turns from <strong>1 to 0</strong>, and worst paste TTFT from <strong>2,286 to
+            341&nbsp;ms</strong> (median 116&nbsp;ms, p90 237&nbsp;ms, 118/118 checks passed).
+          </p>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------------------------
+           SECTION 4: Three Empirical Laws of Offloaded MoE Locality
+           ------------------------------------------------------------------ -->
+      <section id="moe-laws" class="section-block">
+        <div class="prose">
+          <h2><span class="sec-num">4</span>Three Empirical Laws of Offloaded MoE Locality</h2>
+          <p>
+            Replacing throwaway warm-ups (<code>S5</code>) with per-request prefill/decode routing
+            count vectors, throwaway routing reads, and an interruptible <code>PLACE</code> command
+            uncovered three empirical laws on RTX&nbsp;5090 (192 VRAM expert slots/layer of 512;
+            24,576 experts total):
+          </p>
+          <ol>
+            <li>
+              <strong>Law 1 &mdash; Prompt prefills are wider than VRAM.</strong> Reading a
+              1.3k&ndash;3.3k-token file activates <strong>17,769&ndash;21,426 of 24,576 experts
+              (72&ndash;87%)</strong>. Pre-placing 64/layer trims read time only 0.7%&ndash;14.9%
+              because PCIe streaming dominates regardless of placement.
+            </li>
+            <li>
+              <strong>Law 2 &mdash; Placement size has a sharp two-thirds knee.</strong> Placing
+              32/layer (1/6 VRAM) produced a misleadingly tiny oracle ceiling (+7.5% code, +2.8%
+              prose; top-32 covers just 0.510 code / 0.448 prose). Sweeping to <strong>128/layer
+              (2/3 VRAM)</strong> lifts code new tasks from <strong>182 to 226&nbsp;tok/s</strong>
+              (+44) and second edits from <strong>169 to 197&nbsp;tok/s</strong> (+28), whereas
+              filling all 192 slots <em>regresses</em> code (220, 179&nbsp;tok/s) and prose edits
+              (136 vs. 153&nbsp;tok/s) by evicting adaptive-tier slots.
+            </li>
+            <li>
+              <strong>Law 3 &mdash; Decode routing tracks turn phase and work kind, not file
+              identity.</strong> Causal offline top-128 replay across 28 sessions exposes a sharp
+              turn-boundary shift: the prior reply covers only <strong>0.46</strong> of the next
+              opening reply. Coverage climbs from list speculator (<strong>0.72</strong>), per-file
+              (<strong>0.74</strong>), and project (<strong>0.77</strong>) to prior
+              <em>turn-opening</em> replies (<strong>0.81</strong>, +4 pts over project without even
+              reading the draft) and full lookup (<strong>0.82</strong> vs. <strong>0.97</strong>
+              oracle). Draft-read routing cosine similarity classifies <strong>28/28</strong>
+              synthetic request kinds at zero extra cost, while post-tool replies (holding all but
+              14&ndash;16% of turn tokens) saturate at <strong>0.85</strong> full-card project
+              coverage&mdash;ruling out mid-decode index steering.
+            </li>
+          </ol>
+        </div>
+
+        <figure class="figure-block">
+          <button
+            class="figure-trigger"
+            type="button"
+            data-figure-index="4"
+            aria-label="Inspect Figure 5 at full resolution"
+          >
+            <img
+              src="assets/fig_index_sweep.png"
+              alt="Two-panel MoE diagnostic figure showing oracle decode peaking at 128 experts per layer and offline causal opening-reply routing coverage climbing from 0.46 to 0.82 versus 0.97 oracle"
+              width="1945"
+              height="772"
+              loading="lazy"
+            />
+          </button>
+          <figcaption class="figure-caption">
+            <strong>Figure 5.</strong> Proactive MoE placement diagnostics on <code>H1</code> (192
+            slots/layer). <em>(a)</em> Oracle decode throughput peaks at 128/layer (2/3 VRAM), while
+            32/layer under-covers routing and 192/layer evicts useful adaptive slots. <em>(b)</em>
+            Causal offline opening-reply coverage over 28 sessions exposes the 0.46 turn-boundary
+            cliff and the turn-phase advantage (0.81&ndash;0.82).
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- ------------------------------------------------------------------
+           SECTION 5: Turn-Phase Lookup & Prediction++
+           ------------------------------------------------------------------ -->
+      <section id="prediction-pp" class="section-block">
+        <div class="prose">
+          <h2><span class="sec-num">5</span>Turn-Phase Lookup and Prediction++</h2>
+          <p>
+            Offline replay showed why list-based prediction reached only 0.72 coverage: prompting a
+            model to output a structured list of filenames routes differently from writing a real
+            opening sentence plus tool call. We built both missing mechanisms:
+          </p>
+          <ul>
+            <li>
+              <strong>Turn-Phase Lookup (<em>Lookup</em>):</strong> Fires on session open, after each
+              draft read, and after each prediction, staging
+              <code>min(&lfloor;(2/3)C&rfloor;, 128)</code> experts/layer from an equal-weight blend
+              of (1) this project&rsquo;s prior opening replies, (2) all projects&rsquo; prior
+              opening replies, (3) cross-project openings weighted by draft-read cosine similarity,
+              and (4) the session&rsquo;s latest prediction routing, plus a small project weight.
+            </li>
+            <li>
+              <strong>Prediction++ (forked rehearsal):</strong> Sends the <em>real</em> turn prompt
+              (conversation, system prompt, tools, and draft) as a fork-isolated side request capped
+              at 256 tokens, cancelled on Enter, with hidden output.
+            </li>
+          </ul>
+        </div>
+
+        <figure class="figure-block">
+          <button
+            class="figure-trigger"
+            type="button"
+            data-figure-index="5"
+            aria-label="Inspect Figure 6 at full resolution"
+          >
+            <img
+              src="assets/fig_one.png"
+              alt="Two-panel horizontal bar chart across seven configurations on RTX 5090 showing median TTFT dropping from 412 to 107-114 ms and opening decode climbing from 165.6 to 288.2 tok/s"
+              width="1844"
+              height="741"
+              loading="lazy"
+            />
+          </button>
+          <figcaption class="figure-caption">
+            <strong>Figure 6.</strong> Single 32&nbsp;GB GPU (<code>H1</code>, 104 paired turns).
+            <em>(a)</em> Median TTFT drops nearly 4&times; (412 &rarr; 114&nbsp;ms for Lookup +
+            Prediction++; 107&nbsp;ms for Lookup + list prediction). <em>(b)</em> Lookup +
+            Prediction++ lifts opening decode 165.6 &rarr; 288.2&nbsp;tok/s (+74%, 92% VRAM hit) at
+            much lower energy than list-based Prediction.
+          </figcaption>
+        </figure>
+
+        <div class="prose">
+          <p>
+            <strong>Why Prediction++ wins on speed and energy.</strong> Real opening replies are
+            brief (a sentence plus one tool call), averaging <strong>59 tokens (0.6&nbsp;s
+            GPU/turn)</strong> versus <strong>194 tokens (3.4&nbsp;s GPU/turn)</strong> for guess
+            lists. Rehearsals finish before Enter more often (88 vs. 75 of 104 turns), hit
+            <strong>298.9&nbsp;tok/s (93% VRAM hit)</strong> when finished, and cut turn energy from
+            2,698&nbsp;J to <strong>2,055&nbsp;J</strong> (baseline 1,443&nbsp;J). Crucially, the
+            speedup is <em>placement, not tool caching</em>: rehearsals matched real tool calls in
+            only <strong>18 of 88 turns</strong> (56 hits across 382 cache lookups).
+          </p>
+
+          <h3>Cross-domain resilience on mixed code and prose</h3>
+          <p>
+            On the <code>mixed</code> workspace (C++ library plus a six-chapter handbook and release
+            notes; 8 sessions, 6 switching file kind on Turn&nbsp;2; 28 turns/config), a project
+            index helps Turn&nbsp;1 (83% vs. 70% unindexed) but collapses to <strong>70%</strong>
+            after switching file kind. Per-file retains 81%, whereas <strong>Turn-Phase Lookup holds
+            87% across switches</strong> (Turn&nbsp;1: 88% / 250.9&nbsp;tok/s, Turn&nbsp;2 switch:
+            87% / 222.5&nbsp;tok/s; 88% / 243.8&nbsp;tok/s on handbook and 87% / 231.0&nbsp;tok/s on
+            code).
+          </p>
+        </div>
+
+        <figure class="figure-block figure-compact">
+          <button
+            class="figure-trigger"
+            type="button"
+            data-figure-index="6"
+            aria-label="Inspect Figure 7 at full resolution"
+          >
+            <img
+              src="assets/fig_mixed.png"
+              alt="Grouped bar chart comparing Turn 1 and Turn 2 switch VRAM hit rates across unindexed, project, per-file, and Turn-Phase Lookup on mixed code and handbook workspace"
+              width="1025"
+              height="631"
+              loading="lazy"
+            />
+          </button>
+          <figcaption class="figure-caption">
+            <strong>Figure 7.</strong> Mixed C++ and handbook workspace on <code>H1</code> (28
+            turns). Project indexing collapses after switching file kind (83% &rarr; 70%), whereas
+            Turn-Phase Lookup holds steady (88% &rarr; 87%).
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- ------------------------------------------------------------------
+           SECTION 6: Cross-Hardware Scaling
+           ------------------------------------------------------------------ -->
+      <section id="scaling" class="section-block">
+        <div class="prose">
+          <h2><span class="sec-num">6</span>Hardware Scaling: 16&nbsp;GB Eviction Cliff and Dual-GPU Dominance</h2>
+          <p>
+            Porting the stack to a standalone <strong>16&nbsp;GB RTX&nbsp;5060&nbsp;Ti</strong>
+            (~69 experts/layer vs. ~191&ndash;192 on <code>H1</code>) exposed three tight-VRAM
+            effects: (1) a host-driver pinned-RAM cliff at 57.4&ndash;58.0&nbsp;GiB, forcing runs to
+            pin 50&nbsp;GiB and stream ~5&nbsp;GiB via OS page cache; (2) an <em>eviction-guard
+            no-op</em> where single replies churn every slot hot so the default cold-slot guard moved
+            only <strong>146 of 2,208</strong> wanted experts at 46/layer until lifted for
+            <em>C</em>&nbsp;&lt;&nbsp;128 (restoring <strong>1,372 of 2,208</strong>, and
+            <strong>2,227 of 3,312</strong> at 69/layer); and (3) a tight-VRAM trade-off where
+            opening decode jumps +33% (70.5 &rarr; 94.0&nbsp;tok/s) and p90 TTFT plunges 8.8&times;
+            (4,150 &rarr; 469&nbsp;ms), yet unconstrained typing-time placement slightly taxes longer
+            post-tool replies (79.0 &rarr; 74.0&nbsp;tok/s; length-controlled 78.3 &rarr;
+            73.9&nbsp;tok/s).
+          </p>
+          <p>
+            On the <strong>Dual-GPU peer box (<code>H2</code>: RTX&nbsp;5090 + RTX&nbsp;5060&nbsp;Ti)</strong>,
+            <strong>capacity beats cleverness</strong>: holding overflow experts on the peer GPU
+            lifts unassisted every-reply decode from <strong>196.3 to 343.0&nbsp;tok/s</strong>,
+            outpacing every single-card software stack. Typing-time speculation still stacks cleanly
+            on top, cutting TTFT 356 &rarr; 115&nbsp;ms and lifting opening decode 287.3 &rarr;
+            <strong>396.9&nbsp;tok/s</strong> (423.4&nbsp;tok/s and 97% primary hit when rehearsal
+            completes).
+          </p>
+        </div>
+
+        <!-- Booktabs Table 6 with Quiet Underline Hardware Tabs -->
+        <div class="wide-table table-block">
+          <p class="table-caption">
+            <strong>Table 6.</strong> Turn-Phase Lookup and Prediction++ across all three hardware
+            tiers (28 sessions &times; 2 repetitions; select a hardware profile below).
+          </p>
+          <div class="underline-tabs" role="tablist" aria-label="Hardware tier selection">
+            <button class="tab-link" type="button" role="tab" aria-selected="true" data-tier-btn="h1">
+              Panel A: RTX 5090 (32 GB)
+            </button>
+            <button class="tab-link" type="button" role="tab" aria-selected="false" data-tier-btn="small">
+              Panel B: RTX 5060 Ti (16 GB)
+            </button>
+            <button class="tab-link" type="button" role="tab" aria-selected="false" data-tier-btn="pair">
+              Panel C: Dual-GPU Peer (H2)
+            </button>
+          </div>
+
+          <p id="tier-summary-line" class="tier-summary-line"></p>
+
+          <div class="table-scroll">
+            <table class="booktabs">
+              <thead>
+                <tr>
+                  <th>Configuration</th>
+                  <th class="num">TTFT<br />(ms)</th>
+                  <th class="num">p90<br />(ms)</th>
+                  <th class="num">Open<br />(tok/s)</th>
+                  <th class="num">VRAM<br />(%)</th>
+                  <th class="num">Later<br />(tok/s)</th>
+                  <th class="num">Every<br />(tok/s)</th>
+                  <th class="num">Turn<br />(s)</th>
+                  <th class="num">Energy<br />(J)</th>
+                  <th class="num">Checks</th>
+                </tr>
+              </thead>
+              <tbody id="tier-tbody"></tbody>
+            </table>
+          </div>
+          <p id="tier-footnote" class="table-note"></p>
+        </div>
+
+        <figure class="figure-block">
+          <button
+            class="figure-trigger"
+            type="button"
+            data-figure-index="7"
+            aria-label="Inspect Figure 8 at full resolution"
+          >
+            <img
+              src="assets/fig_small.png"
+              alt="Two-panel 16 GB RTX 5060 Ti figure showing +33% opening decode gain vs -6% post-tool tax on left, and cold-slot guard stall vs lifted eviction rule on right"
+              width="1948"
+              height="719"
+              loading="lazy"
+            />
+          </button>
+          <figcaption class="figure-caption">
+            <strong>Figure 8.</strong> Standalone 16&nbsp;GB RTX&nbsp;5060&nbsp;Ti (~69 slots/layer).
+            <em>(a)</em> Lookup + Prediction++ lifts opening speed (+33%) while slightly taxing
+            post-tool replies (&minus;6%). <em>(b)</em> First-64-token oracle microbenchmark: lifting
+            the cold-slot guard unblocks expert movement on tight VRAM.
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- ------------------------------------------------------------------
+           SECTION 7: Design-Space Triage (§8.5, Table 7)
+           ------------------------------------------------------------------ -->
+      <section id="design-triage" class="section-block">
+        <div class="prose">
+          <h2><span class="sec-num">7</span>Design-Space Triage: Negative Results and Non-Goals</h2>
+          <p>
+            To keep future builders from repeating dead ends, Section&nbsp;8.5 of the paper
+            consolidates every design choice across three buckets: implemented mechanisms tested and
+            discarded or superseded, tempting ideas ruled out by empirical evidence before
+            implementation, and deliberate non-goals deferred to future work (alongside symmetrically
+            excluded unparseable tool-call turns: 4, 3, and 1 turns across 32&nbsp;GB, 16&nbsp;GB,
+            and Dual-GPU runs).
+          </p>
+        </div>
+
+        <div class="wide-table table-block">
+          <p class="table-caption">
+            <strong>Table 7.</strong> Design-space triage across negative results, discarded designs,
+            ruled-out optimizations, and deliberate non-goals (Section&nbsp;8.5).
+          </p>
+
+          <div class="underline-tabs" role="group" aria-label="Filter design-space triage buckets">
+            <button class="tab-link" type="button" aria-pressed="true" data-triage-filter="all">All (14)</button>
+            <button class="tab-link" type="button" aria-pressed="false" data-triage-filter="tested">Tested &amp; Discarded (6)</button>
+            <button class="tab-link" type="button" aria-pressed="false" data-triage-filter="ruledout">Ruled Out / Not Built (2)</button>
+            <button class="tab-link" type="button" aria-pressed="false" data-triage-filter="nongoal">Non-Goals &amp; Future Work (6)</button>
+          </div>
+
+          <div class="table-scroll">
+            <table class="booktabs">
+              <thead>
+                <tr>
+                  <th>Mechanism / Design Choice</th>
+                  <th>Disposition</th>
+                  <th>Paper Sec.</th>
+                  <th>Empirical Basis or Scope Boundary</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Bucket A -->
+                <tr class="bucket-row" data-triage-bucket="tested">
+                  <td colspan="4">Bucket A: Tested and Discarded (or Superseded by a Better Mechanism)</td>
+                </tr>
+                <tr data-triage-bucket="tested">
+                  <td>Throwaway expert warm-up (<code>S5</code>)</td>
+                  <td><span class="disp disp-discard">Discarded</span></td>
+                  <td>&sect;5</td>
+                  <td class="wrap">Failed kill criterion vs. <code>B0C</code> (miss +0.3 [+0.0, +1.1]&nbsp;pp; p5 roll32 &minus;2.9 [&minus;12.9, +4.1]&nbsp;tok/s); parked 50.0% of turns and wasted 3,274&nbsp;ms/turn.</td>
+                </tr>
+                <tr data-triage-bucket="tested">
+                  <td>Predicted context block (<code>S4</code>, <code>FULL</code>)</td>
+                  <td><span class="disp disp-discard">Discarded</span></td>
+                  <td>&sect;5</td>
+                  <td class="wrap">Failed kill criterion vs. <code>S123</code> (cross-profile): &minus;5.1% wall gain, &minus;3.6&nbsp;pp mean check pass, 13,652-tok block (&gt;6,000 cap), 7,098&nbsp;ms waste.</td>
+                </tr>
+                <tr data-triage-bucket="tested">
+                  <td>List-based speculator (<code>S2</code>/<code>S3</code>, <code>S123</code>)</td>
+                  <td><span class="disp disp-superseded">Superseded</span></td>
+                  <td>&sect;5, &sect;8</td>
+                  <td class="wrap">Missed 60% precision bar (48.7% at 58.5% recall); routing mismatched openings (0.72 coverage); burned 3.4&nbsp;s GPU and 2,698&nbsp;J/turn vs. 0.6&nbsp;s and 2,055&nbsp;J for Prediction++.</td>
+                </tr>
+                <tr data-triage-bucket="tested">
+                  <td>32/layer (1/6 VRAM) prefetch</td>
+                  <td><span class="disp disp-discard">Discarded</span></td>
+                  <td>&sect;7</td>
+                  <td class="wrap">Covered only 51.0% (code) / 44.8% (prose) of self-routing; masked true 128/layer code ceiling (182 &rarr; 226, 169 &rarr; 197&nbsp;tok/s; 192/layer regressed via adaptive eviction).</td>
+                </tr>
+                <tr data-triage-bucket="tested">
+                  <td>Per-file expert index</td>
+                  <td><span class="disp disp-superseded">Superseded</span></td>
+                  <td>&sect;7, &sect;8</td>
+                  <td class="wrap">Routing tracks task/phase rather than file path: trailing microbenchmark gain (+9/+14 vs. +22/+29&nbsp;tok/s for work kind) and lower offline coverage (0.74 vs. 0.81 opening blend).</td>
+                </tr>
+                <tr data-triage-bucket="tested">
+                  <td>Per-project expert index</td>
+                  <td><span class="disp disp-superseded">Superseded</span></td>
+                  <td>&sect;7, &sect;8</td>
+                  <td class="wrap">Helped Turn&nbsp;1 (83% VRAM hit) but collapsed after cross-domain file-kind switches in <code>mixed</code> (70% vs. 87% for Turn-Phase Lookup).</td>
+                </tr>
+
+                <!-- Bucket B -->
+                <tr class="bucket-row" data-triage-bucket="ruledout">
+                  <td colspan="4">Bucket B: Ruled Out by Evidence (Not Built)</td>
+                </tr>
+                <tr data-triage-bucket="ruledout">
+                  <td>Long-prefill expert pre-placement</td>
+                  <td><span class="disp disp-notbuilt">Not built</span></td>
+                  <td>&sect;7</td>
+                  <td class="wrap">Reads of 1.3&ndash;3.3k tokens activate 17,769&ndash;21,426 of 24,576 experts (72&ndash;87%), exceeding VRAM and capping median read gain at &minus;0.7% to &minus;14.9% (PCIe-bound).</td>
+                </tr>
+                <tr data-triage-bucket="ruledout">
+                  <td>Mid-decode / post-tool index steering</td>
+                  <td><span class="disp disp-notbuilt">Not built</span></td>
+                  <td>&sect;7.3</td>
+                  <td class="wrap">Offline trace replay showed full-card project entry matches reactive adaptive placement on post-tool replies (0.85; 0.73 at 128/layer vs. 0.92 oracle).</td>
+                </tr>
+
+                <!-- Bucket C -->
+                <tr class="bucket-row" data-triage-bucket="nongoal">
+                  <td colspan="4">Bucket C: Deliberate Non-Goals and Motivated Future Work</td>
+                </tr>
+                <tr data-triage-bucket="nongoal">
+                  <td>Smaller (&lt;46/layer) 16&nbsp;GB budget</td>
+                  <td><span class="disp disp-nongoal">Non-goal</span></td>
+                  <td>&sect;8, &sect;9.2</td>
+                  <td class="wrap">Stopped unmeasured after 46/layer boosted opening decode (70.5 &rarr; 94.0&nbsp;tok/s) while taxing length-matched post-tool replies (78.3 &rarr; 73.9&nbsp;tok/s).</td>
+                </tr>
+                <tr data-triage-bucket="nongoal">
+                  <td>Verbatim rehearsed-reply serving</td>
+                  <td><span class="disp disp-future">Future work</span></td>
+                  <td>&sect;8, &sect;9.2</td>
+                  <td class="wrap">Prediction++ hides its draft output and warms VRAM/tools only; serving exact-match drafts verbatim could shorten opening replies further.</td>
+                </tr>
+                <tr data-triage-bucket="nongoal">
+                  <td>Peer-GPU-aware <code>PLACE</code></td>
+                  <td><span class="disp disp-future">Future work</span></td>
+                  <td>&sect;8, &sect;9.2</td>
+                  <td class="wrap">Current <code>PLACE</code> ignores peer-GPU residency (<code>H2</code>); filtering peer-resident experts would dedicate primary VRAM to RAM/CPU misses.</td>
+                </tr>
+                <tr data-triage-bucket="nongoal">
+                  <td>Post-tool / tool-time prefetch</td>
+                  <td><span class="disp disp-future">Future work</span></td>
+                  <td>&sect;8, &sect;9.2</td>
+                  <td class="wrap">Post-tool replies carry ~84&ndash;86% of turn tokens (opening = 14&ndash;16%) with no typing window; overlapping prefetch with slow tool calls remains open.</td>
+                </tr>
+                <tr data-triage-bucket="nongoal">
+                  <td>Multi-user priority scheduling</td>
+                  <td><span class="disp disp-nongoal">Non-goal</span></td>
+                  <td>&sect;3, &sect;9</td>
+                  <td class="wrap">Assumes a single-user, single-slot local box; shared multi-tenant servers require admission and priority control before spending idle cycles speculatively.</td>
+                </tr>
+                <tr data-triage-bucket="nongoal">
+                  <td>Storage-tiered MoEs (&gt;RAM+VRAM)</td>
+                  <td><span class="disp disp-future">Future work</span></td>
+                  <td>&sect;9.2</td>
+                  <td class="wrap">Ultra-large (100B&ndash;1T+) MoEs spilling to NVMe/SSD, CXL, or networked storage face multi-second cold fetches, elevating typing-time prefetch leverage (unmeasured).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------------------------
+           SECTION 8: Transferable MoE Systems Design Playbook (§8.6)
+           ------------------------------------------------------------------ -->
+      <section id="playbook" class="section-block">
+        <div class="prose">
+          <h2><span class="sec-num">8</span>Design Playbook for Offloaded MoE Inference Systems</h2>
+          <p>
+            Although measured on Basalt and Qwen3.8-Flash-Next, these five principles (Section&nbsp;8.6)
+            reflect sparse routing and memory-tier physics shared across <code>llama.cpp</code>,
+            <code>vLLM</code>, <code>SGLang</code>, <code>KTransformers</code>, and custom offloaded
+            MoE runtimes:
+          </p>
+
+          <ol class="playbook-list">
+            <li>
+              <span class="pb-head"><span class="pb-code">P1</span>Prefetch for phase transitions, not long prefills.</span>
+              <p class="pb-detail">
+                Long prefills activate 72&ndash;87% of experts (PCIe-bound), whereas turn-opening
+                decodes hit a sharp phase shift (0.46 prior-reply overlap). Focus idle placement on
+                phase boundaries.
+              </p>
+              <span class="pb-anchor">Evidence: &sect;7 (Law 1 &amp; Fig. 5b) &mdash; 0.46 prior-reply overlap vs. 0.81 turn-opening lookup.</span>
+            </li>
+
+            <li>
+              <span class="pb-head"><span class="pb-code">P2</span>Index by turn phase and work kind, not file path.</span>
+              <p class="pb-detail">
+                Routing tracks <em>what output is written</em> more than <em>which file is open</em>.
+                Turn-Phase Lookup survives mid-session domain switches (87%) where project keys
+                collapse (70%).
+              </p>
+              <span class="pb-anchor">Evidence: &sect;7 &amp; &sect;8.3 (Figs. 5b &amp; 7) &mdash; 28/28 synthetic work-kind classification; +4 pts coverage over project key.</span>
+            </li>
+
+            <li>
+              <span class="pb-head"><span class="pb-code">P3</span>Budget prefetch to <code>min(&lfloor;(2/3)C&rfloor;, K*)</code> with capacity-aware eviction.</span>
+              <p class="pb-detail">
+                Tiny budgets (1/6 VRAM) under-cover working sets; 100% evicts useful adaptive slots.
+                On tight GPUs where single decodes churn every slot, cold-slot guards silently stall
+                prefetch while unconstrained eviction can tax long post-tool replies.
+              </p>
+              <span class="pb-anchor">Evidence: &sect;7 (Fig. 5a) &amp; &sect;8.4 (Fig. 8b) &mdash; 182 &rarr; 226 tok/s at 128/layer; 146 &rarr; 1,372 experts moved after guard lift on 16&nbsp;GB.</span>
+            </li>
+
+            <li>
+              <span class="pb-head"><span class="pb-code">P4</span>Rehearse the real request in an isolated fork.</span>
+              <p class="pb-detail">
+                A hidden, capped (&le;256&nbsp;tok), fork-safe rehearsal matches true expert routing,
+                runs &gt;3&times; shorter (59 vs. 194 tokens) and 4.3&ndash;5.7&times; cheaper in GPU
+                time (0.6&ndash;0.8&nbsp;s vs. 3.4&nbsp;s) than list speculation, warms VRAM and
+                tools jointly, and preserves non-truncatable checkpoints&mdash;given
+                tens-of-milliseconds preemption (&sect;6).
+              </p>
+              <span class="pb-anchor">Evidence: &sect;6 (Fig. 4) &amp; &sect;8.2 (Fig. 6) &mdash; 288.2 tok/s (+74%) at 2,055 J vs. 2,698 J; 4 &rarr; 0 paste rereads.</span>
+            </li>
+
+            <li>
+              <span class="pb-head"><span class="pb-code">P5</span>Respect adaptive saturation; scale tier capacity first.</span>
+              <p class="pb-detail">
+                Reactive placement already matches offline indexes on steady-state post-tool decode
+                (~85% of tokens, 0.85 full-card coverage). Skip mid-decode index steering and invest
+                first in peer-GPU capacity (196.3 &rarr; 343.0&nbsp;tok/s) and peer-aware
+                <code>PLACE</code>.
+              </p>
+              <span class="pb-anchor">Evidence: &sect;7.3 &amp; &sect;8.4 (Fig. 2c, Table 6 Panel C) &mdash; 343.0 tok/s unassisted on H2; 396.9 tok/s opening with Lookup + Prediction++.</span>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------------------------
+           SECTION 9: Limitations (§9.1)
+           ------------------------------------------------------------------ -->
+      <section id="limits" class="section-block">
+        <div class="prose">
+          <h2><span class="sec-num">9</span>Limitations</h2>
+          <p>
+            Every figure in this work comes straight from raw benchmark logs, and its scope
+            boundaries are reported as plainly as its gains (Section&nbsp;9.1):
+          </p>
+          <ul>
+            <li>
+              <strong>Post-tool token share (~84&ndash;86%):</strong> Turn-opening replies account
+              for only 14&ndash;16% of agent tokens. Post-tool replies run without preceding typing
+              idle time (197.6&ndash;209.4&nbsp;tok/s across all 32&nbsp;GB stacks) and incur a
+              &minus;6% eviction tax on 16&nbsp;GB VRAM.
+            </li>
+            <li>
+              <strong>One machine, one model, synthetic traces:</strong> All measurements come from
+              one Blackwell workstation and one model pack (Qwen3.8-Flash-Next) under seeded typing
+              replay, deterministic two-turn workspaces, and greedy decoding (where repetitions follow
+              nearly identical paths). <code>S4</code> ran only inside <code>FULL</code> alongside
+              <code>S5</code>; multi-user serving is out of scope, and tuning a smaller (&lt;46/layer)
+              16&nbsp;GB budget was stopped unmeasured.
+            </li>
+            <li>
+              <strong>Four disclosed anomalies without verified root causes:</strong> (1) the
+              pre/post-fork baseline speed shift, (2) the <code>Lookup + Prediction</code> repetition
+              split (286.0 vs. 239.5&nbsp;tok/s at identical VRAM hit), (3) Prediction++&rsquo;s
+              elevated p90 TTFT tail (251/272 vs. 174/222&nbsp;ms), and (4) overall TTFT overhead on
+              <code>mixed</code> (235&ndash;247 vs. 201&nbsp;ms, driven by Turn&nbsp;2).
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------------------------
+           SECTION 10: Future Work — Including Ultra-Large Storage-Tiered MoEs (§9.2)
+           ------------------------------------------------------------------ -->
+      <section id="future" class="section-block">
+        <div class="prose">
+          <h2><span class="sec-num">10</span>Future Work: Scaling Beyond VRAM and Host RAM</h2>
+
+          <div class="note-block tone-teal">
+            <p class="note-block-title">Ultra-large MoE models (100B&ndash;1T+ parameters) spilling onto storage tiers</p>
+            <p>
+              Our measurements examine a 24,576-expert sparse MoE spilled across GPU VRAM and pinned
+              host DRAM over PCIe, where staging an opening working set takes hundreds of
+              milliseconds&mdash;yet the standalone 16&nbsp;GB run already hit a host-driver
+              pinned-memory cliff (57.4&ndash;58.0&nbsp;GiB), pushing ~5&nbsp;GiB of cold experts onto
+              the OS page cache.
+            </p>
+            <p>
+              As frontier sparse MoE models scale into the hundreds of billions to 1T+ parameters,
+              weights exceed <em>both</em> GPU VRAM and workstation host DRAM, spilling cold experts
+              onto <strong>NVMe/SSD arrays, CXL memory expanders, or networked storage tiers</strong>
+              where cold fetches stretch from tens of milliseconds into <strong>seconds</strong>.
+              Because human typing naturally provides multi-second idle windows before Enter,
+              proactive typing-time staging&mdash;combining Turn-Phase Lookup to predict the opening
+              expert set with fork-isolated rehearsal to pull active experts up the storage hierarchy
+              before submission&mdash;is a strong candidate for even greater leverage on
+              storage-tiered MoEs. Quantifying that leverage remains unmeasured future work requiring
+              storage-aware eviction policies, cancellable I/O queues, and multi-tier placement
+              budgets.
+            </p>
+          </div>
+        </div>
+
+        <div class="wide-table table-block tier-compare">
+          <p class="table-caption">
+            <strong>Memory-tier scaling context (Section&nbsp;9.2).</strong> Cold-miss fetch
+            timescales across offloaded MoE storage tiers relative to multi-second human typing idle
+            windows (storage-tier leverage is motivated future work and is not measured here).
+          </p>
+          <div class="table-scroll">
+            <table class="booktabs">
+              <thead>
+                <tr>
+                  <th>Offload Regime</th>
+                  <th>Cold-Expert Backing Tier</th>
+                  <th>Typical Cold-Set Staging Scale</th>
+                  <th>Status in This Paper</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Dual-GPU Peer (<code>H2</code>)</td>
+                  <td class="wrap">Secondary GPU VRAM + pinned host DRAM</td>
+                  <td class="wrap">Peer compute / fast PCIe transfer</td>
+                  <td>Measured (&sect;8.4; 287.3 &rarr; 396.9&nbsp;tok/s opening; 343.0 every-reply base)</td>
+                </tr>
+                <tr>
+                  <td>Single-GPU Offload (<code>H1</code> / 16&nbsp;GB)</td>
+                  <td class="wrap">Pinned host DRAM (+ ~5&nbsp;GiB OS page cache on 16&nbsp;GB)</td>
+                  <td class="wrap">Tens to hundreds of milliseconds over PCIe</td>
+                  <td>Measured (&sect;7&ndash;&sect;8.4; +74% / +33% opening)</td>
+                </tr>
+                <tr class="row-emphasis">
+                  <td>Ultra-Large MoE (100B&ndash;1T+)</td>
+                  <td class="wrap">NVMe/SSD arrays, CXL expanders, or networked storage</td>
+                  <td class="wrap">Seconds for cold multi-layer expert working sets</td>
+                  <td><span class="disp disp-future">Future work (&sect;9.2; unmeasured)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="prose">
+          <h3>Additional direct extensions</h3>
+          <ul>
+            <li>
+              <strong>Verbatim Prediction++ reply reuse:</strong> When a user submits a draft
+              unchanged (or sharing a rehearsed prefix), verifying and serving Prediction++&rsquo;s
+              already-generated opening tokens directly could cut opening-reply decode latency while
+              preserving prefix and tool-safety invariants.
+            </li>
+            <li>
+              <strong>Peer-GPU-aware <code>PLACE</code>:</strong> Filtering experts already resident
+              on the peer card on multi-GPU boxes (<code>H2</code>) would dedicate primary VRAM
+              strictly to host-RAM/CPU misses and eliminate redundant transfers.
+            </li>
+            <li>
+              <strong>Tight-VRAM (&lt;46/layer) budget tuning:</strong> Sweeping smaller placement
+              budgets or restoring displaced experts after opening decode on 16&nbsp;GB-class GPUs
+              could remove the post-tool eviction tax measured in Section&nbsp;8.4.
+            </li>
+            <li>
+              <strong>Tool-execution overlap and broader validation:</strong> Agent tool calls (file
+              reads, searches, builds, tests) create shorter non-typing idle windows that may allow
+              post-tool expert prefetch across the ~84&ndash;86% post-tool token share. Validating
+              across diverse MoE architectures, multi-turn sessions, real developer keystrokes, and
+              multi-user priority-scheduled servers remains open.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------------------------
+           SECTION 11: Related Work (§10 of Paper)
+           ------------------------------------------------------------------ -->
+      <section id="related" class="section-block">
+        <div class="prose">
+          <h2><span class="sec-num">11</span>Related Work</h2>
+          <p>
+            Typing-time speculation sits orthogonally above token-level draft-and-verify speculative
+            decoding&nbsp;<a class="cite" href="#ref-3">[3]</a>,<a class="cite" href="#ref-4">[4]</a>
+            and generalizes modular prompt caching&nbsp;<a class="cite" href="#ref-10">[10]</a> from
+            stored historical text to live keystrokes. Unlike streaming-input systems that begin
+            generating visible answers from partial prompts or speech&mdash;such as
+            LiveMind&nbsp;<a class="cite" href="#ref-11">[11]</a>,
+            PredGen&nbsp;<a class="cite" href="#ref-12">[12]</a>, and streaming-revision
+            typing&nbsp;<a class="cite" href="#ref-13">[13]</a>&mdash;our mechanisms emit nothing
+            before Enter and discard mismatched work silently. Our read-only tool cache and forked
+            rehearsal push speculative tool execution&nbsp;<a class="cite" href="#ref-14">[14]</a>,<a class="cite" href="#ref-15">[15]</a>
+            into the pre-submission typing window.
+          </p>
+          <p>
+            On the MoE side, prior offloaded serving engines&mdash;including
+            MoE-Infinity&nbsp;<a class="cite" href="#ref-16">[16]</a>,
+            Fiddler&nbsp;<a class="cite" href="#ref-17">[17]</a>, Pre-gated
+            MoE&nbsp;<a class="cite" href="#ref-18">[18]</a>,
+            ProMoE&nbsp;<a class="cite" href="#ref-19">[19]</a>,
+            DAOP&nbsp;<a class="cite" href="#ref-20">[20]</a>, and
+            FineMoE&nbsp;<a class="cite" href="#ref-21">[21]</a>&mdash;prefetch experts
+            <em>within</em> an active request from layer to layer; Turn-Phase Lookup and
+            Prediction++ act one stage earlier, between turns during human typing, complementing
+            intra-request prefetchers rather than replacing them. Finally, our fast-stop path
+            adapts REEF-style GPU kernel eviction&nbsp;<a class="cite" href="#ref-9">[9]</a> and
+            connects to preemptive LLM schedulers such as
+            FastServe&nbsp;<a class="cite" href="#ref-22">[22]</a>,
+            ConServe&nbsp;<a class="cite" href="#ref-23">[23]</a>, and
+            FlowPrefill&nbsp;<a class="cite" href="#ref-24">[24]</a>, differing in that single-user
+            aborted speculation never needs to resume, while dominant stalls lay outside kernels in
+            synchronous scratch restoration and socket polling.
+          </p>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------------------------
+           SECTION 12: References (Sourced Verbatim from paper/references.bib)
+           ------------------------------------------------------------------ -->
+      <section id="references" class="section-block">
+        <div class="prose">
+          <h2><span class="sec-num">12</span>References</h2>
+          <ol class="ref-list">
+            <li id="ref-1"><span class="ref-num">[1]</span><span>V. Dhakal, A. M. Feit, P. O. Kristensson, and A. Oulasvirta. <em>Observations on Typing from 136 Million Keystrokes</em>. Proc. CHI &rsquo;18, ACM, 2018. <a href="https://doi.org/10.1145/3173574.3174220" target="_blank" rel="noopener noreferrer">doi:10.1145/3173574.3174220</a></span></li>
+            <li id="ref-2"><span class="ref-num">[2]</span><span>S. Ruan, J. O. Wobbrock, K. Liou, A. Ng, and J. A. Landay. <em>Comparing Speech and Keyboard Text Entry for Short Messages in Two Languages on Touchscreen Phones</em>. Proc. ACM IMWUT, 1(4), 2017. <a href="https://arxiv.org/abs/1608.07323" target="_blank" rel="noopener noreferrer">arXiv:1608.07323</a></span></li>
+            <li id="ref-3"><span class="ref-num">[3]</span><span>Y. Leviathan, M. Kalman, and Y. Matias. <em>Fast Inference from Transformers via Speculative Decoding</em>. Proc. ICML 2023, PMLR 202, pp. 19274&ndash;19286, 2023.</span></li>
+            <li id="ref-4"><span class="ref-num">[4]</span><span>C. Chen, S. Borgeaud, G. Irving, J.-B. Lespiau, L. Sifre, and J. Jumper. <em>Accelerating Large Language Model Decoding with Speculative Sampling</em>. 2023. <a href="https://arxiv.org/abs/2302.01318" target="_blank" rel="noopener noreferrer">arXiv:2302.01318</a></span></li>
+            <li id="ref-5"><span class="ref-num">[5]</span><span>Basalt Project. <em>Basalt: A Local Inference Engine for NVIDIA Blackwell</em>. Software repository, 2026. <a href="https://github.com/jesdga95/basalt" target="_blank" rel="noopener noreferrer">github.com/jesdga95/basalt</a></span></li>
+            <li id="ref-6"><span class="ref-num">[6]</span><span>Prismix. <em>Basalt Announcement (Mirror of the r/LocalLLaMA Post)</em>. Online archive, 2026. <a href="https://prismix.dev/news/bb0f0693cafc" target="_blank" rel="noopener noreferrer">prismix.dev/news/bb0f0693cafc</a></span></li>
+            <li id="ref-7"><span class="ref-num">[7]</span><span>S. Yang, J. Kautz, and A. Hatamizadeh. <em>Gated Delta Networks: Improving Mamba2 with Delta Rule</em>. 2024. <a href="https://arxiv.org/abs/2412.06464" target="_blank" rel="noopener noreferrer">arXiv:2412.06464</a></span></li>
+            <li id="ref-8"><span class="ref-num">[8]</span><span>S. Raschka. <em>LLM Architecture Gallery: Qwen3.8 Flash-Next 125B-A6B</em>. Online technical reference, 2026. <a href="https://sebastianraschka.com/llm-architecture-gallery/models/qwen3-8-flash-next-125b-a6b/" target="_blank" rel="noopener noreferrer">sebastianraschka.com</a></span></li>
+            <li id="ref-9"><span class="ref-num">[9]</span><span>M. Han, H. Zhang, R. Chen, and H. Chen. <em>Microsecond-Scale Preemption for Concurrent GPU-Accelerated DNN Inferences</em>. USENIX OSDI &rsquo;22, pp. 539&ndash;558, 2022. <a href="https://www.usenix.org/conference/osdi22/presentation/han" target="_blank" rel="noopener noreferrer">USENIX OSDI &rsquo;22</a></span></li>
+            <li id="ref-10"><span class="ref-num">[10]</span><span>I. Gim, G. Chen, S.-s. Lee, N. Sarda, A. Khandelwal, and L. Zhong. <em>Prompt Cache: Modular Attention Reuse for Low-Latency Inference</em>. MLSys, Vol. 6, 2024. <a href="https://arxiv.org/abs/2311.04934" target="_blank" rel="noopener noreferrer">arXiv:2311.04934</a></span></li>
+            <li id="ref-11"><span class="ref-num">[11]</span><span>C. Chen, G. L. Zhang, X. Yin, C. Zhuo, U. Schlichtmann, and B. Li. <em>LiveMind: Low-Latency Large Language Models with Simultaneous Inference</em>. 2024. <a href="https://arxiv.org/abs/2406.14319" target="_blank" rel="noopener noreferrer">arXiv:2406.14319</a></span></li>
+            <li id="ref-12"><span class="ref-num">[12]</span><span>S. Li and A. Grover. <em>PredGen: Accelerated Inference of Large Language Models through Input-Time Speculation for Real-Time Speech Interaction</em>. 2025. <a href="https://arxiv.org/abs/2506.15556" target="_blank" rel="noopener noreferrer">arXiv:2506.15556</a></span></li>
+            <li id="ref-13"><span class="ref-num">[13]</span><span>N. Dragunov, M. Mikhalchuk, and A. Razzhigaev. <em>Answering While You Type: Optimizing Time-to-Answer with Streaming Generation</em>. 2026. <a href="https://arxiv.org/abs/2610.26296" target="_blank" rel="noopener noreferrer">arXiv:2610.26296</a></span></li>
+            <li id="ref-14"><span class="ref-num">[14]</span><span>N. Ye, A. Ahuja, G. Liargkovas, Y. Lu, K. Kaffes, and T. Peng. <em>Speculative Actions: A Lossless Framework for Faster Agentic Systems</em>. 2025. <a href="https://arxiv.org/abs/2510.04371" target="_blank" rel="noopener noreferrer">arXiv:2510.04371</a></span></li>
+            <li id="ref-15"><span class="ref-num">[15]</span><span>D. Nichols, P. Singhania, C. Jekel, A. Bhatele, and H. Menon. <em>Optimizing Agentic Language Model Inference via Speculative Tool Calls</em>. 2025. <a href="https://arxiv.org/abs/2512.15834" target="_blank" rel="noopener noreferrer">arXiv:2512.15834</a></span></li>
+            <li id="ref-16"><span class="ref-num">[16]</span><span>L. Xue, Y. Fu, Z. Lu, L. Mai, and M. Marina. <em>MoE-Infinity: Efficient MoE Inference on Personal Machines with Sparsity-Aware Expert Cache</em>. 2024. <a href="https://arxiv.org/abs/2401.14361" target="_blank" rel="noopener noreferrer">arXiv:2401.14361</a></span></li>
+            <li id="ref-17"><span class="ref-num">[17]</span><span>K. Kamahori, T. Tang, Y. Gu, K. Zhu, and B. Kasikci. <em>Fiddler: CPU-GPU Orchestration for Fast Inference of Mixture-of-Experts Models</em>. 2024. <a href="https://arxiv.org/abs/2402.07033" target="_blank" rel="noopener noreferrer">arXiv:2402.07033</a></span></li>
+            <li id="ref-18"><span class="ref-num">[18]</span><span>R. Hwang, J. Wei, S. Cao, C. Hwang, X. Tang, T. Cao, and M. Yang. <em>Pre-gated MoE: An Algorithm-System Co-Design for Fast and Scalable Mixture-of-Expert Inference</em>. ISCA 2024, pp. 1018&ndash;1031, ACM/IEEE, 2024. <a href="https://doi.org/10.1109/ISCA59077.2024.00078" target="_blank" rel="noopener noreferrer">doi:10.1109/ISCA59077.2024.00078</a></span></li>
+            <li id="ref-19"><span class="ref-num">[19]</span><span>X. Song, Z. Zhong, R. Chen, and H. Chen. <em>ProMoE: Fast MoE-Based LLM Serving Using Proactive Caching</em>. 2024. <a href="https://arxiv.org/abs/2410.22134" target="_blank" rel="noopener noreferrer">arXiv:2410.22134</a></span></li>
+            <li id="ref-20"><span class="ref-num">[20]</span><span>Y. Zhang, S. Aggarwal, and T. Mitra. <em>DAOP: Data-Aware Offloading and Predictive Pre-Calculation for Efficient MoE Inference</em>. Accepted at DATE 2025. <a href="https://arxiv.org/abs/2501.10375" target="_blank" rel="noopener noreferrer">arXiv:2501.10375</a></span></li>
+            <li id="ref-21"><span class="ref-num">[21]</span><span>H. Yu, X. Cui, H. Zhang, H. Wang, and H. Wang. <em>Taming Latency-Memory Trade-Off in MoE-Based LLM Serving via Fine-Grained Expert Offloading</em>. EuroSys &rsquo;26, pp. 176&ndash;191, ACM, 2026. <a href="https://doi.org/10.1145/3767295.3769319" target="_blank" rel="noopener noreferrer">doi:10.1145/3767295.3769319</a></span></li>
+            <li id="ref-22"><span class="ref-num">[22]</span><span>B. Wu, Y. Zhong, Z. Zhang, S. Liu, F. Liu, Y. Sun, G. Huang, X. Liu, and X. Jin. <em>FastServe: Iteration-Level Preemptive Scheduling for Large Language Model Inference</em>. USENIX NSDI &rsquo;26, pp. 57&ndash;74, 2026. <a href="https://www.usenix.org/conference/nsdi26/presentation/wu-bingyang" target="_blank" rel="noopener noreferrer">USENIX NSDI &rsquo;26</a></span></li>
+            <li id="ref-23"><span class="ref-num">[23]</span><span>Y. Qiao, S. Anzai, S. Yu, H. Ma, S. Yang, Y. Wang, M. Kim, Y. Wu, Y. Zhou, J. Xing, J. E. Gonzalez, I. Stoica, and H. Xu. <em>ConServe: Fine-Grained GPU Harvesting for LLM Online and Offline Co-Serving</em>. To appear at ICML 2026 (2024). <a href="https://arxiv.org/abs/2410.01228" target="_blank" rel="noopener noreferrer">arXiv:2410.01228</a></span></li>
+            <li id="ref-24"><span class="ref-num">[24]</span><span>C.-c. Hsieh, Z. Zong, X. Chen, J. Li, J. Zhai, and L. Wen. <em>FlowPrefill: Decoupling Preemption from Prefill Scheduling Granularity to Mitigate Head-of-Line Blocking in LLM Serving</em>. 2026. <a href="https://arxiv.org/abs/2602.16603" target="_blank" rel="noopener noreferrer">arXiv:2602.16603</a></span></li>
+          </ol>
+          <p class="ref-note">
+            The complete 38-entry bibliography appears in the full 22-page paper
+            (<a href="https://github.com/Kemerd/typing-time-speculation/blob/main/paper/main.pdf" target="_blank" rel="noopener noreferrer">paper/main.pdf</a>).
+          </p>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------------------------
+           SECTION 13: Cite This Work
+           ------------------------------------------------------------------ -->
+      <section id="cite" class="section-block">
+        <div class="prose">
+          <h2><span class="sec-num">13</span>Cite This Work</h2>
+          <p>
+            This repository ships a validated <code>CITATION.cff</code> (CFF&nbsp;1.2.0) powering
+            GitHub&rsquo;s native <strong>&ldquo;Cite this repository&rdquo;</strong> button and
+            clean Zenodo DOI archival. All measured tables and figures are reproducible from raw logs
+            in <code>results/</code> via <code>harness/specbench/</code>. The companion Basalt engine
+            implementation (Read-ahead, fast-stop preemption, fork-isolated checkpoints, proactive
+            <code>PLACE</code>, Turn-Phase Lookup, and Prediction++) is publicly available at
+            <a href="https://github.com/Kemerd/basalt-typ-spec" target="_blank" rel="noopener noreferrer">github.com/Kemerd/basalt-typ-spec</a>
+            (intended for upstream pull request to
+            <a href="https://github.com/jesdga95/basalt" target="_blank" rel="noopener noreferrer">Basalt</a>
+            and maintained publicly in the standalone fork regardless of upstream merge status).
+          </p>
+
+          <div class="cite-block">
+            <div class="cite-controls">
+              <div class="underline-tabs" role="tablist" aria-label="Citation format">
+                <button class="tab-link" type="button" role="tab" aria-selected="true" data-cite-tab="bibtex">BibTeX</button>
+                <button class="tab-link" type="button" role="tab" aria-selected="false" data-cite-tab="apa">APA</button>
+                <button class="tab-link" type="button" role="tab" aria-selected="false" data-cite-tab="plain">Plain Text</button>
+              </div>
+              <button id="copy-cite-btn" class="copy-link-btn" type="button">Copy Citation</button>
+            </div>
+            <pre id="cite-pre" class="cite-pre"></pre>
+          </div>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    &copy; 2026 Donald Everett Hinton III &middot; Paper &amp; article licensed
+    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC-BY-4.0</a>;
+    benchmark harness &amp; code licensed
+    <a href="https://github.com/Kemerd/typing-time-speculation/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT</a>.
+    &middot;
+    <a href="https://github.com/Kemerd/typing-time-speculation/blob/main/paper/main.pdf" target="_blank" rel="noopener noreferrer">PDF (22 pp)</a>
+    &middot;
+    <a href="https://github.com/Kemerd/typing-time-speculation/blob/main/docs/blog.md" target="_blank" rel="noopener noreferrer">Markdown</a>
+    &middot;
+    <a href="https://github.com/Kemerd/basalt-typ-spec" target="_blank" rel="noopener noreferrer">Engine Fork</a>
+    &middot;
+    <a href="https://github.com/Kemerd/typing-time-speculation/blob/main/CITATION.cff" target="_blank" rel="noopener noreferrer">CITATION.cff</a>
+    &middot;
+    <a href="https://github.com/Kemerd/typing-time-speculation/blob/main/docs/LOG.md" target="_blank" rel="noopener noreferrer">Research Log</a>
+  </footer>
+
+  <!-- ======================================================================
+       Calm White-Backdrop Spring Click-to-Zoom Lightbox
+       ====================================================================== -->
+  <div
+    id="lightbox"
+    class="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-label="Zoomed figure viewer"
+  >
+    <div class="lightbox-dialog">
+      <div class="lightbox-bar">
+        <span id="lightbox-counter" class="lightbox-counter">Figure 1 of 8</span>
+        <div class="lightbox-controls">
+          <button id="lightbox-prev" class="lb-btn" type="button" aria-label="Previous figure">&larr; Prev</button>
+          <button id="lightbox-next" class="lb-btn" type="button" aria-label="Next figure">Next &rarr;</button>
+          <button id="lightbox-close" class="lb-btn" type="button" aria-label="Close figure viewer">Esc &times;</button>
+        </div>
+      </div>
+      <div class="lightbox-stage">
+        <img id="lightbox-img" src="" alt="" />
+      </div>
+      <div id="lightbox-caption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <script src="blog.js" defer></script>
+</body>
+</html>

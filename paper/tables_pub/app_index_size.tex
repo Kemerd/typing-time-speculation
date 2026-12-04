@@ -1,0 +1,20 @@
+% Appendix table: Placement-size sweep (RTX 5090) verbatim from tables/index_size.tex.
+\begin{table}[htbp]
+\centering
+\caption{Placement-size sweep on RTX~5090 (verbatim from \code{tables/index\_size.tex}). A request's own decode routing, recorded in an earlier run, placed before it at four sizes: tok/s over the full 256-token reply, mean of 18 requests per cell. A new task is a request on a file after a different request on it; a second edit is an edit after a different edit of the same file.}
+\label{tab:app-index-size}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
+\toprule
+\textbf{Placed before the request} & \textbf{Code, new task} & \textbf{Code, second edit} & \textbf{Prose, new task} & \textbf{Prose, second edit} \\
+\midrule
+Nothing placed & 182 & 169 & 153 & 148 \\
+Own routing, 32 per layer & 198 & 172 & 164 & 151 \\
+Own routing, 64 & 195 & 189 & 165 & 157 \\
+Own routing, 128 & 226 & 197 & 169 & 153 \\
+Own routing, 192 (every slot) & 220 & 179 & 180 & 136 \\
+\bottomrule
+\end{tabularx}
+\end{table}

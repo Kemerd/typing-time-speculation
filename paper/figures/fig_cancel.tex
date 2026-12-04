@@ -1,0 +1,151 @@
+% Pure-LaTeX PGFPlots 2-panel preemption ablation:
+% (a) Engine pipe stop + next-request TTFT across builds A->E (tables/stop_engine.tex).
+% (b) End-to-end server hang-up latency (40 ms hang-up, tables/stop_server.tex).
+{\sffamily
+\begin{tikzpicture}
+\begin{groupplot}[
+    group style={
+        group size=2 by 1,
+        horizontal sep=1.70cm,
+    },
+    scale only axis,
+    width=6.45cm,
+    height=3.95cm,
+    axis x line*=bottom,
+    axis y line*=left,
+    x axis line style={draw=pubMute, line width=0.45pt},
+    y axis line style={draw=pubMute, line width=0.45pt},
+    grid style={draw=pubGrid, line width=0.35pt},
+    tick style={draw=none},
+    xticklabel style={font=\scriptsize, text=pubInk},
+    yticklabel style={font=\scriptsize, text=pubMute},
+    xlabel style={font=\scriptsize, text=pubMute, yshift=1pt},
+    ylabel style={font=\scriptsize, text=pubMute, yshift=-2pt},
+    title style={font=\footnotesize\bfseries, text=pubInk, yshift=-2pt},
+    clip=false,
+]
+
+% ---------------- Panel (a): Engine builds A -> E (log-log) ----------------
+\nextgroupplot[
+    title={(a)~Engine Pipe: Stop + Next First Token ($\downarrow$)},
+    xlabel={Cancelled prompt size (new tokens, log scale)},
+    ylabel={Total wait after Enter (ms, log scale)},
+    xmode=log,
+    ymode=log,
+    xmin=190, xmax=9200,
+    ymin=24, ymax=5200,
+    xtick={226,449,876,1754,3582,7167},
+    xticklabels={226,449,876,1.8k,3.6k,7.2k},
+    ytick={30,50,100,200,500,1000,3500},
+    yticklabels={30,50,100,200,500,1k,3.5k},
+    ymajorgrids,
+    xmajorgrids,
+    legend pos=north west,
+    legend style={
+        draw=pubGrid, fill=white, fill opacity=0.92, text opacity=1,
+        font=\tiny, text=pubInk, inner sep=2.5pt, row sep=0.5pt,
+        cells={anchor=west}
+    },
+]
+% Build A: upstream chunk-end
+\addplot[color=pubCrimson, line width=1.1pt, mark=*, mark size=1.7pt] coordinates {
+    (226,285) (449,352) (876,579) (1754,812) (3582,1111) (7167,3504)
+};
+\addlegendentry{A: Upstream (chunk end)}
+
+% Build B: layer stop
+\addplot[color=pubAmber, line width=1.0pt, mark=square*, mark size=1.5pt] coordinates {
+    (226,56) (449,62) (876,77) (1754,89) (3582,117) (7167,202)
+};
+\addlegendentry{B: + Layer stop}
+
+% Build C: loan kept (shifts copy latency to next request!)
+\addplot[color=pubSlate, line width=0.95pt, densely dashed, mark=diamond*, mark size=1.8pt,
+         mark options={solid}] coordinates {
+    (226,54) (449,63) (876,79) (1754,104) (3582,127) (7167,214)
+};
+\addlegendentry{C: + Loan kept (shifts copy)}
+
+% Build D: loan restored beside decode
+\addplot[color=pubCobalt, line width=1.0pt, mark=triangle*, mark size=1.9pt] coordinates {
+    (226,49) (449,53) (876,65) (1754,75) (3582,83) (7167,110)
+};
+\addlegendentry{D: + Restore beside decode}
+
+% Build E: + REEF kernel abort flag
+\addplot[color=pubNavy, line width=1.35pt, mark=*, mark size=1.9pt] coordinates {
+    (226,44) (449,45) (876,54) (1754,64) (3582,67) (7167,91)
+};
+\addlegendentry{\textbf{E: + REEF kernel flag}}
+
+% Reference line: nothing to stop (Build E = 29 ms)
+\draw[dotted, pubTeal, line width=0.75pt] (axis cs:190,29) -- (axis cs:9200,29);
+\node[font=\tiny, text=pubTeal, anchor=south east] at (axis cs:9000,29)
+    {Nothing to stop (E: 29\,ms)};
+
+% Direct 7,167-token endpoint annotations
+\node[font=\tiny\bfseries, text=pubCrimson, anchor=west] at (axis cs:7450,3504) {3{,}504};
+\node[font=\tiny, text=pubSlate, anchor=west] at (axis cs:7450,245) {214};
+\node[font=\tiny, text=pubAmber, anchor=west] at (axis cs:7450,175) {202};
+\node[font=\tiny, text=pubCobalt, anchor=west] at (axis cs:7450,118) {110};
+\node[font=\tiny\bfseries, text=pubNavy, anchor=west] at (axis cs:7450,82) {91\,ms};
+
+% ---------------- Panel (b): End-to-End Through Server (40 ms hang-up) ----------------
+\nextgroupplot[
+    title={(b)~End-to-End via Server (40\,ms Hang-Up, $\downarrow$)},
+    xlabel={Extra tokens of cancelled speculative request},
+    ylabel={Hang-up to real first token (ms)},
+    ybar=1.8pt,
+    bar width=11pt,
+    ymin=0, ymax=1520,
+    ytick={0,300,600,900,1200,1500},
+    yticklabels={0,300,600,900,1.2k,1.5k},
+    ymajorgrids,
+    enlarge x limits=0.18,
+    xtick={1,2,3,4},
+    xticklabels={No stop, 500, 1{,}000, 4{,}000},
+    legend pos=north west,
+    legend style={
+        draw=pubGrid, fill=white, fill opacity=0.92, text opacity=1,
+        font=\tiny, text=pubInk, inner sep=2.5pt, row sep=0.5pt,
+        cells={anchor=west}
+    },
+    legend image code/.code={\fill[#1] (0cm,-0.07cm) rectangle (0.24cm,0.07cm);},
+    nodes near coords,
+    point meta=explicit symbolic,
+    every node near coord/.append style={font=\tiny, text=pubInk, anchor=south, yshift=0.5pt},
+]
+\addplot[fill=pubCrimson!80, draw=none] coordinates {
+    (1,88)   [{88}]
+    (2,589)  [{589}]
+    (3,776)  [{776}]
+    (4,1293) [{1{,}293}]
+};
+\addlegendentry{Upstream server + engine}
+
+\addplot[fill=pubAmber!85, draw=none] coordinates {
+    (1,55)  [{55}]
+    (2,560) [{560}]
+    (3,572) [{572}]
+    (4,606) [{606}]
+};
+\addlegendentry{Engine fixes + 500\,ms poll}
+
+\addplot[fill=pubNavy, draw=none,
+         every node near coord/.append style={font=\tiny\bfseries, text=pubNavy}] coordinates {
+    (1,52)  [{52}]
+    (2,79)  [{79}]
+    (3,88)  [{88}]
+    (4,112) [{112}]
+};
+\addlegendentry{\textbf{Engine + event-driven server}}
+
+% Callout highlighting polling floor & 11.5x reduction
+\draw[->, pubAmber!85!black, line width=0.55pt] (axis cs:3.04,1010) -- (axis cs:3.02,725);
+\node[font=\tiny, text=pubAmber!80!black, align=center] at (axis cs:3.04,1125)
+    {0.5\,s server poll\\masks engine wins};
+\node[font=\tiny\bfseries, text=pubTeal, align=center] at (axis cs:4.34,335)
+    {11.5$\times$\\faster};
+\end{groupplot}
+\end{tikzpicture}%
+}

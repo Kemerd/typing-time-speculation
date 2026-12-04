@@ -1,0 +1,41 @@
+% Main-body consolidated Fast-Stop & Fork-Repair whole-session table.
+% Exact values verbatim from tables/faststop_before.tex, tables/faststop_main.tex,
+% and tables/fork_after.tex.
+\begin{table*}[t]
+\centering
+\caption{Whole-session evaluation of fast-stop preemption and fork-safe speculative checkpoints on RTX~5090. Panel~A compares the same 14 sessions before ($n{=}56$, 2 reps) and after ($n{=}84$, 3 reps) fast-stop preemption. Panel~B isolates the checkpoint-eviction fix (\code{fork} snapshot/restore) on \feat{S123}; because the post-fork run had a faster baseline, each row's $\Delta$ is paired against its own run's baseline.}
+\label{tab:faststop-main}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\renewcommand{\arraystretch}{1.10}
+
+% ---------------- Panel A: Before vs After Fast Stop ----------------
+\begin{tabularx}{\textwidth}{@{}Xrrr@{\hspace{7pt}}rrrrrrrrrr@{}}
+\toprule
+\multicolumn{14}{@{}l}{\textbf{Panel A: Whole Sessions Before vs.\ After Fast-Stop Preemption (14 sessions; Slow = TTFT $>$ 500\,ms; Wait = client wait at Enter, ms)}} \\
+\midrule
+ & \multicolumn{3}{c}{\textbf{Before ($n{=}56$)}} & \multicolumn{10}{c}{\textbf{After Fast-Stop ($n{=}84$, 3 reps)}} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-14}
+\textbf{Configuration} & \textbf{Slow} & \textbf{p90} & \textbf{Wait} & \textbf{Med.} & \textbf{p90} & \textbf{Slow} & \textbf{Wait} & \textbf{ms/tok ($\Delta$)} & \textbf{tok/s} & \textbf{Hit} & \textbf{Faster} & \textbf{Checks} & \textbf{J/turn} \\
+\midrule
+Baseline (\feat{B0}) & 21/56 & 2{,}410 & 0 & 518 & 2{,}382 & 43/84 & 0 & 12.30 (---) & 202.5 & 0.818 & --- & 177/177 & 1{,}383 \\
+Read-ahead (\feat{S1}) & 0/56 & 365 & 1 & 215 & 346 & \textbf{0/84} & 2 & 10.55 ($-$14.2\%) & 202.5 & 0.832 & 80/84 & 174/177 & 1{,}820 \\
+Read-ahead + pred.\ + cache (\feat{S123}) & 11/56 & 914 & 3 & \textbf{122} & \textbf{271} & 1/84 & 3 & \textbf{9.97} ($-$18.9\%) & \textbf{208.1} & \textbf{0.872} & 79/84 & 175/177 & 2{,}835 \\
+\bottomrule
+\end{tabularx}
+
+\vspace{4pt}
+% ---------------- Panel B: Fork-Safe Checkpoint Repair ----------------
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabularx}{\textwidth}{@{}Xrrrrrrrr@{}}
+\toprule
+\multicolumn{9}{@{}l}{\textbf{Panel B: Speculative Fork Checkpoint Repair on \feat{S123} (eliminating pasted-message rereads and remaining slow tail)}} \\
+\midrule
+\textbf{Speculator state handling} & \textbf{Turns} & \textbf{Reread} & \textbf{Slow} & \textbf{Worst paste (ms)} & \textbf{Med.\ TTFT} & \textbf{p90 TTFT} & \textbf{ms/tok ($\Delta$ vs.\ own \feat{B0})} & \textbf{Checks} \\
+\midrule
+Moves conversation on (evicts draft ckpt.) & 84 & 4 & 1 & 2{,}286 & 122 & 271 & 9.97 ($-$18.9\%) & 175/177 \\
+\textbf{Fork (snapshot/restore at draft end)} & 56 & \textbf{0} & \textbf{0} & \textbf{341} & \textbf{116} & \textbf{237} & \textbf{9.50} ($-$16.3\%) & 118/118 \\
+\bottomrule
+\end{tabularx}
+\end{table*}

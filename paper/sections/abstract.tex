@@ -1,48 +1,34 @@
+% Abstract: ~225 rendered words.
 \begin{abstract}
-A single-user inference box spends most of a session idle. While the user types a
-message, and between the steps of an agent, the GPU waits. \emph{Typing time
-speculation} moves work from the critical path of the next turn into that idle
-time. We ask how much of it can be moved, and study four kinds of work:
-reading the typed part of the draft into
-the context slot before the user presses enter, running the main model on the
-unfinished draft to predict which files and searches the turn will need,
-executing read-only tool calls ahead of time, and warming the expert placement
-of a mixture-of-experts model with throwaway reads. All of it sits above the
-token level: classic draft-and-verify speculative decoding stays enabled and
-is the layer these features stack on. We describe the design, the engine
-primitive it requires, a benchmark harness that replays human typing in real
-time against a real server, and a set of kill criteria, fixed in advance, that
-decide which features survive.
+A single-user local inference box sits idle while its user types.
+\emph{Typing-time speculation} moves input-side and environment
+preparation---incremental prompt read-ahead, proactive mixture-of-experts (MoE)
+VRAM placement, and forked reply rehearsal with read-only tool caching---into
+that idle window. All mechanisms sit above the token level and stack onto
+multi-token draft-and-verify speculative decoding, which remains enabled
+throughout.
 
-On one GPU, reading the draft ahead takes the median time to first token from
-\hlBaseTtft{} to \hlAheadTtft{}~ms and leaves no turn above half a second;
-adding prediction and the tool cache takes it to \hlFullTtft{}~ms and the wall
-time per generated token down by \hlFullTokenChange{}\%, at
-\hlFullEnergyRatio{} times the energy per turn. Three findings were not planned.
-Speculative work is only free if it can be thrown away at once, and it could
-not: stopping a speculative request took up to seconds, for three separate
-reasons, and is now tens of milliseconds. An index of the experts a project's
-work routes to, placed in VRAM while the user types, raises the decode rate of
-a turn's first request from \isAheadFirstTokS{} to \isFileFirstTokS{} tokens
-per second, and from \isPredictFirstTokS{} to \isPredictFileFirstTokS{} on top
-of prediction; our first test of it placed a sixth of the card and reported a
-ceiling that was not one, and where a reply routes turned out to follow the
-kind of work far more than the file. And a prediction that rides
-the draft pushed the draft's own checkpoint out of the engine's cache, which
-undid the read-ahead for large messages until such a request was made to leave
-the conversation as it found it.
+Making typing-time speculation pay requires two runtime primitives:
+tens-of-milliseconds preemption across server, layer, kernel-queue, and
+scratch-memory boundaries, and fork-safe checkpoint isolation for
+non-truncatable hybrid recurrent--attention state. On a 32\,GB RTX~5090
+(\feat{H1}) serving a 24{,}576-expert sparse MoE model, combining Read-ahead
+(\feat{S1}), a Turn-Phase Lookup keyed by reply position, and Prediction++
+(fork-isolated rehearsal of the real prompt) cuts median time to first token
+from \fn{one-base-ttft} to \fn{one-lookreh-ttft}\,ms (p90 \fn{one-base-tail} to
+\fn{one-lookreh-tail}\,ms) and raises turn-opening decode from
+\fn{one-base-open} to \fn{one-lookreh-open}\,tok/s (\fn{one-lookreh-openhit}\%
+vs.\ \fn{one-base-openhit}\% VRAM hits). Gains transfer to a 16\,GB RTX~5060~Ti
+(\fn{small-base-ttft} to \fn{small-lookreh-ttft}\,ms; \fn{small-base-open} to
+\fn{small-lookreh-open}\,tok/s) and a dual-GPU peer box (\fn{pair-base-ttft} to
+\fn{pair-lookreh-ttft}\,ms; \fn{pair-base-open} to
+\fn{pair-lookreh-open}\,tok/s).
 
-Followed to its end, the index became a lookup keyed by a reply's place in the
-turn, and the prediction a rehearsal of the real reply (Prediction++). With
-read-ahead, the two take the reply that opens a turn from \fn{one-base-open} to
-\fn{one-lookreh-open} tokens per second on one large card, from
-\fn{small-base-open} to \fn{small-lookreh-open} on a 16 GB card, and from
-\fn{pair-base-open} to \fn{pair-lookreh-open} with a second card holding further
-experts; the first token arrives in \fn{one-lookreh-ttft}, \fn{small-lookreh-ttft}
-and \fn{pair-lookreh-ttft}\,ms. The replies after a tool call, which hold most of
-a turn's tokens, gain nothing from any of it, and on the small card lose a
-little. The second card by itself is worth more than all of the typing-time work:
-\fn{one-base-every} to \fn{pair-base-every} tokens per second over every reply.
-Every number is generated from the raw result files; negative results are
-reported as plainly as positive ones.
+We report negative results as plainly as gains: pre-registered kill criteria
+drop predicted context and naive warm-up; post-tool replies---outside the
+\isFirstShareLow--\isFirstShareHigh\% opening share---gain nothing from typing
+time (regressing slightly on 16\,GB); and peer-GPU capacity alone
+(\fn{one-base-every} to \fn{pair-base-every}\,tok/s overall) outweighs all
+typing-time software. Every number is generated from raw logs, distilling
+transferable principles for offloaded MoE serving.
 \end{abstract}
