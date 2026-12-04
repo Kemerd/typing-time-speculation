@@ -3,10 +3,12 @@ user's unfinished message into the conversation while it is still being typed.
 
     python ahead_sidecar.py --listen 127.0.0.1:8081 --upstream http://127.0.0.1:8080
                             [--log FILE] [--no-ahead] [--ahead-timeout S]
+                            [--expert-index] [--rehearse] [--rehearse-max-tokens N]
 
 opencode's provider baseURL points here (http://127.0.0.1:8081/v1). Every
 request is forwarded to the upstream Basalt server unchanged (method, path,
-headers, body) and the answer is streamed back chunk by chunk as it arrives.
+headers, body; with --expert-index a conversation request gains one header,
+below) and the answer is streamed back chunk by chunk as it arrives.
 A client that hangs up is propagated upstream by closing the upstream socket.
 
 On top of that, unless --no-ahead is given:
@@ -42,6 +44,29 @@ On top of that, unless --no-ahead is given:
     prefix, and where it first differed if not, is logged and counted.
 
   * GET /ahead/stats returns the counters per session and in total.
+
+  * --expert-index, for a Basalt server run with its expert index. Every
+    conversation request forwarded, every draft read and every rehearsal names
+    the session's working directory as its project (the x-basalt-project
+    header; a request that already names one is left alone, and so are title
+    and compaction requests), so the server learns what the project's replies
+    route to and places those experts while the user types. /ahead/open also
+    announces the project (POST /v1/project/open) before its read. A working
+    directory a header cannot carry (a character outside Latin-1) is not
+    named.
+
+  * --rehearse (Prediction++; implies --expert-index). After a draft is read,
+    the request opencode would send for it now is sent ahead to
+    /v1/chat/completions with "fork": true and its token cap lowered to
+    --rehearse-max-tokens. The server generates the reply that would open the
+    turn, puts the conversation back where the draft read left it, and keeps
+    where that reply routed as the session's prediction. The reply itself is
+    read and thrown away: opencode runs its own tools, so nothing of it can be
+    handed over. A draft is rehearsed once it is REHEARSE_MIN_CHARS long, and
+    again only after it changed by REHEARSE_MIN_NEW_CHARS (counted from the
+    first character that differs). Any request opencode sends stops a running
+    rehearsal by closing its socket; a newer draft of the same session stops
+    one that has not started to generate.
 
 Everything the ahead logic does is fail-open: an exception inside it is logged
 and counted, and never changes what a proxied request sees. Log lines go
@@ -95,6 +120,17 @@ SESSION_HEADER_OUT = "x-session-id"
 # Basalt's read-ahead endpoint (docs/configuration/ahead-prefill.md).
 AHEAD_PATH = "/v1/ahead/prefill"
 
+# Where a rehearsal goes: the chat endpoint itself, as the request it rehearses will.
+CHAT_PATH = "/v1/chat/completions"
+
+# The expert index (docs/configuration/expert-index.md): the header a request names its project
+# folder under, and the call that announces a session opened in one.
+PROJECT_HEADER = "x-basalt-project"
+PROJECT_OPEN_PATH = "/v1/project/open"
+
+# The token-cap fields of a chat body, in the order Basalt reads them.
+MAX_TOKENS_KEYS = ("max_completion_tokens", "max_tokens")
+
 # opencode's title request starts its system prompt with this line.
 TITLE_PREFIX = "You are a title generator."
 
@@ -114,6 +150,12 @@ REMINDER_CLOSE = "</system-reminder>"
 # their way) for this long. Past it, the calls are taken to be rejected or abandoned, and other sessions'
 # drafts go ahead.
 TOOL_TURN_WINDOW_S = 120.0
+
+# A rehearsal (--rehearse) is worth its energy only for a draft that says something, and a second
+# one only for a draft that changed: the values the benchmark's rehearsals were measured with.
+REHEARSE_MAX_TOKENS = 256             # tokens a rehearsed reply may run to (--rehearse-max-tokens)
+REHEARSE_MIN_CHARS = 12               # no rehearsal of a shorter draft
+REHEARSE_MIN_NEW_CHARS = 24           # nor of one that changed less than this since the last rehearsal
 
 # Bounds that keep a long-running sidecar's memory flat.
 MAX_SESSIONS = 64                     # sessions remembered, least recently used dropped
@@ -189,6 +231,57 @@ def workdir_of(body: dict) -> str | None:
         return None
     m = WORKDIR_RE.search(content)
     return m.group(1) if m else None
+
+
+def parsed_chat(method: str, path: str, body: bytes) -> dict | None:
+    """The body of a POST to a chat completions route as a dict with a "messages" list; None for anything else."""
+    if method != "POST" or not urllib.parse.urlsplit(path).path.endswith("/chat/completions"):
+        return None
+    try:
+        parsed = json.loads(body.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return None                                   # not JSON: nothing to track, the upstream answers it
+    if not isinstance(parsed, dict) or not isinstance(parsed.get("messages"), list):
+        return None
+    return parsed
+
+
+def project_value(cwd) -> str | None:
+    """A working directory as the value of the project header, or None when a header cannot carry it.
+
+    A header line is Latin-1 and one line long, so a path with any other
+    character, or with a control character, is left unnamed: a wrong project
+    would teach the server's index the wrong thing.
+    """
+    if not isinstance(cwd, str):
+        return None
+    value = cwd.strip()
+    if not value or any(ord(c) < 32 or ord(c) == 127 or ord(c) > 255 for c in value):
+        return None
+    return value
+
+
+def rehearsal_body(body: dict, cap: int) -> dict:
+    """The request `body` as a rehearsal: a fork, with every token cap it carries lowered to `cap`.
+
+    Nothing else differs, so the prompt renders as the real request's will. A
+    body without a cap, or with one that means "the rest of the context" (0,
+    -1, null), gets `cap`.
+    """
+    out = dict(body)
+    capped = False
+    for key in MAX_TOKENS_KEYS:
+        if key not in out:
+            continue
+        own = out[key]
+        own_ok = isinstance(own, int) and not isinstance(own, bool) and own >= 1
+        out[key] = min(own, cap) if own_ok else cap
+        capped = True
+    if not capped:
+        out["max_tokens"] = cap
+    # The server mounts the state the request started from when it ends or is stopped.
+    out["fork"] = True
+    return out
 
 
 def side_kind(body: dict) -> str | None:
@@ -535,6 +628,8 @@ def new_counters() -> dict:
         "drafts_no_base": 0,         # drafts with nothing to build on (no request seen, a reset, or a revert)
         "drafts_dropped": 0,         # waiting drafts a real request made pointless
         "replies": {},               # status -> {count, read_tokens, ms}
+        "announces": {},             # /v1/project/open answers (--expert-index): status -> count
+        "rehearsals": {},            # rehearsals (--rehearse): status -> count
         "predictions_checked": 0,
         "predictions_prefix": 0,
         "mismatches_context": 0,
@@ -572,6 +667,7 @@ class SessionState:
         self.last_sent: bytes | None = None    # the last body sent, to skip an identical one
         self.last_status: str | None = None    # its answer's status
         self.held: dict | None = None          # a draft waiting for the running turn to end
+        self.rehearsed: str | None = None      # the draft text last rehearsed in the turn being typed
         self.counters = new_counters()
 
 
@@ -582,10 +678,17 @@ class SessionState:
 class AheadEngine:
     """Tracks conversations from the proxied traffic and reads drafts ahead on one worker thread."""
 
-    def __init__(self, upstream: "Upstream", log: Log, timeout: float = 60.0):
+    def __init__(self, upstream: "Upstream", log: Log, timeout: float = 60.0, expert_index: bool = False,
+                 rehearse: bool = False, rehearse_max_tokens: int = REHEARSE_MAX_TOKENS):
         self.upstream = upstream
         self.log = log
         self.timeout = timeout
+        # A rehearsal teaches the server nothing without a project to file it under, so it turns the naming on.
+        self.rehearse = bool(rehearse)
+        self.names_projects = bool(expert_index) or self.rehearse
+        self.rehearse_cap = max(1, int(rehearse_max_tokens))
+        # The rehearsal on the wire, if any: {"state", "wake", "decoding", "cut"} (under the lock).
+        self.rehearsal: dict | None = None
         self.cond = threading.Condition()
         self.sessions: "OrderedDict[str, SessionState]" = OrderedDict()
         self.by_dir: "OrderedDict[str, tuple[dict, str | None]]" = OrderedDict()   # dir -> (body, auth)
@@ -751,18 +854,41 @@ class AheadEngine:
 
     # -- the proxied traffic -------------------------------------------------
 
-    def on_request(self, method: str, path: str, headers, body: bytes) -> "ReplyTap | None":
-        """Look at a request already forwarded upstream; returns a tap for its answer when it is a conversation turn."""
-        if method != "POST" or not urllib.parse.urlsplit(path).path.endswith("/chat/completions"):
+    def project_of(self, headers, parsed: dict | None) -> str | None:
+        """The project header's value for a conversation request about to be forwarded; None to add nothing.
+
+        Only the conversation itself is named: a title or a compaction is
+        another kind of work, and filing its routing under the project would
+        blur what the project's replies route to.
+        """
+        if not self.names_projects or parsed is None or side_kind(parsed) is not None:
             return None
+        if headers is None or headers.get(PROJECT_HEADER):
+            return None                               # the client names its own project
+        # The request's own system prompt first; a session the TUI reported a directory for otherwise.
+        cwd = workdir_of(parsed)
+        if not cwd:
+            sid = session_of(headers)
+            with self.cond:
+                state = self.sessions.get(sid) if sid is not None else None
+                cwd = state.cwd if state is not None else None
+        return project_value(cwd)
+
+    def on_request(self, method: str, path: str, headers, body: bytes,
+                   parsed: dict | None = None) -> "ReplyTap | None":
+        """Look at a request already forwarded upstream; returns a tap for its answer when it is a conversation turn.
+
+        `parsed` is the body when the caller has parsed it already (parsed_chat).
+        """
+        if parsed is None:
+            parsed = parsed_chat(method, path, body)
+        if parsed is None:
+            return None
+        # The engine has one slot: a rehearsal still running would make this request wait for it.
+        with self.cond:
+            self._cut_rehearsal("request")
         sid = session_of(headers)
         if sid is None:
-            return None
-        try:
-            parsed = json.loads(body.decode("utf-8"))
-        except (UnicodeDecodeError, ValueError):
-            return None                               # not JSON: nothing to track, the upstream answers it
-        if not isinstance(parsed, dict) or not isinstance(parsed.get("messages"), list):
             return None
         # Log lines are built under the lock and queued after it is released.
         events: list[tuple[str, dict]] = []
@@ -808,6 +934,7 @@ class AheadEngine:
         state.inflight += 1
         state.finish = None
         state.last_sent = None
+        state.rehearsed = None                    # the next message typed is rehearsed from its first draft
         cwd = workdir_of(parsed)
         if cwd:
             state.cwd = cwd
@@ -826,6 +953,7 @@ class AheadEngine:
         state.held = None
         state.predicted = None
         state.last_sent = None
+        state.rehearsed = None
         state.base_count = None
         if dropped:
             self._bump(state, "drafts_dropped", dropped)
@@ -895,6 +1023,7 @@ class AheadEngine:
             "cwd": cwd if isinstance(cwd, str) else None,
             "paste": bool(payload.get("paste")),
             "messages": known if isinstance(known, int) and not isinstance(known, bool) else None,
+            "open": bool(empty),                  # a session-open call: its project is announced before the read
             "at": time.monotonic(),
         }
         with self.cond:
@@ -902,6 +1031,8 @@ class AheadEngine:
             self._bump(state, "drafts_received")
             if draft["cwd"] and not state.cwd:
                 state.cwd = draft["cwd"]
+            # A rehearsal of this session's older draft that has not started to generate is of no use now.
+            self._cut_rehearsal("draft", state)
             # The TUI's message count for the finished turn: a later draft reporting fewer messages
             # comes after an undo, and the history it would be built on is gone.
             count = draft["messages"]
@@ -956,8 +1087,14 @@ class AheadEngine:
         msgs = system + [user]
         return {k: (msgs if k == "messages" else v) for k, v in body.items()}, auth
 
-    def _next(self) -> tuple[SessionState, dict, bytes, str | None] | None:
-        """Wait for the oldest waiting draft that may go now and turn it into a body to send; None when closing."""
+    def _next(self) -> dict | None:
+        """Wait for the oldest waiting draft that may go now and turn it into a job; None when closing.
+
+        A job is {"state", "draft", "body", "raw", "auth", "project", "announce",
+        "model"}: the body to read ahead (None when there is nothing to read
+        and only the project is announced), the project header's value and the
+        folder to announce (each None when it does not apply).
+        """
         with self.cond:
             while True:
                 if self.closing:
@@ -980,10 +1117,22 @@ class AheadEngine:
                         state.held = draft
                         self._bump(state, "drafts_held")
                     continue
+                # The session's project (--expert-index); a session-open call also announces it.
+                where = draft["cwd"] or state.cwd
+                project = project_value(where) if self.names_projects else None
+                announce = project if draft["open"] else None
                 built = self._build(state, draft)
                 if built is None:
                     self._bump(state, "drafts_no_base")
-                    continue
+                    if announce is None:
+                        continue
+                    # Nothing to read, but the project can be announced: with the key and the model of the
+                    # session's own last request, else of the directory's.
+                    known = (state.body, state.auth) if state.body is not None else self.by_dir.get(norm_dir(where))
+                    body, auth = known if known is not None else (None, None)
+                    return {"state": state, "draft": draft, "body": None, "raw": None, "auth": auth,
+                            "project": project, "announce": announce,
+                            "model": body.get("model") if isinstance(body, dict) else None}
                 body, auth = built
                 raw = stringify(body)
                 if raw == state.last_sent and state.last_status == "done":
@@ -993,7 +1142,8 @@ class AheadEngine:
                 state.last_status = None
                 state.predicted = (body, draft["text"])
                 self._bump(state, "drafts_sent")
-                return state, draft, raw, auth
+                return {"state": state, "draft": draft, "body": body, "raw": raw, "auth": auth,
+                        "project": project, "announce": announce, "model": body.get("model")}
 
     def _work(self) -> None:
         """The draft worker: one read ahead at a time, newest draft per session first in, oldest session first out."""
@@ -1002,8 +1152,14 @@ class AheadEngine:
                 job = self._next()
                 if job is None:
                     return
-                state, draft, raw, auth = job
-                status, answer = self._post(state.id, raw, auth)
+                state, draft, raw = job["state"], job["draft"], job["raw"]
+                # -- a session-open call: the project's experts are placed before anything is read --
+                if job["announce"] is not None:
+                    self._announce(state, job)
+                if raw is None:
+                    continue
+                # -- the read ahead of the draft --
+                status, answer = self._post(state.id, raw, job["auth"], project=job["project"])
                 read = answer.get("read_tokens") if isinstance(answer.get("read_tokens"), int) else 0
                 ms = answer.get("ms") if isinstance(answer.get("ms"), (int, float)) else 0.0
                 with self.cond:
@@ -1014,17 +1170,205 @@ class AheadEngine:
                                paste=draft["paste"], body_bytes=len(raw), read_tokens=read, ms=ms,
                                reused_tokens=answer.get("reused_tokens", 0), prompt_tokens=answer.get("prompt_tokens", 0),
                                detail=answer.get("error", ""))
+                # -- the rehearsal of the reply, on a draft the server has just read in full --
+                if status == "done" and self._rehearsal_due(state, draft, job["project"]):
+                    self._rehearse(state, draft, job)
             except Exception as exc:              # the worker outlives any one draft
                 self.internal_error("worker", exc)
 
-    def _post(self, sid: str, raw: bytes, auth: str | None) -> tuple[str, dict]:
-        """POST one body to the upstream's /v1/ahead/prefill; returns (status, answer). Never raises."""
+    # -- the expert index: announcing a project, rehearsing a reply ------------
+
+    @staticmethod
+    def _count(counters: dict, key: str, status: str) -> None:
+        """Add one outcome to a status -> count table of a counter set."""
+        counters[key][status] = counters[key].get(status, 0) + 1
+
+    def _announce(self, state: SessionState, job: dict) -> None:
+        """Tell the server a session opened in the job's project (POST /v1/project/open). Never raises."""
+        payload = {"path": job["announce"]}
+        if isinstance(job["model"], str) and job["model"]:
+            payload["model"] = job["model"]           # the model whose index it is, as the session's requests name it
+        status, answer = self._post(state.id, stringify(payload), job["auth"], PROJECT_OPEN_PATH, job["project"])
+        with self.cond:
+            self._count(state.counters, "announces", status)
+            self._count(self.totals, "announces", status)
+        self.log.event("announce", session=state.id, status=status, moved=answer.get("moved", 0),
+                       ms=answer.get("ms", 0), detail=answer.get("error", ""))
+
+    def _rehearsal_due(self, state: SessionState, draft: dict, project: str | None) -> bool:
+        """Whether the draft just read is worth a rehearsal: long enough, and changed enough since the last one.
+
+        The first rehearsal of a message needs only the length. A later one
+        needs REHEARSE_MIN_NEW_CHARS of change counted from the first character
+        that differs, so an edit far back counts in full and a few more letters
+        at the end do not.
+        """
+        if not self.rehearse or project is None:
+            return False
+        text = draft["text"]
+        if len(text.strip()) < REHEARSE_MIN_CHARS:
+            return False
+        with self.cond:
+            last = state.rehearsed
+        if last is None:
+            return True
+        if text == last:
+            return False
+        return max(len(text), len(last)) - first_diff(text, last) >= REHEARSE_MIN_NEW_CHARS
+
+    def _cut_rehearsal(self, reason: str, state: SessionState | None = None) -> None:
+        """Stop the rehearsal on the wire: its reader closes the socket, which stops it in the server (lock held).
+
+        With `state` (a newer draft of that session) only that session's
+        rehearsal is stopped, and only while it has not started to generate:
+        one that has is about to finish, and what it routes to is still the
+        best guess there is for the message being typed.
+        """
+        run = self.rehearsal
+        if run is None or run["cut"] is not None:
+            return
+        if state is not None and (run["state"] is not state or run["decoding"]):
+            return
+        run["cut"] = reason
+        # One byte on the wake pair ends the reader's wait at once. Shutting the upstream socket down
+        # from this thread would not: a read already waiting on it stays asleep on Windows.
+        try:
+            run["wake"].send(b"\0")
+        except OSError:
+            pass                                      # the reader is already done with it
+
+    def _rehearse(self, state: SessionState, draft: dict, job: dict) -> None:
+        """Send the request for the draft ahead as a fork and read its reply to the end. Never raises.
+
+        The reply is thrown away: what the server keeps of it (where it
+        routed) is the point. Only its finish reason and the number of tool
+        calls reach the log.
+        """
+        raw = stringify(rehearsal_body(job["body"], self.rehearse_cap))
+        # The wake pair: `woken` becomes readable when another thread stops the run.
+        woken, wake = socket.socketpair()
+        run = {"state": state, "wake": wake, "decoding": False, "cut": None}
+        asm = ReplyAssembler()
+        status, detail = "error", ""
+        started = time.monotonic()
+        try:
+            with self.cond:
+                # Enter, a newer draft or another session's turn may have come while the draft was read.
+                if self.closing or state.id in self.pending or self._gated(state, time.monotonic()):
+                    return
+                self.rehearsal = run
+            try:
+                status, detail = self._stream_rehearsal(raw, self._headers(state.id, job["auth"], job["project"]),
+                                                        run, woken, asm)
+            except (OSError, ValueError, IndexError) as exc:
+                detail = f"{type(exc).__name__}: {exc}"
+            finally:
+                with self.cond:
+                    self.rehearsal = None             # from here on no other thread touches the wake pair
+        finally:
+            woken.close()
+            wake.close()
+        ms = round((time.monotonic() - started) * 1000.0, 3)
+        with self.cond:
+            cut = run["cut"]
+            if cut is not None and status != "done":
+                status, detail = "cut", ""
+            # A rehearsal that was stopped leaves its draft due again; an answered one is the last run.
+            if cut is None:
+                state.rehearsed = draft["text"]
+            self._count(state.counters, "rehearsals", status)
+            self._count(self.totals, "rehearsals", status)
+        self.log.event("rehearsal", session=state.id, status=status, cut=cut or "", chars=len(draft["text"]),
+                       body_bytes=len(raw), ms=ms, finish=str(asm.finish), tool_calls=len(asm.calls), detail=detail)
+
+    def _stream_rehearsal(self, raw: bytes, headers: dict, run: dict, woken: socket.socket,
+                          asm: ReplyAssembler) -> tuple[str, str]:
+        """One rehearsal on the wire: send it, feed its event stream to `asm` until it ends or the run is stopped.
+
+        Returns (status, detail): "done" for a reply that finished, "cut" for a
+        run that was stopped, "http_NNN" with the start of the answer for a
+        refusal, "error" otherwise. HTTP/1.0 over a plain socket, so that the
+        wait for the next piece can be ended from another thread (select on
+        the socket and on `woken`) and the answer ends where the server closes
+        it. May raise OSError, ValueError or IndexError (a broken answer).
+        """
+        up = self.upstream
+        lines = [f"POST {up.base_path}{CHAT_PATH} HTTP/1.0", f"Host: {up.netloc}", "Accept: text/event-stream",
+                 f"Content-Length: {len(raw)}"] + [f"{name}: {value}" for name, value in headers.items()]
+        head = ("\r\n".join(lines) + "\r\n\r\n").encode("latin-1")
+        sock = socket.create_connection((up.host, up.port), timeout=up.connect_timeout)
+        try:
+            sock.settimeout(self.timeout)
+            # The last look before anything is sent: a body that is sent reaches the server whole.
+            with self.cond:
+                if run["cut"] is not None:
+                    return "cut", ""
+            sock.sendall(head + raw)
+            pending, code, refusal = b"", None, b""
+            while True:
+                readable, _, _ = select.select([sock, woken], [], [], self.timeout)
+                if woken in readable:
+                    return "cut", ""
+                if not readable:
+                    return "error", f"no data for {self.timeout:.0f} s"
+                chunk = sock.recv(READ_CHUNK)
+                if not chunk:
+                    break                             # the server closed the stream: the answer is whole
+                # -- status line and headers, once --
+                if code is None:
+                    pending += chunk
+                    end = pending.find(b"\r\n\r\n")
+                    if end < 0:
+                        if len(pending) > READ_CHUNK:
+                            return "error", "answer headers too long"
+                        continue
+                    code = int(pending.split(b"\r\n", 1)[0].split(b" ", 2)[1])
+                    chunk, pending = pending[end + 4:], b""
+                # -- a refusal: its first bytes say why --
+                if code != 200:
+                    refusal += chunk
+                    if len(refusal) >= 300:
+                        break
+                    continue
+                # -- the reply's event stream --
+                asm.feed(chunk)
+                # The first generated piece of any kind: from here on a newer draft lets it finish.
+                if not run["decoding"] and (asm.calls or any(asm.content) or any(asm.reasoning)):
+                    with self.cond:
+                        run["decoding"] = True
+            if code is None:
+                return "error", "the server closed the connection without an answer"
+            if code != 200:
+                return f"http_{code}", refusal[:300].decode("utf-8", "replace")
+            return ("done" if asm.finish and not asm.error else "error"), ""
+        finally:
+            # Shut both ways first: a stopped rehearsal must look like the client leaving.
+            try:
+                sock.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+            sock.close()
+
+    @staticmethod
+    def _headers(sid: str, auth: str | None, project: str | None) -> dict:
+        """The headers of a request the sidecar sends on its own: the session, the API key, the project."""
         headers = {"Content-Type": "application/json", SESSION_HEADER_OUT: sid}
         if auth:
             headers["Authorization"] = auth
+        if project:
+            headers[PROJECT_HEADER] = project
+        return headers
+
+    def _post(self, sid: str, raw: bytes, auth: str | None, path: str = AHEAD_PATH,
+              project: str | None = None) -> tuple[str, dict]:
+        """POST one body to the upstream (a draft to /v1/ahead/prefill unless `path` says otherwise).
+
+        Returns (status, answer). Never raises.
+        """
+        headers = self._headers(sid, auth, project)
         conn = self.upstream.connection(self.timeout)
         try:
-            conn.request("POST", self.upstream.base_path + AHEAD_PATH, body=raw, headers=headers)
+            conn.request("POST", self.upstream.base_path + path, body=raw, headers=headers)
             resp = conn.getresponse()
             data = resp.read()
             if resp.status != 200:
@@ -1060,6 +1404,7 @@ class AheadEngine:
     def close(self) -> None:
         with self.cond:
             self.closing = True
+            self._cut_rehearsal("closing")
             self.cond.notify_all()
         self.worker.join(timeout=5)
 
@@ -1250,6 +1595,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
         done = threading.Event()
         tap = None
+        # -- with --expert-index, a conversation request names its project (parsed here, once) --
+        parsed, project = sidecar.guard("project_of", sidecar.project_of, self.command, self.path,
+                                        self.headers, body) or (None, None)
         try:
             # -- request line and headers, in the client's order and spelling --
             try:
@@ -1267,6 +1615,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                         conn.putheader(name, value)
                 if not has_length and (body or self.command in ("POST", "PUT", "PATCH")):
                     conn.putheader("Content-Length", str(len(body)))
+                if project:
+                    conn.putheader(PROJECT_HEADER, project)
                 conn.endheaders(body if body else None)
             except (OSError, http.client.HTTPException) as exc:
                 # The upstream broke off while the request was being sent (a restart, a reset): the
@@ -1277,7 +1627,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return
 
             # -- the ahead logic looks at the request now that it is on its way --
-            tap = sidecar.guard("on_request", sidecar.on_request, self.command, self.path, self.headers, body) or None
+            tap = sidecar.guard("on_request", sidecar.on_request, self.command, self.path, self.headers, body,
+                                parsed) or None
 
             # -- a client that hangs up ends the upstream request too --
             threading.Thread(target=self._watch_client, args=(conn, done), daemon=True).start()
@@ -1391,13 +1742,15 @@ class Sidecar:
     """The listening server, the upstream address and (unless off) the ahead engine."""
 
     def __init__(self, listen: tuple[str, int], upstream: str, ahead: bool = True, log: Log | None = None,
-                 ahead_timeout: float = 60.0):
+                 ahead_timeout: float = 60.0, expert_index: bool = False, rehearse: bool = False,
+                 rehearse_max_tokens: int = REHEARSE_MAX_TOKENS):
         self.log = log or Log()
         self.upstream = Upstream(upstream)
         # Bind first: a busy port fails here, before the worker thread exists.
         self.httpd = Server(listen, Handler)
         self.httpd.sidecar = self
-        self.engine = AheadEngine(self.upstream, self.log, ahead_timeout) if ahead else None
+        self.engine = (AheadEngine(self.upstream, self.log, ahead_timeout, expert_index, rehearse, rehearse_max_tokens)
+                       if ahead else None)
         self.drafts_ignored = 0                      # drafts received with the ahead logic off
         self.lock = threading.Lock()
         self.thread: threading.Thread | None = None
@@ -1417,11 +1770,22 @@ class Sidecar:
                 self.log.event("internal-error", where=where, error=f"{type(exc).__name__}: {exc}")
             return False
 
-    def on_request(self, method, path, headers, body):
+    def project_of(self, method, path, headers, body) -> tuple[dict | None, str | None]:
+        """A request about to be forwarded: (its parsed chat body, the project header to add), each None when not.
+
+        The body is parsed here only when projects are named (--expert-index);
+        otherwise the ahead logic parses it once the request is on its way.
+        """
+        if self.engine is None or not self.engine.names_projects:
+            return None, None
+        parsed = parsed_chat(method, path, body)
+        return parsed, self.engine.project_of(headers, parsed)
+
+    def on_request(self, method, path, headers, body, parsed=None):
         """The ahead logic's view of a proxied request (nothing with --no-ahead)."""
         if self.engine is None:
             return None
-        return self.engine.on_request(method, path, headers, body)
+        return self.engine.on_request(method, path, headers, body, parsed)
 
     def submit(self, payload: dict, empty: bool) -> tuple[int, dict]:
         """A draft or session-open call from the TUI plugin."""
@@ -1437,7 +1801,9 @@ class Sidecar:
 
     def stats(self) -> dict:
         base = {"mode": "ahead" if self.engine is not None else "pass-through",
-                "upstream": f"http://{self.upstream.netloc}{self.upstream.base_path}"}
+                "upstream": f"http://{self.upstream.netloc}{self.upstream.base_path}",
+                "expert_index": self.engine is not None and self.engine.names_projects,
+                "rehearse": self.engine is not None and self.engine.rehearse}
         with self.log.lock:
             base["log_lines_dropped"] = self.log.dropped
         if self.engine is None:
@@ -1490,19 +1856,34 @@ def main(argv: list[str] | None = None) -> int:
                     help="a pure pass-through: no session tracking, drafts accepted and ignored")
     ap.add_argument("--ahead-timeout", type=float, default=60.0, metavar="S",
                     help="how long one /v1/ahead/prefill call may take (default 60 s)")
+    ap.add_argument("--expert-index", action="store_true",
+                    help="name each session's working directory as its project (the x-basalt-project header) and "
+                         "announce a session's open, for a Basalt server run with its expert index")
+    ap.add_argument("--rehearse", action="store_true",
+                    help="Prediction++: after a draft is read, send the request for it ahead as a fork so the "
+                         "server learns where the reply will route (implies --expert-index)")
+    ap.add_argument("--rehearse-max-tokens", type=int, default=REHEARSE_MAX_TOKENS, metavar="N",
+                    help=f"most tokens a rehearsed reply may run to (default {REHEARSE_MAX_TOKENS})")
     ap.add_argument("--quiet", action="store_true", help="no log lines on stderr (the --log file still gets them)")
     args = ap.parse_args(argv)
+    # -- options that cannot hold together are refused before anything is bound --
+    if args.no_ahead and (args.expert_index or args.rehearse):
+        ap.error("--expert-index and --rehearse need the ahead logic: drop --no-ahead")
+    if args.rehearse_max_tokens < 1:
+        ap.error("--rehearse-max-tokens must be 1 or more")
 
     log = Log(args.log, quiet=args.quiet)
     try:
         sidecar = Sidecar(args.listen, args.upstream, ahead=not args.no_ahead, log=log,
-                          ahead_timeout=args.ahead_timeout)
+                          ahead_timeout=args.ahead_timeout, expert_index=args.expert_index, rehearse=args.rehearse,
+                          rehearse_max_tokens=args.rehearse_max_tokens)
     except (OSError, ValueError) as exc:
         sys.stderr.write(f"ahead_sidecar: {exc}\n")
         return 2
     host, port = sidecar.address
     log.event("start", listen=f"{host}:{port}", upstream=args.upstream,
-              mode="pass-through" if args.no_ahead else "ahead")
+              mode="pass-through" if args.no_ahead else "ahead",
+              expert_index=args.expert_index or args.rehearse, rehearse=args.rehearse)
     try:
         sidecar.serve_forever()
     except KeyboardInterrupt:

@@ -1870,3 +1870,39 @@ that was tried, charts a layman can read.
 Not decided, the user's: author line, licence, where it is published, whether
 the 76 MB of traces under `results/kinds-2026-12-02` go into the repository,
 and the local paths and user name inside the raw result files.
+
+## 2026-12-04 05:42 PST: published, and Prediction++ in the opencode sidecar
+
+The user's decisions: author Donald Everett Hinton III; MIT for the code, CC BY
+4.0 for the paper; raw results keep their local paths.
+
+- This repository is on GitHub as `Kemerd/typing-time-speculation`, private
+  until the user makes it public. The two trace folders under
+  `results/kinds-2026-12-02` (76 MB) are not in it.
+- The user's fork of Basalt was renamed from `basalt-dfly` to
+  `Kemerd/basalt-typ-spec`. The engine work is its branch
+  `basalt-speculative` (1c95fec4), now the default branch. The nine drafter
+  branches (DFly, DFlash, grammar and scope drafts) were renamed under
+  `archive/`; every branch and tag was compared with a mirror taken before
+  the rename and none moved. The fork's `main` still holds the drafter state.
+- A mistake of mine on the way: `gh repo fork --fork-name` renamed the
+  existing fork instead of making a second one, and the engine branch was in
+  that public repository for about two minutes before the rename was the plan.
+- `clients/opencode`: the sidecar gains `--expert-index` (the project header
+  on forwarded conversation requests, draft reads and rehearsals; the
+  session-open announce) and `--rehearse` (Prediction++: the request for the
+  draft sent ahead as a fork, capped at 256 tokens, stopped by any real
+  request). Before this the client named no project, so a server with the
+  index on learned nothing from opencode's requests.
+- Tests: `python -m unittest` in `clients/opencode/tests`, 61 pass, 17 of
+  them new (`test_rehearse.py`). **Not run against an engine**: the user has
+  the machine back and asked for no GPU test. What the scripted upstream cannot
+  show: that the server stops a rehearsal when the sidecar closes its socket
+  (the harness's rehearsals were stopped the same way, over the same
+  HTTP/1.0 socket), and the rates opencode gets with it.
+- Found while writing it: on Windows, shutting a socket down from one thread
+  does not wake a read already waiting on it in another. The rehearsal waits in
+  `select` on its socket and on a wake pair, and the stop is one byte on that
+  pair.
+- Not carried over from the harness: running the rehearsed reply's read-only
+  tool calls ahead. opencode runs its own tools.

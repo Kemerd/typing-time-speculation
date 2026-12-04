@@ -90,6 +90,46 @@ The rules around it:
   difference lies outside every user message: in the system prompt, the tools, a reply or a tool
   result.
 
+## The expert index and Prediction++ (optional)
+
+Two more sidecar flags, both off by default, for a Basalt server that runs its expert index
+(`"expert-index": true` in the model entry, and `--expert-index-kinds` for the lookup by a reply's
+place in the turn). Without that server setting they cost a little and gain nothing.
+
+- **`--expert-index`.** The server's index learns nothing from a request that names no project, so
+  the sidecar names one: the session's working directory, as the header `x-basalt-project`.
+  - It is added to every conversation request forwarded, to every draft read and to every rehearsal.
+    This is the one change the proxy ever makes to a request. A request that already carries the
+    header is left alone, and so are title and compaction requests (another kind of work).
+  - `/ahead/open` also announces the project (`POST /v1/project/open`) before its read, so the
+    project's experts are placed before the first keystroke. A session in a directory the sidecar
+    has seen no request of is still announced.
+  - A working directory with a character outside Latin-1 cannot go in a header and is not named.
+- **`--rehearse` (Prediction++; turns `--expert-index` on).** After a draft is read, the sidecar sends
+  the request opencode would send for it now to `/v1/chat/completions`, with `"fork": true` and the
+  token cap lowered to `--rehearse-max-tokens` (default 256). The server generates the reply that
+  would open the turn, puts the conversation back where the draft read left it, and keeps where that
+  reply routed as the session's prediction for the next placement.
+  - A draft is rehearsed once it is 12 characters long, and again only after it changed by 24
+    characters, counted from the first character that differs.
+  - Any request opencode sends stops a running rehearsal at once: the sidecar closes its socket,
+    which the server takes as the client leaving. A newer draft of the same session stops one that
+    has not started to generate and lets one that has finish.
+  - The reply is read and thrown away. Only its finish reason and its number of tool calls are
+    logged.
+
+`/ahead/stats` counts the announces and the rehearsals by outcome (`announces`, `rehearsals`:
+`done`, `cut`, `error`, `http_NNN`).
+
+**What this is measured on.** In the benchmark harness, read-ahead with the lookup and the rehearsal
+took the first token from 412 ms to 114 ms at the median and the reply that opens a turn from 165.6
+to 288.2 tokens per second on one card (`paper/`, the section on the reply that opens a turn). Those
+figures are the harness's, not opencode's. **The sidecar's version has only been run against the
+scripted upstream of `tests/test_rehearse.py`, not against an engine.** Two things differ from the
+harness: its rehearsals ran under a typing replay with a 1 ms timer, and it ran the rehearsed
+reply's read-only tool calls ahead and kept their results. opencode runs its own tools, so the
+sidecar hands nothing of the reply over.
+
 ## Install
 
 Nothing in this repository changes your opencode config. These are the edits to make by hand.
@@ -125,6 +165,9 @@ python L:\models\basalt-spec-decode\clients\opencode\sidecar\ahead_sidecar.py --
 | `--quiet` | Keeps stderr silent. |
 | `--no-ahead` | Pure pass-through. |
 | `--ahead-timeout S` | Timeout for one `/v1/ahead/prefill` call (default 60 s). |
+| `--expert-index` | Names each session's working directory as its project and announces a session's open (see above). |
+| `--rehearse` | Prediction++: rehearses the reply for each draft read (see above). Turns `--expert-index` on. |
+| `--rehearse-max-tokens N` | Most tokens a rehearsed reply may run to (default 256). |
 
 Stop the sidecar with Ctrl+C.
 
@@ -244,6 +287,7 @@ The tests bind ports 18205 to 18229 only.
 |---|---|
 | `test_proxy.py` | Streaming byte for byte with no buffering (the upstream holds the rest back until the client has the first piece); headers and body forwarded unchanged; keep-alive; a client hang-up reaching the upstream within 3 s; a 502 when the upstream is down, and when it breaks off while the request is being sent; fail-open when the request hook, the stream parser or the reply hook raises, or when the stream is malformed. |
 | `test_ahead.py` | The prediction rule; newest draft wins; identical drafts not resent; a draft sent during a reply held until it ends; a turn that ended in tool calls; drafts and open reads of other sessions held while a session streams or runs tools, and released when the tool-call window runs out; a compaction dropping the base; an undone turn not read ahead; a subagent never becoming the directory base, and every leading system message copied; plan reminders left out of the resent history, unknown dropped parts learned from traffic, saved reminder-shaped parts kept; new sessions; `/ahead/open`; sessions with unseen history left alone; the title request ignored; the mismatch detector on a doctored system prompt; an edited draft reported without its text; no user text in the log file for an undo-shaped mismatch; a blocked console never stalling a request; `--no-ahead` sending nothing to `/v1/ahead/prefill`. |
+| `test_rehearse.py` | `--expert-index`: the project header on a forwarded conversation request and nothing else changed; none on a title request; a client's own header kept; the announce before an open read, and for a directory never seen. `--rehearse`: the rehearsal is the read's body with the fork mark and the lower cap; short drafts and small changes not rehearsed; a real request stopping a generating rehearsal; a newer draft stopping one that has not generated and waiting for one that has; nothing rehearsed while a turn is open. Neither flag: nothing named, announced or rehearsed. |
 | `test_replay.py` | Replays the 22 captured opencode 1.19.5 requests in `tests/captures` through the sidecar (see below), and the plan session alone. |
 | `test_plugin.py` | Runs the TUI plugin's `tui` entry under Node (`plugin_harness.mjs`; Node 22.18 or later runs the TypeScript by stripping types, otherwise the test is skipped) against a scripted host whose prompt expands pastes as opencode 1.19.5's does. A paste holding `$$`, `$&`, `$'` and `` $` `` reaches the draft exactly as submit sends it; a paste without a paste event goes out only when the prompt's own expansion is provably exact; the message count stops at an undo's revert point. |
 | `test_mock_basalt.py` | Runs Basalt's own server with `--mock-engine` on 18206 and 18207 (`BASALT_TREE`, default `L:\models\basalt-speculative`). Basalt accepts the sidecar's bodies (its own checks and the model's chat template, using the tokenizer in `work/opencode-lab/tokenizer`), answers `done` with tokens read, and its streams pass through intact. |
@@ -355,6 +399,9 @@ Not verified:
   command) is read only when its text has no `$`, since the prompt's own expansion alters `$`
   sequences. An SVG pasted as a file path, and two pastes of different text with the same line count
   shown at once, are not read either.
+- **A rehearsal's tool calls are not run ahead.** The benchmark harness ran the rehearsed reply's
+  read-only tool calls and kept their results for the turn. opencode runs its own tools, so the
+  sidecar cannot hand a result over; the rehearsal only tells the server where the reply routes.
 - **Some input is never read ahead:** shell mode (`!`), `/commands`, and `opencode run` (the plugin
   runs only in the TUI).
 - **The title request runs in the conversation's own session.** opencode sends it with the same

@@ -83,6 +83,26 @@ class FakeUpstream:
         with self.cond:
             return [r for r in self.requests if r["path"] == "/v1/ahead/prefill"]
 
+    def chats(self) -> list[dict]:
+        """Every chat completions request received, in order (the forwarded ones and the sidecar's own)."""
+        with self.cond:
+            return [r for r in self.requests if r["path"].split("?")[0].endswith("/chat/completions")]
+
+    def forks(self) -> list[dict]:
+        """The chat requests sent as a fork (rehearsals): each record, its body parsed under "json" and the
+        record itself under "request"."""
+        out = []
+        for r in self.chats():
+            parsed = json.loads(r["body"])
+            if parsed.get("fork") is True:
+                out.append({**r, "json": parsed, "request": r})
+        return out
+
+    def opens(self) -> list[dict]:
+        """The session-open announces received (POST /v1/project/open)."""
+        with self.cond:
+            return [r for r in self.requests if r["path"] == "/v1/project/open"]
+
     def wait_for(self, predicate, timeout: float = 5.0) -> bool:
         """Wait until predicate() holds (re-checked on each request and every 50 ms)."""
         end = time.monotonic() + timeout
@@ -117,6 +137,10 @@ def _make_handler(fake: FakeUpstream):
                          "body": body, "time": time.monotonic()})
             if self.path == "/v1/ahead/prefill":
                 self._prefill(body)
+            elif self.path == "/v1/project/open":
+                # The expert index's answer to a session-open announce: a placement that moved a few experts.
+                self._json(200, {"object": "project", "root": json.loads(body).get("path"), "indexed_files": 0,
+                                 "status": "placed", "moved": 3, "kept": 0, "wanted": 3, "ms": 2.0})
             elif self.path == "/v1/models":
                 self._json(200, {"object": "list", "data": [{"id": "basalt", "object": "model"}]})
             elif self.path == "/slow":
@@ -193,10 +217,14 @@ def bind_in_range(make):
     raise RuntimeError(f"no free port in {PORT_RANGE.start}..{PORT_RANGE.stop - 1}: {last}")
 
 
-def start_sidecar(upstream_port: int, ahead: bool = True, timeout: float = 10.0) -> sc.Sidecar:
-    """A sidecar in this process on a free port of the range, logging nowhere."""
+def start_sidecar(upstream_port: int, ahead: bool = True, timeout: float = 10.0, **options) -> sc.Sidecar:
+    """A sidecar in this process on a free port of the range, logging nowhere.
+
+    `options` go to the Sidecar as given (expert_index, rehearse, rehearse_max_tokens).
+    """
     side = bind_in_range(lambda port: sc.Sidecar(("127.0.0.1", port), f"http://127.0.0.1:{upstream_port}",
-                                                 ahead=ahead, log=sc.Log(quiet=True), ahead_timeout=timeout))
+                                                 ahead=ahead, log=sc.Log(quiet=True), ahead_timeout=timeout,
+                                                 **options))
     return side.start()
 
 
