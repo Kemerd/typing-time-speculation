@@ -22,6 +22,10 @@ in the standalone fork regardless of upstream merge status.
 
 ---
 
+Clients to use this: https://github.com/Kemerd/typing-time-speculation-clients
+
+---
+
 ## How It Works
 
 Humans type at roughly **1.1 tok/s** (52 WPM average across 168,000 volunteers;
